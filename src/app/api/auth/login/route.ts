@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { dbAdapter } from '@/lib/db-adapter'
 import {
   verifyPasswordSmart, hashPasswordLegacy,
   generateAccessToken, generateRefreshToken,
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       // Get user to verify 2FA
       let user: any = null
       try {
-        const result = await memoryStore.getUserProfile(payload.userId)
+        const result = await dbAdapter.getUserProfile(payload.userId)
         if (result.error) {
           return NextResponse.json({ error: result.error }, { status: result.status || 404 })
         }
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
 
       // Update last login
       try {
-        await memoryStore.updateUser(user.id, { lastLoginAt: new Date().toISOString(), failedLoginAttempts: 0, lockedUntil: null })
+        await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString(), failedLoginAttempts: 0, lockedUntil: null })
       } catch { /* non-critical */ }
 
       return NextResponse.json({
@@ -97,21 +97,21 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Try memory store login
+    // Try db-adapter login (routes to Prisma or memory based on DATABASE_URL)
     try {
-      const result = await memoryStore.login(email, password)
+      const result = await dbAdapter.authenticateUser(email, password)
       if (result.error) {
         // Increment failed attempts
         try {
-          const users = await memoryStore.getUsers()
-          const user = users.find(u => u.email === email)
+          const users = await dbAdapter.getUsers()
+          const user = users.find((u: any) => u.email === email)
           if (user) {
             const newFailedAttempts = (user.failedLoginAttempts || 0) + 1
             const lockoutUpdate: any = { failedLoginAttempts: newFailedAttempts }
             if (shouldLockAccount(newFailedAttempts)) {
               lockoutUpdate.lockedUntil = getLockoutExpiry().toISOString()
             }
-            await memoryStore.updateUser(user.id, lockoutUpdate)
+            await dbAdapter.updateUser(user.id, lockoutUpdate)
           }
         } catch { /* non-critical */ }
 
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      const user = (result as any).user
+      const user = result.user
 
       // Check account lockout
       const lockout = checkLockoutStatus(
@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
 
       // Reset failed attempts on successful password check
       try {
-        await memoryStore.updateUser(user.id, { failedLoginAttempts: 0, lockedUntil: null })
+        await dbAdapter.updateUser(user.id, { failedLoginAttempts: 0, lockedUntil: null })
       } catch { /* non-critical */ }
 
       // Check if 2FA is enabled
@@ -162,7 +162,7 @@ export async function POST(request: NextRequest) {
 
       // Update last login
       try {
-        await memoryStore.updateUser(user.id, { lastLoginAt: new Date().toISOString() })
+        await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString() })
       } catch { /* non-critical */ }
 
       return NextResponse.json({
@@ -180,11 +180,11 @@ export async function POST(request: NextRequest) {
         refreshToken,
         expiresIn: '24h',
       })
-    } catch (memoryError) {
-      console.error('Memory store login failed:', memoryError)
+    } catch (adapterError) {
+      console.error('DB adapter login failed:', adapterError)
     }
 
-    // Last-resort fallback (for when memory store itself fails)
+    // Last-resort fallback (for when db adapter itself fails)
     try {
       const demoPassword = hashPasswordLegacy('demo123')
       const demoUsers = [
@@ -196,11 +196,6 @@ export async function POST(request: NextRequest) {
         { id: 'demo-hr-001', email: 'hr@3boxes.com', name: 'Sneha Reddy', password: demoPassword, role: 'HR_MANAGER', phone: '+91-9222222222', location: 'Hyderabad, India' },
         { id: 'demo-interviewer-001', email: 'interviewer@3boxes.com', name: 'Vikram Singh', password: demoPassword, role: 'INTERVIEWER', phone: '+91-9333333333', location: 'Delhi, India' },
       ]
-
-      const user = demoUsers.find(u => u.email === email)
-      if (!user || !verifyPasswordSmart(password, user.password)) {
-        // cast to boolean since verifyPasswordSmart is async
-      }
 
       // For fallback, we still use legacy verify since passwords are SHA-256 hashed
       const fallbackUser = demoUsers.find(u => u.email === email)

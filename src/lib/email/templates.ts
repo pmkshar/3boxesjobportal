@@ -145,6 +145,9 @@ export interface JobAlertData {
 
 export interface WelcomeCandidateData {
   name: string
+  email?: string
+  tempPassword?: string
+  loginUrl?: string
 }
 
 export interface WelcomeRecruiterData {
@@ -155,6 +158,9 @@ export interface WelcomeRecruiterData {
 export interface WelcomeCompanyData {
   name: string
   companyName: string
+  email?: string
+  tempPassword?: string
+  loginUrl?: string
 }
 
 export interface PasswordResetData {
@@ -368,11 +374,24 @@ export function jobAlert(data: JobAlertData): { subject: string; html: string } 
 
 export function welcomeCandidate(data: WelcomeCandidateData): { subject: string; html: string } {
   const subject = 'Welcome to 3 Boxes Jobs — Your AI-Powered Career Journey Begins!'
+  const loginUrl = data.loginUrl || BRAND.website
+  const credentialsHtml = (data.email && data.tempPassword) ? `
+    <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
+      <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${data.email}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${data.tempPassword}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${loginUrl}" style="color: ${BRAND.primary};">${loginUrl.replace('https://', '')}</a></td></tr>
+      </table>
+      <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
+    </div>
+  ` : ''
   const html = wrapper(`
     ${header('AI-Powered Career Platform')}
     ${contentCard(`
       <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome aboard, ${data.name}!</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">Thank you for joining <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal that matches you with the perfect opportunities using intelligent skill analysis.</p>
+      ${credentialsHtml}
       <h3 style="color: ${BRAND.primary};">What you can do now:</h3>
       <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
         <li><strong>AI Resume Builder</strong> &mdash; Create an ATS-optimized resume in minutes</li>
@@ -414,11 +433,24 @@ export function welcomeRecruiter(data: WelcomeRecruiterData): { subject: string;
 
 export function welcomeCompany(data: WelcomeCompanyData): { subject: string; html: string } {
   const subject = `${data.companyName} is Now Onboarded on 3 Boxes Jobs!`
+  const loginUrl = data.loginUrl || BRAND.website
+  const credentialsHtml = (data.email && data.tempPassword) ? `
+    <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
+      <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${data.email}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${data.tempPassword}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${loginUrl}" style="color: ${BRAND.primary};">${loginUrl.replace('https://', '')}</a></td></tr>
+      </table>
+      <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
+    </div>
+  ` : ''
   const html = wrapper(`
     ${header('AI-Powered Recruitment Platform')}
     ${contentCard(`
       <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome, ${data.companyName}!</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your company is now officially onboarded on <strong>3 Boxes Jobs</strong> &mdash; India's most innovative AI-powered recruitment platform. We're excited to help you find the best talent.</p>
+      ${credentialsHtml}
       <h3 style="color: ${BRAND.primary};">Your recruitment toolkit:</h3>
       <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
         <li><strong>AI Job Matching</strong> &mdash; Get matched candidates ranked by AI skill scores</li>
@@ -493,6 +525,69 @@ export function referralInvite(data: ReferralInviteData): { subject: string; htm
   return { subject, html }
 }
 
+// ─── Onboarding Invite Template ──────────────────────────────────
+
+export interface OnboardingInviteData {
+  name: string
+  email: string
+  tempPassword: string
+  loginUrl?: string
+  role: 'candidate' | 'company'
+  customMessage?: string
+}
+
+export function onboardingInvite(data: OnboardingInviteData): { subject: string; html: string } {
+  const loginUrl = data.loginUrl || BRAND.website
+  const isCandidate = data.role === 'candidate'
+  const roleLabel = isCandidate ? 'Candidate' : 'Company'
+  const subject = `You're Invited! Join 3 Boxes Jobs as a ${roleLabel}`
+  const featuresHtml = isCandidate ? `
+    <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
+      <li><strong>AI Resume Builder</strong> &mdash; Create an ATS-optimized resume in minutes</li>
+      <li><strong>Smart Job Matching</strong> &mdash; Get matched to jobs based on your skills and preferences</li>
+      <li><strong>AI Mock Interviews</strong> &mdash; Practice with AI-powered interview simulations</li>
+      <li><strong>Skill Auto-Updates</strong> &mdash; Keep your profile current with market trends</li>
+      <li><strong>Job Alerts</strong> &mdash; Set reminders and never miss an opportunity</li>
+    </ul>
+  ` : `
+    <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
+      <li><strong>AI Job Matching</strong> &mdash; Get matched candidates ranked by AI skill scores</li>
+      <li><strong>Smart Candidate Screening</strong> &mdash; AI-powered resume analysis and ranking</li>
+      <li><strong>Automated Outreach</strong> &mdash; Send personalized emails to top candidates</li>
+      <li><strong>Interview Scheduling</strong> &mdash; Built-in scheduling and AI mock interview tools</li>
+      <li><strong>Analytics Dashboard</strong> &mdash; Track hiring pipeline and performance metrics</li>
+    </ul>
+  `
+  const customMessageHtml = data.customMessage ? `
+    <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${data.customMessage}</p>
+    </div>
+  ` : ''
+  const html = wrapper(`
+    ${header('You\'re Invited to Join!')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${data.name},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">You have been invited to join <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. We're excited to have you on board!</p>
+      ${customMessageHtml}
+      <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+        <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
+        <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${data.email}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${data.tempPassword}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${loginUrl}" style="color: ${BRAND.primary};">${loginUrl.replace('https://', '')}</a></td></tr>
+        </table>
+        <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
+      </div>
+      <h3 style="color: ${BRAND.primary};">Portal Features:</h3>
+      ${featuresHtml}
+      ${ctaButton('Change Password & Get Started', `${loginUrl}/change-password`)}
+      ${supportLine()}
+    `)}
+    ${footer(`${BRAND.website}/unsubscribe?template=onboardingInvite`)}
+  `)
+  return { subject, html }
+}
+
 // ─── Template Registry ────────────────────────────────────────────
 
 export type TemplateName =
@@ -508,6 +603,7 @@ export type TemplateName =
   | 'passwordReset'
   | 'emailVerification'
   | 'referralInvite'
+  | 'onboardingInvite'
 
 /**
  * Map template names to their render functions.
@@ -526,4 +622,5 @@ export const templateRegistry: Record<TemplateName, (data: any) => { subject: st
   passwordReset,
   emailVerification,
   referralInvite,
+  onboardingInvite,
 }

@@ -42,10 +42,11 @@ import { CompanyVerificationView } from '@/components/portal/CompanyVerification
 import { CmsView } from '@/components/portal/CmsView'
 import { AdManagerView } from '@/components/portal/AdManagerView'
 import { AdminReportsView } from '@/components/portal/AdminReportsView'
+import { InviteView } from '@/components/portal/InviteView'
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
-type AdminView = 'dashboard' | 'users' | 'candidates' | 'roles' | 'interview' | 'settings' | 'audit' | 'ai-agents' | 'company-verification' | 'cms' | 'ads' | 'reports'
+type AdminView = 'dashboard' | 'users' | 'candidates' | 'roles' | 'interview' | 'settings' | 'audit' | 'ai-agents' | 'company-verification' | 'cms' | 'ads' | 'reports' | 'invite'
 
 interface ManagedUser {
   id: string
@@ -220,6 +221,7 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'cms', label: 'CMS', icon: FileText },
   { id: 'ads', label: 'Ad Manager', icon: Megaphone },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
+  { id: 'invite', label: 'Invite & Onboard', icon: Mail },
   { id: 'settings', label: 'System Settings', icon: Settings },
   { id: 'ai-agents', label: 'AI Agents', icon: Bot },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
@@ -587,6 +589,7 @@ export function AdminDashboard() {
     cms: 'Content Management',
     ads: 'Ad Manager',
     reports: 'Reports & Analytics',
+    invite: 'Invite & Onboard',
     settings: 'System Settings',
     'ai-agents': 'AI Agents',
     audit: 'Audit Logs',
@@ -2104,6 +2107,7 @@ export function AdminDashboard() {
       case 'cms': return <CmsView />
       case 'ads': return <AdManagerView />
       case 'reports': return <AdminReportsView />
+      case 'invite': return <InviteView />
       case 'settings': return renderSettings()
       case 'ai-agents': return <AIAgentDashboard />
       case 'audit': return renderAuditLogs()

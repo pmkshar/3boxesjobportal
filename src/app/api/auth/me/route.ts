@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { dbAdapter } from '@/lib/db-adapter'
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'User ID required' }, { status: 401 })
     }
 
-    const result = await memoryStore.getUserProfile(userId)
+    const result = await dbAdapter.getUserProfile(userId)
 
     if (result.error) {
       return NextResponse.json({ error: result.error }, { status: result.status || 404 })

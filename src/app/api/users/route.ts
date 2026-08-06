@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { dbAdapter } from '@/lib/db-adapter'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const role = searchParams.get('role') || undefined
     const search = searchParams.get('search') || undefined
 
-    const users = await memoryStore.getUsers(role, search)
+    const users = await dbAdapter.getUsers(role, search)
 
     return NextResponse.json({
       users,

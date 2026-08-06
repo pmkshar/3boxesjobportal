@@ -43,6 +43,11 @@ model User {
   lastLoginAt      DateTime?
   passwordChangedAt DateTime?
 
+  // ─── Invitation & Onboarding Fields ───────────────────────
+  mustChangePassword Boolean  @default(false)
+  invitedAt          DateTime?
+  invitationSent     Boolean  @default(false)
+
   // Notification Preferences (JSON)
   // Default: all enabled
   // Shape: { applicationUpdates: bool, interviewReminders: bool, jobAlerts: bool, marketing: bool, weeklyDigest: bool, emailNotifications: bool }

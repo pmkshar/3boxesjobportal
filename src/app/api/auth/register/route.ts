@@ -3,7 +3,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { dbAdapter } from '@/lib/db-adapter'
 import { validatePasswordStrength } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       }, { status: 400 })
     }
 
-    const result = await memoryStore.register({
+    const result = await dbAdapter.createUser({
       email,
       password,
       name,

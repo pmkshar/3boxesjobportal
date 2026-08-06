@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { dbAdapter } from '@/lib/db-adapter'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const experienceMin = searchParams.get('experienceMin') ? parseInt(searchParams.get('experienceMin')!) : undefined
     const experienceMax = searchParams.get('experienceMax') ? parseInt(searchParams.get('experienceMax')!) : undefined
 
-    const candidates = await memoryStore.getCandidates(search, skills, location, experienceMin, experienceMax)
+    const candidates = await dbAdapter.getCandidates(search, skills, location, experienceMin, experienceMax)
 
     return NextResponse.json({
       candidates,

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { dbAdapter } from '@/lib/db-adapter'
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const result = await memoryStore.getJobs({
+    const result = await dbAdapter.getJobs({
       search: searchParams.get('search') || '',
       jobType: searchParams.get('jobType') || '',
       location: searchParams.get('location') || '',
@@ -35,39 +35,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Corporate ID, title, and description are required' }, { status: 400 })
     }
 
-    // Try Prisma first, fallback to memory
-    if (await memoryStore.isDbAvailable()) {
-      try {
-        const { db, ensureSeedData } = await import('@/lib/db')
-        await ensureSeedData()
-        const job = await db.job.create({
-          data: {
-            corporateId,
-            title,
-            description,
-            requirements: body.requirements || null,
-            responsibilities: body.responsibilities || null,
-            salaryMin: body.salaryMin || null,
-            salaryMax: body.salaryMax || null,
-            jobType: body.jobType || 'full-time',
-            experienceMin: body.experienceMin || null,
-            experienceMax: body.experienceMax || null,
-            location: body.location || null,
-            isRemote: body.isRemote || false,
-            skills: body.skills || null,
-            benefits: body.benefits || null,
-            openings: body.openings || 1,
-            status: 'ACTIVE',
-            closingDate: body.closingDate ? new Date(body.closingDate) : null,
-          },
-        })
-        return NextResponse.json({ job, message: 'Job posted successfully' }, { status: 201 })
-      } catch {
-        // Fall through to error
-      }
+    const result = await dbAdapter.createJob({
+      corporateId,
+      title,
+      description,
+      requirements: body.requirements,
+      responsibilities: body.responsibilities,
+      salaryMin: body.salaryMin,
+      salaryMax: body.salaryMax,
+      jobType: body.jobType,
+      experienceMin: body.experienceMin,
+      experienceMax: body.experienceMax,
+      location: body.location,
+      isRemote: body.isRemote,
+      skills: body.skills,
+      benefits: body.benefits,
+      openings: body.openings,
+      closingDate: body.closingDate,
+    })
+
+    if (result.error) {
+      return NextResponse.json({ error: result.error }, { status: result.status || 503 })
     }
 
-    return NextResponse.json({ error: 'Job posting requires an active database connection' }, { status: 503 })
+    return NextResponse.json(result, { status: 201 })
   } catch (error) {
     console.error('Job create error:', error)
     return NextResponse.json({ error: 'Failed to create job. Please try again.' }, { status: 500 })
