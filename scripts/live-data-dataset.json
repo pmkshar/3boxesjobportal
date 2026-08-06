@@ -8,7 +8,11 @@
       "careers": "https://www.tcs.com/careers",
       "location": "Mumbai, India",
       "founded": 1968,
-      "logo": "TCS"
+      "logo": "TCS",
+      "contactEmail": "careers@tcs.com",
+      "hrEmail": "hr@tcs.com",
+      "contactPhone": "+91-22-67799999",
+      "hrName": "TCS HR Desk"
     },
     {
       "name": "Infosys",
@@ -18,7 +22,11 @@
       "careers": "https://www.infosys.com/careers.html",
       "location": "Bengaluru, India",
       "founded": 1981,
-      "logo": "INFY"
+      "logo": "INFY",
+      "contactEmail": "careers@infosys.com",
+      "hrEmail": "hr@infosys.com",
+      "contactPhone": "+91-80-28440211",
+      "hrName": "Infosys HR"
     },
     {
       "name": "Wipro",
@@ -28,7 +36,11 @@
       "careers": "https://careers.wipro.com",
       "location": "Bengaluru, India",
       "founded": 1945,
-      "logo": "WIP"
+      "logo": "WIP",
+      "contactEmail": "careers@wipro.com",
+      "hrEmail": "hr@wipro.com",
+      "contactPhone": "+91-80-30995000",
+      "hrName": "Wipro HR"
     },
     {
       "name": "HCL Technologies",
@@ -38,7 +50,11 @@
       "careers": "https://www.hcltech.com/careers",
       "location": "Noida, India",
       "founded": 1976,
-      "logo": "HCL"
+      "logo": "HCL",
+      "contactEmail": "careers@hcltech.com",
+      "hrEmail": "hr@hcltech.com",
+      "contactPhone": "+91-120-2536456",
+      "hrName": "HCL HR"
     },
     {
       "name": "Tech Mahindra",
@@ -48,7 +64,11 @@
       "careers": "https://careers.techmahindra.com",
       "location": "Hyderabad, India",
       "founded": 1986,
-      "logo": "TECHM"
+      "logo": "TECHM",
+      "contactEmail": "careers@techmahindra.com",
+      "hrEmail": "hr@techmahindra.com",
+      "contactPhone": "+91-40-30651000",
+      "hrName": "Tech Mahindra HR"
     },
     {
       "name": "Cognizant",
@@ -58,7 +78,11 @@
       "careers": "https://careers.cognizant.com",
       "location": "Chennai, India",
       "founded": 1994,
-      "logo": "CTSH"
+      "logo": "CTSH",
+      "contactEmail": "careers@cognizant.com",
+      "hrEmail": "hr@cognizant.com",
+      "contactPhone": "+91-44-42055000",
+      "hrName": "Cognizant HR"
     },
     {
       "name": "Mindtree",
@@ -68,7 +92,11 @@
       "careers": "https://careers.ltimindtree.com",
       "location": "Bengaluru, India",
       "founded": 1996,
-      "logo": "LTIM"
+      "logo": "LTIM",
+      "contactEmail": "careers@ltimindtree.com",
+      "hrEmail": "hr@ltimindtree.com",
+      "contactPhone": "+91-80-66288000",
+      "hrName": "LTIMindtree HR"
     },
     {
       "name": "Mphasis",
@@ -78,7 +106,11 @@
       "careers": "https://www.mphasis.com/careers.html",
       "location": "Bengaluru, India",
       "founded": 1998,
-      "logo": "MPH"
+      "logo": "MPH",
+      "contactEmail": "careers@mphasis.com",
+      "hrEmail": "hr@mphasis.com",
+      "contactPhone": "+91-80-33676000",
+      "hrName": "Mphasis HR"
     },
     {
       "name": "Amazon India",
@@ -88,7 +120,11 @@
       "careers": "https://www.amazon.jobs/en/locations/india",
       "location": "Hyderabad, India",
       "founded": 1994,
-      "logo": "AMZ"
+      "logo": "AMZ",
+      "contactEmail": "india-jobs@amazon.com",
+      "hrEmail": "hr-india@amazon.com",
+      "contactPhone": "+91-80-41970000",
+      "hrName": "Amazon India HR"
     },
     {
       "name": "Microsoft India",
@@ -98,7 +134,11 @@
       "careers": "https://careers.microsoft.com/us/en/l/india",
       "location": "Hyderabad, India",
       "founded": 1975,
-      "logo": "MSFT"
+      "logo": "MSFT",
+      "contactEmail": "india-jobs@microsoft.com",
+      "hrEmail": "hr-india@microsoft.com",
+      "contactPhone": "+91-11-46501111",
+      "hrName": "Microsoft India HR"
     },
     {
       "name": "Google India",
@@ -108,7 +148,11 @@
       "careers": "https://careers.google.com/locations/india",
       "location": "Bengaluru, India",
       "founded": 1998,
-      "logo": "GOOG"
+      "logo": "GOOG",
+      "contactEmail": "india-jobs@google.com",
+      "hrEmail": "hr-india@google.com",
+      "contactPhone": "+91-80-67218000",
+      "hrName": "Google India HR"
     },
     {
       "name": "Flipkart",
@@ -118,7 +162,11 @@
       "careers": "https://www.flipkartcareers.com",
       "location": "Bengaluru, India",
       "founded": 2007,
-      "logo": "FKT"
+      "logo": "FKT",
+      "contactEmail": "careers@flipkart.com",
+      "hrEmail": "hr@flipkart.com",
+      "contactPhone": "+91-80-49477777",
+      "hrName": "Flipkart HR"
     },
     {
       "name": "Swiggy",
@@ -128,7 +176,11 @@
       "careers": "https://careers.swiggy.com",
       "location": "Bengaluru, India",
       "founded": 2014,
-      "logo": "SWGY"
+      "logo": "SWGY",
+      "contactEmail": "careers@swiggy.com",
+      "hrEmail": "hr@swiggy.com",
+      "contactPhone": "+91-80-67606660",
+      "hrName": "Swiggy HR"
     },
     {
       "name": "Zomato",
@@ -138,7 +190,11 @@
       "careers": "https://www.zomato.com/careers",
       "location": "Gurugram, India",
       "founded": 2010,
-      "logo": "ZMT"
+      "logo": "ZMT",
+      "contactEmail": "careers@zomato.com",
+      "hrEmail": "hr@zomato.com",
+      "contactPhone": "+91-11-30806336",
+      "hrName": "Zomato HR"
     },
     {
       "name": "Razorpay",
@@ -148,7 +204,11 @@
       "careers": "https://razorpay.com/careers",
       "location": "Bengaluru, India",
       "founded": 2014,
-      "logo": "RZPY"
+      "logo": "RZPY",
+      "contactEmail": "careers@razorpay.com",
+      "hrEmail": "hr@razorpay.com",
+      "contactPhone": "+91-80-68246677",
+      "hrName": "Razorpay HR"
     },
     {
       "name": "PhonePe",
@@ -158,7 +218,11 @@
       "careers": "https://www.phonepe.com/careers",
       "location": "Bengaluru, India",
       "founded": 2015,
-      "logo": "PHPE"
+      "logo": "PHPE",
+      "contactEmail": "careers@phonepe.com",
+      "hrEmail": "hr@phonepe.com",
+      "contactPhone": "+91-80-68246688",
+      "hrName": "PhonePe HR"
     },
     {
       "name": "HDFC Bank",
@@ -168,7 +232,11 @@
       "careers": "https://www.hdfcbank.com/personal/about-us/careers",
       "location": "Mumbai, India",
       "founded": 1994,
-      "logo": "HDFC"
+      "logo": "HDFC",
+      "contactEmail": "careers@hdfcbank.com",
+      "hrEmail": "hr@hdfcbank.com",
+      "contactPhone": "+91-22-25445546",
+      "hrName": "HDFC Bank HR"
     },
     {
       "name": "ICICI Bank",
@@ -178,7 +246,11 @@
       "careers": "https://www.icicibank.com/careers",
       "location": "Mumbai, India",
       "founded": 1994,
-      "logo": "ICICI"
+      "logo": "ICICI",
+      "contactEmail": "careers@icicibank.com",
+      "hrEmail": "hr@icicibank.com",
+      "contactPhone": "+91-22-26531111",
+      "hrName": "ICICI Bank HR"
     },
     {
       "name": "Axis Bank",
@@ -188,7 +260,11 @@
       "careers": "https://www.axisbank.com/careers",
       "location": "Mumbai, India",
       "founded": 1993,
-      "logo": "AXIS"
+      "logo": "AXIS",
+      "contactEmail": "careers@axisbank.com",
+      "hrEmail": "hr@axisbank.com",
+      "contactPhone": "+91-22-24254545",
+      "hrName": "Axis Bank HR"
     },
     {
       "name": "State Bank of India",
@@ -198,7 +274,11 @@
       "careers": "https://www.sbi.co.in/web/careers",
       "location": "Mumbai, India",
       "founded": 1955,
-      "logo": "SBI"
+      "logo": "SBI",
+      "contactEmail": "careers@sbi.co.in",
+      "hrEmail": "hr@sbi.co.in",
+      "contactPhone": "+91-22-22740444",
+      "hrName": "SBI HR"
     },
     {
       "name": "Kotak Mahindra Bank",
@@ -208,7 +288,11 @@
       "careers": "https://www.kotak.com/en/careers.html",
       "location": "Mumbai, India",
       "founded": 1985,
-      "logo": "KMBL"
+      "logo": "KMBL",
+      "contactEmail": "careers@kotak.com",
+      "hrEmail": "hr@kotak.com",
+      "contactPhone": "+91-22-66526652",
+      "hrName": "Kotak HR"
     },
     {
       "name": "Bajaj Finserv",
@@ -218,7 +302,11 @@
       "careers": "https://www.bajajfinserv.in/careers",
       "location": "Pune, India",
       "founded": 2007,
-      "logo": "BAJF"
+      "logo": "BAJF",
+      "contactEmail": "careers@bajajfinserv.in",
+      "hrEmail": "hr@bajajfinserv.in",
+      "contactPhone": "+91-20-66037777",
+      "hrName": "Bajaj Finserv HR"
     },
     {
       "name": "Deloitte India",
@@ -228,7 +316,11 @@
       "careers": "https://www2.deloitte.com/in/en/careers.html",
       "location": "Mumbai, India",
       "founded": 1845,
-      "logo": "DLT"
+      "logo": "DLT",
+      "contactEmail": "careers@deloitte.com",
+      "hrEmail": "hr-india@deloitte.com",
+      "contactPhone": "+91-22-61366666",
+      "hrName": "Deloitte India HR"
     },
     {
       "name": "Ernst & Young (EY)",
@@ -238,7 +330,11 @@
       "careers": "https://www.ey.com/en_in/careers",
       "location": "Mumbai, India",
       "founded": 1989,
-      "logo": "EY"
+      "logo": "EY",
+      "contactEmail": "careers@ey.com",
+      "hrEmail": "hr-india@ey.com",
+      "contactPhone": "+91-22-61960000",
+      "hrName": "EY India HR"
     },
     {
       "name": "KPMG India",
@@ -248,7 +344,11 @@
       "careers": "https://home.kpmg/in/en/home/careers.html",
       "location": "Mumbai, India",
       "founded": 1987,
-      "logo": "KPMG"
+      "logo": "KPMG",
+      "contactEmail": "careers@kpmg.com",
+      "hrEmail": "hr-india@kpmg.com",
+      "contactPhone": "+91-22-30902000",
+      "hrName": "KPMG India HR"
     },
     {
       "name": "PwC India",
@@ -258,7 +358,11 @@
       "careers": "https://www.pwc.in/careers",
       "location": "Mumbai, India",
       "founded": 1998,
-      "logo": "PWC"
+      "logo": "PWC",
+      "contactEmail": "careers@pwc.com",
+      "hrEmail": "hr-india@pwc.com",
+      "contactPhone": "+91-22-66894444",
+      "hrName": "PwC India HR"
     },
     {
       "name": "Accenture India",
@@ -268,7 +372,11 @@
       "careers": "https://www.accenture.com/in-en/careers",
       "location": "Mumbai, India",
       "founded": 1989,
-      "logo": "ACN"
+      "logo": "ACN",
+      "contactEmail": "careers@accenture.com",
+      "hrEmail": "hr-india@accenture.com",
+      "contactPhone": "+91-80-49458888",
+      "hrName": "Accenture India HR"
     },
     {
       "name": "Apollo Hospitals",
@@ -278,7 +386,11 @@
       "careers": "https://www.apollohospitals.com/careers",
       "location": "Chennai, India",
       "founded": 1983,
-      "logo": "APO"
+      "logo": "APO",
+      "contactEmail": "careers@apollohospitals.com",
+      "hrEmail": "hr@apollohospitals.com",
+      "contactPhone": "+91-44-28293333",
+      "hrName": "Apollo HR"
     },
     {
       "name": "Cipla",
@@ -288,7 +400,11 @@
       "careers": "https://www.cipla.com/careers",
       "location": "Mumbai, India",
       "founded": 1935,
-      "logo": "CIPL"
+      "logo": "CIPL",
+      "contactEmail": "careers@cipla.com",
+      "hrEmail": "hr@cipla.com",
+      "contactPhone": "+91-22-25445555",
+      "hrName": "Cipla HR"
     },
     {
       "name": "Sun Pharma",
@@ -298,7 +414,11 @@
       "careers": "https://www.sunpharma.com/careers",
       "location": "Mumbai, India",
       "founded": 1983,
-      "logo": "SUN"
+      "logo": "SUN",
+      "contactEmail": "careers@sunpharma.com",
+      "hrEmail": "hr@sunpharma.com",
+      "contactPhone": "+91-22-26406666",
+      "hrName": "Sun Pharma HR"
     },
     {
       "name": "Dr. Reddys Laboratories",
@@ -308,7 +428,11 @@
       "careers": "https://www.drreddys.com/careers",
       "location": "Hyderabad, India",
       "founded": 1984,
-      "logo": "DRRE"
+      "logo": "DRRE",
+      "contactEmail": "careers@drreddys.com",
+      "hrEmail": "hr@drreddys.com",
+      "contactPhone": "+91-40-49002222",
+      "hrName": "Dr. Reddy's HR"
     },
     {
       "name": "Reliance Industries",
@@ -318,7 +442,11 @@
       "careers": "https://www.ril.com/careers",
       "location": "Mumbai, India",
       "founded": 1966,
-      "logo": "RELI"
+      "logo": "RELI",
+      "contactEmail": "careers@ril.com",
+      "hrEmail": "hr@ril.com",
+      "contactPhone": "+91-22-35551111",
+      "hrName": "Reliance HR"
     },
     {
       "name": "Tata Steel",
@@ -328,7 +456,11 @@
       "careers": "https://www.tatasteel.com/careers",
       "location": "Mumbai, India",
       "founded": 1907,
-      "logo": "TSTE"
+      "logo": "TSTE",
+      "contactEmail": "careers@tatasteel.com",
+      "hrEmail": "hr@tatasteel.com",
+      "contactPhone": "+91-22-66644444",
+      "hrName": "Tata Steel HR"
     },
     {
       "name": "Larsen & Toubro (L&T)",
@@ -338,7 +470,11 @@
       "careers": "https://www.larsentoubro.com/careers",
       "location": "Mumbai, India",
       "founded": 1938,
-      "logo": "LNT"
+      "logo": "LNT",
+      "contactEmail": "careers@lnt.com",
+      "hrEmail": "hr@lnt.com",
+      "contactPhone": "+91-22-67525555",
+      "hrName": "L&T HR"
     },
     {
       "name": "Adani Group",
@@ -348,7 +484,11 @@
       "careers": "https://www.adani.com/careers",
       "location": "Ahmedabad, India",
       "founded": 1988,
-      "logo": "ADNI"
+      "logo": "ADNI",
+      "contactEmail": "careers@adani.com",
+      "hrEmail": "hr@adani.com",
+      "contactPhone": "+91-79-26565555",
+      "hrName": "Adani HR"
     },
     {
       "name": "BYJU'S",
@@ -358,7 +498,11 @@
       "careers": "https://byjus.com/careers",
       "location": "Bengaluru, India",
       "founded": 2011,
-      "logo": "BYJU"
+      "logo": "BYJU",
+      "contactEmail": "careers@byjus.com",
+      "hrEmail": "hr@byjus.com",
+      "contactPhone": "+91-80-49022222",
+      "hrName": "BYJU'S HR"
     },
     {
       "name": "Ola",
@@ -368,7 +512,11 @@
       "careers": "https://www.olacabs.com/careers",
       "location": "Bengaluru, India",
       "founded": 2010,
-      "logo": "OLA"
+      "logo": "OLA",
+      "contactEmail": "careers@olacabs.com",
+      "hrEmail": "hr@olacabs.com",
+      "contactPhone": "+91-80-67366736",
+      "hrName": "Ola HR"
     },
     {
       "name": "Freshworks",
@@ -378,7 +526,11 @@
       "careers": "https://www.freshworks.com/company/careers",
       "location": "Chennai, India",
       "founded": 2010,
-      "logo": "FRSH"
+      "logo": "FRSH",
+      "contactEmail": "careers@freshworks.com",
+      "hrEmail": "hr@freshworks.com",
+      "contactPhone": "+91-44-66443333",
+      "hrName": "Freshworks HR"
     },
     {
       "name": "Zerodha",
@@ -388,7 +540,11 @@
       "careers": "https://zerodha.com/careers",
       "location": "Bengaluru, India",
       "founded": 2010,
-      "logo": "ZERD"
+      "logo": "ZERD",
+      "contactEmail": "careers@zerodha.com",
+      "hrEmail": "hr@zerodha.com",
+      "contactPhone": "+91-80-40943737",
+      "hrName": "Zerodha HR"
     },
     {
       "name": "Meesho",
@@ -398,7 +554,11 @@
       "careers": "https://www.meesho.io/careers",
       "location": "Bengaluru, India",
       "founded": 2015,
-      "logo": "MSHO"
+      "logo": "MSHO",
+      "contactEmail": "careers@meesho.io",
+      "hrEmail": "hr@meesho.io",
+      "contactPhone": "+91-80-67606661",
+      "hrName": "Meesho HR"
     },
     {
       "name": "CRED",
@@ -408,7 +568,11 @@
       "careers": "https://careers.cred.club",
       "location": "Bengaluru, India",
       "founded": 2018,
-      "logo": "CRED"
+      "logo": "CRED",
+      "contactEmail": "careers@cred.club",
+      "hrEmail": "hr@cred.club",
+      "contactPhone": "+91-80-67606662",
+      "hrName": "CRED HR"
     },
     {
       "name": "Upgrad",
@@ -418,7 +582,11 @@
       "careers": "https://www.upgrad.com/careers",
       "location": "Mumbai, India",
       "founded": 2015,
-      "logo": "UPGD"
+      "logo": "UPGD",
+      "contactEmail": "careers@upgrad.com",
+      "hrEmail": "hr@upgrad.com",
+      "contactPhone": "+91-80-45691111",
+      "hrName": "UpGrad HR"
     },
     {
       "name": "Dream11",
@@ -428,7 +596,585 @@
       "careers": "https://www.dream11.com/careers",
       "location": "Mumbai, India",
       "founded": 2012,
-      "logo": "DR11"
+      "logo": "DR11",
+      "contactEmail": "careers@dream11.com",
+      "hrEmail": "hr@dream11.com",
+      "contactPhone": "+91-22-48933333",
+      "hrName": "Dream11 HR"
+    },
+    {
+      "name": "Zoho Corporation",
+      "industry": "SaaS & Technology",
+      "size": "1001-5000",
+      "website": "https://www.zoho.com",
+      "careers": "https://www.zoho.com/careers.html",
+      "location": "Chennai, India",
+      "founded": 1996,
+      "logo": "ZOHO",
+      "contactEmail": "careers@zoho.com",
+      "hrEmail": "hr@zoho.com",
+      "contactPhone": "+91-44-42774747",
+      "hrName": "Zoho HR"
+    },
+    {
+      "name": "Chargebee",
+      "industry": "SaaS & Fintech",
+      "size": "501-1000",
+      "website": "https://www.chargebee.com",
+      "careers": "https://www.chargebee.com/careers",
+      "location": "Chennai, India",
+      "founded": 2011,
+      "logo": "CHGB",
+      "contactEmail": "careers@chargebee.com",
+      "hrEmail": "hr@chargebee.com",
+      "contactPhone": "+91-44-42959999",
+      "hrName": "Chargebee HR"
+    },
+    {
+      "name": "Hasura",
+      "industry": "Open Source & Technology",
+      "size": "51-200",
+      "website": "https://hasura.io",
+      "careers": "https://hasura.io/careers",
+      "location": "Bengaluru, India",
+      "founded": 2017,
+      "logo": "HSR",
+      "contactEmail": "careers@hasura.io",
+      "hrEmail": "hr@hasura.io",
+      "contactPhone": "+91-80-47188888",
+      "hrName": "Hasura HR"
+    },
+    {
+      "name": "Postman",
+      "industry": "Developer Tools & SaaS",
+      "size": "201-500",
+      "website": "https://www.postman.com",
+      "careers": "https://www.postman.com/company/careers",
+      "location": "Bengaluru, India",
+      "founded": 2014,
+      "logo": "PSTM",
+      "contactEmail": "careers@postman.com",
+      "hrEmail": "hr@postman.com",
+      "contactPhone": "+91-80-67616661",
+      "hrName": "Postman HR"
+    },
+    {
+      "name": "BrowserStack",
+      "industry": "Developer Tools & SaaS",
+      "size": "201-500",
+      "website": "https://www.browserstack.com",
+      "careers": "https://www.browserstack.com/careers",
+      "location": "Mumbai, India",
+      "founded": 2011,
+      "logo": "BSST",
+      "contactEmail": "careers@browserstack.com",
+      "hrEmail": "hr@browserstack.com",
+      "contactPhone": "+91-22-62446666",
+      "hrName": "BrowserStack HR"
+    },
+    {
+      "name": "CleverTap",
+      "industry": "Marketing Tech & SaaS",
+      "size": "201-500",
+      "website": "https://www.clevertap.com",
+      "careers": "https://www.clevertap.com/careers",
+      "location": "Mumbai, India",
+      "founded": 2013,
+      "logo": "CLTP",
+      "contactEmail": "careers@clevertap.com",
+      "hrEmail": "hr@clevertap.com",
+      "contactPhone": "+91-22-62447777",
+      "hrName": "CleverTap HR"
+    },
+    {
+      "name": "Locus.sh",
+      "industry": "Logistics Tech",
+      "size": "201-500",
+      "website": "https://locus.sh",
+      "careers": "https://locus.sh/careers",
+      "location": "Bengaluru, India",
+      "founded": 2015,
+      "logo": "LCS",
+      "contactEmail": "careers@locus.sh",
+      "hrEmail": "hr@locus.sh",
+      "contactPhone": "+91-80-49555555",
+      "hrName": "Locus HR"
+    },
+    {
+      "name": "Unacademy",
+      "industry": "EdTech",
+      "size": "1001-5000",
+      "website": "https://unacademy.com",
+      "careers": "https://unacademy.com/careers",
+      "location": "Bengaluru, India",
+      "founded": 2015,
+      "logo": "UNAC",
+      "contactEmail": "careers@unacademy.com",
+      "hrEmail": "hr@unacademy.com",
+      "contactPhone": "+91-80-68246699",
+      "hrName": "Unacademy HR"
+    },
+    {
+      "name": "Vedantu",
+      "industry": "EdTech",
+      "size": "501-1000",
+      "website": "https://www.vedantu.com",
+      "careers": "https://www.vedantu.com/careers",
+      "location": "Bengaluru, India",
+      "founded": 2014,
+      "logo": "VDNT",
+      "contactEmail": "careers@vedantu.com",
+      "hrEmail": "hr@vedantu.com",
+      "contactPhone": "+91-80-67606663",
+      "hrName": "Vedantu HR"
+    },
+    {
+      "name": "Ninjacart",
+      "industry": "AgriTech & Supply Chain",
+      "size": "201-500",
+      "website": "https://www.ninjacart.in",
+      "careers": "https://www.ninjacart.in/careers",
+      "location": "Bengaluru, India",
+      "founded": 2015,
+      "logo": "NJCT",
+      "contactEmail": "careers@ninjacart.in",
+      "hrEmail": "hr@ninjacart.in",
+      "contactPhone": "+91-80-49550000",
+      "hrName": "Ninjacart HR"
+    },
+    {
+      "name": "Bharat Forge",
+      "industry": "Manufacturing & Automotive",
+      "size": "1001-5000",
+      "website": "https://www.bharatforge.com",
+      "careers": "https://www.bharatforge.com/careers",
+      "location": "Pune, India",
+      "founded": 1961,
+      "logo": "BFRG",
+      "contactEmail": "careers@bharatforge.com",
+      "hrEmail": "hr@bharatforge.com",
+      "contactPhone": "+91-20-27491111",
+      "hrName": "Bharat Forge HR"
+    },
+    {
+      "name": "Godrej & Boyce",
+      "industry": "Manufacturing & Consumer Goods",
+      "size": "1001-5000",
+      "website": "https://www.godrej.com",
+      "careers": "https://www.godrej.com/careers",
+      "location": "Mumbai, India",
+      "founded": 1897,
+      "logo": "GDRJ",
+      "contactEmail": "careers@godrej.com",
+      "hrEmail": "hr@godrej.com",
+      "contactPhone": "+91-22-25445556",
+      "hrName": "Godrej HR"
+    },
+    {
+      "name": "Kirloskar Brothers",
+      "industry": "Engineering & Pumps",
+      "size": "1001-5000",
+      "website": "https://www.kirloskar.com",
+      "careers": "https://www.kirloskar.com/careers",
+      "location": "Pune, India",
+      "founded": 1888,
+      "logo": "KBL",
+      "contactEmail": "careers@kirloskar.com",
+      "hrEmail": "hr@kirloskar.com",
+      "contactPhone": "+91-20-26123333",
+      "hrName": "Kirloskar HR"
+    },
+    {
+      "name": "TVS Motor Company",
+      "industry": "Automotive",
+      "size": "1001-5000",
+      "website": "https://www.tvsmotor.com",
+      "careers": "https://www.tvsmotor.com/careers",
+      "location": "Chennai, India",
+      "founded": 1911,
+      "logo": "TVSM",
+      "contactEmail": "careers@tvsmotor.com",
+      "hrEmail": "hr@tvsmotor.com",
+      "contactPhone": "+91-44-28332222",
+      "hrName": "TVS Motor HR"
+    },
+    {
+      "name": "Crompton Greaves",
+      "industry": "Electrical Equipment",
+      "size": "1001-5000",
+      "website": "https://www.crompton.co.in",
+      "careers": "https://www.crompton.co.in/careers",
+      "location": "Mumbai, India",
+      "founded": 1937,
+      "logo": "CG",
+      "contactEmail": "careers@crompton.co.in",
+      "hrEmail": "hr@crompton.co.in",
+      "contactPhone": "+91-22-25445557",
+      "hrName": "Crompton HR"
+    },
+    {
+      "name": "Biocon",
+      "industry": "Biopharmaceuticals",
+      "size": "1001-5000",
+      "website": "https://www.biocon.com",
+      "careers": "https://www.biocon.com/careers",
+      "location": "Bengaluru, India",
+      "founded": 1978,
+      "logo": "BIOCN",
+      "contactEmail": "careers@biocon.com",
+      "hrEmail": "hr@biocon.com",
+      "contactPhone": "+91-80-28084444",
+      "hrName": "Biocon HR"
+    },
+    {
+      "name": "Lupin Pharmaceuticals",
+      "industry": "Pharmaceuticals",
+      "size": "1001-5000",
+      "website": "https://www.lupin.com",
+      "careers": "https://www.lupin.com/careers",
+      "location": "Mumbai, India",
+      "founded": 1968,
+      "logo": "LUPN",
+      "contactEmail": "careers@lupin.com",
+      "hrEmail": "hr@lupin.com",
+      "contactPhone": "+91-22-28206666",
+      "hrName": "Lupin HR"
+    },
+    {
+      "name": "Alkem Laboratories",
+      "industry": "Pharmaceuticals",
+      "size": "1001-5000",
+      "website": "https://www.alkemlabs.com",
+      "careers": "https://www.alkemlabs.com/careers",
+      "location": "Mumbai, India",
+      "founded": 1973,
+      "logo": "ALKM",
+      "contactEmail": "careers@alkemlabs.com",
+      "hrEmail": "hr@alkemlabs.com",
+      "contactPhone": "+91-22-28207777",
+      "hrName": "Alkem HR"
+    },
+    {
+      "name": "Dr. Lal PathLabs",
+      "industry": "Diagnostics & Healthcare",
+      "size": "1001-5000",
+      "website": "https://www.lalpathlabs.com",
+      "careers": "https://www.lalpathlabs.com/careers",
+      "location": "Delhi, India",
+      "founded": 1949,
+      "logo": "LPL",
+      "contactEmail": "careers@lalpathlabs.com",
+      "hrEmail": "hr@lalpathlabs.com",
+      "contactPhone": "+91-11-39885050",
+      "hrName": "Lal PathLabs HR"
+    },
+    {
+      "name": "Pine Labs",
+      "industry": "Fintech & Payments",
+      "size": "501-1000",
+      "website": "https://www.pinelabs.com",
+      "careers": "https://www.pinelabs.com/careers",
+      "location": "Noida, India",
+      "founded": 1998,
+      "logo": "PNLS",
+      "contactEmail": "careers@pinelabs.com",
+      "hrEmail": "hr@pinelabs.com",
+      "contactPhone": "+91-120-4789111",
+      "hrName": "Pine Labs HR"
+    },
+    {
+      "name": "MobiKwik",
+      "industry": "Fintech & Digital Wallet",
+      "size": "201-500",
+      "website": "https://www.mobikwik.com",
+      "careers": "https://www.mobikwik.com/careers",
+      "location": "Gurugram, India",
+      "founded": 2009,
+      "logo": "MBKW",
+      "contactEmail": "careers@mobikwik.com",
+      "hrEmail": "hr@mobikwik.com",
+      "contactPhone": "+91-11-43688888",
+      "hrName": "MobiKwik HR"
+    },
+    {
+      "name": "PolicyBazaar",
+      "industry": "InsurTech",
+      "size": "1001-5000",
+      "website": "https://www.policybazaar.com",
+      "careers": "https://www.policybazaar.com/careers",
+      "location": "Gurugram, India",
+      "founded": 2008,
+      "logo": "PBAZ",
+      "contactEmail": "careers@policybazaar.com",
+      "hrEmail": "hr@policybazaar.com",
+      "contactPhone": "+91-11-43699999",
+      "hrName": "PolicyBazaar HR"
+    },
+    {
+      "name": "Groww",
+      "industry": "WealthTech & Investment",
+      "size": "201-500",
+      "website": "https://groww.in",
+      "careers": "https://groww.in/careers",
+      "location": "Bengaluru, India",
+      "founded": 2016,
+      "logo": "GRW",
+      "contactEmail": "careers@groww.in",
+      "hrEmail": "hr@groww.in",
+      "contactPhone": "+91-80-47189999",
+      "hrName": "Groww HR"
+    },
+    {
+      "name": "Delhivery",
+      "industry": "Logistics & E-Commerce Fulfillment",
+      "size": "1001-5000",
+      "website": "https://www.delhivery.com",
+      "careers": "https://www.delhivery.com/careers",
+      "location": "Gurugram, India",
+      "founded": 2011,
+      "logo": "DLHV",
+      "contactEmail": "careers@delhivery.com",
+      "hrEmail": "hr@delhivery.com",
+      "contactPhone": "+91-11-43701111",
+      "hrName": "Delhivery HR"
+    },
+    {
+      "name": "BlackBuck",
+      "industry": "Logistics Tech & Trucking",
+      "size": "201-500",
+      "website": "https://www.blackbuck.com",
+      "careers": "https://www.blackbuck.com/careers",
+      "location": "Bengaluru, India",
+      "founded": 2015,
+      "logo": "BBCK",
+      "contactEmail": "careers@blackbuck.com",
+      "hrEmail": "hr@blackbuck.com",
+      "contactPhone": "+91-80-49551111",
+      "hrName": "BlackBuck HR"
+    },
+    {
+      "name": "Nykaa",
+      "industry": "E-Commerce & Beauty Retail",
+      "size": "1001-5000",
+      "website": "https://www.nykaa.com",
+      "careers": "https://www.nykaa.com/careers",
+      "location": "Mumbai, India",
+      "founded": 2012,
+      "logo": "NYKA",
+      "contactEmail": "careers@nykaa.com",
+      "hrEmail": "hr@nykaa.com",
+      "contactPhone": "+91-22-68244444",
+      "hrName": "Nykaa HR"
+    },
+    {
+      "name": "Lenskart",
+      "industry": "E-Commerce & Eyewear Retail",
+      "size": "501-1000",
+      "website": "https://www.lenskart.com",
+      "careers": "https://www.lenskart.com/careers",
+      "location": "Delhi, India",
+      "founded": 2010,
+      "logo": "LSKT",
+      "contactEmail": "careers@lenskart.com",
+      "hrEmail": "hr@lenskart.com",
+      "contactPhone": "+91-11-43681111",
+      "hrName": "Lenskart HR"
+    },
+    {
+      "name": "FirstCry",
+      "industry": "E-Commerce & Baby Retail",
+      "size": "501-1000",
+      "website": "https://www.firstcry.com",
+      "careers": "https://www.firstcry.com/careers",
+      "location": "Pune, India",
+      "founded": 2010,
+      "logo": "FCRY",
+      "contactEmail": "careers@firstcry.com",
+      "hrEmail": "hr@firstcry.com",
+      "contactPhone": "+91-20-41111111",
+      "hrName": "FirstCry HR"
+    },
+    {
+      "name": "Shapoorji Pallonji",
+      "industry": "Construction & Infrastructure",
+      "size": "1001-5000",
+      "website": "https://www.shapoorjipallonji.com",
+      "careers": "https://www.shapoorjipallonji.com/careers",
+      "location": "Mumbai, India",
+      "founded": 1865,
+      "logo": "SPGL",
+      "contactEmail": "careers@shapoorjipallonji.com",
+      "hrEmail": "hr@shapoorjipallonji.com",
+      "contactPhone": "+91-22-61444444",
+      "hrName": "SP Group HR"
+    },
+    {
+      "name": "Megha Engineering",
+      "industry": "Construction & Infrastructure",
+      "size": "1001-5000",
+      "website": "https://www.meil.co.in",
+      "careers": "https://www.meil.co.in/careers",
+      "location": "Hyderabad, India",
+      "founded": 1989,
+      "logo": "MEIL",
+      "contactEmail": "careers@meil.co.in",
+      "hrEmail": "hr@meil.co.in",
+      "contactPhone": "+91-40-27891111",
+      "hrName": "MEIL HR"
+    },
+    {
+      "name": "ReNew Power",
+      "industry": "Renewable Energy",
+      "size": "501-1000",
+      "website": "https://renewpower.in",
+      "careers": "https://renewpower.in/careers",
+      "location": "Gurugram, India",
+      "founded": 2011,
+      "logo": "RNW",
+      "contactEmail": "careers@renewpower.in",
+      "hrEmail": "hr@renewpower.in",
+      "contactPhone": "+91-11-43702222",
+      "hrName": "ReNew Power HR"
+    },
+    {
+      "name": "Azure Power",
+      "industry": "Solar Energy",
+      "size": "201-500",
+      "website": "https://www.azurepower.com",
+      "careers": "https://www.azurepower.com/careers",
+      "location": "Delhi, India",
+      "founded": 2008,
+      "logo": "AZRP",
+      "contactEmail": "careers@azurepower.com",
+      "hrEmail": "hr@azurepower.com",
+      "contactPhone": "+91-11-43682222",
+      "hrName": "Azure Power HR"
+    },
+    {
+      "name": "Nazara Technologies",
+      "industry": "Gaming & Digital Media",
+      "size": "201-500",
+      "website": "https://www.nazara.com",
+      "careers": "https://www.nazara.com/careers",
+      "location": "Mumbai, India",
+      "founded": 2000,
+      "logo": "NZRA",
+      "contactEmail": "careers@nazara.com",
+      "hrEmail": "hr@nazara.com",
+      "contactPhone": "+91-22-68245555",
+      "hrName": "Nazara HR"
+    },
+    {
+      "name": "Games24x7",
+      "industry": "Gaming & Sports Tech",
+      "size": "201-500",
+      "website": "https://www.games24x7.com",
+      "careers": "https://www.games24x7.com/careers",
+      "location": "Mumbai, India",
+      "founded": 2006,
+      "logo": "G247",
+      "contactEmail": "careers@games24x7.com",
+      "hrEmail": "hr@games24x7.com",
+      "contactPhone": "+91-22-68246666",
+      "hrName": "Games24x7 HR"
+    },
+    {
+      "name": "Licious",
+      "industry": "D2C & Food Tech",
+      "size": "201-500",
+      "website": "https://www.licious.in",
+      "careers": "https://www.licious.in/careers",
+      "location": "Bengaluru, India",
+      "founded": 2015,
+      "logo": "LCS",
+      "contactEmail": "careers@licious.in",
+      "hrEmail": "hr@licious.in",
+      "contactPhone": "+91-80-49552222",
+      "hrName": "Licious HR"
+    },
+    {
+      "name": "Bira 91",
+      "industry": "FMCG & Craft Beer",
+      "size": "201-500",
+      "website": "https://www.bira91.com",
+      "careers": "https://www.bira91.com/careers",
+      "location": "Delhi, India",
+      "founded": 2015,
+      "logo": "BIRA",
+      "contactEmail": "careers@bira91.com",
+      "hrEmail": "hr@bira91.com",
+      "contactPhone": "+91-11-43683333",
+      "hrName": "Bira 91 HR"
+    },
+    {
+      "name": "OYO Rooms",
+      "industry": "Hospitality & Travel Tech",
+      "size": "1001-5000",
+      "website": "https://www.oyorooms.com",
+      "careers": "https://www.oyorooms.com/careers",
+      "location": "Gurugram, India",
+      "founded": 2013,
+      "logo": "OYO",
+      "contactEmail": "careers@oyorooms.com",
+      "hrEmail": "hr@oyorooms.com",
+      "contactPhone": "+91-11-43703333",
+      "hrName": "OYO HR"
+    },
+    {
+      "name": "MakeMyTrip",
+      "industry": "Online Travel Agency",
+      "size": "1001-5000",
+      "website": "https://www.makemytrip.com",
+      "careers": "https://www.makemytrip.com/careers",
+      "location": "Gurugram, India",
+      "founded": 2000,
+      "logo": "MMT",
+      "contactEmail": "careers@makemytrip.com",
+      "hrEmail": "hr@makemytrip.com",
+      "contactPhone": "+91-11-43704444",
+      "hrName": "MakeMyTrip HR"
+    },
+    {
+      "name": "Tata Communications",
+      "industry": "Telecommunications & Network",
+      "size": "1001-5000",
+      "website": "https://www.tatacommunications.com",
+      "careers": "https://www.tatacommunications.com/careers",
+      "location": "Mumbai, India",
+      "founded": 1986,
+      "logo": "TCL",
+      "contactEmail": "careers@tatacommunications.com",
+      "hrEmail": "hr@tatacommunications.com",
+      "contactPhone": "+91-22-66666666",
+      "hrName": "Tata Comm HR"
+    },
+    {
+      "name": "Motherson Sumi Wiring",
+      "industry": "Automotive Components",
+      "size": "1001-5000",
+      "website": "https://www.motherson.com",
+      "careers": "https://www.motherson.com/careers",
+      "location": "Noida, India",
+      "founded": 1986,
+      "logo": "MSWL",
+      "contactEmail": "careers@motherson.com",
+      "hrEmail": "hr@motherson.com",
+      "contactPhone": "+91-120-4789222",
+      "hrName": "Motherson HR"
+    },
+    {
+      "name": "Pidilite Industries",
+      "industry": "Chemicals & Adhesives",
+      "size": "1001-5000",
+      "website": "https://www.pidilite.com",
+      "careers": "https://www.pidilite.com/careers",
+      "location": "Mumbai, India",
+      "founded": 1959,
+      "logo": "PDLT",
+      "contactEmail": "careers@pidilite.com",
+      "hrEmail": "hr@pidilite.com",
+      "contactPhone": "+91-22-28208888",
+      "hrName": "Pidilite HR"
     }
   ],
   "jobs": [
@@ -444,7 +1190,9 @@
       "salaryMax": 1200000,
       "desc": "Design, develop and deploy enterprise Java applications using Spring Boot and React. Work with cross-functional teams to deliver scalable microservices architecture solutions for global clients.",
       "req": "3-6 years of Java development experience. Strong in Spring Boot, Hibernate, REST APIs. Experience with cloud platforms (AWS/Azure) and containerization.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@tcs.com",
+      "contactPhone": "+91-22-67799999"
     },
     {
       "title": "Data Engineer - Big Data",
@@ -458,7 +1206,9 @@
       "salaryMax": 1000000,
       "desc": "Build and maintain scalable data pipelines processing terabytes of data daily. Implement ETL workflows using Apache Spark and Airflow on AWS cloud infrastructure.",
       "req": "2-5 years experience in data engineering. Proficiency in Python, Spark, SQL. Hands-on with AWS services (S3, EMR, Redshift).",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@tcs.com",
+      "contactPhone": "+91-22-67799999"
     },
     {
       "title": "System Administrator - Linux",
@@ -472,7 +1222,9 @@
       "salaryMax": 800000,
       "desc": "Manage and maintain Linux server infrastructure. Automate deployments using Ansible and Terraform. Monitor system health and ensure 99.9% uptime.",
       "req": "2-4 years Linux administration experience. Strong shell scripting. Experience with configuration management tools.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@tcs.com",
+      "contactPhone": "+91-22-67799999"
     },
     {
       "title": "Senior React Developer",
@@ -486,7 +1238,9 @@
       "salaryMax": 1500000,
       "desc": "Lead frontend development for enterprise clients using React and TypeScript. Build reusable component libraries and implement CI/CD pipelines for automated testing and deployment.",
       "req": "4-8 years of frontend development. Expert in React ecosystem. Experience building design systems. Strong understanding of web performance optimization.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@infosys.com",
+      "contactPhone": "+91-80-28440211"
     },
     {
       "title": "Cloud Architect - Azure",
@@ -500,7 +1254,9 @@
       "salaryMax": 3000000,
       "desc": "Design and implement cloud-native architectures on Microsoft Azure for enterprise clients. Lead migration strategies and establish cloud governance frameworks.",
       "req": "6-12 years in IT with 3+ years as Cloud Architect. Azure Solutions Architect Expert certification preferred. Deep experience with microservices and serverless architectures.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@infosys.com",
+      "contactPhone": "+91-80-28440211"
     },
     {
       "title": "QA Automation Engineer",
@@ -514,7 +1270,9 @@
       "salaryMax": 900000,
       "desc": "Design and implement comprehensive test automation frameworks for web and mobile applications. Integrate with CI/CD pipelines and ensure quality gates.",
       "req": "2-5 years in test automation. Proficiency in Selenium, Python. Experience with API testing and performance testing.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@infosys.com",
+      "contactPhone": "+91-80-28440211"
     },
     {
       "title": "DevOps Engineer - AWS",
@@ -528,7 +1286,9 @@
       "salaryMax": 1400000,
       "desc": "Implement and manage CI/CD pipelines, container orchestration, and infrastructure as code. Automate deployment processes and ensure system reliability.",
       "req": "3-7 years DevOps experience. AWS Certified DevOps Engineer preferred. Strong in Docker, Kubernetes, and IaC tools.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@wipro.com",
+      "contactPhone": "+91-80-30995000"
     },
     {
       "title": "Full Stack Developer - MERN",
@@ -542,7 +1302,9 @@
       "salaryMax": 1100000,
       "desc": "Build full-stack web applications using the MERN stack. Design APIs, implement database schemas, and create responsive user interfaces for enterprise clients.",
       "req": "2-5 years of full-stack development. Strong in Node.js, React, and MongoDB. Experience with TypeScript and cloud deployment.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@wipro.com",
+      "contactPhone": "+91-80-30995000"
     },
     {
       "title": "Network Security Engineer",
@@ -556,7 +1318,9 @@
       "salaryMax": 1200000,
       "desc": "Implement and manage network security solutions including firewalls, IDS/IPS, and SIEM systems. Conduct security assessments and incident response.",
       "req": "3-6 years in network security. CCNA/CCNP Security certification preferred. Experience with enterprise security tools.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@hcltech.com",
+      "contactPhone": "+91-120-2536456"
     },
     {
       "title": "SAP ABAP Consultant",
@@ -570,7 +1334,9 @@
       "salaryMax": 1600000,
       "desc": "Design and develop SAP customizations using ABAP and HANA. Implement Fiori applications and OData services for S/4HANA migration projects.",
       "req": "4-8 years SAP ABAP development. Experience with S/4HANA and Fiori. Strong understanding of SAP architecture.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@hcltech.com",
+      "contactPhone": "+91-120-2536456"
     },
     {
       "title": "Software Development Engineer II",
@@ -584,7 +1350,9 @@
       "salaryMax": 4000000,
       "desc": "Design and develop large-scale distributed systems serving millions of customers. Own end-to-end delivery of features from design through deployment and operations.",
       "req": "3-6 years of software development. Strong in data structures and algorithms. Experience building scalable distributed systems on AWS.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@amazon.com",
+      "contactPhone": "+91-80-41970000"
     },
     {
       "title": "Cloud Support Engineer - Networking",
@@ -598,7 +1366,9 @@
       "salaryMax": 2500000,
       "desc": "Provide advanced technical support to AWS customers for networking services. Troubleshoot complex networking issues and create solutions for enterprise architectures.",
       "req": "2-5 years in networking or cloud support. Deep understanding of TCP/IP, DNS, BGP. Linux proficiency and scripting skills.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@amazon.com",
+      "contactPhone": "+91-80-41970000"
     },
     {
       "title": "Product Manager - Payments",
@@ -612,7 +1382,9 @@
       "salaryMax": 5000000,
       "desc": "Define product strategy and roadmap for Amazon Pay in India. Drive feature prioritization using data-driven decision making and customer insights.",
       "req": "5-10 years product management experience in fintech/payments. Strong analytical skills. MBA from top institution preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@amazon.com",
+      "contactPhone": "+91-80-41970000"
     },
     {
       "title": "Software Engineer - Azure",
@@ -626,7 +1398,9 @@
       "salaryMax": 3500000,
       "desc": "Build and enhance Azure cloud services. Develop highly available and scalable distributed systems that power Microsoft's cloud infrastructure.",
       "req": "3-7 years software engineering. Strong in C#/.NET and Azure. Experience with large-scale distributed systems and cloud-native development.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@microsoft.com",
+      "contactPhone": "+91-11-46501111"
     },
     {
       "title": "Data Scientist - ML Platform",
@@ -640,7 +1414,9 @@
       "salaryMax": 4000000,
       "desc": "Develop machine learning models and deploy them at scale using Azure ML. Build ML pipelines for search, recommendation, and NLP systems.",
       "req": "3-8 years in data science/ML. PhD/MS in Computer Science or related field preferred. Strong in Python and deep learning frameworks.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@microsoft.com",
+      "contactPhone": "+91-11-46501111"
     },
     {
       "title": "Senior Software Engineer - Search",
@@ -654,7 +1430,9 @@
       "salaryMax": 6000000,
       "desc": "Work on Google Search infrastructure and ranking systems. Build large-scale distributed systems that process billions of queries daily.",
       "req": "5-10 years of software engineering. Expert in algorithms and data structures. Experience with large-scale distributed computing systems.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@google.com",
+      "contactPhone": "+91-80-67218000"
     },
     {
       "title": "UX Designer - Google Pay",
@@ -668,7 +1446,9 @@
       "salaryMax": 3000000,
       "desc": "Design intuitive user experiences for Google Pay in India. Conduct user research, create prototypes, and collaborate with engineering to ship pixel-perfect designs.",
       "req": "3-7 years UX design experience. Strong portfolio with mobile-first designs. Experience with fintech/payment applications preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@google.com",
+      "contactPhone": "+91-80-67218000"
     },
     {
       "title": "Backend Engineer - Supply Chain",
@@ -682,7 +1462,9 @@
       "salaryMax": 2500000,
       "desc": "Build high-throughput backend services for Flipkart's supply chain platform. Handle millions of orders daily with sub-second response times.",
       "req": "2-6 years backend development. Strong in Java, Spring Boot. Experience with message queues and high-traffic systems.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@flipkart.com",
+      "contactPhone": "+91-80-49477777"
     },
     {
       "title": "ML Engineer - Recommendations",
@@ -696,7 +1478,9 @@
       "salaryMax": 2800000,
       "desc": "Build and optimize recommendation systems powering product discovery for 400M+ customers. Deploy ML models at scale with real-time inference.",
       "req": "2-5 years in ML engineering. Experience with recommendation systems, deep learning, and deploying models in production.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@flipkart.com",
+      "contactPhone": "+91-80-49477777"
     },
     {
       "title": "Relationship Manager - Corporate Banking",
@@ -710,7 +1494,9 @@
       "salaryMax": 2000000,
       "desc": "Manage corporate banking relationships for top-tier clients. Analyze credit proposals, structure deals, and drive portfolio growth.",
       "req": "3-8 years in corporate banking. MBA/CA preferred. Strong financial analysis and relationship management skills.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@hdfcbank.com",
+      "contactPhone": "+91-22-25445546"
     },
     {
       "title": "Credit Risk Analyst",
@@ -724,7 +1510,9 @@
       "salaryMax": 1200000,
       "desc": "Analyze credit risk for retail and corporate loan portfolios. Develop risk models and ensure regulatory compliance under Basel III framework.",
       "req": "2-5 years in credit risk. Experience with statistical modeling and risk frameworks. SAS/Python proficiency required.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@icicibank.com",
+      "contactPhone": "+91-22-26531111"
     },
     {
       "title": "Digital Banking Product Manager",
@@ -738,7 +1526,9 @@
       "salaryMax": 2200000,
       "desc": "Lead product strategy for digital banking initiatives. Drive mobile and internet banking feature development to enhance customer experience.",
       "req": "4-8 years in product management. Experience in digital banking/fintech. Strong analytical and stakeholder management skills.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@axisbank.com",
+      "contactPhone": "+91-22-24254545"
     },
     {
       "title": "Management Consultant - Strategy",
@@ -752,7 +1542,9 @@
       "salaryMax": 3000000,
       "desc": "Advise C-suite executives on strategic initiatives. Conduct market analysis, develop business cases, and drive transformation programs for Fortune 500 clients.",
       "req": "3-7 years strategy consulting experience. MBA from IIM/ISB/top B-school preferred. Strong analytical and presentation skills.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@deloitte.com",
+      "contactPhone": "+91-22-61366666"
     },
     {
       "title": "Technology Consultant - SAP",
@@ -766,7 +1558,9 @@
       "salaryMax": 2500000,
       "desc": "Lead SAP S/4HANA implementation and migration projects for global clients. Design solution architecture and manage delivery teams.",
       "req": "5-10 years SAP consulting. Multiple full-cycle S/4HANA implementations. SAP certification preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@accenture.com",
+      "contactPhone": "+91-80-49458888"
     },
     {
       "title": "Clinical Data Scientist",
@@ -780,7 +1574,9 @@
       "salaryMax": 1500000,
       "desc": "Analyze clinical data to improve patient outcomes. Build predictive models for disease progression and treatment efficacy using ML techniques.",
       "req": "2-5 years in healthcare analytics. PhD/MS in Biostatistics or related field. Experience with clinical data standards (HL7, FHIR).",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@apollohospitals.com",
+      "contactPhone": "+91-44-28293333"
     },
     {
       "title": "Regulatory Affairs Manager",
@@ -794,7 +1590,9 @@
       "salaryMax": 1800000,
       "desc": "Manage regulatory submissions for new drug applications. Ensure compliance with DCGI, US FDA, and ICH guidelines for global markets.",
       "req": "4-8 years in pharma regulatory affairs. Experience with ANDA/NDA filings. Strong knowledge of global regulatory frameworks.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@cipla.com",
+      "contactPhone": "+91-22-25445555"
     },
     {
       "title": "Frontend Engineer - React",
@@ -808,7 +1606,9 @@
       "salaryMax": 2800000,
       "desc": "Build world-class payment interfaces used by millions of merchants. Work on Razorpay's dashboard, checkout, and merchant-facing products.",
       "req": "2-5 years frontend experience. Strong React and TypeScript skills. Experience with payment/fintech products preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@razorpay.com",
+      "contactPhone": "+91-80-68246677"
     },
     {
       "title": "Backend Engineer - Go",
@@ -822,7 +1622,9 @@
       "salaryMax": 3500000,
       "desc": "Build high-performance backend services in Go for CRED's financial products. Design APIs handling millions of transactions with 99.99% reliability.",
       "req": "2-6 years backend development. Strong in Go, distributed systems. Experience with financial transaction systems preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@cred.club",
+      "contactPhone": "+91-80-67606662"
     },
     {
       "title": "iOS Engineer",
@@ -836,7 +1638,9 @@
       "salaryMax": 2800000,
       "desc": "Build and optimize Swiggy's iOS app used by millions of users. Implement features for food ordering, delivery tracking, and payments.",
       "req": "2-5 years iOS development. Published apps on App Store. Strong in Swift and iOS design patterns.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@swiggy.com",
+      "contactPhone": "+91-80-67606660"
     },
     {
       "title": "Growth Marketing Manager",
@@ -850,7 +1654,9 @@
       "salaryMax": 2200000,
       "desc": "Drive user acquisition and retention through data-driven growth strategies. Manage performance marketing across multiple channels.",
       "req": "3-6 years in growth/marketing. Strong analytical skills. Experience with consumer internet products at scale.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@zomato.com",
+      "contactPhone": "+91-11-30806336"
     },
     {
       "title": "Data Analyst - Business Intelligence",
@@ -864,7 +1670,9 @@
       "salaryMax": 1500000,
       "desc": "Analyze transaction data to derive business insights. Build dashboards and reports for stakeholders. Drive data-informed product decisions.",
       "req": "1-4 years as data analyst. Strong SQL and visualization skills. Experience with fintech data preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@phonepe.com",
+      "contactPhone": "+91-80-68246688"
     },
     {
       "title": "Site Reliability Engineer",
@@ -878,7 +1686,9 @@
       "salaryMax": 2200000,
       "desc": "Ensure reliability and performance of Freshworks SaaS platform. Implement monitoring, automate incident response, and optimize infrastructure.",
       "req": "2-5 years SRE/DevOps experience. Strong in Linux, Kubernetes, and observability tools. AWS/Cloud certifications preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@freshworks.com",
+      "contactPhone": "+91-44-66443333"
     },
     {
       "title": "Android Engineer - Kotlin",
@@ -892,7 +1702,9 @@
       "salaryMax": 2500000,
       "desc": "Build and enhance Ola's Android app for ride-hailing and financial services. Implement features using modern Android development practices.",
       "req": "2-5 years Android development. Strong in Kotlin and Jetpack Compose. Experience with location-based services preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@olacabs.com",
+      "contactPhone": "+91-80-67366736"
     },
     {
       "title": "Engineering Manager",
@@ -906,7 +1718,9 @@
       "salaryMax": 6000000,
       "desc": "Lead a team of 8-12 engineers building Meesho's social commerce platform. Drive technical strategy and mentor engineers for career growth.",
       "req": "8-15 years in software engineering with 3+ years managing teams. Experience with e-commerce/social commerce platforms.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@meesho.io",
+      "contactPhone": "+91-80-67606661"
     },
     {
       "title": "Senior Python Developer - Remote",
@@ -920,7 +1734,9 @@
       "salaryMax": 2200000,
       "desc": "Develop and maintain Python backend services for enterprise applications. Design APIs, optimize database queries, and implement cloud deployments.",
       "req": "4-8 years Python development. Strong in Django/FastAPI. Experience with cloud deployments and containerization.",
-      "remote": true
+      "remote": true,
+      "contactEmail": "careers@cognizant.com",
+      "contactPhone": "+91-44-42055000"
     },
     {
       "title": "React Native Developer - Remote",
@@ -934,7 +1750,9 @@
       "salaryMax": 1800000,
       "desc": "Build cross-platform mobile applications using React Native. Implement native modules and optimize performance for iOS and Android.",
       "req": "2-5 years React Native development. Published apps on both stores. Experience with native module bridges.",
-      "remote": true
+      "remote": true,
+      "contactEmail": "careers@techmahindra.com",
+      "contactPhone": "+91-40-30651000"
     },
     {
       "title": "Technical Writer - Remote",
@@ -948,7 +1766,9 @@
       "salaryMax": 1000000,
       "desc": "Create and maintain technical documentation for software products. Write API references, user guides, and developer documentation.",
       "req": "2-5 years technical writing. Experience documenting APIs and developer tools. Portfolio of published technical content.",
-      "remote": true
+      "remote": true,
+      "contactEmail": "careers@ltimindtree.com",
+      "contactPhone": "+91-80-66288000"
     },
     {
       "title": "AI/ML Research Scientist",
@@ -962,7 +1782,9 @@
       "salaryMax": 5000000,
       "desc": "Conduct research in AI/ML to advance Google's products. Publish papers, develop novel algorithms, and translate research into production systems.",
       "req": "PhD in Computer Science or related field. Strong publication record. Experience in NLP, computer vision, or reinforcement learning.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "india-jobs@google.com",
+      "contactPhone": "+91-80-67218000"
     },
     {
       "title": "Blockchain Developer",
@@ -976,7 +1798,9 @@
       "salaryMax": 3000000,
       "desc": "Develop smart contracts and decentralized applications for payment infrastructure. Ensure security and audit of blockchain implementations.",
       "req": "2-5 years blockchain development. Strong in Solidity and smart contract security. Experience with DeFi protocols.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@razorpay.com",
+      "contactPhone": "+91-80-68246677"
     },
     {
       "title": "Cybersecurity Analyst - SOC",
@@ -990,7 +1814,9 @@
       "salaryMax": 1500000,
       "desc": "Monitor and respond to cybersecurity incidents in Security Operations Center. Analyze threats, conduct investigations, and implement security controls.",
       "req": "2-5 years in cybersecurity/SOC. CISSP/CEH certification preferred. Experience with enterprise SIEM platforms.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@deloitte.com",
+      "contactPhone": "+91-22-61366666"
     },
     {
       "title": "Supply Chain Analyst",
@@ -1004,7 +1830,9 @@
       "salaryMax": 1200000,
       "desc": "Optimize supply chain operations using data analytics. Manage procurement analytics, demand forecasting, and inventory optimization for retail operations.",
       "req": "2-5 years in supply chain analytics. Experience with SAP MM/PP. Strong in data analysis and optimization techniques.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@ril.com",
+      "contactPhone": "+91-22-35551111"
     },
     {
       "title": "Embedded Systems Engineer",
@@ -1018,7 +1846,9 @@
       "salaryMax": 1300000,
       "desc": "Design and develop embedded systems for industrial automation and steel plant operations. Implement real-time control systems and IoT solutions.",
       "req": "3-7 years embedded systems development. Strong in C/C++, RTOS. Experience with industrial IoT and automation protocols.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@tatasteel.com",
+      "contactPhone": "+91-22-66644444"
     },
     {
       "title": "HR Business Partner",
@@ -1032,7 +1862,9 @@
       "salaryMax": 2200000,
       "desc": "Partner with business leaders to drive people strategy. Manage talent programs, employee engagement, and organizational development initiatives.",
       "req": "5-10 years in HR business partnering. MBA in HR preferred. Experience with professional services firms preferred.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@kpmg.com",
+      "contactPhone": "+91-22-30902000"
     },
     {
       "title": "Civil Engineer - Infrastructure",
@@ -1046,7 +1878,9 @@
       "salaryMax": 1000000,
       "desc": "Manage civil construction projects for infrastructure development. Ensure quality standards, safety compliance, and project timeline adherence.",
       "req": "2-6 years civil engineering experience. B.Tech/M.Tech in Civil Engineering. Experience with large infrastructure projects.",
-      "remote": false
+      "remote": false,
+      "contactEmail": "careers@lnt.com",
+      "contactPhone": "+91-22-67525555"
     },
     {
       "title": "Financial Analyst - Investment Banking",
@@ -1087,6 +1921,466 @@
       "desc": "Develop low-latency trading systems and banking platforms using Java and Spring Boot. Build microservices for payment processing and risk management.",
       "req": "3-7 years Java development. Experience in financial services preferred. Strong in multithreading and distributed systems.",
       "remote": false
+    },
+    {
+      "company": "Zoho Corporation",
+      "title": "Full Stack Developer",
+      "desc": "Build and maintain Zoho's suite of business applications using JavaScript and Java. Work on both frontend and backend modules.",
+      "req": "2-5 years experience in JavaScript/Java, React or similar framework",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 5,
+      "location": "Chennai, India",
+      "remote": false,
+      "skills": "JavaScript,Java,React,REST APIs,PostgreSQL",
+      "size": "1001-5000",
+      "industry": "SaaS & Technology",
+      "website": "https://www.zoho.com",
+      "founded": 1996,
+      "contactEmail": "careers@zoho.com",
+      "contactPhone": "+91-44-42774747"
+    },
+    {
+      "company": "Zoho Corporation",
+      "title": "Technical Writer",
+      "desc": "Create and maintain technical documentation for Zoho products including API docs, user guides, and help articles.",
+      "req": "1-3 years technical writing experience, understanding of SaaS products",
+      "salaryMin": 400000,
+      "salaryMax": 800000,
+      "jobType": "full-time",
+      "expMin": 1,
+      "expMax": 3,
+      "location": "Chennai, India",
+      "remote": true,
+      "skills": "Technical Writing,Markdown,API Documentation,DITA",
+      "size": "1001-5000",
+      "industry": "SaaS & Technology",
+      "website": "https://www.zoho.com",
+      "founded": 1996,
+      "contactEmail": "careers@zoho.com",
+      "contactPhone": "+91-44-42774747"
+    },
+    {
+      "company": "Chargebee",
+      "title": "Backend Engineer - Payments",
+      "desc": "Design and implement payment processing systems for subscription billing. Work with Stripe, PayPal, and Razorpay integrations.",
+      "req": "3-6 years experience in Python or Node.js, payment gateway experience preferred",
+      "salaryMin": 800000,
+      "salaryMax": 1800000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 6,
+      "location": "Chennai, India",
+      "remote": false,
+      "skills": "Python,Node.js,REST APIs,Payment Gateways,PostgreSQL",
+      "size": "501-1000",
+      "industry": "SaaS & Fintech",
+      "website": "https://www.chargebee.com",
+      "founded": 2011,
+      "contactEmail": "careers@chargebee.com",
+      "contactPhone": "+91-44-42959999"
+    },
+    {
+      "company": "BrowserStack",
+      "title": "DevOps Engineer",
+      "desc": "Manage and scale BrowserStack's cloud infrastructure across 15+ data centers. Work on container orchestration and monitoring.",
+      "req": "3-5 years DevOps experience, strong Kubernetes and AWS skills",
+      "salaryMin": 1000000,
+      "salaryMax": 2200000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 5,
+      "location": "Mumbai, India",
+      "remote": false,
+      "skills": "Kubernetes,AWS,Docker,Terraform,Prometheus,Grafana",
+      "size": "201-500",
+      "industry": "Developer Tools & SaaS",
+      "website": "https://www.browserstack.com",
+      "founded": 2011,
+      "contactEmail": "careers@browserstack.com",
+      "contactPhone": "+91-22-62446666"
+    },
+    {
+      "company": "Postman",
+      "title": "Frontend Engineer - React",
+      "desc": "Build intuitive developer tools and interfaces for the Postman API platform. Work on real-time collaboration features.",
+      "req": "2-5 years React/TypeScript experience, passion for developer tools",
+      "salaryMin": 900000,
+      "salaryMax": 2000000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 5,
+      "location": "Bengaluru, India",
+      "remote": true,
+      "skills": "React,TypeScript,Redux,WebSocket,Node.js",
+      "size": "201-500",
+      "industry": "Developer Tools & SaaS",
+      "website": "https://www.postman.com",
+      "founded": 2014,
+      "contactEmail": "careers@postman.com",
+      "contactPhone": "+91-80-67616661"
+    },
+    {
+      "company": "CleverTap",
+      "title": "Data Scientist - ML",
+      "desc": "Build ML models for user segmentation, predictive analytics, and recommendation engines for marketing automation.",
+      "req": "3-6 years in data science, strong Python/ML skills, experience with Spark",
+      "salaryMin": 1000000,
+      "salaryMax": 2500000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 6,
+      "location": "Mumbai, India",
+      "remote": false,
+      "skills": "Python,Machine Learning,TensorFlow,Spark,SQL,Statistics",
+      "size": "201-500",
+      "industry": "Marketing Tech & SaaS",
+      "website": "https://www.clevertap.com",
+      "founded": 2013,
+      "contactEmail": "careers@clevertap.com",
+      "contactPhone": "+91-22-62447777"
+    },
+    {
+      "company": "Hasura",
+      "title": "GraphQL Engineer",
+      "desc": "Work on the Hasura GraphQL Engine, contributing to open-source and enterprise features. Build performant data APIs.",
+      "req": "2-4 years experience, Haskell or TypeScript, GraphQL knowledge",
+      "salaryMin": 800000,
+      "salaryMax": 1800000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Bengaluru, India",
+      "remote": true,
+      "skills": "GraphQL,TypeScript,Haskell,PostgreSQL,REST APIs",
+      "size": "51-200",
+      "industry": "Open Source & Technology",
+      "website": "https://hasura.io",
+      "founded": 2017,
+      "contactEmail": "careers@hasura.io",
+      "contactPhone": "+91-80-47188888"
+    },
+    {
+      "company": "Nykaa",
+      "title": "Android Developer",
+      "desc": "Build and optimize the Nykaa shopping app for Android. Work on features like AR try-on, personalized recommendations.",
+      "req": "2-4 years Android development, Kotlin, experience with e-commerce apps",
+      "salaryMin": 600000,
+      "salaryMax": 1400000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Mumbai, India",
+      "remote": false,
+      "skills": "Kotlin,Android SDK,Jetpack Compose,Retrofit,CI/CD",
+      "size": "1001-5000",
+      "industry": "E-Commerce & Beauty Retail",
+      "website": "https://www.nykaa.com",
+      "founded": 2012,
+      "contactEmail": "careers@nykaa.com",
+      "contactPhone": "+91-22-68244444"
+    },
+    {
+      "company": "PolicyBazaar",
+      "title": "Product Manager - Insurance",
+      "desc": "Drive product strategy for insurance comparison and purchase flow. Analyze user behavior and optimize conversion funnels.",
+      "req": "3-6 years product management in fintech/insurtech, data-driven decision making",
+      "salaryMin": 1200000,
+      "salaryMax": 2500000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 6,
+      "location": "Gurugram, India",
+      "remote": false,
+      "skills": "Product Management,A/B Testing,SQL,Analytics,Agile,Jira",
+      "size": "1001-5000",
+      "industry": "InsurTech",
+      "website": "https://www.policybazaar.com",
+      "founded": 2008,
+      "contactEmail": "careers@policybazaar.com",
+      "contactPhone": "+91-11-43699999"
+    },
+    {
+      "company": "Groww",
+      "title": "iOS Developer - Swift",
+      "desc": "Build and maintain the Groww investment app for iOS. Work on trading features, portfolio analytics, and seamless UX.",
+      "req": "2-4 years iOS development in Swift, experience with financial apps preferred",
+      "salaryMin": 700000,
+      "salaryMax": 1600000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Bengaluru, India",
+      "remote": false,
+      "skills": "Swift,SwiftUI,Xcode,Core Data,REST APIs",
+      "size": "201-500",
+      "industry": "WealthTech & Investment",
+      "website": "https://groww.in",
+      "founded": 2016,
+      "contactEmail": "careers@groww.in",
+      "contactPhone": "+91-80-47189999"
+    },
+    {
+      "company": "Delhivery",
+      "title": "Supply Chain Analyst",
+      "desc": "Analyze and optimize last-mile delivery operations using data. Build forecasting models for shipment volume prediction.",
+      "req": "2-4 years in supply chain analytics, Python/SQL proficiency",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Gurugram, India",
+      "remote": false,
+      "skills": "Python,SQL,Tableau,Supply Chain Management,Forecasting",
+      "size": "1001-5000",
+      "industry": "Logistics & E-Commerce Fulfillment",
+      "website": "https://www.delhivery.com",
+      "founded": 2011,
+      "contactEmail": "careers@delhivery.com",
+      "contactPhone": "+91-11-43701111"
+    },
+    {
+      "company": "Biocon",
+      "title": "Research Scientist - Biologics",
+      "desc": "Conduct research on biosimilar molecules. Design experiments, analyze data, and prepare regulatory documentation.",
+      "req": "PhD in Life Sciences/Biotech, 3-5 years biopharma research experience",
+      "salaryMin": 800000,
+      "salaryMax": 1800000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 5,
+      "location": "Bengaluru, India",
+      "remote": false,
+      "skills": "Biologics,Analytical Methods,Regulatory Affairs,GLP,GMP",
+      "size": "1001-5000",
+      "industry": "Biopharmaceuticals",
+      "website": "https://www.biocon.com",
+      "founded": 1978,
+      "contactEmail": "careers@biocon.com",
+      "contactPhone": "+91-80-28084444"
+    },
+    {
+      "company": "TVS Motor Company",
+      "title": "Embedded Systems Engineer",
+      "desc": "Design and develop embedded software for EV motor controllers and battery management systems.",
+      "req": "2-5 years embedded C/C++, experience with AUTOSAR or EV systems",
+      "salaryMin": 600000,
+      "salaryMax": 1400000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 5,
+      "location": "Chennai, India",
+      "remote": false,
+      "skills": "Embedded C,C++,AUTOSAR,RTOS,Electric Vehicles",
+      "size": "1001-5000",
+      "industry": "Automotive",
+      "website": "https://www.tvsmotor.com",
+      "founded": 1911,
+      "contactEmail": "careers@tvsmotor.com",
+      "contactPhone": "+91-44-28332222"
+    },
+    {
+      "company": "Unacademy",
+      "title": "React Native Developer",
+      "desc": "Build cross-platform mobile features for Unacademy's learning app. Work on video streaming, live classes, and gamification.",
+      "req": "2-4 years React Native experience, video streaming knowledge preferred",
+      "salaryMin": 700000,
+      "salaryMax": 1500000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Bengaluru, India",
+      "remote": true,
+      "skills": "React Native,TypeScript,Redux,Video.js,WebSocket",
+      "size": "1001-5000",
+      "industry": "EdTech",
+      "website": "https://unacademy.com",
+      "founded": 2015,
+      "contactEmail": "careers@unacademy.com",
+      "contactPhone": "+91-80-68246699"
+    },
+    {
+      "company": "OYO Rooms",
+      "title": "Revenue Manager",
+      "desc": "Manage pricing strategy and revenue optimization for OYO properties across assigned region. Analyze market trends and competitor pricing.",
+      "req": "2-4 years in revenue management or pricing, hospitality experience preferred",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Gurugram, India",
+      "remote": false,
+      "skills": "Revenue Management,Pricing Strategy,Data Analysis,Excel,SQL",
+      "size": "1001-5000",
+      "industry": "Hospitality & Travel Tech",
+      "website": "https://www.oyorooms.com",
+      "founded": 2013,
+      "contactEmail": "careers@oyorooms.com",
+      "contactPhone": "+91-11-43703333"
+    },
+    {
+      "company": "MakeMyTrip",
+      "title": "Java Backend Developer",
+      "desc": "Build scalable backend services for flight and hotel booking systems. Work on microservices architecture and API integrations.",
+      "req": "3-6 years Java/Spring Boot experience, microservices architecture knowledge",
+      "salaryMin": 800000,
+      "salaryMax": 2000000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 6,
+      "location": "Gurugram, India",
+      "remote": false,
+      "skills": "Java,Spring Boot,Microservices,Kafka,MySQL,Redis",
+      "size": "1001-5000",
+      "industry": "Online Travel Agency",
+      "website": "https://www.makemytrip.com",
+      "founded": 2000,
+      "contactEmail": "careers@makemytrip.com",
+      "contactPhone": "+91-11-43704444"
+    },
+    {
+      "company": "Pine Labs",
+      "title": "QA Automation Engineer",
+      "desc": "Design and implement automated test suites for POS terminal software and payment processing flows.",
+      "req": "2-4 years QA automation, Selenium/Appium, payment domain knowledge preferred",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Noida, India",
+      "remote": false,
+      "skills": "Selenium,Appium,Java,REST API Testing,JMeter",
+      "size": "501-1000",
+      "industry": "Fintech & Payments",
+      "website": "https://www.pinelabs.com",
+      "founded": 1998,
+      "contactEmail": "careers@pinelabs.com",
+      "contactPhone": "+91-120-4789111"
+    },
+    {
+      "company": "Bharat Forge",
+      "title": "Design Engineer - CAD/CAM",
+      "desc": "Design automotive and industrial components using CAD/CAM tools. Work on forging die design and process optimization.",
+      "req": "2-5 years in mechanical design, CATIA/SolidWorks proficiency",
+      "salaryMin": 400000,
+      "salaryMax": 1000000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 5,
+      "location": "Pune, India",
+      "remote": false,
+      "skills": "CATIA,SolidWorks,CAD/CAM,FEA,Automotive Design",
+      "size": "1001-5000",
+      "industry": "Manufacturing & Automotive",
+      "website": "https://www.bharatforge.com",
+      "founded": 1961,
+      "contactEmail": "careers@bharatforge.com",
+      "contactPhone": "+91-20-27491111"
+    },
+    {
+      "company": "Lenskart",
+      "title": "UX Designer",
+      "desc": "Design user experiences for Lenskart's online and omni-channel shopping journey. Conduct user research and usability testing.",
+      "req": "2-4 years UX design, e-commerce experience preferred, Figma proficiency",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Delhi, India",
+      "remote": false,
+      "skills": "Figma,User Research,Prototyping,A/B Testing,Design Systems",
+      "size": "501-1000",
+      "industry": "E-Commerce & Eyewear Retail",
+      "website": "https://www.lenskart.com",
+      "founded": 2010,
+      "contactEmail": "careers@lenskart.com",
+      "contactPhone": "+91-11-43681111"
+    },
+    {
+      "company": "Lupin Pharmaceuticals",
+      "title": "Regulatory Affairs Associate",
+      "desc": "Prepare and submit regulatory filings for generic and specialty pharmaceuticals across global markets (USFDA, EMA, ANVISA).",
+      "req": "2-4 years regulatory affairs in pharma, USFDA submission experience preferred",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Mumbai, India",
+      "remote": false,
+      "skills": "Regulatory Affairs,USFDA,EMA,CTD,eCTD",
+      "size": "1001-5000",
+      "industry": "Pharmaceuticals",
+      "website": "https://www.lupin.com",
+      "founded": 1968,
+      "contactEmail": "careers@lupin.com",
+      "contactPhone": "+91-22-28206666"
+    },
+    {
+      "company": "Deloitte India",
+      "title": "Cyber Security Consultant",
+      "desc": "Assist clients in assessing and improving their cybersecurity posture. Conduct vulnerability assessments, penetration testing, and security audits.",
+      "req": "3-6 years in cybersecurity, CISSP/CEH preferred, consulting experience",
+      "salaryMin": 1200000,
+      "salaryMax": 3000000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 6,
+      "location": "Mumbai, India",
+      "remote": false,
+      "skills": "Cybersecurity,Penetration Testing,SIEM,Cloud Security,CISSP",
+      "size": "1000+",
+      "industry": "Consulting",
+      "website": "https://www2.deloitte.com/in",
+      "founded": 1845,
+      "contactEmail": "careers@deloitte.com",
+      "contactPhone": "+91-22-61366666"
+    },
+    {
+      "company": "ReNew Power",
+      "title": "Solar Project Engineer",
+      "desc": "Manage solar power project execution from design through commissioning. Coordinate with EPC contractors and regulatory bodies.",
+      "req": "3-6 years in solar/renewable project management, PVSyst/AutoCAD knowledge",
+      "salaryMin": 600000,
+      "salaryMax": 1500000,
+      "jobType": "full-time",
+      "expMin": 3,
+      "expMax": 6,
+      "location": "Gurugram, India",
+      "remote": false,
+      "skills": "Solar Design,PVSyst,Project Management,AutoCAD,Regulatory Compliance",
+      "size": "501-1000",
+      "industry": "Renewable Energy",
+      "website": "https://renewpower.in",
+      "founded": 2011,
+      "contactEmail": "careers@renewpower.in",
+      "contactPhone": "+91-11-43702222"
+    },
+    {
+      "company": "MobiKwik",
+      "title": "Risk Analyst - Fintech",
+      "desc": "Monitor and analyze transaction patterns for fraud detection. Build risk scoring models and implement real-time monitoring dashboards.",
+      "req": "2-4 years in risk/fraud analytics, Python/SQL, fintech experience preferred",
+      "salaryMin": 500000,
+      "salaryMax": 1200000,
+      "jobType": "full-time",
+      "expMin": 2,
+      "expMax": 4,
+      "location": "Gurugram, India",
+      "remote": false,
+      "skills": "Python,SQL,Fraud Detection,Risk Modeling,Tableau,Statistics",
+      "size": "201-500",
+      "industry": "Fintech & Digital Wallet",
+      "website": "https://www.mobikwik.com",
+      "founded": 2009,
+      "contactEmail": "careers@mobikwik.com",
+      "contactPhone": "+91-11-43688888"
     }
   ],
   "trainingCourses": [

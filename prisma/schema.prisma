@@ -97,6 +97,8 @@ model CorporateProfile {
   location        String?
   foundedYear     Int?
   linkedInUrl     String?
+  contactEmail    String?   // HR/careers contact email
+  contactPhone    String?   // HR/careers contact phone
   isVerified      Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -152,6 +154,9 @@ model Job {
   openings        Int       @default(1)
   status          JobStatus @default(DRAFT)
   aiMatchScore    Boolean   @default(false)
+  contactEmail    String?   // HR/recruitment contact email for this job
+  contactPhone    String?   // HR/recruitment contact phone for this job
+  applyUrl        String?   // Direct apply link (career page URL)
   postedDate      DateTime  @default(now())
   closingDate     DateTime?
   createdAt       DateTime  @default(now())

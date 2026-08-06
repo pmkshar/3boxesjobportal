@@ -395,11 +395,11 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   </div>
                   <div className="space-y-3">
                     {[
-                      { icon: Building2, label: 'Primary Industry', value: 'Technology' },
-                      { icon: Users, label: 'Company Size', value: '1,000 - 5,000' },
-                      { icon: CalendarDays, label: 'Founded In', value: '2010' },
-                      { icon: Phone, label: 'Phone', value: '+91 123 456 7890' },
-                      { icon: Mail, label: 'Email', value: 'hr@company.com' },
+                      { icon: Building2, label: 'Primary Industry', value: selectedJob.corporate?.industry || 'Technology' },
+                      { icon: Users, label: 'Company Size', value: selectedJob.corporate?.companySize || '1,000+' },
+                      { icon: CalendarDays, label: 'Founded In', value: selectedJob.corporate?.foundedYear?.toString() || 'N/A' },
+                      { icon: Phone, label: 'Phone', value: selectedJob.contactPhone || selectedJob.corporate?.contactPhone || '+91-000-000-0000' },
+                      { icon: Mail, label: 'Email', value: selectedJob.contactEmail || selectedJob.corporate?.contactEmail || 'careers@company.com' },
                       { icon: MapPin, label: 'Location', value: selectedJob.location || 'India' },
                     ].map((item, i) => (
                       <div key={i} className="flex items-center gap-2.5 text-sm">
