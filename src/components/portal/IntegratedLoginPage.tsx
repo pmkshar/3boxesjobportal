@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { signIn } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,7 +14,7 @@ import { toast } from 'sonner'
 import {
   Briefcase, Users, UserCheck, Mail, Lock, User, Building2, ChevronRight,
   Brain, FileText, Target, BarChart3, GraduationCap, Sparkles, ArrowRight,
-  Shield, Zap, Award, CheckCircle2, Globe, TrendingUp, Rocket,
+  Shield, Zap, Award, CheckCircle2, Globe, TrendingUp, Rocket, Smartphone,
 } from 'lucide-react'
 import { HeroIllustration, JobMatchIllustration, ResumeIllustration, InterviewIllustration, SkillsIllustration, GrowthIllustration } from './Illustrations'
 import { ThreeBoxesLogo3D } from './LandingPage'
@@ -79,6 +80,16 @@ export function IntegratedLoginPage() {
   // Login form
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
+
+  // OTP form
+  const [showOtp, setShowOtp] = useState(false)
+  const [otpPhone, setOtpPhone] = useState('')
+  const [otpCode, setOtpCode] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [otpLoading, setOtpLoading] = useState(false)
+
+  // Social login loading states
+  const [socialLoading, setSocialLoading] = useState<string | null>(null)
 
   // Register form
   const [regName, setRegName] = useState('')
@@ -165,6 +176,75 @@ export function IntegratedLoginPage() {
       toast.error('Network error. Please try again.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Handle social OAuth login
+  const handleSocialLogin = async (provider: 'google' | 'linkedin' | 'azure-ad') => {
+    setSocialLoading(provider)
+    try {
+      const result = await signIn(provider, { callbackUrl: '/' })
+      if (result?.error) {
+        toast.error(`Login with ${provider === 'azure-ad' ? 'Microsoft' : provider.charAt(0).toUpperCase() + provider.slice(1)} failed. Please try again.`)
+      }
+    } catch {
+      toast.error('An error occurred during social login.')
+    } finally {
+      setSocialLoading(null)
+    }
+  }
+
+  // Handle OTP send
+  const handleSendOtp = async () => {
+    if (!otpPhone || otpPhone.length < 10) {
+      toast.error('Please enter a valid phone number')
+      return
+    }
+    setOtpLoading(true)
+    try {
+      const res = await fetch('/api/auth/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: otpPhone }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setOtpSent(true)
+        toast.success('OTP sent to your phone number')
+      } else {
+        toast.error(data.error || 'Failed to send OTP')
+      }
+    } catch {
+      toast.error('Network error. Please try again.')
+    } finally {
+      setOtpLoading(false)
+    }
+  }
+
+  // Handle OTP verify
+  const handleVerifyOtp = async () => {
+    if (!otpCode || otpCode.length !== 6) {
+      toast.error('Please enter the 6-digit OTP')
+      return
+    }
+    setOtpLoading(true)
+    try {
+      const res = await fetch('/api/auth/otp', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: otpPhone, code: otpCode }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        login(data.user, data.token)
+        toast.success(`Welcome back, ${data.user.name}!`)
+      } else {
+        toast.error(data.error || 'Invalid OTP')
+      }
+    } catch {
+      toast.error('Network error. Please try again.')
+    } finally {
+      setOtpLoading(false)
     }
   }
 
@@ -429,6 +509,158 @@ export function IntegratedLoginPage() {
                       </span>
                     )}
                   </Button>
+
+                  {/* ─── Social Login Divider ──────────────────────── */}
+                  <div className="relative my-2">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-gray-200" />
+                    </div>
+                    <div className="relative flex justify-center text-xs">
+                      <span className="bg-white px-3 text-gray-400">Or continue with</span>
+                    </div>
+                  </div>
+
+                  {/* ─── Social Login Buttons ──────────────────────── */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {/* Google */}
+                    <Button
+                      variant="outline"
+                      className="h-11 rounded-xl border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-sm font-medium gap-2"
+                      onClick={() => handleSocialLogin('google')}
+                      disabled={!!socialLoading}
+                    >
+                      {socialLoading === 'google' ? (
+                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                      ) : (
+                        <svg className="h-4 w-4" viewBox="0 0 24 24">
+                          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+                          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.71 7.73 23 12 23z" fill="#34A853"/>
+                          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.73 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                      )}
+                      <span className="hidden sm:inline">Google</span>
+                    </Button>
+
+                    {/* LinkedIn */}
+                    <Button
+                      variant="outline"
+                      className="h-11 rounded-xl border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-sm font-medium gap-2"
+                      onClick={() => handleSocialLogin('linkedin')}
+                      disabled={!!socialLoading}
+                    >
+                      {socialLoading === 'linkedin' ? (
+                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                      ) : (
+                        <svg className="h-4 w-4" viewBox="0 0 24 24">
+                          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.139 1.45-2.139 2.935v5.671H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="#0A66C2"/>
+                        </svg>
+                      )}
+                      <span className="hidden sm:inline">LinkedIn</span>
+                    </Button>
+
+                    {/* Microsoft */}
+                    <Button
+                      variant="outline"
+                      className="h-11 rounded-xl border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-sm font-medium gap-2"
+                      onClick={() => handleSocialLogin('azure-ad')}
+                      disabled={!!socialLoading}
+                    >
+                      {socialLoading === 'azure-ad' ? (
+                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                      ) : (
+                        <svg className="h-4 w-4" viewBox="0 0 24 24">
+                          <path d="M11.4 24H0V12.6h11.4V24z" fill="#F25022"/>
+                          <path d="M24 24H12.6V12.6H24V24z" fill="#00A4EF"/>
+                          <path d="M11.4 11.4H0V0h11.4v11.4z" fill="#7FBA00"/>
+                          <path d="M24 11.4H12.6V0H24v11.4z" fill="#FFB900"/>
+                        </svg>
+                      )}
+                      <span className="hidden sm:inline">Microsoft</span>
+                    </Button>
+                  </div>
+
+                  {/* ─── OTP Login ───────────────────────────────── */}
+                  {!showOtp ? (
+                    <button
+                      onClick={() => setShowOtp(true)}
+                      className="w-full flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors py-2"
+                    >
+                      <Smartphone className="h-4 w-4" />
+                      Login with OTP (Phone)
+                    </button>
+                  ) : (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="space-y-3 pt-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium text-gray-700">Phone Number</Label>
+                        <button
+                          onClick={() => { setShowOtp(false); setOtpSent(false); setOtpCode(''); setOtpPhone(''); }}
+                          className="text-xs text-gray-500 hover:text-gray-700"
+                        >
+                          ← Back to email login
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                          type="tel"
+                          placeholder="+91 9876543210"
+                          value={otpPhone}
+                          onChange={(e) => setOtpPhone(e.target.value)}
+                          className="pl-10 h-11 border-gray-200 rounded-xl text-sm"
+                          disabled={otpSent}
+                        />
+                      </div>
+                      {!otpSent ? (
+                        <Button
+                          className="w-full h-11 text-white font-semibold rounded-xl text-sm"
+                          style={{ backgroundColor: CG[600] }}
+                          onClick={handleSendOtp}
+                          disabled={otpLoading}
+                        >
+                          {otpLoading ? 'Sending OTP...' : 'Send OTP'}
+                        </Button>
+                      ) : (
+                        <>
+                          <div>
+                            <Label className="text-sm font-medium text-gray-700">Enter 6-digit OTP</Label>
+                            <Input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
+                              placeholder="123456"
+                              value={otpCode}
+                              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                              className="mt-1.5 h-11 border-gray-200 rounded-xl text-sm text-center text-lg tracking-[0.3em] font-mono"
+                              onKeyDown={(e) => e.key === 'Enter' && handleVerifyOtp()}
+                            />
+                          </div>
+                          <Button
+                            className="w-full h-11 text-white font-semibold rounded-xl text-sm"
+                            style={{ backgroundColor: CG[600] }}
+                            onClick={handleVerifyOtp}
+                            disabled={otpLoading || otpCode.length !== 6}
+                          >
+                            {otpLoading ? 'Verifying...' : 'Verify & Login'}
+                          </Button>
+                        </>
+                      )}
+                    </motion.div>
+                  )}
 
                   {/* Divider */}
                   <div className="relative my-6">

@@ -469,6 +469,8 @@ export function AiInterviewView() {
           sessionId,
           answer,
           previousAnswers: responses,
+          jobRole,
+          difficulty: difficulty === 'intermediate' ? 'mid' : difficulty,
         }),
       })
       const data = await res.json()

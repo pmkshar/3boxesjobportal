@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -211,6 +212,7 @@ function getGapLabel(level: GapLevel): string {
 
 export function SkillGapAnalysis() {
   const { theme } = useTheme()
+  const { token } = useAuthStore()
   const [selectedRole, setSelectedRole] = useState<string>('')
   const [analyzing, setAnalyzing] = useState(false)
   const [result, setResult] = useState<AnalysisResult | null>(null)
@@ -218,7 +220,7 @@ export function SkillGapAnalysis() {
 
   const userSkillsMap = new Map(demoUserSkills.map(s => [s.name, s.proficiency]))
 
-  const analyzeGap = useCallback(() => {
+  const analyzeGap = useCallback(async () => {
     if (!selectedRole) {
       toast.error('Please select a target role first')
       return
@@ -227,9 +229,99 @@ export function SkillGapAnalysis() {
     setResult(null)
     setAnimatedScore(0)
 
-    // Simulate analysis delay
+    const role = targetRoles.find(r => r.id === selectedRole)!
+
+    // Try AI-powered skill gap analysis first
+    if (token) {
+      try {
+        const res = await fetch('/api/ai/skill-gap', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            currentSkills: demoUserSkills,
+            targetRole: role.title,
+            experience: 5,
+          }),
+        })
+
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success && data.data) {
+            const aiResult = data.data
+
+            // Convert AI result to component format
+            const skillGaps: SkillGap[] = (aiResult.gaps || []).map((g: any) => ({
+              skill: g.skill,
+              current: g.currentLevel,
+              required: g.requiredLevel,
+              gap: g.gap,
+              gapLevel: (g.priority === 'critical' ? 'missing' : g.priority === 'important' ? 'weak' : 'moderate') as GapLevel,
+              importance: g.requiredLevel,
+            }))
+
+            // Add strong skills (skills without gaps)
+            for (const us of demoUserSkills) {
+              if (!skillGaps.find(sg => sg.skill === us.name)) {
+                skillGaps.push({
+                  skill: us.name,
+                  current: us.proficiency,
+                  required: us.proficiency,
+                  gap: 0,
+                  gapLevel: 'strong',
+                  importance: us.proficiency,
+                })
+              }
+            }
+
+            const readinessScore = aiResult.matchScore || 50
+
+            // Build learning plan from AI recommendations
+            const learningPlan = (aiResult.courses || []).map((c: any) => ({
+              skill: c.coversSkills?.[0] || c.name,
+              gapLevel: 'weak' as GapLevel,
+              gap: 30,
+              estimatedWeeks: parseInt(c.duration) || 3,
+              course: { title: c.name, duration: c.duration, level: 'Intermediate', weeks: parseInt(c.duration) || 3 },
+            }))
+
+            // Fill in gaps not covered by AI courses
+            for (const sg of skillGaps) {
+              if (sg.gapLevel !== 'strong' && !learningPlan.find(lp => lp.skill === sg.skill)) {
+                const course = skillCourses[sg.skill] || { title: `${sg.skill} Fundamentals`, duration: '20h', level: 'Intermediate', weeks: 3 }
+                const gapRatio = sg.gap / 100
+                const estimatedWeeks = Math.max(1, Math.round(course.weeks * gapRatio * 1.5))
+                learningPlan.push({ skill: sg.skill, gapLevel: sg.gapLevel, gap: sg.gap, estimatedWeeks, course })
+              }
+            }
+
+            const analysisResult: AnalysisResult = { readinessScore, skillGaps, learningPlan }
+            setResult(analysisResult)
+            setAnalyzing(false)
+
+            // Animate score
+            let current = 0
+            const target = readinessScore
+            const step = Math.max(1, Math.floor(target / 40))
+            const interval = setInterval(() => {
+              current = Math.min(current + step, target)
+              setAnimatedScore(current)
+              if (current >= target) clearInterval(interval)
+            }, 30)
+
+            toast.success('AI-powered analysis complete!')
+            return
+          }
+        }
+      } catch (aiError) {
+        console.error('AI skill gap analysis failed, using fallback:', aiError)
+      }
+    }
+
+    // Fallback: hardcoded analysis
     setTimeout(() => {
-      const role = targetRoles.find(r => r.id === selectedRole)!
       const skillGaps: SkillGap[] = role.requirements.map(req => {
         const current = userSkillsMap.get(req.skill) || 0
         const gap = Math.max(0, req.minLevel - current)
@@ -237,7 +329,6 @@ export function SkillGapAnalysis() {
         return { skill: req.skill, current, required: req.minLevel, gap, gapLevel, importance: req.importance }
       })
 
-      // Calculate readiness score: weighted average of skill satisfaction
       const totalImportance = skillGaps.reduce((sum, sg) => sum + sg.importance, 0)
       const weightedScore = skillGaps.reduce((sum, sg) => {
         const satisfaction = Math.min(1, sg.current / sg.required)
@@ -245,18 +336,15 @@ export function SkillGapAnalysis() {
       }, 0)
       const readinessScore = Math.round((weightedScore / totalImportance) * 100)
 
-      // Build learning plan, sorted by gap severity and importance
       const learningPlan = skillGaps
         .filter(sg => sg.gapLevel !== 'strong')
         .sort((a, b) => {
-          // Priority: missing > weak > moderate, then by importance
           const levelOrder = { missing: 0, weak: 1, moderate: 2, strong: 3 }
           if (levelOrder[a.gapLevel] !== levelOrder[b.gapLevel]) return levelOrder[a.gapLevel] - levelOrder[b.gapLevel]
           return b.importance - a.importance
         })
         .map(sg => {
           const course = skillCourses[sg.skill] || { title: `${sg.skill} Fundamentals`, duration: '20h', level: 'Intermediate', weeks: 3 }
-          // Scale weeks by gap size
           const gapRatio = sg.gap / 100
           const estimatedWeeks = Math.max(1, Math.round(course.weeks * gapRatio * 1.5))
           return { skill: sg.skill, gapLevel: sg.gapLevel, gap: sg.gap, estimatedWeeks, course }
@@ -266,7 +354,6 @@ export function SkillGapAnalysis() {
       setResult(analysisResult)
       setAnalyzing(false)
 
-      // Animate score
       let current = 0
       const target = readinessScore
       const step = Math.max(1, Math.floor(target / 40))
@@ -276,7 +363,7 @@ export function SkillGapAnalysis() {
         if (current >= target) clearInterval(interval)
       }, 30)
     }, 1500)
-  }, [selectedRole])
+  }, [selectedRole, token])
 
   const strongCount = result?.skillGaps.filter(sg => sg.gapLevel === 'strong').length || 0
   const moderateCount = result?.skillGaps.filter(sg => sg.gapLevel === 'moderate').length || 0

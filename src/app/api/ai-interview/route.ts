@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getAvailableProviders } from '@/lib/ai/provider'
 
 // ─── Types ──────────────────────────────────────────────────────
 
@@ -257,19 +258,54 @@ async function handleStartInterview(body: any) {
 }
 
 async function handleSubmitAnswer(body: any) {
-  const { sessionId, answer, previousAnswers } = body
+  const { sessionId, answer, previousAnswers, jobRole, difficulty } = body
   if (!sessionId || !answer) return NextResponse.json({ error: 'Session ID and answer are required' }, { status: 400 })
 
-  // Score individual answer in real-time
-  const answerScore = scoreIndividualAnswer(answer)
+  // Try AI-powered scoring first, fall back to hardcoded
+  let answerScore: Record<string, number>
+  let aiHints: string[] = []
+
+  const availableProviders = getAvailableProviders()
+  if (availableProviders.length > 0) {
+    try {
+      const { evaluateInterviewAnswer } = await import('@/lib/ai/interview-evaluator')
+      const aiResult = await evaluateInterviewAnswer({
+        question: answer.question || '',
+        answer: answer.text || '',
+        jobRole: jobRole || 'Software Engineer',
+        difficulty: difficulty || 'mid',
+        category: answer.category as 'technical' | 'behavioral' | 'situational' | 'culture_fit' | undefined,
+      })
+      // Convert AI result to the same format as scoreIndividualAnswer
+      answerScore = {
+        communication: aiResult.communicationScore,
+        technical: aiResult.technicalAccuracy,
+        problemSolving: Math.round((aiResult.technicalAccuracy + aiResult.communicationScore) / 2),
+        leadership: Math.round(aiResult.score * 0.7),
+        cultureFit: Math.round(aiResult.score * 0.6),
+        confidence: Math.round(aiResult.score * 0.75),
+      }
+      // Use AI suggestions as hints
+      if (aiResult.suggestions.length > 0) {
+        aiHints = aiResult.suggestions
+      }
+    } catch (aiError) {
+      console.error('AI scoring failed, falling back to hardcoded:', aiError)
+      answerScore = scoreIndividualAnswer(answer)
+    }
+  } else {
+    answerScore = scoreIndividualAnswer(answer)
+  }
+
   const allAnswers = [...(previousAnswers || []), { ...answer, score: answerScore }]
 
   // Determine next question adaptation
   const runningScores = calculateFullCompetencyScores(allAnswers)
   const adaptation = determineQuestionAdaptation(runningScores)
 
-  // Generate real-time feedback hints
-  const hints = generateRealTimeHints(answer, answerScore)
+  // Generate real-time feedback hints (merge AI hints with generated hints)
+  const generatedHints = generateRealTimeHints(answer, answerScore)
+  const hints = aiHints.length > 0 ? [...aiHints, ...generatedHints.slice(0, 1)] : generatedHints
 
   // Try updating in DB
   try {
@@ -491,7 +527,7 @@ function generateInterviewQuestions(jobRole: string, industry?: string, difficul
       { id: 5, question: 'How do you measure product success? What metrics do you focus on?', type: 'role_specific', category: 'technical', timeLimit: 150, difficulty: 'intermediate', keywords: ['KPIs', 'OKRs', 'retention', 'engagement', 'NPS'], hints: ['Mention leading and lagging indicators', 'Give specific examples', 'Connect to business goals'] },
       { id: 6, question: 'How would you describe our company culture based on what you know? Why does it appeal to you?', type: 'cultural', category: 'culture_fit', timeLimit: 120, difficulty: 'intermediate', keywords: ['values', 'mission', 'innovation', 'collaboration', 'growth'], hints: ['Research the company first', 'Be genuine', 'Connect to your values'] },
       { id: 7, question: 'Your engineering team says a feature will take 3x longer than estimated. How do you handle this?', type: 'role_specific', category: 'situational', timeLimit: 180, difficulty: 'advanced', keywords: ['negotiation', 'scope', 'MVP', 'communication', 'prioritization'], hints: ['Stay calm and analytical', 'Explore alternatives', 'Focus on MVP approach'] },
-      { id: 8, question: 'Tell me about a time you influenced a decision without having direct authority.', type: 'behavioral', category: 'leadership', timeLimit: 150, difficulty: 'intermediate', keywords: ['influence', 'persuasion', 'data', 'relationship', 'outcome'], hints: ['Show leadership qualities', 'Use data to persuade', 'Mention relationship building'] },
+      { id: 8, question: 'Tell me about a time you influenced a decision without having direct authority.', type: 'behavioral', category: 'behavioral', timeLimit: 150, difficulty: 'intermediate', keywords: ['influence', 'persuasion', 'data', 'relationship', 'outcome'], hints: ['Show leadership qualities', 'Use data to persuade', 'Mention relationship building'] },
     ],
     'UI/UX Designer': [
       { id: 1, question: 'Walk me through your design process from research to final deliverable.', type: 'role_specific', category: 'technical', timeLimit: 180, difficulty: 'intermediate', keywords: ['research', 'wireframe', 'prototype', 'usability', 'iteration'], hints: ['Show structured process', 'Mention user-centered approach', 'Include testing'] },

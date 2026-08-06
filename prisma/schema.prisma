@@ -43,7 +43,14 @@ model User {
   lastLoginAt      DateTime?
   passwordChangedAt DateTime?
 
+  // Notification Preferences (JSON)
+  // Default: all enabled
+  // Shape: { applicationUpdates: bool, interviewReminders: bool, jobAlerts: bool, marketing: bool, weeklyDigest: bool, emailNotifications: bool }
+  notificationPreferences String?
+
   // Relations
+  accounts            Account[]
+  sessions            Session[]
   jobSeekerProfile    JobSeekerProfile?
   corporateProfile    CorporateProfile?
   recruiterProfile    RecruiterProfile?
@@ -56,6 +63,46 @@ model User {
   notifications       Notification[]
   savedJobs           SavedJob[]
   skillAssessments    SkillAssessment[]
+  cmsPages            CMSPage[]
+  subscription        Subscription?
+}
+
+// ─── NextAuth Models ──────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String  // oauth, email, etc.
+  provider          String  // google, linkedin, azure-ad, credentials
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 // ─── Job Seeker Profile ──────────────────────────────────────
@@ -186,6 +233,16 @@ model Resume {
   aiGenerated     Boolean  @default(false)
   lastAiUpdate    DateTime?
   pdfUrl          String?
+
+  // ─── Upload & AI Parsing Fields ──────────────────────────────
+  fileName        String?    // original uploaded file name
+  fileType        String?    // PDF, DOC, DOCX
+  fileSize        Int?       // file size in bytes
+  rawText         String?    // extracted raw text from uploaded file
+  aiScore         String?    // JSON: { overall, atsCompatibility, formattingScore, keywordDensity, experienceQuality, missingSkills, recommendations }
+  parsedData      String?    // JSON: AI-parsed structured data from the resume
+  uploadSource    Boolean  @default(false) // true if resume was created via upload
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -222,6 +279,9 @@ model Application {
   job    Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   resume Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  interviews Interview[]
+  offers     Offer[]
 }
 
 // ─── Interviews ──────────────────────────────────────────────
@@ -233,6 +293,8 @@ enum InterviewType {
   AI_MOCK
   TECHNICAL
   HR
+  BEHAVIORAL
+  CODING
 }
 
 model Interview {
@@ -243,8 +305,10 @@ model Interview {
   type          InterviewType @default(VIDEO)
   scheduledAt   DateTime
   duration      Int           @default(60) // minutes
-  status        String        @default("scheduled") // scheduled, completed, cancelled
+  status        String        @default("scheduled") // scheduled, completed, cancelled, rescheduled
   meetingLink   String?
+  meetingType   String?       // zoom, google-meet, teams, in-person
+  notes         String?       // agenda/notes
   feedback      String?
   rating        Float?
   aiTranscript  String?
@@ -252,7 +316,27 @@ model Interview {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+}
+
+// ─── Offers ──────────────────────────────────────────────
+
+model Offer {
+  id              String   @id @default(cuid())
+  applicationId   String
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  position        String
+  salary          String
+  startDate       DateTime
+  benefits        String?
+  conditions      String?
+  expiryDate      DateTime
+  status          String   @default("pending") // pending, accepted, rejected, withdrawn, expired
+  candidateResponse String?
+  respondedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 // ─── AI Mock Interview ──────────────────────────────────────
@@ -589,4 +673,74 @@ model AICompanyScrape {
   lastScrapedAt DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+// ─── CMS ──────────────────────────────────────────────────────
+
+model CMSPage {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  content         String    // HTML or markdown content
+  type            String    @default("page") // page, blog, faq, career_tip, term, privacy
+  category        String?
+  authorId        String?
+  author          User?     @relation(fields: [authorId], references: [id])
+  isPublished     Boolean   @default(false)
+  metaTitle       String?
+  metaDescription String?
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Advertisement {
+  id          String   @id @default(cuid())
+  title       String
+  type        String   // banner, featured_job, featured_company, sponsored_job
+  content     String?  // JSON: { imageUrl, linkUrl, text, position }
+  targetUrl   String?
+  companyId   String?
+  jobId       String?
+  startDate   DateTime
+  endDate     DateTime
+  isActive    Boolean  @default(true)
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Subscription & Billing ──────────────────────────────────────
+
+model SubscriptionPlan {
+  id            String   @id @default(cuid())
+  name          String   // Free, Starter, Professional, Enterprise
+  price         Float
+  currency      String   @default("inr")
+  interval      String   @default("monthly") // monthly, quarterly, yearly
+  features      String   // JSON array of feature strings
+  limits        String?  // JSON: { maxJobs, maxRecruiters, maxApplications, maxInterviews }
+  isActive      Boolean  @default(true)
+  stripePriceId String? // Stripe Price ID
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                  String   @id @default(cuid())
+  userId              String @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId              String
+  plan                SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  status              String   @default("active") // active, past_due, canceled, trialing
+  currentPeriodStart  DateTime
+  currentPeriodEnd    DateTime
+  stripeCustomerId    String?
+  stripeSubscriptionId String?
+  cancelAtPeriodEnd   Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }

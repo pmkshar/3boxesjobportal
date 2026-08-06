@@ -12,22 +12,30 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Separator } from '@/components/ui/separator'
 import { Navbar } from './Navbar'
+import { InterviewScheduler } from './InterviewScheduler'
+import { OfferManager } from './OfferManager'
+import { CandidateRankingView } from './CandidateRankingView'
+import { PricingPage } from './PricingPage'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Search, Users, Calendar, BarChart3, UserCheck,
   Briefcase, Target, TrendingUp, Star, Clock, MapPin,
   ChevronRight, Eye, CheckCircle2, ArrowUpRight, ArrowDownRight,
   LogOut, Settings, Home, Menu, X, FileText, Brain, Award,
-  MessageSquare, Phone, Mail, Building2, Zap, Plus,
+  MessageSquare, Phone, Mail, Building2, Zap, Plus, DollarSign,
+  UserSearch, CreditCard,
 } from 'lucide-react'
 
-type View = 'dashboard' | 'search' | 'pipeline' | 'interviews' | 'analytics' | 'profile'
+type View = 'dashboard' | 'search' | 'pipeline' | 'candidate-ranking' | 'interviews' | 'offers' | 'pricing' | 'analytics' | 'profile'
 
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'search', label: 'Find Candidates', icon: Search },
+  { id: 'candidate-ranking', label: 'AI Ranking', icon: Brain },
   { id: 'pipeline', label: 'Pipeline', icon: Target },
   { id: 'interviews', label: 'Interviews', icon: Calendar },
+  { id: 'offers', label: 'Offers', icon: DollarSign },
+  { id: 'pricing', label: 'Pricing', icon: CreditCard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'profile', label: 'My Profile', icon: UserCheck },
 ]
@@ -43,8 +51,11 @@ export function RecruiterDashboard() {
     switch (activeView) {
       case 'dashboard': return <RecruiterDashboardHome onNavigate={setActiveView} />
       case 'search': return <CandidateSearch />
+      case 'candidate-ranking': return <CandidateRankingView />
       case 'pipeline': return <PipelineView />
-      case 'interviews': return <InterviewsView />
+      case 'interviews': return <InterviewScheduler />
+      case 'offers': return <OfferManager />
+      case 'pricing': return <PricingPage />
       case 'analytics': return <RecruiterAnalytics />
       case 'profile': return <RecruiterProfile />
     }
@@ -181,7 +192,7 @@ export function RecruiterDashboard() {
                 <Home className="h-3.5 w-3.5" />
                 <span className="hover:text-[var(--theme-primary)] cursor-pointer">Home</span>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'search' ? 'Find Candidates' : activeView}</span>
+                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'search' ? 'Find Candidates' : activeView === 'offers' ? 'Offers' : activeView}</span>
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -301,6 +302,7 @@ function ScoreRing({ score, size = 80, label, color }: { score: number; size?: n
 
 export function JobFitEvaluation() {
   const { theme } = useTheme()
+  const { token } = useAuthStore()
   const [inputMode, setInputMode] = useState<'url' | 'text'>('text')
   const [jobUrl, setJobUrl] = useState('')
   const [jobText, setJobText] = useState('')
@@ -308,7 +310,7 @@ export function JobFitEvaluation() {
   const [result, setResult] = useState<FitResult | null>(null)
   const [history, setHistory] = useState<HistoryEntry[]>([])
 
-  const analyzeJob = useCallback(() => {
+  const analyzeJob = useCallback(async () => {
     const text = inputMode === 'url' ? jobUrl : jobText
     if (!text.trim()) {
       toast.error('Please enter a job URL or description')
@@ -317,18 +319,79 @@ export function JobFitEvaluation() {
     setAnalyzing(true)
     setResult(null)
 
-    setTimeout(() => {
-      // If URL mode, simulate fetching job description
-      const jobDescriptionText = inputMode === 'url'
-        ? `Senior Software Engineer position. Requirements: JavaScript, React, TypeScript, Node.js, AWS, 5+ years experience, Bachelor's in CS. Culture: Innovation, collaboration, continuous learning.`
-        : jobText
+    const jobDescriptionText = inputMode === 'url'
+      ? `Senior Software Engineer position. Requirements: JavaScript, React, TypeScript, Node.js, AWS, 5+ years experience, Bachelor's in CS. Culture: Innovation, collaboration, continuous learning.`
+      : jobText
 
+    // Try AI-powered job fit evaluation first
+    if (token) {
+      try {
+        const res = await fetch('/api/ai/job-fit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            candidateProfile: {
+              skills: demoProfile.skills,
+              experience: demoProfile.experience,
+              education: demoProfile.education,
+              values: demoProfile.values,
+            },
+            jobDescription: jobDescriptionText,
+          }),
+        })
+
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success && data.data) {
+            const aiResult = data.data
+            const parsed = parseJobDescription(jobDescriptionText)
+
+            const fitResult: FitResult = {
+              overallScore: aiResult.overallFit || 50,
+              skillsMatch: aiResult.skillMatch || 50,
+              experienceMatch: aiResult.experienceMatch || 50,
+              educationMatch: Math.round((aiResult.experienceMatch || 50) * 0.8),
+              cultureMatch: aiResult.cultureFit || 60,
+              strengths: aiResult.strengths || [],
+              gaps: aiResult.missingSkills || [],
+              matchedSkills: demoProfile.skills.filter(s =>
+                !(aiResult.missingSkills || []).some((ms: string) => ms.toLowerCase() === s.toLowerCase())
+              ),
+              missingSkills: aiResult.missingSkills || [],
+              parsedJob: parsed,
+            }
+
+            setResult(fitResult)
+            setAnalyzing(false)
+
+            const entry: HistoryEntry = {
+              id: Date.now().toString(),
+              jobTitle: parsed.title,
+              company: parsed.company,
+              overallScore: fitResult.overallScore,
+              timestamp: new Date(),
+              result: fitResult,
+            }
+            setHistory(prev => [entry, ...prev])
+            toast.success('AI-powered evaluation complete!')
+            return
+          }
+        }
+      } catch (aiError) {
+        console.error('AI job fit evaluation failed, using fallback:', aiError)
+      }
+    }
+
+    // Fallback: hardcoded analysis
+    setTimeout(() => {
       const parsed = parseJobDescription(jobDescriptionText)
       const fitResult = calculateFit(parsed, demoProfile)
       setResult(fitResult)
       setAnalyzing(false)
 
-      // Save to history
       const entry: HistoryEntry = {
         id: Date.now().toString(),
         jobTitle: parsed.title,
@@ -339,7 +402,7 @@ export function JobFitEvaluation() {
       }
       setHistory(prev => [entry, ...prev])
     }, 2000)
-  }, [inputMode, jobUrl, jobText])
+  }, [inputMode, jobUrl, jobText, token])
 
   const loadSample = (text: string) => {
     setInputMode('text')

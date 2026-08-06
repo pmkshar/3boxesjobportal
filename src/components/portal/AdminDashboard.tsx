@@ -34,13 +34,18 @@ import {
   PieChart, BarChart3, Save, RotateCcw, Upload, Zap, Thermometer,
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
+  Megaphone, ScrollText,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { AIAgentDashboard } from '@/components/portal/AIAgentDashboard'
+import { CompanyVerificationView } from '@/components/portal/CompanyVerificationView'
+import { CmsView } from '@/components/portal/CmsView'
+import { AdManagerView } from '@/components/portal/AdManagerView'
+import { AdminReportsView } from '@/components/portal/AdminReportsView'
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
-type AdminView = 'dashboard' | 'users' | 'candidates' | 'roles' | 'interview' | 'settings' | 'audit' | 'ai-agents'
+type AdminView = 'dashboard' | 'users' | 'candidates' | 'roles' | 'interview' | 'settings' | 'audit' | 'ai-agents' | 'company-verification' | 'cms' | 'ads' | 'reports'
 
 interface ManagedUser {
   id: string
@@ -209,11 +214,15 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'users', label: 'User Management', icon: Users },
   { id: 'candidates', label: 'Candidates', icon: GraduationCap },
+  { id: 'company-verification', label: 'Company Verify', icon: CheckCircle2 },
   { id: 'roles', label: 'Role & Access', icon: Shield },
   { id: 'interview', label: 'AI Interview Config', icon: Brain },
+  { id: 'cms', label: 'CMS', icon: FileText },
+  { id: 'ads', label: 'Ad Manager', icon: Megaphone },
+  { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'settings', label: 'System Settings', icon: Settings },
   { id: 'ai-agents', label: 'AI Agents', icon: Bot },
-  { id: 'audit', label: 'Audit Logs', icon: FileText },
+  { id: 'audit', label: 'Audit Logs', icon: ScrollText },
 ]
 
 // ─── Helper Components ─────────────────────────────────────────────────
@@ -572,8 +581,12 @@ export function AdminDashboard() {
     dashboard: 'Dashboard',
     users: 'User Management',
     candidates: 'Candidates',
+    'company-verification': 'Company Verification',
     roles: 'Role & Access Management',
     interview: 'AI Interview Config',
+    cms: 'Content Management',
+    ads: 'Ad Manager',
+    reports: 'Reports & Analytics',
     settings: 'System Settings',
     'ai-agents': 'AI Agents',
     audit: 'Audit Logs',
@@ -2085,8 +2098,12 @@ export function AdminDashboard() {
       case 'dashboard': return renderDashboard()
       case 'users': return renderUserManagement()
       case 'candidates': return renderCandidatesView()
+      case 'company-verification': return <CompanyVerificationView />
       case 'roles': return renderRoleAccess()
       case 'interview': return renderInterviewConfig()
+      case 'cms': return <CmsView />
+      case 'ads': return <AdManagerView />
+      case 'reports': return <AdminReportsView />
       case 'settings': return renderSettings()
       case 'ai-agents': return <AIAgentDashboard />
       case 'audit': return renderAuditLogs()

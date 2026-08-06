@@ -14,6 +14,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Navbar } from './Navbar'
+import { OfferManager } from './OfferManager'
+import { InterviewScheduler } from './InterviewScheduler'
+import { CandidateRankingView } from './CandidateRankingView'
+import { ResumeScreeningView } from './ResumeScreeningView'
+import { PricingPage } from './PricingPage'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Briefcase, FileCheck, Building2, BarChart3, Plus,
@@ -21,10 +26,10 @@ import {
   ChevronRight, Eye, CheckCircle2, XCircle, Star,
   Calendar, FileText, Brain, GraduationCap, ArrowUpRight, ArrowDownRight,
   LogOut, Settings, User, Home, Menu, X, PieChart, BriefcaseMedical,
-  UserCheck, Award, MessageSquare, Globe, Zap,
+  UserCheck, Award, MessageSquare, Globe, Zap, UserSearch, CreditCard,
 } from 'lucide-react'
 
-type View = 'dashboard' | 'post-job' | 'my-jobs' | 'applications' | 'find-candidates' | 'profile' | 'analytics'
+type View = 'dashboard' | 'post-job' | 'my-jobs' | 'applications' | 'find-candidates' | 'candidate-ranking' | 'resume-screening' | 'interviews' | 'offers' | 'pricing' | 'profile' | 'analytics'
 
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -32,6 +37,11 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'my-jobs', label: 'My Jobs', icon: Briefcase },
   { id: 'applications', label: 'Applications', icon: FileCheck },
   { id: 'find-candidates', label: 'Find Candidates', icon: Search },
+  { id: 'candidate-ranking', label: 'AI Ranking', icon: Brain },
+  { id: 'resume-screening', label: 'Resume Screening', icon: FileText },
+  { id: 'interviews', label: 'Interviews', icon: Calendar },
+  { id: 'offers', label: 'Offers', icon: DollarSign },
+  { id: 'pricing', label: 'Pricing', icon: CreditCard },
   { id: 'profile', label: 'Company Profile', icon: Building2 },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
 ]
@@ -98,6 +108,11 @@ export function CorporateDashboard() {
       case 'my-jobs': return <MyJobsList jobs={jobs} onRefresh={loadJobs} />
       case 'applications': return <CorpApplications />
       case 'find-candidates': return <FindCandidates />
+      case 'candidate-ranking': return <CandidateRankingView />
+      case 'resume-screening': return <ResumeScreeningView />
+      case 'interviews': return <InterviewScheduler />
+      case 'offers': return <OfferManager />
+      case 'pricing': return <PricingPage />
       case 'profile': return <CompanyProfile />
       case 'analytics': return <CorpAnalytics stats={stats} jobs={jobs} />
     }
@@ -233,7 +248,7 @@ export function CorporateDashboard() {
                 <Home className="h-3.5 w-3.5" />
                 <span className="hover:text-[var(--theme-primary)] cursor-pointer">Home</span>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'post-job' ? 'Post Job' : activeView === 'my-jobs' ? 'My Jobs' : activeView}</span>
+                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'post-job' ? 'Post Job' : activeView === 'my-jobs' ? 'My Jobs' : activeView === 'find-candidates' ? 'Find Candidates' : activeView}</span>
               </div>
             </div>
           </div>

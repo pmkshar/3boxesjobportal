@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -13,10 +13,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { toast } from 'sonner'
+import { ResumeScoreCard, type AiScoreData } from './ResumeScoreCard'
 import {
   FileText, Plus, Trash2, Sparkles, Download, Eye, Edit3,
   Briefcase, GraduationCap, Award, Code, Globe, Star,
   ChevronDown, ChevronUp, Save, CheckCircle2, Clock,
+  Upload, FileUp, Loader2, AlertCircle, X,
 } from 'lucide-react'
 
 interface ResumeData {
@@ -49,6 +51,9 @@ const emptyResume: ResumeData = {
   isDefault: true,
 }
 
+const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx']
+const MAX_FILE_SIZE = 20 * 1024 * 1024 // 20MB
+
 export function ResumeBuilder() {
   const { user } = useAuthStore()
   const [resumes, setResumes] = useState<any[]>([])
@@ -59,6 +64,18 @@ export function ResumeBuilder() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [showPreview, setShowPreview] = useState(true)
   const [aiUpdating, setAiUpdating] = useState(false)
+
+  // Upload state
+  const [uploading, setUploading] = useState(false)
+  const [dragOver, setDragOver] = useState(false)
+  const [parsedPreview, setParsedPreview] = useState<{
+    parsed: ResumeData
+    score: AiScoreData
+    fileName: string
+  } | null>(null)
+  const [showScoreCard, setShowScoreCard] = useState(false)
+  const [aiScore, setAiScore] = useState<AiScoreData | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { loadResumes() }, [user])
 
@@ -75,6 +92,12 @@ export function ResumeBuilder() {
           const defaultResume = rList.find((r: any) => r.isDefault) || rList[0]
           setActiveResumeId(defaultResume.id)
           setActiveResume(parseResume(defaultResume))
+          // Load AI score if available
+          if (defaultResume.aiScore) {
+            try {
+              setAiScore(JSON.parse(defaultResume.aiScore))
+            } catch {}
+          }
         }
       }
     } catch {} finally { setLoading(false) }
@@ -171,6 +194,126 @@ export function ResumeBuilder() {
 
   const toggleCollapse = (section: string) => setCollapsed({ ...collapsed, [section]: !collapsed[section] })
 
+  // ─── File Upload Logic ────────────────────────────────────────────
+
+  const validateFile = (file: File): string | null => {
+    const ext = file.name.split('.').pop()?.toLowerCase() || ''
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      return 'Unsupported file format. Please upload PDF, DOC, or DOCX files.'
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      return 'File size exceeds 20MB limit.'
+    }
+    return null
+  }
+
+  const handleFileUpload = useCallback(async (file: File) => {
+    if (!user) {
+      toast.error('Please log in to upload a resume')
+      return
+    }
+
+    const validationError = validateFile(file)
+    if (validationError) {
+      toast.error(validationError)
+      return
+    }
+
+    setUploading(true)
+    setParsedPreview(null)
+    setShowScoreCard(false)
+
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('userId', user.id)
+
+      const res = await fetch('/api/resumes/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        toast.error(data.error || 'Failed to upload resume')
+        return
+      }
+
+      // Build parsed resume from API response
+      const parsed: ResumeData = {
+        id: data.resume?.id,
+        title: data.resume?.title || file.name.replace(/\.[^.]+$/, ''),
+        summary: data.parsedData?.summary || '',
+        experience: data.parsedData?.experience || [],
+        education: data.parsedData?.education || [],
+        skills: data.parsedData?.skills || [],
+        certifications: data.parsedData?.certifications || [],
+        projects: data.parsedData?.projects || [],
+        languages: data.parsedData?.languages || [],
+        achievements: data.parsedData?.achievements || [],
+        template: 'professional',
+        isDefault: true,
+        lastAiUpdate: new Date().toISOString(),
+      }
+
+      const score: AiScoreData = data.aiScore || {
+        overall: 0,
+        atsCompatibility: 0,
+        formattingScore: 0,
+        keywordDensity: 0,
+        experienceQuality: 0,
+        missingSkills: [],
+        recommendations: [],
+      }
+
+      setParsedPreview({ parsed, score, fileName: file.name })
+      setAiScore(score)
+      toast.success('Resume parsed successfully! Review the results below.')
+    } catch {
+      toast.error('Network error. Please try again.')
+    } finally {
+      setUploading(false)
+    }
+  }, [user])
+
+  const handleAutoFill = () => {
+    if (!parsedPreview) return
+    setActiveResume(parsedPreview.parsed)
+    setActiveResumeId(parsedPreview.parsed.id || null)
+    setParsedPreview(null)
+    setShowScoreCard(true)
+    toast.success('Profile auto-filled from uploaded resume!')
+    loadResumes()
+  }
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOver(true)
+  }, [])
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOver(false)
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOver(false)
+    const file = e.dataTransfer.files?.[0]
+    if (file) handleFileUpload(file)
+  }, [handleFileUpload])
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) handleFileUpload(file)
+    // Reset input so same file can be uploaded again
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
   return (
     <div className="space-y-4">
       {/* Header */}
@@ -187,11 +330,122 @@ export function ResumeBuilder() {
           <Button variant="outline" size="sm" onClick={() => setShowPreview(!showPreview)}>
             <Eye className="h-4 w-4 mr-1" /> {showPreview ? 'Hide' : 'Show'} Preview
           </Button>
+          {aiScore && (
+            <Button variant="outline" size="sm" onClick={() => setShowScoreCard(!showScoreCard)}
+              className="text-emerald-600 border-emerald-200 hover:bg-emerald-50">
+              <Star className="h-4 w-4 mr-1" /> {showScoreCard ? 'Hide' : 'Show'} Score
+            </Button>
+          )}
           <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={handleSave} disabled={saving}>
             <Save className="h-4 w-4 mr-1" /> {saving ? 'Saving...' : 'Save'}
           </Button>
         </div>
       </div>
+
+      {/* ─── Upload Resume Section ──────────────────────────────────────── */}
+      <Card className="border-2 border-dashed transition-colors duration-200"
+        style={{ borderColor: dragOver ? '#10b981' : '#e5e7eb', backgroundColor: dragOver ? '#ecfdf5' : 'transparent' }}>
+        <CardContent className="p-6">
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className="flex flex-col items-center justify-center text-center cursor-pointer"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? (
+              <>
+                <Loader2 className="h-10 w-10 text-emerald-500 animate-spin mb-3" />
+                <p className="text-sm font-medium text-gray-700">Uploading & parsing your resume...</p>
+                <p className="text-xs text-gray-500 mt-1">AI is analyzing your document — this may take a moment</p>
+              </>
+            ) : (
+              <>
+                <div className="h-12 w-12 rounded-full bg-emerald-50 flex items-center justify-center mb-3">
+                  <FileUp className="h-6 w-6 text-emerald-600" />
+                </div>
+                <p className="text-sm font-medium text-gray-900">
+                  Drag & drop your resume here, or <span className="text-emerald-600 underline">browse</span>
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Supports PDF, DOC, DOCX • Max 20MB
+                </p>
+              </>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.doc,.docx"
+              onChange={handleFileInputChange}
+              className="hidden"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ─── Parsed Data Preview ────────────────────────────────────────── */}
+      {parsedPreview && (
+        <Card className="border-emerald-200 bg-emerald-50/30">
+          <CardHeader className="p-4 pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Parsed from: {parsedPreview.fileName}
+              </CardTitle>
+              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setParsedPreview(null)}>
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="px-4 pb-4 space-y-3">
+            {/* Quick summary of parsed data */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div className="bg-white rounded-lg p-2 border border-gray-100">
+                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.experience?.length || 0}</p>
+                <p className="text-xs text-gray-500">Experience</p>
+              </div>
+              <div className="bg-white rounded-lg p-2 border border-gray-100">
+                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.education?.length || 0}</p>
+                <p className="text-xs text-gray-500">Education</p>
+              </div>
+              <div className="bg-white rounded-lg p-2 border border-gray-100">
+                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.skills?.length || 0}</p>
+                <p className="text-xs text-gray-500">Skills</p>
+              </div>
+              <div className="bg-white rounded-lg p-2 border border-gray-100">
+                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.projects?.length || 0}</p>
+                <p className="text-xs text-gray-500">Projects</p>
+              </div>
+            </div>
+
+            {/* Inline score preview */}
+            <ResumeScoreCard score={parsedPreview.score} compact />
+
+            {/* Auto-fill button */}
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                className="bg-emerald-600 hover:bg-emerald-700 flex-1"
+                onClick={handleAutoFill}
+              >
+                <Sparkles className="h-4 w-4 mr-1" /> Auto-fill Profile
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setParsedPreview(null)}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ─── AI Score Card ──────────────────────────────────────────────── */}
+      {showScoreCard && aiScore && (
+        <ResumeScoreCard score={aiScore} />
+      )}
 
       <div className="grid lg:grid-cols-2 gap-4">
         {/* Edit Panel */}
