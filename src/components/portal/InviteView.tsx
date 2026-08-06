@@ -98,34 +98,30 @@ export function InviteView() {
         setStats(data.stats)
         setActivity(data.recentActivity || [])
 
-        // Build user lists from activity data
-        const allActivity: ActivityItem[] = data.recentActivity || []
-        const companyActivity = allActivity.filter((a: ActivityItem) => a.role === 'CORPORATE')
-        const candidateActivity = allActivity.filter((a: ActivityItem) => a.role === 'JOB_SEEKER')
-
-        const companyUsers: InviteUser[] = companyActivity.map((a: ActivityItem) => ({
-          id: a.id,
-          name: a.name,
-          email: a.email,
-          role: a.role,
-          companyName: a.companyName || undefined,
-          invitationSent: a.invitationSent,
-          invitedAt: a.invitedAt,
-          mustChangePassword: a.invitationSent,
+        // Build user lists from full company/candidate arrays returned by API
+        const companyList: InviteUser[] = (data.companies || []).map((c: any) => ({
+          id: c.id,
+          name: c.companyName || c.name,
+          email: c.email,
+          role: 'CORPORATE',
+          companyName: c.companyName || undefined,
+          invitationSent: c.invitationSent || false,
+          invitedAt: c.invitedAt || null,
+          mustChangePassword: c.mustChangePassword || false,
         }))
 
-        const candidateUsers: InviteUser[] = candidateActivity.map((a: ActivityItem) => ({
-          id: a.id,
-          name: a.name,
-          email: a.email,
-          role: a.role,
-          invitationSent: a.invitationSent,
-          invitedAt: a.invitedAt,
-          mustChangePassword: a.invitationSent,
+        const candidateList: InviteUser[] = (data.candidates || []).map((c: any) => ({
+          id: c.id,
+          name: c.name,
+          email: c.email,
+          role: 'JOB_SEEKER',
+          invitationSent: c.invitationSent || false,
+          invitedAt: c.invitedAt || null,
+          mustChangePassword: c.mustChangePassword || false,
         }))
 
-        setCompanies(companyUsers)
-        setCandidates(candidateUsers)
+        setCompanies(companyList)
+        setCandidates(candidateList)
       }
     } catch (err) {
       console.error('Failed to fetch invite data:', err)
