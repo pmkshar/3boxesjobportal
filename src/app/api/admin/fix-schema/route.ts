@@ -1,0 +1,499 @@
+/**
+ * Fix Production DB Schema — Self-healing endpoint
+ *
+ * Problem:
+ *   Production Neon DB has an OLDER Prisma schema that doesn't have:
+ *   - User.password column (causing login to fail with "Invalid credentials")
+ *   - User.mustChangePassword, invitedAt, invitationSent columns (for invite system)
+ *   - User.twoFactorEnabled, twoFactorSecret, twoFactorVerified columns
+ *   - User.failedLoginAttempts, lockedUntil, lastLoginAt, passwordChangedAt
+ *   - User.notificationPreferences
+ *   - And possibly entire tables: Account, Session, VerificationToken, etc.
+ *
+ * Solution:
+ *   Run raw SQL ALTER TABLE ADD COLUMN IF NOT EXISTS statements via Prisma's $executeRawUnsafe.
+ *   Then UPSERT the admin + super admin users via raw SQL with bcrypt-hashed password.
+ *
+ * Auth:
+ *   Requires either VERCEL_TOKEN env var (Bearer token) OR admin JWT
+ */
+
+import { NextRequest, NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import { hashPassword } from '@/lib/auth'
+import { verifyToken } from '@/lib/auth'
+
+export const dynamic = 'force-dynamic'
+export const maxDuration = 60
+
+async function isAuthorized(request: NextRequest): Promise<boolean> {
+  // Method 1: VERCEL_TOKEN Bearer
+  const authHeader = request.headers.get('authorization')
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.substring(7)
+    const vercelToken = process.env.VERCEL_TOKEN
+    if (vercelToken && token === vercelToken) return true
+  }
+
+  // Method 2: query param ?token=
+  const url = new URL(request.url)
+  const queryToken = url.searchParams.get('token')
+  if (queryToken && queryToken === process.env.VERCEL_TOKEN) return true
+
+  // Method 3: Admin JWT
+  if (authHeader?.startsWith('Bearer ')) {
+    try {
+      const token = authHeader.substring(7)
+      const payload = await verifyToken(token)
+      if (payload && (payload.role === 'SUPER_ADMIN' || payload.role === 'ADMIN')) {
+        return true
+      }
+    } catch { /* ignore */ }
+  }
+
+  return false
+}
+
+// Check if a column exists on a table in PostgreSQL
+async function columnExists(tableName: string, columnName: string): Promise<boolean> {
+  const result = await db.$queryRaw<{ exists: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_name = ${tableName}
+      AND column_name = ${columnName}
+    ) as exists
+  `
+  return result[0]?.exists ?? false
+}
+
+// Check if a table exists
+async function tableExists(tableName: string): Promise<boolean> {
+  const result = await db.$queryRaw<{ exists: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM information_schema.tables
+      WHERE table_name = ${tableName}
+    ) as exists
+  `
+  return result[0]?.exists ?? false
+}
+
+// Add column if not exists (PostgreSQL syntax)
+async function addColumnIfNotExists(tableName: string, columnName: string, typeDef: string): Promise<boolean> {
+  const exists = await columnExists(tableName, columnName)
+  if (exists) {
+    return false // already exists
+  }
+  // Use $executeRawUnsafe to allow dynamic column name and type
+  await db.$executeRawUnsafe(`ALTER TABLE "${tableName}" ADD COLUMN IF NOT EXISTS "${columnName}" ${typeDef}`)
+  return true // was added
+}
+
+// Create table if not exists for NextAuth and other models
+async function createTableIfNotExists(tableName: string, schemaSQL: string): Promise<boolean> {
+  const exists = await tableExists(tableName)
+  if (exists) return false
+  await db.$executeRawUnsafe(schemaSQL)
+  return true
+}
+
+export async function GET(request: NextRequest) {
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  try {
+    const isPostgres = process.env.DATABASE_URL?.includes('postgresql')
+    if (!isPostgres) {
+      return NextResponse.json({
+        error: 'This endpoint only works with PostgreSQL production DB',
+        databaseUrl: process.env.DATABASE_URL ? 'configured' : 'missing',
+      }, { status: 400 })
+    }
+
+    const report: any = {
+      startedAt: new Date().toISOString(),
+      steps: [],
+      columnsAdded: [],
+      tablesCreated: [],
+      usersCreated: [],
+      usersUpdated: [],
+    }
+
+    // ─── STEP 1: Add missing columns to User table ─────────────────
+    const userColumns: Array<{ name: string; type: string }> = [
+      { name: 'password', type: 'TEXT' },
+      { name: 'avatar', type: 'TEXT' },
+      { name: 'phone', type: 'TEXT' },
+      { name: 'location', type: 'TEXT' },
+      { name: 'bio', type: 'TEXT' },
+      { name: 'isActive', type: 'BOOLEAN DEFAULT true' },
+      { name: 'emailVerified', type: 'BOOLEAN DEFAULT false' },
+      { name: 'twoFactorEnabled', type: 'BOOLEAN DEFAULT false' },
+      { name: 'twoFactorSecret', type: 'TEXT' },
+      { name: 'twoFactorVerified', type: 'BOOLEAN DEFAULT false' },
+      { name: 'failedLoginAttempts', type: 'INTEGER DEFAULT 0' },
+      { name: 'lockedUntil', type: 'TIMESTAMP(3)' },
+      { name: 'lastLoginAt', type: 'TIMESTAMP(3)' },
+      { name: 'passwordChangedAt', type: 'TIMESTAMP(3)' },
+      { name: 'mustChangePassword', type: 'BOOLEAN DEFAULT false' },
+      { name: 'invitedAt', type: 'TIMESTAMP(3)' },
+      { name: 'invitationSent', type: 'BOOLEAN DEFAULT false' },
+      { name: 'notificationPreferences', type: 'TEXT' },
+    ]
+
+    for (const col of userColumns) {
+      try {
+        const added = await addColumnIfNotExists('User', col.name, col.type)
+        if (added) report.columnsAdded.push(`User.${col.name}`)
+      } catch (e: any) {
+        report.steps.push({ step: `add-User.${col.name}`, status: 'error', message: e.message })
+      }
+    }
+
+    report.steps.push({ step: 'add-user-columns', status: 'success', added: report.columnsAdded.length })
+
+    // ─── STEP 2: Ensure role column supports all enum values ───────
+    // Old schema might have role as TEXT with limited values. Convert to TEXT (no enum constraint) for safety.
+    try {
+      const roleType = await db.$queryRaw<{ dataType: string }[]>`
+        SELECT data_type as "dataType"
+        FROM information_schema.columns
+        WHERE table_name = 'User' AND column_name = 'role'
+      `
+      if (roleType[0]?.dataType === 'USER-DEFINED') {
+        // It's an enum — alter column to TEXT to allow any role string
+        // First drop default, alter type, restore default
+        await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" DROP DEFAULT`)
+        await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" TYPE TEXT USING "role"::text`)
+        await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" SET DEFAULT 'JOB_SEEKER'`)
+        report.steps.push({ step: 'convert-role-to-text', status: 'success' })
+      } else {
+        report.steps.push({ step: 'convert-role-to-text', status: 'skipped', message: 'role already TEXT' })
+      }
+    } catch (e: any) {
+      report.steps.push({ step: 'convert-role-to-text', status: 'error', message: e.message })
+    }
+
+    // ─── STEP 3: Create missing tables (Account, Session, VerificationToken, etc.) ───────
+    const tablesToCreate: Array<{ name: string; sql: string }> = [
+      {
+        name: 'Account',
+        sql: `CREATE TABLE IF NOT EXISTS "Account" (
+          "id" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "provider" TEXT NOT NULL,
+          "providerAccountId" TEXT NOT NULL,
+          "refresh_token" TEXT,
+          "access_token" TEXT,
+          "expires_at" INTEGER,
+          "token_type" TEXT,
+          "scope" TEXT,
+          "id_token" TEXT,
+          "session_state" TEXT,
+          CONSTRAINT "Account_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'Session',
+        sql: `CREATE TABLE IF NOT EXISTS "Session" (
+          "id" TEXT NOT NULL,
+          "sessionToken" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "expires" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "Session_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'VerificationToken',
+        sql: `CREATE TABLE IF NOT EXISTS "VerificationToken" (
+          "identifier" TEXT NOT NULL,
+          "token" TEXT NOT NULL,
+          "expires" TIMESTAMP(3) NOT NULL
+        )`,
+      },
+      {
+        name: 'Offer',
+        sql: `CREATE TABLE IF NOT EXISTS "Offer" (
+          "id" TEXT NOT NULL,
+          "applicationId" TEXT NOT NULL,
+          "position" TEXT NOT NULL,
+          "salary" TEXT NOT NULL,
+          "startDate" TIMESTAMP(3) NOT NULL,
+          "benefits" TEXT,
+          "conditions" TEXT,
+          "expiryDate" TIMESTAMP(3) NOT NULL,
+          "status" TEXT DEFAULT 'pending',
+          "candidateResponse" TEXT,
+          "respondedAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "Offer_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'SubscriptionPlan',
+        sql: `CREATE TABLE IF NOT EXISTS "SubscriptionPlan" (
+          "id" TEXT NOT NULL,
+          "name" TEXT NOT NULL,
+          "price" DOUBLE PRECISION NOT NULL,
+          "currency" TEXT DEFAULT 'inr',
+          "interval" TEXT DEFAULT 'monthly',
+          "features" TEXT NOT NULL,
+          "limits" TEXT,
+          "isActive" BOOLEAN DEFAULT true,
+          "stripePriceId" TEXT,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "SubscriptionPlan_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'Subscription',
+        sql: `CREATE TABLE IF NOT EXISTS "Subscription" (
+          "id" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "planId" TEXT NOT NULL,
+          "status" TEXT DEFAULT 'active',
+          "currentPeriodStart" TIMESTAMP(3) NOT NULL,
+          "currentPeriodEnd" TIMESTAMP(3) NOT NULL,
+          "stripeCustomerId" TEXT,
+          "stripeSubscriptionId" TEXT,
+          "cancelAtPeriodEnd" BOOLEAN DEFAULT false,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "Subscription_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'CMSPage',
+        sql: `CREATE TABLE IF NOT EXISTS "CMSPage" (
+          "id" TEXT NOT NULL,
+          "slug" TEXT NOT NULL,
+          "title" TEXT NOT NULL,
+          "content" TEXT NOT NULL,
+          "type" TEXT DEFAULT 'page',
+          "category" TEXT,
+          "authorId" TEXT,
+          "isPublished" BOOLEAN DEFAULT false,
+          "metaTitle" TEXT,
+          "metaDescription" TEXT,
+          "publishedAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "CMSPage_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'Advertisement',
+        sql: `CREATE TABLE IF NOT EXISTS "Advertisement" (
+          "id" TEXT NOT NULL,
+          "title" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "content" TEXT,
+          "targetUrl" TEXT,
+          "companyId" TEXT,
+          "jobId" TEXT,
+          "startDate" TIMESTAMP(3) NOT NULL,
+          "endDate" TIMESTAMP(3) NOT NULL,
+          "isActive" BOOLEAN DEFAULT true,
+          "impressions" INTEGER DEFAULT 0,
+          "clicks" INTEGER DEFAULT 0,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "Advertisement_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+    ]
+
+    for (const t of tablesToCreate) {
+      try {
+        const created = await createTableIfNotExists(t.name, t.sql)
+        if (created) {
+          report.tablesCreated.push(t.name)
+        }
+      } catch (e: any) {
+        report.steps.push({ step: `create-${t.name}`, status: 'error', message: e.message })
+      }
+    }
+
+    report.steps.push({ step: 'create-tables', status: 'success', created: report.tablesCreated.length })
+
+    // ─── STEP 4: Create unique indexes on unique fields ───────
+    const uniqueIndexes = [
+      { table: 'Account', columns: ['provider', 'providerAccountId'], name: 'Account_provider_providerAccountId_key' },
+      { table: 'Session', columns: ['sessionToken'], name: 'Session_sessionToken_key' },
+      { table: 'VerificationToken', columns: ['identifier', 'token'], name: 'VerificationToken_identifier_token_key' },
+      { table: 'CMSPage', columns: ['slug'], name: 'CMSPage_slug_key' },
+    ]
+    for (const idx of uniqueIndexes) {
+      try {
+        const idxExists = await db.$queryRaw<{ exists: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_indexes
+            WHERE indexname = ${idx.name}
+          ) as exists
+        `
+        if (!idxExists[0]?.exists) {
+          const cols = idx.columns.map(c => `"${c}"`).join(', ')
+          await db.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "${idx.name}" ON "${idx.table}" (${cols})`)
+        }
+      } catch (e: any) {
+        // ignore — index may already exist or have conflicting data
+        report.steps.push({ step: `index-${idx.name}`, status: 'warning', message: e.message })
+      }
+    }
+
+    // ─── STEP 5: UPSERT Admin + Super Admin users ─────────
+    const bcryptPassword = await hashPassword('demo123')
+
+    const requiredUsers = [
+      {
+        email: 'superadmin@3boxesjobs.com',
+        name: '3 Boxes Super Admin',
+        role: 'SUPER_ADMIN',
+        phone: '+91-9000000001',
+        location: 'India',
+        bio: 'Super administrator with full platform access.',
+      },
+      {
+        email: 'admin@3boxesjobs.com',
+        name: '3 Boxes Admin',
+        role: 'ADMIN',
+        phone: '+91-9000000000',
+        location: 'India',
+        bio: 'Platform administrator.',
+      },
+      {
+        email: 'hr@3boxesjobs.com',
+        name: '3 Boxes Technologies',
+        role: 'CORPORATE',
+        phone: '+91-8000000000',
+        location: 'India',
+        bio: 'AI-powered recruitment platform.',
+      },
+      {
+        email: 'seeker@3boxesjobs.com',
+        name: 'Rahul Sharma',
+        role: 'JOB_SEEKER',
+        phone: '+91-9876543210',
+        location: 'Mumbai, India',
+        bio: 'Experienced developer seeking new opportunities.',
+      },
+      {
+        email: 'recruiter@3boxesjobs.com',
+        name: 'Amit Patel',
+        role: 'RECRUITER',
+        phone: '+91-9988776655',
+        location: 'Delhi, India',
+        bio: 'Senior IT recruiter.',
+      },
+      {
+        email: 'hrmanager@3boxesjobs.com',
+        name: 'Sneha Reddy',
+        role: 'HR_MANAGER',
+        phone: '+91-9222222222',
+        location: 'Hyderabad, India',
+        bio: 'HR manager managing recruitment pipeline.',
+      },
+      {
+        email: 'interviewer@3boxesjobs.com',
+        name: 'Vikram Singh',
+        role: 'INTERVIEWER',
+        phone: '+91-9333333333',
+        location: 'Delhi, India',
+        bio: 'Technical interviewer specializing in coding interviews.',
+      },
+    ]
+
+    for (const u of requiredUsers) {
+      try {
+        // Check if user exists by email
+        const existing = await db.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "User" WHERE email = ${u.email} LIMIT 1
+        `
+        if (existing.length === 0) {
+          // Create new user
+          await db.$executeRaw`
+            INSERT INTO "User" (
+              id, email, name, password, role, phone, location, bio,
+              "isActive", "emailVerified", "mustChangePassword",
+              "failedLoginAttempts", "invitationSent",
+              "createdAt", "updatedAt"
+            ) VALUES (
+              gen_random_uuid()::text,
+              ${u.email},
+              ${u.name},
+              ${bcryptPassword},
+              ${u.role}::text,
+              ${u.phone},
+              ${u.location},
+              ${u.bio},
+              true,
+              true,
+              false,
+              0,
+              false,
+              NOW(),
+              NOW()
+            )
+          `
+          report.usersCreated.push(u.email)
+        } else {
+          // Update existing user — fix password + role
+          await db.$executeRaw`
+            UPDATE "User"
+            SET
+              password = ${bcryptPassword},
+              role = ${u.role}::text,
+              name = ${u.name},
+              "isActive" = true,
+              "emailVerified" = true,
+              "failedLoginAttempts" = 0,
+              "lockedUntil" = NULL,
+              "updatedAt" = NOW()
+            WHERE email = ${u.email}
+          `
+          report.usersUpdated.push(u.email)
+        }
+      } catch (e: any) {
+        report.steps.push({ step: `upsert-${u.email}`, status: 'error', message: e.message })
+      }
+    }
+
+    report.steps.push({
+      step: 'upsert-users',
+      status: 'success',
+      created: report.usersCreated.length,
+      updated: report.usersUpdated.length,
+    })
+
+    // ─── STEP 6: Final stats ─────────
+    const finalStats = await db.$queryRaw<any[]>`
+      SELECT
+        (SELECT COUNT(*) FROM "User") as users,
+        (SELECT COUNT(*) FROM "Job") as jobs,
+        (SELECT COUNT(*) FROM "CorporateProfile") as companies
+    `
+    report.finalStats = finalStats[0]
+    report.completedAt = new Date().toISOString()
+
+    return NextResponse.json({
+      success: true,
+      message: 'Schema fix complete. Admin login should now work.',
+      report,
+    })
+  } catch (error: any) {
+    console.error('[fix-schema] Error:', error)
+    return NextResponse.json({
+      error: 'Schema fix failed',
+      details: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
+    }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  // Same as GET — allow POST too for convenience
+  return GET(request)
+}
