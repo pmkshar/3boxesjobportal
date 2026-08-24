@@ -376,8 +376,12 @@ export async function GET(request: NextRequest) {
       })),
       recentActivity,
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invite stats error:', error)
-    return NextResponse.json({ error: 'Failed to fetch invitation stats' }, { status: 500 })
+    return NextResponse.json({
+      error: 'Failed to fetch invitation stats',
+      details: error.message,
+      code: error.code,
+    }, { status: 500 })
   }
 }
