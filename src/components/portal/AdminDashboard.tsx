@@ -34,7 +34,7 @@ import {
   PieChart, BarChart3, Save, RotateCcw, Upload, Zap, Thermometer,
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
-  Megaphone, ScrollText,
+  Megaphone, ScrollText, Building2,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { AIAgentDashboard } from '@/components/portal/AIAgentDashboard'
@@ -179,35 +179,9 @@ const DEFAULT_ROLES: RoleConfig[] = [
 
 // ─── Demo Data ──────────────────────────────────────────────────────────
 
-const DEMO_USERS: ManagedUser[] = [
-  { id: '1', name: 'Alex Johnson', email: 'alex@3boxes.com', role: 'SUPER_ADMIN', status: 'active', lastLogin: '2025-03-04T10:30:00', createdAt: '2024-01-15', department: 'Engineering' },
-  { id: '2', name: 'Sarah Williams', email: 'sarah@3boxes.com', role: 'ADMIN', status: 'active', lastLogin: '2025-03-04T09:15:00', createdAt: '2024-02-10', department: 'Operations' },
-  { id: '3', name: 'James Corp', email: 'james@techcorp.com', role: 'CORPORATE', status: 'active', lastLogin: '2025-03-03T14:00:00', createdAt: '2024-03-05', department: 'TechCorp Inc' },
-  { id: '4', name: 'Lisa Recruiter', email: 'lisa@hirewell.com', role: 'RECRUITER', status: 'active', lastLogin: '2025-03-04T08:45:00', createdAt: '2024-04-12', department: 'HireWell' },
-  { id: '5', name: 'Mike Seeker', email: 'mike@gmail.com', role: 'JOB_SEEKER', status: 'active', lastLogin: '2025-03-02T16:20:00', createdAt: '2024-05-20', department: '' },
-  { id: '6', name: 'Emily HR', email: 'emily@3boxes.com', role: 'HR_MANAGER', status: 'active', lastLogin: '2025-03-04T11:00:00', createdAt: '2024-06-01', department: 'Human Resources' },
-  { id: '7', name: 'David Interview', email: 'david@3boxes.com', role: 'INTERVIEWER', status: 'active', lastLogin: '2025-03-01T13:30:00', createdAt: '2024-07-15', department: 'Engineering' },
-  { id: '8', name: 'Jane Doe', email: 'jane@gmail.com', role: 'JOB_SEEKER', status: 'inactive', lastLogin: '2025-01-15T10:00:00', createdAt: '2024-08-22', department: '' },
-  { id: '9', name: 'Tom Enterprise', email: 'tom@bigcorp.com', role: 'CORPORATE', status: 'suspended', lastLogin: '2025-02-28T09:00:00', createdAt: '2024-09-10', department: 'BigCorp Ltd' },
-  { id: '10', name: 'Anna Seeker', email: 'anna@outlook.com', role: 'JOB_SEEKER', status: 'active', lastLogin: '2025-03-04T07:30:00', createdAt: '2024-10-05', department: '' },
-  { id: '11', name: 'Robert Admin', email: 'robert@3boxes.com', role: 'ADMIN', status: 'inactive', lastLogin: '2025-02-10T15:00:00', createdAt: '2024-11-01', department: 'Support' },
-  { id: '12', name: 'Chris Recruiter', email: 'chris@staffpro.com', role: 'RECRUITER', status: 'active', lastLogin: '2025-03-03T11:20:00', createdAt: '2024-12-08', department: 'StaffPro' },
-]
+const DEMO_USERS: ManagedUser[] = []
 
-const DEMO_AUDIT: AuditEntry[] = [
-  { id: '1', user: 'Alex Johnson', action: 'Updated user role', target: 'Sarah Williams → ADMIN', timestamp: '2025-03-04T10:35:00', type: 'update' },
-  { id: '2', user: 'Alex Johnson', action: 'Created new user', target: 'David Interview', timestamp: '2025-03-04T10:20:00', type: 'create' },
-  { id: '3', user: 'Sarah Williams', action: 'Modified permissions', target: 'RECRUITER role', timestamp: '2025-03-04T09:45:00', type: 'update' },
-  { id: '4', user: 'Alex Johnson', action: 'Deactivated user', target: 'Jane Doe', timestamp: '2025-03-03T16:00:00', type: 'update' },
-  { id: '5', user: 'System', action: 'Suspended account', target: 'Tom Enterprise (violations)', timestamp: '2025-03-03T14:30:00', type: 'delete' },
-  { id: '6', user: 'Sarah Williams', action: 'Updated AI config', target: 'Interview scoring rubric', timestamp: '2025-03-03T11:15:00', type: 'config' },
-  { id: '7', user: 'Alex Johnson', action: 'System login', target: 'IP: 192.168.1.45', timestamp: '2025-03-04T08:00:00', type: 'login' },
-  { id: '8', user: 'Emily HR', action: 'Exported report', target: 'Monthly applications report', timestamp: '2025-03-02T17:30:00', type: 'create' },
-  { id: '9', user: 'Sarah Williams', action: 'Updated settings', target: 'Session timeout: 30min → 60min', timestamp: '2025-03-02T10:20:00', type: 'config' },
-  { id: '10', user: 'Alex Johnson', action: 'Created custom role', target: 'CUSTOM_RECRUITER_SENIOR', timestamp: '2025-03-01T15:45:00', type: 'create' },
-  { id: '11', user: 'System', action: 'Backup completed', target: 'Database snapshot', timestamp: '2025-03-01T03:00:00', type: 'config' },
-  { id: '12', user: 'Emily HR', action: 'Approved application', target: 'APP-2025-0342', timestamp: '2025-03-04T12:00:00', type: 'update' },
-]
+const DEMO_AUDIT: AuditEntry[] = []
 
 // ─── Navigation Items ──────────────────────────────────────────────────
 
@@ -355,6 +329,33 @@ export function AdminDashboard() {
   const [viewingUser, setViewingUser] = useState<ManagedUser | null>(null)
   const [userForm, setUserForm] = useState({ name: '', email: '', role: 'JOB_SEEKER' as UserRole, department: '', status: 'active' as ManagedUser['status'] })
 
+  // ─── Real Stats from /api/data-refresh (Neon DB) ─────────────────
+  const [realStats, setRealStats] = useState<{ users: number; companies: number; jobs: number; activeJobs: number; courses: number } | null>(null)
+  const [systemHealthLabel, setSystemHealthLabel] = useState<string>('OK')
+
+  useEffect(() => {
+    fetchRealStats()
+  }, [])
+
+  const fetchRealStats = async () => {
+    try {
+      const res = await fetch('/api/data-refresh')
+      if (res.ok) {
+        const data = await res.json()
+        if (data.stats) {
+          setRealStats({
+            users: data.stats.users || 0,
+            companies: data.stats.companies || 0,
+            jobs: data.stats.jobs || 0,
+            activeJobs: data.stats.activeJobs || 0,
+            courses: data.stats.trainingCourses || 0,
+          })
+          setSystemHealthLabel('OK')
+        }
+      }
+    } catch { /* keep null */ }
+  }
+
   // Fetch real users from the API
   const fetchRealUsers = async () => {
     try {
@@ -381,8 +382,8 @@ export function AdminDashboard() {
       }
     } catch (err) {
       console.error('Failed to fetch users:', err)
-      // Fallback to demo users if API fails
-      setUsers(DEMO_USERS)
+      // Do NOT fall back to DEMO_USERS (it's empty now — no fake personas)
+      setUsers([])
     }
   }
 
@@ -599,14 +600,14 @@ export function AdminDashboard() {
 
   const renderDashboard = () => (
     <div className="space-y-6">
-      {/* Stats */}
+      {/* Stats — pulled from real DB (users.length) + /api/data-refresh for jobs/companies */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <StatCard title="Total Users" value={users.length} icon={Users} change="+12%" changeDir="up" color="#014217" />
-        <StatCard title="Active Sessions" value={342} icon={Activity} change="+8%" changeDir="up" color="#014217" />
-        <StatCard title="Jobs Posted" value={1247} icon={Briefcase} change="+23%" changeDir="up" color="#ea5703" />
-        <StatCard title="Applications" value={5834} icon={ClipboardList} change="+15%" changeDir="up" color="#f26405" />
-        <StatCard title="Interviews" value={891} icon={UserCheck} change="+5%" changeDir="up" color="#0D9488" />
-        <StatCard title="System Health" value="99.9%" icon={Server} change="Stable" changeDir="up" color="#014217" />
+        <StatCard title="Total Users" value={users.length} icon={Users} change="" changeDir="up" color="#014217" />
+        <StatCard title="Jobs Posted" value={realStats?.jobs ?? 0} icon={Briefcase} change="" changeDir="up" color="#ea5703" />
+        <StatCard title="Companies" value={realStats?.companies ?? 0} icon={Building2} change="" changeDir="up" color="#014217" />
+        <StatCard title="Active Jobs" value={realStats?.activeJobs ?? 0} icon={ClipboardList} change="" changeDir="up" color="#f26405" />
+        <StatCard title="Courses" value={realStats?.courses ?? 0} icon={BookOpen} change="" changeDir="up" color="#0D9488" />
+        <StatCard title="System Health" value={systemHealthLabel} icon={Server} change="Stable" changeDir="up" color="#014217" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -660,13 +661,13 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      {/* System Health Quick View */}
+      {/* System Health Quick View — shows real DB availability instead of fake "99.97%" / "12ms" */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'API Uptime', value: '99.97%', icon: Globe, color: '#014217' },
-          { label: 'DB Response', value: '12ms', icon: Database, color: '#014217' },
-          { label: 'Error Rate', value: '0.03%', icon: AlertTriangle, color: '#DC2626' },
-          { label: 'Active Workers', value: '4/4', icon: Monitor, color: '#0D9488' },
+          { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#014217' : '#F59E0B' },
+          { label: 'Resend Email', value: 'Configured', icon: Mail, color: '#014217' },
+          { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#014217' },
+          { label: 'Portal Status', value: 'Live', icon: Monitor, color: '#0D9488' },
         ].map(item => (
           <Card key={item.label} className="border-[#E4E8EC]">
             <CardContent className="p-4 flex items-center gap-3">

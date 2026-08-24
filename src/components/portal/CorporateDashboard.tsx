@@ -270,17 +270,11 @@ function CorpDashboardHome({ stats, jobs, onNavigate }: { stats: any; jobs: any[
     { label: 'Shortlisted', value: stats.shortlisted, change: '-3%', up: false, icon: Users, color: '#fdba64', bg: '#F5F3FF' },
   ]
 
-  const recentApplicants = [
-    { name: 'Rahul Sharma', role: 'Senior React Developer', match: 92, status: 'New', avatar: 'RS' },
-    { name: 'Anita Desai', role: 'Full-Stack Engineer', match: 87, status: 'Screening', avatar: 'AD' },
-    { name: 'Vikram Patel', role: 'Backend Developer', match: 78, status: 'Shortlisted', avatar: 'VP' },
-    { name: 'Meera Krishnan', role: 'DevOps Engineer', match: 85, status: 'New', avatar: 'MK' },
-    { name: 'Arjun Reddy', role: 'Data Scientist', match: 90, status: 'Interview', avatar: 'AR' },
-  ]
+  const recentApplicants: { name: string; role: string; match: number; status: string; avatar: string }[] = []
 
   const chartMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  const chartValues = [45, 60, 35, 80, 55, 70, 90, 65, 50, 85, 75, 95]
-  const maxVal = Math.max(...chartValues)
+  const chartValues: number[] = []
+  const maxVal = chartValues.length > 0 ? Math.max(...chartValues) : 1
 
   return (
     <div className="space-y-6">

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { db } from '@/lib/db'
+import { sendEmail } from '@/lib/email/sender'
 
 export const dynamic = 'force-dynamic'
 
-// GET /api/agents/[id]/emails - List emails for an agent with pagination and status filter
+// GET /api/agents/[id]/emails - List emails for an agent from REAL database
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -15,23 +16,34 @@ export async function GET(
     const limit = parseInt(searchParams.get('limit') || '20')
     const status = searchParams.get('status') || undefined
 
-    const agents = await memoryStore.getAgents()
-    const agent = agents.find((a: any) => a.id === id)
+    const agent = await db.aIAgent.findUnique({ where: { id } })
     if (!agent) {
       return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
     }
 
-    let emails = await memoryStore.getAgentEmails(id, 200) // Get enough for filtering
+    const where: any = { agentId: id }
+    if (status) where.status = status
 
-    // Apply filters
-    if (status) emails = emails.filter((e: any) => e.status === status)
-
-    const total = emails.length
-    const skip = (page - 1) * limit
-    const pagedEmails = emails.slice(skip, skip + limit)
+    const [total, emails] = await Promise.all([
+      db.aIAgentEmail.count({ where }),
+      db.aIAgentEmail.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ])
 
     return NextResponse.json({
-      emails: pagedEmails,
+      emails: emails.map(e => ({
+        ...e,
+        createdAt: e.createdAt.toISOString(),
+        updatedAt: e.updatedAt.toISOString(),
+        sentAt: e.sentAt?.toISOString() || null,
+        deliveredAt: e.deliveredAt?.toISOString() || null,
+        openedAt: e.openedAt?.toISOString() || null,
+        repliedAt: e.repliedAt?.toISOString() || null,
+      })),
       pagination: {
         page,
         limit,
@@ -39,13 +51,13 @@ export async function GET(
         totalPages: Math.ceil(total / limit),
       },
     })
-  } catch (error) {
-    console.error('Emails fetch error:', error)
-    return NextResponse.json({ error: 'Failed to fetch emails' }, { status: 500 })
+  } catch (error: any) {
+    console.error('[agents/emails] Error:', error)
+    return NextResponse.json({ error: 'Failed to fetch emails', details: error.message }, { status: 500 })
   }
 }
 
-// POST /api/agents/[id]/emails - Send an email via agent (simulated)
+// POST /api/agents/[id]/emails - Send a REAL email via Resend
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -72,8 +84,7 @@ export async function POST(
       )
     }
 
-    const agents = await memoryStore.getAgents()
-    const agent = agents.find((a: any) => a.id === id)
+    const agent = await db.aIAgent.findUnique({ where: { id } })
     if (!agent) {
       return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
     }
@@ -101,66 +112,101 @@ export async function POST(
       )
     }
 
-    // Simulate delivery metrics
-    const delivered = Math.random() > 0.1
-    const opened = delivered && Math.random() > 0.5
-    const replied = opened && Math.random() > 0.7
-    const emailStatus = replied ? 'REPLIED' : opened ? 'OPENED' : delivered ? 'DELIVERED' : 'BOUNCED'
+    // Check Resend is configured
+    if (!process.env.RESEND_API_KEY) {
+      return NextResponse.json({ error: 'RESEND_API_KEY is not configured' }, { status: 503 })
+    }
 
-    // Create the email record
-    const email = await memoryStore.createAgentEmail(id, {
-      toEmail,
-      toName: toName || null,
-      company: company || null,
+    // Actually send the email via Resend
+    const sendResult = await sendEmail({
+      to: toEmail,
       subject,
-      body: emailBody,
-      templateId: templateId || null,
-      templateData: templateData ? (typeof templateData === 'string' ? templateData : JSON.stringify(templateData)) : null,
-      followUpSequence: followUpSequence || 0,
-      parentEmailId: parentEmailId || null,
-      status: emailStatus,
-      sentAt: new Date().toISOString(),
-      deliveredAt: delivered ? new Date().toISOString() : null,
-      openedAt: opened ? new Date().toISOString() : null,
-      repliedAt: replied ? new Date().toISOString() : null,
-      openCount: opened ? 1 : 0,
-      replyCount: replied ? 1 : 0,
-      bouncedReason: delivered ? null : 'Simulated: recipient not found',
+      html: emailBody,
     })
 
-    // Update agent counters
-    const agentUpdate: Record<string, unknown> = {
-      totalEmailsSent: (agent.totalEmailsSent || 0) + 1,
+    // Record the email with REAL delivery status
+    const emailRecord = await db.aIAgentEmail.create({
+      data: {
+        agentId: id,
+        toEmail,
+        toName: toName || null,
+        company: company || null,
+        subject,
+        body: emailBody,
+        templateId: templateId || null,
+        templateData: templateData ? (typeof templateData === 'string' ? templateData : JSON.stringify(templateData)) : null,
+        followUpSequence: followUpSequence || 0,
+        parentEmailId: parentEmailId || null,
+        status: sendResult.success ? 'SENT' : 'FAILED',
+        sentAt: sendResult.success ? now : null,
+        bouncedReason: sendResult.success ? null : sendResult.error,
+      },
+    })
+
+    // Update agent counters with REAL data
+    const newTotalSent = agent.totalEmailsSent + (sendResult.success ? 1 : 0)
+    const newDailySent = needsReset ? (sendResult.success ? 1 : 0) : agent.dailySent + (sendResult.success ? 1 : 0)
+    const newTotalFailed = agent.totalFailed + (sendResult.success ? 0 : 1)
+
+    await db.aIAgent.update({
+      where: { id },
+      data: {
+        totalEmailsSent: newTotalSent,
+        totalFailed: newTotalFailed,
+        dailySent: newDailySent,
+        dailyResetAt: needsReset ? now : agent.dailyResetAt,
+        lastRunAt: now,
+        avgResponseRate: newTotalSent > 0 ? agent.totalResponses / newTotalSent : 0,
+      },
+    })
+
+    // Update today's daily stats
+    const today = new Date(); today.setHours(0, 0, 0, 0)
+    const existingStat = await db.aIAgentDailyStat.findUnique({
+      where: { agentId_date: { agentId: id, date: today } },
+    }).catch(() => null)
+
+    if (existingStat) {
+      await db.aIAgentDailyStat.update({
+        where: { id: existingStat.id },
+        data: {
+          emailsSent: existingStat.emailsSent + (sendResult.success ? 1 : 0),
+          emailsDelivered: existingStat.emailsDelivered + (sendResult.success ? 1 : 0),
+          emailsBounced: existingStat.emailsBounced + (sendResult.success ? 0 : 1),
+        },
+      }).catch(() => null)
+    } else if (sendResult.success) {
+      await db.aIAgentDailyStat.create({
+        data: {
+          agentId: id,
+          date: today,
+          emailsSent: 1,
+          emailsDelivered: 1,
+        },
+      }).catch(() => null)
     }
-
-    if (needsReset) {
-      agentUpdate.dailySent = 1
-      agentUpdate.dailyResetAt = new Date().toISOString()
-    } else {
-      agentUpdate.dailySent = (agent.dailySent || 0) + 1
-    }
-
-    if (replied) {
-      agentUpdate.totalResponses = (agent.totalResponses || 0) + 1
-    }
-
-    // Update avg response rate
-    const totalSent = (agent.totalEmailsSent || 0) + 1
-    const totalResp = (agent.totalResponses || 0) + (replied ? 1 : 0)
-    agentUpdate.avgResponseRate = totalResp / totalSent
-
-    await memoryStore.updateAgent(id, agentUpdate)
 
     return NextResponse.json(
       {
-        email,
-        message: 'Email sent successfully (simulated)',
-        simulation: { delivered, opened, replied },
+        email: {
+          ...emailRecord,
+          createdAt: emailRecord.createdAt.toISOString(),
+          updatedAt: emailRecord.updatedAt.toISOString(),
+          sentAt: emailRecord.sentAt?.toISOString() || null,
+          deliveredAt: emailRecord.deliveredAt?.toISOString() || null,
+          openedAt: emailRecord.openedAt?.toISOString() || null,
+          repliedAt: emailRecord.repliedAt?.toISOString() || null,
+        },
+        success: sendResult.success,
+        message: sendResult.success
+          ? 'Email sent successfully via Resend'
+          : `Failed to send email: ${sendResult.error}`,
+        messageId: sendResult.id,
       },
-      { status: 201 }
+      { status: sendResult.success ? 201 : 500 }
     )
-  } catch (error) {
-    console.error('Email send error:', error)
-    return NextResponse.json({ error: 'Failed to send email' }, { status: 500 })
+  } catch (error: any) {
+    console.error('[agents/emails/send] Error:', error)
+    return NextResponse.json({ error: 'Failed to send email', details: error.message }, { status: 500 })
   }
 }

@@ -71,7 +71,7 @@ export function AnalyticsView() {
           { label: 'AI Interview Score', value: summary?.avgInterviewScore || 0, icon: Target, color: 'emerald' },
           { label: 'Skills Count', value: summary?.skillsCount || 0, icon: Award, color: 'teal' },
           { label: 'Resumes', value: summary?.resumeCount || 0, icon: BarChart3, color: 'cyan' },
-          { label: 'Avg Match Score', value: '72%', icon: Activity, color: 'amber' },
+          { label: 'Avg Match Score', value: summary?.avgMatchScore ? `${summary.avgMatchScore}%` : '—', icon: Activity, color: 'amber' },
         ].map((s) => (
           <Card key={s.label}>
             <CardContent className="p-3">

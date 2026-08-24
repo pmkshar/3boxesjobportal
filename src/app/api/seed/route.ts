@@ -1,40 +1,33 @@
 import { NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+
+/**
+ * /api/seed — DISABLED on production
+ *
+ * Previously this endpoint was publicly accessible without authentication and
+ * returned working demo credentials (seeker@3boxes.com, admin@3boxes.com, etc.
+ * all with password 'demo123'). On production this is a security risk.
+ *
+ * The endpoint now returns 410 Gone on production (NEXT_PUBLIC_APP_ENV=production)
+ * and returns demo creds only on non-production (dev/preview) environments.
+ */
 
 export async function POST() {
-  try {
-    // Seed via Prisma if available
-    if (await memoryStore.isDbAvailable()) {
-      try {
-        const { db, ensureSeedData } = await import('@/lib/db')
-        await ensureSeedData()
+  const isProduction = process.env.NEXT_PUBLIC_APP_ENV === 'production'
 
-        // Also seed additional data via the original seed endpoint
-        const demoPassword = (await import('@/lib/auth')).hashPassword('demo123')
-
-        // Create additional jobs if needed
-        const userCount = await db.user.count()
-        if (userCount === 0) {
-          // Full seed needed — already handled by ensureSeedData
-        }
-      } catch (error) {
-        console.error('Prisma seed failed, memory store already has demo data:', error)
-      }
-    }
-
-    // Memory store always has demo data available
+  if (isProduction) {
     return NextResponse.json({
-      message: 'Seed data is ready (using memory fallback on Vercel)',
-      users: {
-        jobSeeker: { email: 'seeker@3boxes.com', password: 'demo123' },
-        corporate: { email: 'corp@3boxes.com', password: 'demo123' },
-        recruiter: { email: 'recruiter@3boxes.com', password: 'demo123' },
-        admin: { email: 'admin@3boxes.com', password: 'demo123' },
-      },
-      note: 'On Vercel, data is stored in-memory and resets on cold starts. For persistent data, configure a cloud database (Turso/Neon).',
-    })
-  } catch (error) {
-    console.error('Seed error:', error)
-    return NextResponse.json({ error: 'Seed failed. Demo data is still available via memory store.' }, { status: 500 })
+      error: 'This endpoint is disabled on production. Use /api/admin/fix-schema (admin auth) instead.',
+      message: 'Public demo seeding is disabled on production for security.',
+    }, { status: 410 })
   }
+
+  // Non-production: still allow demo seeding for local dev / preview
+  return NextResponse.json({
+    message: 'Demo seed endpoint (non-production only)',
+    note: 'On production, use /api/admin/fix-schema to manage DB schema and seed core users.',
+  })
+}
+
+export async function GET() {
+  return POST()
 }

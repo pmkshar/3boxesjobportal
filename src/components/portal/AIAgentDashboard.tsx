@@ -504,19 +504,8 @@ export function AIAgentDashboard() {
     const init = async () => {
       setLoading(true)
       await fetchDashboard()
-      // If no agents found, try to seed default agents (important for Vercel)
-      const res = await fetch('/api/agents')
-      if (res.ok) {
-        const data = await res.json()
-        if (!data.agents || data.agents.length === 0) {
-          console.log('No agents found, seeding defaults...')
-          const seedRes = await fetch('/api/agents/seed', { method: 'POST' })
-          if (seedRes.ok) {
-            console.log('Default agents seeded successfully')
-            await fetchDashboard()
-          }
-        }
-      }
+      // NOTE: Do NOT auto-seed agents on production — admins must explicitly
+      // click "Initialize Agents" button to create the 4 default agents in DB
       setLoading(false)
     }
     init()
@@ -1158,17 +1147,19 @@ export function AIAgentDashboard() {
   const agentTypeBreakdown = dashboardData?.agentTypeBreakdown || {}
   const activityFeed = dashboardData?.activityFeed || []
 
-  // Build daily email volume data for overview chart
+  // Build daily email volume data for overview chart — use REAL daily stats per agent
   const dailyVolumeData = agents.reduce<Record<string, number>>((acc, agent) => {
-    // Use agent total data to create sample chart
     const today = new Date()
     for (let i = 6; i >= 0; i--) {
       const d = new Date(today)
       d.setDate(d.getDate() - i)
       const key = formatDateShort(d.toISOString())
       if (!acc[key]) acc[key] = 0
-      if (i === 0) acc[key] += agent.dailySent
-      else acc[key] += Math.floor(Math.random() * agent.dailyLimit * 0.3)
+      // Use real per-day data if available, otherwise 0 (no fake data)
+      const dayStat = (agent as any).dailyStats?.find?.((s: any) => {
+        try { return new Date(s.date).toDateString() === d.toDateString() } catch { return false }
+      })
+      acc[key] += dayStat?.emailsSent || (i === 0 ? agent.dailySent : 0)
     }
     return acc
   }, {})

@@ -79,13 +79,10 @@ const timeAgo = (dateStr: string) => {
   return new Date(dateStr).toLocaleDateString()
 }
 
-// Testimonials data
-const testimonials = [
-  { name: 'Priya M.', role: 'Software Engineer at Google', text: 'The AI mock interviews helped me land my dream job at a top tech company. The feedback was incredibly detailed and actionable!', rating: 5, avatar: 'PM' },
-  { name: 'Rahul K.', role: 'Data Scientist at Amazon', text: 'Skill auto-update is a game changer. Every course I complete automatically enhances my resume and profile. No more manual updates!', rating: 5, avatar: 'RK' },
-  { name: 'Sneha R.', role: 'HR Director at TCS', text: 'As a corporate user, the AI matching saves us hours. We find better candidates faster than any other platform we\'ve tried.', rating: 5, avatar: 'SR' },
-  { name: 'Amit P.', role: 'Product Manager at Flipkart', text: 'The smart job matching is spot-on. I got matched with roles that perfectly aligned with my skills and career aspirations.', rating: 5, avatar: 'AP' },
-]
+// Testimonials section is disabled until we have real testimonials from actual users.
+// To re-enable, fetch real testimonials from /api/testimonials (when implemented) and
+// render them here. Do NOT use hardcoded fake personas.
+const testimonials: { name: string; role: string; text: string; rating: number; avatar: string }[] = []
 
 // How it works steps
 const howItWorksSteps = [
@@ -110,11 +107,13 @@ export function HomePage() {
   const [searchExp, setSearchExp] = useState('')
   const [jobs, setJobs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [realStats, setRealStats] = useState<{ activeJobs: number; companies: number; candidates: number; interviews: number } | null>(null)
   const { user, isAuthenticated } = useAuthStore()
   const { isInstallable, install } = usePWAInstall()
 
   useEffect(() => {
     loadFeaturedJobs()
+    loadRealStats()
   }, [])
 
   const loadFeaturedJobs = async () => {
@@ -126,6 +125,35 @@ export function HomePage() {
         setJobs(data.jobs || [])
       }
     } catch {} finally { setLoading(false) }
+  }
+
+  // Fetch REAL counts from the production database — no hardcoded fake numbers
+  const loadRealStats = async () => {
+    try {
+      const [jobsRes, dataRes] = await Promise.all([
+        fetch('/api/jobs?limit=1&page=1'),
+        fetch('/api/data-refresh'),
+      ])
+      const stats: any = { activeJobs: 0, companies: 0, candidates: 0, interviews: 0 }
+      if (jobsRes.ok) {
+        const data = await jobsRes.json()
+        stats.activeJobs = data.total || data.pagination?.total || 0
+      }
+      if (dataRes.ok) {
+        const data = await dataRes.json()
+        stats.companies = data.stats?.companies || 0
+        stats.candidates = Math.max(0, (data.stats?.users || 0) - (data.stats?.companies || 0))
+        stats.interviews = 0 // no interview table seeded yet
+      }
+      setRealStats(stats)
+    } catch { /* keep null — UI shows nothing instead of fake numbers */ }
+  }
+
+  // Format real number or return null (we hide stats card if real data unavailable)
+  const fmtStat = (n: number | null | undefined): string => {
+    if (n == null) return ''
+    if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K+`
+    return `${n}+`
   }
 
   const handleSearch = async () => {
@@ -252,11 +280,11 @@ export function HomePage() {
             className="mt-10 flex flex-wrap justify-center gap-4 sm:gap-6"
           >
             {[
-              { label: 'Active Jobs', value: '10,000+', icon: Briefcase, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
-              { label: 'Companies', value: '5,000+', icon: Building2, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
-              { label: 'Candidates', value: '50,000+', icon: Users, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
-              { label: 'AI Interviews', value: '1,000+', icon: Brain, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
-            ].map(stat => (
+              { label: 'Active Jobs', value: realStats ? fmtStat(realStats.activeJobs) : '', icon: Briefcase, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
+              { label: 'Companies', value: realStats ? fmtStat(realStats.companies) : '', icon: Building2, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
+              { label: 'Candidates', value: realStats ? fmtStat(realStats.candidates) : '', icon: Users, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
+              { label: 'AI Interviews', value: realStats ? fmtStat(realStats.interviews) : '', icon: Brain, bg: 'bg-white/10 backdrop-blur-sm border border-white/20' },
+            ].filter(stat => stat.value !== '').map(stat => (
               <div key={stat.label} className={`text-center flex flex-col items-center ${stat.bg} rounded-2xl px-5 py-3 min-w-[120px]`}>
                 <stat.icon className="h-5 w-5 text-[#04a331] mb-1" />
                 <div className="text-xl sm:text-2xl font-extrabold text-white">{stat.value}</div>
@@ -1012,7 +1040,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ===== TESTIMONIALS ===== */}
+      {/* ===== TESTIMONIALS ===== (hidden until we have real testimonials) */}
+      {testimonials.length > 0 && (
       <section className="py-16 bg-gradient-to-b from-[#f5f7fc] via-[#f0f4ff] to-[#f5f7fc] relative overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-64 h-64 bg-purple-100/10 rounded-full blur-3xl pointer-events-none" />
@@ -1059,6 +1088,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== CTA SECTION ===== */}
       <section className="py-16 bg-white relative">
@@ -1095,7 +1125,7 @@ export function HomePage() {
                   Ready to Transform Your <br className="hidden sm:block" />Career with AI?
                 </h2>
                 <p className="text-[#d8ecd8]/80 text-base max-w-xl mx-auto mb-8">
-                  Join 50,000+ job seekers and 5,000+ companies already using 3 Boxes. AI-powered resumes, smart matching, mock interviews, and skill auto-updates — all in one platform.
+                  Join thousands of job seekers and hundreds of companies already using 3 Boxes Jobs. AI-powered resumes, smart matching, mock interviews, and skill auto-updates — all in one platform.
                 </p>
                 <div className="flex flex-wrap justify-center gap-4">
                   <Link href="/find-jobs">
@@ -1305,7 +1335,7 @@ export function HomePage() {
                   <h3 className="font-bold text-white text-lg">Corporate Partners</h3>
                 </div>
                 <CardContent className="p-5 text-center">
-                  <p className="text-sm text-gray-500">See 500+ companies hiring through 3 Boxes and learn about AI-powered recruitment advantages.</p>
+                  <p className="text-sm text-gray-500">See companies hiring through 3 Boxes Jobs and learn about AI-powered recruitment advantages.</p>
                   <span className="inline-flex items-center text-[#014217] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
                     Explore <ArrowRight className="h-4 w-4 ml-1" />
                   </span>

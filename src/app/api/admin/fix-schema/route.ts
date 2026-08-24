@@ -20,8 +20,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { hashPassword } from '@/lib/auth'
-import { verifyToken } from '@/lib/auth'
+import { hashPassword, verifyToken } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -304,6 +303,154 @@ export async function GET(request: NextRequest) {
           CONSTRAINT "Advertisement_pkey" PRIMARY KEY ("id")
         )`,
       },
+      {
+        name: 'AIAgent',
+        sql: `CREATE TABLE IF NOT EXISTS "AIAgent" (
+          "id" TEXT NOT NULL,
+          "name" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "status" TEXT DEFAULT 'ACTIVE',
+          "description" TEXT,
+          "strategy" TEXT,
+          "dailyLimit" INTEGER DEFAULT 50,
+          "dailySent" INTEGER DEFAULT 0,
+          "dailyResetAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "totalTasks" INTEGER DEFAULT 0,
+          "totalSuccess" INTEGER DEFAULT 0,
+          "totalFailed" INTEGER DEFAULT 0,
+          "totalEmailsSent" INTEGER DEFAULT 0,
+          "totalResponses" INTEGER DEFAULT 0,
+          "totalConversions" INTEGER DEFAULT 0,
+          "avgResponseRate" DOUBLE PRECISION DEFAULT 0,
+          "createdBy" TEXT NOT NULL,
+          "lastRunAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "AIAgent_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'AIAgentTask',
+        sql: `CREATE TABLE IF NOT EXISTS "AIAgentTask" (
+          "id" TEXT NOT NULL,
+          "agentId" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "status" TEXT DEFAULT 'PENDING',
+          "priority" INTEGER DEFAULT 5,
+          "targetEmail" TEXT,
+          "targetName" TEXT,
+          "targetCompany" TEXT,
+          "targetUrl" TEXT,
+          "targetData" TEXT,
+          "scheduledAt" TIMESTAMP(3),
+          "startedAt" TIMESTAMP(3),
+          "completedAt" TIMESTAMP(3),
+          "result" TEXT,
+          "error" TEXT,
+          "retryCount" INTEGER DEFAULT 0,
+          "maxRetries" INTEGER DEFAULT 3,
+          "requiresApproval" BOOLEAN DEFAULT false,
+          "approvedBy" TEXT,
+          "approvedAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "AIAgentTask_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'AIAgentEmail',
+        sql: `CREATE TABLE IF NOT EXISTS "AIAgentEmail" (
+          "id" TEXT NOT NULL,
+          "agentId" TEXT NOT NULL,
+          "taskId" TEXT,
+          "toEmail" TEXT NOT NULL,
+          "toName" TEXT,
+          "company" TEXT,
+          "subject" TEXT NOT NULL,
+          "body" TEXT NOT NULL,
+          "templateId" TEXT,
+          "templateData" TEXT,
+          "status" TEXT DEFAULT 'DRAFT',
+          "sentAt" TIMESTAMP(3),
+          "deliveredAt" TIMESTAMP(3),
+          "openedAt" TIMESTAMP(3),
+          "repliedAt" TIMESTAMP(3),
+          "openCount" INTEGER DEFAULT 0,
+          "replyCount" INTEGER DEFAULT 0,
+          "bouncedReason" TEXT,
+          "followUpSequence" INTEGER DEFAULT 0,
+          "nextFollowUpAt" TIMESTAMP(3),
+          "parentEmailId" TEXT,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "AIAgentEmail_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'AIAgentDailyStat',
+        sql: `CREATE TABLE IF NOT EXISTS "AIAgentDailyStat" (
+          "id" TEXT NOT NULL,
+          "agentId" TEXT NOT NULL,
+          "date" TIMESTAMP(3) NOT NULL,
+          "tasksCreated" INTEGER DEFAULT 0,
+          "tasksCompleted" INTEGER DEFAULT 0,
+          "tasksFailed" INTEGER DEFAULT 0,
+          "emailsSent" INTEGER DEFAULT 0,
+          "emailsDelivered" INTEGER DEFAULT 0,
+          "emailsOpened" INTEGER DEFAULT 0,
+          "emailsReplied" INTEGER DEFAULT 0,
+          "emailsBounced" INTEGER DEFAULT 0,
+          "companiesScraped" INTEGER DEFAULT 0,
+          "contactsFound" INTEGER DEFAULT 0,
+          "jobsApplied" INTEGER DEFAULT 0,
+          "interviewsScheduled" INTEGER DEFAULT 0,
+          "onboardingsStarted" INTEGER DEFAULT 0,
+          "onboardingsCompleted" INTEGER DEFAULT 0,
+          "deliveryRate" DOUBLE PRECISION DEFAULT 0,
+          "openRate" DOUBLE PRECISION DEFAULT 0,
+          "replyRate" DOUBLE PRECISION DEFAULT 0,
+          "bounceRate" DOUBLE PRECISION DEFAULT 0,
+          "conversionRate" DOUBLE PRECISION DEFAULT 0,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "AIAgentDailyStat_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'AIEmailTemplate',
+        sql: `CREATE TABLE IF NOT EXISTS "AIEmailTemplate" (
+          "id" TEXT NOT NULL,
+          "name" TEXT NOT NULL,
+          "agentType" TEXT NOT NULL,
+          "subject" TEXT NOT NULL,
+          "body" TEXT NOT NULL,
+          "category" TEXT,
+          "isActive" BOOLEAN DEFAULT true,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "AIEmailTemplate_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'AICompanyScrape',
+        sql: `CREATE TABLE IF NOT EXISTS "AICompanyScrape" (
+          "id" TEXT NOT NULL,
+          "companyUrl" TEXT NOT NULL,
+          "companyName" TEXT,
+          "careersPageUrl" TEXT,
+          "contactEmail" TEXT,
+          "hrEmail" TEXT,
+          "linkedInUrl" TEXT,
+          "industry" TEXT,
+          "companySize" TEXT,
+          "location" TEXT,
+          "scrapeData" TEXT,
+          "status" TEXT DEFAULT 'pending',
+          "lastScrapedAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "AICompanyScrape_pkey" PRIMARY KEY ("id")
+        )`,
+      },
     ]
 
     for (const t of tablesToCreate) {
@@ -325,6 +472,7 @@ export async function GET(request: NextRequest) {
       { table: 'Session', columns: ['sessionToken'], name: 'Session_sessionToken_key' },
       { table: 'VerificationToken', columns: ['identifier', 'token'], name: 'VerificationToken_identifier_token_key' },
       { table: 'CMSPage', columns: ['slug'], name: 'CMSPage_slug_key' },
+      { table: 'AIAgentDailyStat', columns: ['agentId', 'date'], name: 'AIAgentDailyStat_agentId_date_key' },
     ]
     for (const idx of uniqueIndexes) {
       try {

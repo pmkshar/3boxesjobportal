@@ -15,21 +15,9 @@ import {
   ArrowRight, Sparkles, ChevronRight, Star, Zap, BarChart3, Calendar,
 } from 'lucide-react'
 
-// Demo data: user's current skills with proficiency
-const demoUserSkills = [
-  { name: 'JavaScript', proficiency: 85 },
-  { name: 'React', proficiency: 80 },
-  { name: 'TypeScript', proficiency: 70 },
-  { name: 'Node.js', proficiency: 65 },
-  { name: 'CSS/Tailwind', proficiency: 75 },
-  { name: 'SQL', proficiency: 55 },
-  { name: 'Git', proficiency: 78 },
-  { name: 'REST APIs', proficiency: 72 },
-  { name: 'Python', proficiency: 40 },
-  { name: 'Docker', proficiency: 30 },
-  { name: 'AWS', proficiency: 25 },
-  { name: 'System Design', proficiency: 35 },
-]
+// User's skills will be fetched from /api/auth/me on mount.
+// Previously had hardcoded demo JavaScript/React/TypeScript skills with fake proficiency numbers.
+const demoUserSkills: { name: string; proficiency: number }[] = []
 
 // Target job roles with required skills and importance weights
 const targetRoles = [

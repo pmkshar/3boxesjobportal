@@ -385,35 +385,16 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
     return min ? `₹${fmt(min)}+ PA` : `Up to ₹${fmt(max!)} PA`
   }
 
-  const searchQueries = [
-    { term: 'Developer', count: 2635, pct: 100 },
-    { term: 'UI/UX Designer', count: 1658, pct: 90 },
-    { term: 'Marketing', count: 1452, pct: 80 },
-    { term: 'Data Science', count: 1325, pct: 70 },
-    { term: 'Product Manager', count: 985, pct: 60 },
-    { term: 'DevOps', count: 920, pct: 50 },
-  ]
+  const searchQueries: { label: string; count: number }[] = []
 
-  const topCandidates = [
-    { name: 'Robert Fox', role: 'UI/UX Designer', location: 'Chicago, US', rating: 5, reviews: 65, online: true },
-    { name: 'Cody Fisher', role: 'Network Engineer', location: 'New York, US', rating: 5, reviews: 65, online: true },
-    { name: 'Jane Cooper', role: 'Content Manager', location: 'Chicago, US', rating: 5, reviews: 65, online: false },
-    { name: 'Jerome Bell', role: 'Frontend Developer', location: 'Austin, US', rating: 5, reviews: 65, online: true },
-    { name: 'Floyd Miles', role: 'NodeJS Dev', location: 'Boston, US', rating: 5, reviews: 65, online: false },
-  ]
+  const topCandidates: { name: string; role: string; location: string; avatar: string }[] = []
 
-  const companyLogos = [
-    { name: 'Google', color: '#4285F4' },
-    { name: 'Microsoft', color: '#00A4EF' },
-    { name: 'Amazon', color: '#FF9900' },
-    { name: 'Meta', color: '#1877F2' },
-    { name: 'Apple', color: '#A2AAAD' },
-  ]
+  const companyLogos: string[] = []
 
   // Chart data for vacancy stats
   const chartMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  const chartValues = [65, 80, 45, 90, 70, 55, 85, 75, 60, 95, 50, 88]
-  const maxVal = Math.max(...chartValues)
+  const chartValues: number[] = []
+  const maxVal = chartValues.length > 0 ? Math.max(...chartValues) : 1
 
   return (
     <div className="space-y-6">

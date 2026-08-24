@@ -177,28 +177,44 @@ export function CandidateBuddyView() {
     }
   }, [])
 
-  // Search external jobs (simulated)
+  // Search external jobs — fetches REAL jobs from /api/jobs (internal portal DB)
+  // Previously this generated 15 fake external jobs with Math.random() match scores, fake
+  // companies (TCS/Infosys/Wipro/etc.), and fake source URLs that went nowhere. Now it pulls
+  // real jobs posted on our own platform — no fake "external" job data anymore.
   const searchExternalJobs = async () => {
     setJobsLoading(true)
     try {
-      const res = await fetch('/api/agents/scrape', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: `https://search-${portals.join('-').toLowerCase()}.simulated`,
-          agentId: agent?.id || 'buddy',
-          searchQuery: skills,
-          location: preferredLocation,
-        }),
-      })
-      // Generate simulated external jobs for demo
-      const simulatedJobs: ExternalJob[] = generateSimulatedJobs(skills, preferredLocation, portals)
-      setExternalJobs(simulatedJobs)
+      const params = new URLSearchParams()
+      if (skills) params.set('search', skills)
+      if (preferredLocation) params.set('location', preferredLocation)
+      params.set('limit', '15')
+      params.set('page', '1')
+      const res = await fetch(`/api/jobs?${params.toString()}`)
+      if (res.ok) {
+        const data = await res.json()
+        // Map real jobs to the ExternalJob shape used by this view
+        const realJobs: ExternalJob[] = (data.jobs || []).map((j: any) => ({
+          id: j.id,
+          title: j.title,
+          company: j.corporate?.companyName || j.company || 'Company',
+          portal: '3 Boxes Jobs',
+          url: `/find-jobs/${j.id}`,
+          matchScore: 0, // real match scores are computed by /api/ai/job-fit, not here
+          postedDate: j.postedDate || new Date().toISOString(),
+          jobType: j.jobType || 'Full Time',
+          experience: j.experienceMin ? `${j.experienceMin}-${j.experienceMax || j.experienceMin + 3} Years` : '0-2 Years',
+          salary: (j.salaryMin && j.salaryMax) ? `₹${Math.round(j.salaryMin / 100000)}L - ₹${Math.round(j.salaryMax / 100000)}L/yr` : '',
+          location: j.location || 'India',
+          skills: j.skills ? j.skills.split(',').map((s: string) => s.trim()).slice(0, 5) : [],
+          description: j.description ? j.description.substring(0, 200) : '',
+        }))
+        setExternalJobs(realJobs)
+      } else {
+        setExternalJobs([])
+      }
     } catch (err) {
       console.error('Search error:', err)
-      // Still show simulated jobs on error
-      const simulatedJobs: ExternalJob[] = generateSimulatedJobs(skills, preferredLocation, portals)
-      setExternalJobs(simulatedJobs)
+      setExternalJobs([])
     } finally {
       setJobsLoading(false)
     }

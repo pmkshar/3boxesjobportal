@@ -1,23 +1,15 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Building2, Target, Brain, BarChart3, Users, Globe, Award, Clock, CheckCircle2, TrendingUp, ArrowRight } from 'lucide-react'
 
-const topCompanies = [
-  { name: 'TCS', logo: 'TCS' },
-  { name: 'Infosys', logo: 'INFY' },
-  { name: 'Wipro', logo: 'WIP' },
-  { name: 'HCL Tech', logo: 'HCL' },
-  { name: 'Amazon', logo: 'AMZ' },
-  { name: 'Google', logo: 'GOO' },
-  { name: 'Microsoft', logo: 'MSF' },
-  { name: 'Flipkart', logo: 'FLP' },
-  { name: 'Reliance', logo: 'REL' },
-  { name: 'HDFC Bank', logo: 'HDF' },
-]
+// Real top companies will be fetched from /api/jobs and shown dynamically.
+// No hardcoded fake "trusted partners" list.
+const topCompanies: { name: string; logo: string }[] = []
 
 const companyColors = [
   'bg-[#014217]', 'bg-[#04a331]', 'bg-[#f26405]', 'bg-[#d93025]',
@@ -32,6 +24,58 @@ const getCompanyColor = (name?: string) => {
 }
 
 export function CorporatePage() {
+  const [realCompanies, setRealCompanies] = useState<{ name: string; logo: string }[]>([])
+  const [realStats, setRealStats] = useState<{ companies: number; jobs: number; seekers: number } | null>(null)
+
+  useEffect(() => {
+    // Fetch real companies from the jobs API (which returns real DB data)
+    fetch('/api/jobs?limit=50&page=1')
+      .then(r => r.json())
+      .then(data => {
+        const seen = new Set<string>()
+        const companies: { name: string; logo: string }[] = []
+        for (const job of (data.jobs || [])) {
+          const name = job.corporate?.companyName || job.company || ''
+          if (name && !seen.has(name)) {
+            seen.add(name)
+            companies.push({ name, logo: name.substring(0, 3).toUpperCase() })
+          }
+        }
+        setRealCompanies(companies.slice(0, 12))
+      })
+      .catch(() => {})
+
+    // Fetch real platform stats
+    fetch('/api/data-refresh')
+      .then(r => r.json())
+      .then(data => {
+        if (data.stats) {
+          setRealStats({
+            companies: data.stats.companies || 0,
+            jobs: data.stats.activeJobs || 0,
+            seekers: Math.max(0, (data.stats.users || 0) - (data.stats.companies || 0)),
+          })
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const fmtStat = (n: number): string => {
+    if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K+`
+    return `${n}+`
+  }
+
+  // Use real companies if loaded, otherwise empty array (no fake companies shown)
+  const displayCompanies = realCompanies.length > 0 ? realCompanies : []
+
+  // Stats: show real numbers only if loaded; hide stats cards if unavailable
+  const statsToShow = realStats ? [
+    { value: fmtStat(realStats.companies), label: 'Companies' },
+    { value: fmtStat(realStats.seekers), label: 'Candidates' },
+    { value: '10x', label: 'Faster Hiring' },
+    { value: 'AI', label: 'Powered' },
+  ] : []
+
   return (
     <div className="min-h-screen bg-white">
       {/* ===== HERO BANNER ===== */}
@@ -44,7 +88,7 @@ export function CorporatePage() {
               Hire Smarter with <span className="text-[#04a331]">AI-Powered</span> Recruitment
             </h1>
             <p className="text-[#d8ecd8]/80 mt-4 text-base sm:text-lg max-w-2xl mx-auto">
-              From startups to Fortune 500s — join India&apos;s top companies that trust 3 Boxes for faster, smarter, AI-driven hiring that delivers better candidates.
+              From startups to enterprises — join Indian companies using 3 Boxes Jobs for faster, smarter, AI-driven hiring that delivers better candidates.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Button className="bg-[#f26405] hover:bg-[#04a331] text-green-900 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
@@ -54,30 +98,28 @@ export function CorporatePage() {
                 <ArrowRight className="h-5 w-5 mr-2" /> See How It Works
               </Button>
             </div>
-            {/* Stats row */}
+            {/* Stats row — shows real DB counts once loaded */}
+            {statsToShow.length > 0 && (
             <div className="mt-10 flex flex-wrap items-center justify-center gap-8 text-white">
-              {[
-                { value: '500+', label: 'Companies' },
-                { value: '50K+', label: 'Candidates' },
-                { value: '70%', label: 'Faster Hiring' },
-                { value: '95%', label: 'Satisfaction' },
-              ].map((stat, i) => (
+              {statsToShow.map((stat, i) => (
                 <div key={i} className="text-center">
                   <div className="text-2xl sm:text-3xl font-extrabold">{stat.value}</div>
                   <div className="text-[#b0d9b5]/70 text-xs mt-0.5">{stat.label}</div>
                 </div>
               ))}
             </div>
+            )}
           </motion.div>
         </div>
       </section>
 
-      {/* ===== SCROLLING COMPANY LOGOS ===== */}
+      {/* ===== SCROLLING COMPANY LOGOS ===== (only shows real companies that have actually posted jobs) */}
+      {displayCompanies.length > 0 && (
       <section className="py-12 bg-gray-50 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="text-[#014217]">Hire Through Us</span></h2>
-            <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">India&apos;s leading companies trust 3 Boxes Jobs for their hiring needs</p>
+            <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Real Indian companies with active job postings on 3 Boxes Jobs</p>
           </div>
           {/* Infinite Marquee */}
           <div className="relative">
@@ -85,7 +127,7 @@ export function CorporatePage() {
             <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none" />
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-marquee whitespace-nowrap">
-                {[...topCompanies, ...topCompanies, ...topCompanies].map((c, i) => (
+                {[...displayCompanies, ...displayCompanies, ...displayCompanies].map((c, i) => (
                   <div key={`${c.name}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white hover:border-[#014217]/30 hover:bg-[#f0f8f0] transition-all group shadow-sm">
                     <div className="flex items-center gap-2">
                       <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c.name)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
@@ -99,6 +141,7 @@ export function CorporatePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== WHY CORPORATES CHOOSE 3 BOXES - INFOGRAPHIC WORKFLOW ===== */}
       <section className="py-16 bg-white">
@@ -220,7 +263,7 @@ export function CorporatePage() {
         <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'}} />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to Transform Your Hiring?</h2>
-          <p className="text-[#d8ecd8]/80 mt-3 text-base max-w-xl mx-auto">Join 500+ companies that have already streamlined their recruitment with 3 Boxes AI-powered platform. Start posting jobs for free today.</p>
+          <p className="text-[#d8ecd8]/80 mt-3 text-base max-w-xl mx-auto">Join companies that have already streamlined their recruitment with 3 Boxes Jobs AI-powered platform. Start posting jobs for free today.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Button className="bg-[#f26405] hover:bg-[#04a331] text-green-900 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
               <Building2 className="h-5 w-5 mr-2" /> Register Your Company

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { memoryStore } from '@/lib/memory-store'
+import { db } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
-// GET /api/agents/[id]/tasks - List tasks for an agent with pagination and status filter
+// GET /api/agents/[id]/tasks - List tasks for an agent from REAL database
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -16,24 +16,35 @@ export async function GET(
     const status = searchParams.get('status') || undefined
     const type = searchParams.get('type') || undefined
 
-    const agents = await memoryStore.getAgents()
-    const agent = agents.find((a: any) => a.id === id)
+    const agent = await db.aIAgent.findUnique({ where: { id } })
     if (!agent) {
       return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
     }
 
-    let tasks = await memoryStore.getAgentTasks(id, 200) // Get enough for filtering
+    const where: any = { agentId: id }
+    if (status) where.status = status
+    if (type) where.type = type
 
-    // Apply filters
-    if (status) tasks = tasks.filter((t: any) => t.status === status)
-    if (type) tasks = tasks.filter((t: any) => t.type === type)
-
-    const total = tasks.length
-    const skip = (page - 1) * limit
-    const pagedTasks = tasks.slice(skip, skip + limit)
+    const [total, tasks] = await Promise.all([
+      db.aIAgentTask.count({ where }),
+      db.aIAgentTask.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ])
 
     return NextResponse.json({
-      tasks: pagedTasks,
+      tasks: tasks.map(t => ({
+        ...t,
+        createdAt: t.createdAt.toISOString(),
+        updatedAt: t.updatedAt.toISOString(),
+        startedAt: t.startedAt?.toISOString() || null,
+        completedAt: t.completedAt?.toISOString() || null,
+        scheduledAt: t.scheduledAt?.toISOString() || null,
+        approvedAt: t.approvedAt?.toISOString() || null,
+      })),
       pagination: {
         page,
         limit,
@@ -41,13 +52,13 @@ export async function GET(
         totalPages: Math.ceil(total / limit),
       },
     })
-  } catch (error) {
-    console.error('Tasks fetch error:', error)
-    return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 })
+  } catch (error: any) {
+    console.error('[agents/tasks] Error:', error)
+    return NextResponse.json({ error: 'Failed to fetch tasks', details: error.message }, { status: 500 })
   }
 }
 
-// POST /api/agents/[id]/tasks - Create a task for an agent
+// POST /api/agents/[id]/tasks - Create a task in REAL database
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -70,8 +81,7 @@ export async function POST(
       return NextResponse.json({ error: 'Task type is required' }, { status: 400 })
     }
 
-    const agents = await memoryStore.getAgents()
-    const agent = agents.find((a: any) => a.id === id)
+    const agent = await db.aIAgent.findUnique({ where: { id } })
     if (!agent) {
       return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
     }
@@ -83,26 +93,41 @@ export async function POST(
       )
     }
 
-    const task = await memoryStore.createAgentTask(id, {
-      type,
-      targetEmail: targetEmail || null,
-      targetName: targetName || null,
-      targetCompany: targetCompany || null,
-      targetUrl: targetUrl || null,
-      targetData: targetData ? (typeof targetData === 'string' ? targetData : JSON.stringify(targetData)) : null,
-      priority: priority || 5,
-      requiresApproval: requiresApproval || false,
-      status: requiresApproval ? 'PENDING' : 'APPROVED',
+    const task = await db.aIAgentTask.create({
+      data: {
+        agentId: id,
+        type,
+        targetEmail: targetEmail || null,
+        targetName: targetName || null,
+        targetCompany: targetCompany || null,
+        targetUrl: targetUrl || null,
+        targetData: targetData ? (typeof targetData === 'string' ? targetData : JSON.stringify(targetData)) : null,
+        priority: priority || 5,
+        requiresApproval: requiresApproval || false,
+        status: requiresApproval ? 'PENDING' : 'APPROVED',
+      },
     })
 
     // Update agent's totalTasks counter
-    await memoryStore.updateAgent(id, {
-      totalTasks: (agent.totalTasks || 0) + 1,
+    await db.aIAgent.update({
+      where: { id },
+      data: { totalTasks: agent.totalTasks + 1 },
     })
 
-    return NextResponse.json({ task, message: 'Task created successfully' }, { status: 201 })
-  } catch (error) {
-    console.error('Task create error:', error)
-    return NextResponse.json({ error: 'Failed to create task' }, { status: 500 })
+    return NextResponse.json({
+      task: {
+        ...task,
+        createdAt: task.createdAt.toISOString(),
+        updatedAt: task.updatedAt.toISOString(),
+        startedAt: task.startedAt?.toISOString() || null,
+        completedAt: task.completedAt?.toISOString() || null,
+        scheduledAt: task.scheduledAt?.toISOString() || null,
+        approvedAt: task.approvedAt?.toISOString() || null,
+      },
+      message: 'Task created successfully',
+    }, { status: 201 })
+  } catch (error: any) {
+    console.error('[agents/tasks/create] Error:', error)
+    return NextResponse.json({ error: 'Failed to create task', details: error.message }, { status: 500 })
   }
 }

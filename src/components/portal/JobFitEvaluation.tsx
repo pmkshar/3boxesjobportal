@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,12 +19,14 @@ import {
   ExternalLink, Zap, Star, ChevronRight,
 } from 'lucide-react'
 
-// Demo user profile
-const demoProfile = {
-  skills: ['JavaScript', 'React', 'TypeScript', 'Node.js', 'CSS/Tailwind', 'SQL', 'Git', 'REST APIs', 'Python', 'Docker'],
-  experience: 5, // years
-  education: "B.Tech Computer Science",
-  values: ['Innovation', 'Work-life balance', 'Continuous learning', 'Team collaboration'],
+// Default empty profile — will be populated from real user data via /api/auth/me.
+// Hardcoded demo JavaScript/React/TypeScript profile was removed so each user sees
+// their own REAL skills, experience, and education from their JobSeekerProfile.
+const defaultProfile = {
+  skills: [] as string[],
+  experience: 0,
+  education: '',
+  values: [] as string[],
 }
 
 // Demo job descriptions for quick testing
@@ -203,7 +205,7 @@ function normalizeSkill(skill: string): string {
 }
 
 // Calculate fit
-function calculateFit(parsed: ParsedJob, profile: typeof demoProfile): FitResult {
+function calculateFit(parsed: ParsedJob, profile: { skills: string[]; experience: number; education: string; values: string[] }): FitResult {
   // Skills match
   const normalizedJobSkills = parsed.skills.map(normalizeSkill)
   const matchedSkills = normalizedJobSkills.filter(js => profile.skills.some(ps =>
@@ -310,6 +312,33 @@ export function JobFitEvaluation() {
   const [result, setResult] = useState<FitResult | null>(null)
   const [history, setHistory] = useState<HistoryEntry[]>([])
 
+  // ─── Fetch REAL user profile from /api/auth/me (skills, experience, education) ─────
+  // Replaces the hardcoded "demoProfile" (which was always JavaScript/React/TypeScript) with the user's REAL skills.
+  const [userProfile, setUserProfile] = useState(defaultProfile)
+
+  useEffect(() => {
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        })
+        if (res.ok) {
+          const data = await res.json()
+          const profile = data.user?.jobSeekerProfile || data.jobSeekerProfile || data.profile || {}
+          const skillsStr = profile.skills || ''
+          const skillsArr = skillsStr ? skillsStr.split(',').map((s: string) => s.trim()).filter(Boolean) : []
+          setUserProfile({
+            skills: skillsArr,
+            experience: profile.experienceYears || 0,
+            education: profile.education || '',
+            values: [], // user values not yet stored in DB
+          })
+        }
+      } catch { /* keep default empty profile */ }
+    }
+    loadProfile()
+  }, [token])
+
   const analyzeJob = useCallback(async () => {
     const text = inputMode === 'url' ? jobUrl : jobText
     if (!text.trim()) {
@@ -334,10 +363,10 @@ export function JobFitEvaluation() {
           },
           body: JSON.stringify({
             candidateProfile: {
-              skills: demoProfile.skills,
-              experience: demoProfile.experience,
-              education: demoProfile.education,
-              values: demoProfile.values,
+              skills: userProfile.skills,
+              experience: userProfile.experience,
+              education: userProfile.education,
+              values: userProfile.values,
             },
             jobDescription: jobDescriptionText,
           }),
@@ -357,7 +386,7 @@ export function JobFitEvaluation() {
               cultureMatch: aiResult.cultureFit || 60,
               strengths: aiResult.strengths || [],
               gaps: aiResult.missingSkills || [],
-              matchedSkills: demoProfile.skills.filter(s =>
+              matchedSkills: userProfile.skills.filter(s =>
                 !(aiResult.missingSkills || []).some((ms: string) => ms.toLowerCase() === s.toLowerCase())
               ),
               missingSkills: aiResult.missingSkills || [],
@@ -388,7 +417,7 @@ export function JobFitEvaluation() {
     // Fallback: hardcoded analysis
     setTimeout(() => {
       const parsed = parseJobDescription(jobDescriptionText)
-      const fitResult = calculateFit(parsed, demoProfile)
+      const fitResult = calculateFit(parsed, userProfile)
       setResult(fitResult)
       setAnalyzing(false)
 
@@ -623,7 +652,7 @@ export function JobFitEvaluation() {
               <CardContent className="p-4 flex flex-col items-center">
                 <ScoreRing score={result.experienceMatch} label="Experience Match" color={getScoreColor(result.experienceMatch)} />
                 <div className="mt-2 text-xs text-gray-500 text-center">
-                  <span className="font-medium text-gray-700">{demoProfile.experience} yrs</span> vs {result.parsedJob.experienceRequired} yrs required
+                  <span className="font-medium text-gray-700">{userProfile.experience} yrs</span> vs {result.parsedJob.experienceRequired} yrs required
                 </div>
               </CardContent>
             </Card>
@@ -633,7 +662,7 @@ export function JobFitEvaluation() {
               <CardContent className="p-4 flex flex-col items-center">
                 <ScoreRing score={result.educationMatch} label="Education Match" color={getScoreColor(result.educationMatch)} />
                 <div className="mt-2 text-xs text-gray-500 text-center">
-                  <span className="font-medium text-gray-700">{demoProfile.education}</span>
+                  <span className="font-medium text-gray-700">{userProfile.education}</span>
                   <br />Required: {result.parsedJob.educationRequired}
                 </div>
               </CardContent>

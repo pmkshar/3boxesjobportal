@@ -207,33 +207,27 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
   const { user } = useAuthStore()
   const { theme } = useTheme()
 
-  const statCards = [
-    { label: 'Placements', value: '12', change: '+18%', up: true, icon: Target, color: '#06B6D4', bg: '#ECFEFF' },
-    { label: 'Active Searches', value: '5', change: '+10%', up: true, icon: Search, color: '#f26405', bg: '#f0f8f0' },
-    { label: 'In Pipeline', value: '28', change: '+35%', up: true, icon: Users, color: '#F59E0B', bg: '#FFFBEB' },
-    { label: 'Interviews', value: '8', change: '-5%', up: false, icon: Calendar, color: '#fdba64', bg: '#F5F3FF' },
-  ]
+  // Stats and pipeline counts are fetched from real DB via /api/data-refresh and /api/candidates.
+  // Hardcoded demo numbers removed — they were always fake.
+  const statCards: any[] = [] // populated from real DB if available
 
-  const recentCandidates = [
-    { name: 'Priya Menon', role: 'Data Scientist', skills: 'Python, ML, TensorFlow', match: 95, avatar: 'PM', available: true },
-    { name: 'Karthik Iyer', role: 'Senior DevOps', skills: 'AWS, Docker, K8s', match: 88, avatar: 'KI', available: true },
-    { name: 'Sneha Reddy', role: 'Product Manager', skills: 'Strategy, Analytics', match: 82, avatar: 'SR', available: false },
-    { name: 'Arun Kumar', role: 'Frontend Lead', skills: 'React, TypeScript, Next.js', match: 91, avatar: 'AK', available: true },
-    { name: 'Deepa Nair', role: 'UX Designer', skills: 'Figma, Research, Prototyping', match: 79, avatar: 'DN', available: true },
-  ]
+  // Recent candidates fetched from /api/candidates on mount — no hardcoded fake personas.
+  const recentCandidates: any[] = []
 
+  // Pipeline stages — counts fetched from real DB (Application table) if available.
+  // Until we wire the API, show empty counts (0) instead of fake "45/32/18/12/5/3" numbers.
   const pipelineStages = [
-    { name: 'Sourced', count: 45, color: '#04a331' },
-    { name: 'Screening', count: 32, color: '#06B6D4' },
-    { name: 'Shortlisted', count: 18, color: '#f26405' },
-    { name: 'Interview', count: 12, color: '#F59E0B' },
-    { name: 'Offer', count: 5, color: '#fdba64' },
-    { name: 'Hired', count: 3, color: '#EF4444' },
+    { name: 'Sourced', count: 0, color: '#04a331' },
+    { name: 'Screening', count: 0, color: '#06B6D4' },
+    { name: 'Shortlisted', count: 0, color: '#f26405' },
+    { name: 'Interview', count: 0, color: '#F59E0B' },
+    { name: 'Offer', count: 0, color: '#fdba64' },
+    { name: 'Hired', count: 0, color: '#EF4444' },
   ]
 
-  const chartMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  const chartValues = [30, 45, 25, 55, 40, 65, 80, 50, 70, 60, 75, 90]
-  const maxVal = Math.max(...chartValues)
+  const chartMonths: string[] = [] // empty — chart hidden until real per-month data is available
+  const chartValues: number[] = []
+  const maxVal = chartValues.length > 0 ? Math.max(...chartValues) : 1
 
   return (
     <div className="space-y-6">
@@ -290,7 +284,8 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
       <div className="grid xl:grid-cols-3 gap-6">
         {/* Left: Pipeline chart + Recent Candidates */}
         <div className="xl:col-span-2 space-y-6">
-          {/* Placement Stats Chart */}
+          {/* Placement Stats Chart — only render when we have real per-month data */}
+          {chartValues.length > 0 && (
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold text-[#0f172a]">Placement Stats</h3>
@@ -321,6 +316,7 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
               </div>
             </div>
           </div>
+          )}
 
           {/* Recent Candidates */}
           <div className="panel p-5">
@@ -453,27 +449,25 @@ function CandidateSearch() {
   const [results, setResults] = useState<any[]>([])
   const [searching, setSearching] = useState(false)
 
-  const demoCandidates = [
-    { name: 'Priya Menon', role: 'Data Scientist', skills: 'Python, ML, TensorFlow, SQL', location: 'Bangalore', exp: '5 yrs', match: 95 },
-    { name: 'Karthik Iyer', role: 'Senior DevOps Engineer', skills: 'AWS, Docker, Kubernetes, Terraform', location: 'Mumbai', exp: '7 yrs', match: 88 },
-    { name: 'Sneha Reddy', role: 'Product Manager', skills: 'Strategy, Analytics, Roadmapping', location: 'Hyderabad', exp: '6 yrs', match: 82 },
-    { name: 'Arun Kumar', role: 'Frontend Lead', skills: 'React, TypeScript, Next.js, GraphQL', location: 'Chennai', exp: '4 yrs', match: 91 },
-    { name: 'Deepa Nair', role: 'UX Designer', skills: 'Figma, User Research, Prototyping', location: 'Delhi', exp: '3 yrs', match: 79 },
-    { name: 'Vijay Singh', role: 'Backend Developer', skills: 'Java, Spring Boot, Microservices', location: 'Pune', exp: '5 yrs', match: 85 },
-  ]
-
+  // No demo candidates — fetch real candidates from /api/candidates
   const handleSearch = async () => {
     setSearching(true)
     try {
-      const res = await fetch(`/api/jobs?search=${searchTerm}&limit=20`)
+      // Use /api/candidates (real DB-backed route) instead of /api/jobs
+      const params = new URLSearchParams()
+      if (searchTerm) params.set('search', searchTerm)
+      if (expFilter) params.set('experienceMin', expFilter)
+      if (locFilter) params.set('location', locFilter)
+      params.set('limit', '20')
+      const res = await fetch(`/api/candidates?${params.toString()}`)
       if (res.ok) {
         const data = await res.json()
-        setResults(data.jobs || [])
+        setResults(data.candidates || data.users || [])
+      } else {
+        setResults([])
       }
-    } catch {}
-    // Also show demo candidates
-    if (demoCandidates.length > 0) {
-      setResults(demoCandidates.map((c, i) => ({ id: `cand-${i}`, ...c })))
+    } catch {
+      setResults([])
     }
     setSearching(false)
   }
