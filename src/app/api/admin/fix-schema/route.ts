@@ -151,26 +151,48 @@ export async function GET(request: NextRequest) {
 
     report.steps.push({ step: 'add-user-columns', status: 'success', added: report.columnsAdded.length })
 
-    // ─── STEP 2: Ensure role column supports all enum values ───────
-    // Old schema might have role as TEXT with limited values. Convert to TEXT (no enum constraint) for safety.
+    // ─── STEP 2: Convert role column to proper UserRole enum type ───
+    // If role is TEXT (from previous run), convert it back to a proper PostgreSQL enum
+    // so Prisma's typed role queries work correctly.
     try {
       const roleType = await db.$queryRaw<{ dataType: string }[]>`
         SELECT data_type as "dataType"
         FROM information_schema.columns
         WHERE table_name = 'User' AND column_name = 'role'
       `
-      if (roleType[0]?.dataType === 'USER-DEFINED') {
-        // It's an enum — alter column to TEXT to allow any role string
-        // First drop default, alter type, restore default
+      if (roleType[0]?.dataType === 'text') {
+        // It's TEXT — convert back to UserRole enum type
+        // 1. Create the enum type if it doesn't exist (idempotent)
+        await db.$executeRawUnsafe(`DO $$ BEGIN CREATE TYPE "UserRole" AS ENUM ('JOB_SEEKER', 'CORPORATE', 'RECRUITER', 'ADMIN', 'SUPER_ADMIN', 'HR_MANAGER', 'INTERVIEWER'); EXCEPTION WHEN duplicate_object THEN null; END $$`)
+        // 2. Drop the default, alter the column type to use the enum, restore default
         await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" DROP DEFAULT`)
-        await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" TYPE TEXT USING "role"::text`)
+        await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" TYPE "UserRole" USING "role"::text::"UserRole"`)
         await db.$executeRawUnsafe(`ALTER TABLE "User" ALTER COLUMN "role" SET DEFAULT 'JOB_SEEKER'`)
-        report.steps.push({ step: 'convert-role-to-text', status: 'success' })
+        report.steps.push({ step: 'convert-role-to-enum', status: 'success' })
+      } else if (roleType[0]?.dataType === 'USER-DEFINED') {
+        // Already an enum — verify it has all 7 expected values, add missing ones
+        try {
+          const enumValues = await db.$queryRaw<{ enumlabel: string }[]>`
+            SELECT enumlabel FROM pg_enum WHERE enumtypid = (
+              SELECT oid FROM pg_type WHERE typname = 'UserRole'
+            )
+          `
+          const existing = new Set(enumValues.map(v => v.enumlabel))
+          const required = ['JOB_SEEKER', 'CORPORATE', 'RECRUITER', 'ADMIN', 'SUPER_ADMIN', 'HR_MANAGER', 'INTERVIEWER']
+          for (const r of required) {
+            if (!existing.has(r)) {
+              await db.$executeRawUnsafe(`ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS '${r}'`)
+            }
+          }
+          report.steps.push({ step: 'convert-role-to-enum', status: 'success', message: 'enum already exists, verified all values' })
+        } catch (e: any) {
+          report.steps.push({ step: 'convert-role-to-enum', status: 'warning', message: e.message })
+        }
       } else {
-        report.steps.push({ step: 'convert-role-to-text', status: 'skipped', message: 'role already TEXT' })
+        report.steps.push({ step: 'convert-role-to-enum', status: 'skipped', message: `role is ${roleType[0]?.dataType}` })
       }
     } catch (e: any) {
-      report.steps.push({ step: 'convert-role-to-text', status: 'error', message: e.message })
+      report.steps.push({ step: 'convert-role-to-enum', status: 'error', message: e.message })
     }
 
     // ─── STEP 3: Create missing tables (Account, Session, VerificationToken, etc.) ───────
@@ -573,7 +595,7 @@ export async function GET(request: NextRequest) {
               ${u.email},
               ${u.name},
               ${bcryptPassword},
-              ${u.role}::text,
+              ${u.role}::"UserRole",
               ${u.phone},
               ${u.location},
               ${u.bio},
@@ -593,7 +615,7 @@ export async function GET(request: NextRequest) {
             UPDATE "User"
             SET
               password = ${bcryptPassword},
-              role = ${u.role}::text,
+              role = ${u.role}::"UserRole",
               name = ${u.name},
               "isActive" = true,
               "emailVerified" = true,
