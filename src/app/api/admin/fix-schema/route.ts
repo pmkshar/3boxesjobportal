@@ -469,13 +469,19 @@ export async function GET(request: NextRequest) {
     })
 
     // ─── STEP 6: Final stats ─────────
-    const finalStats = await db.$queryRaw<any[]>`
+    const finalStatsRaw = await db.$queryRaw<any[]>`
       SELECT
         (SELECT COUNT(*) FROM "User") as users,
         (SELECT COUNT(*) FROM "Job") as jobs,
         (SELECT COUNT(*) FROM "CorporateProfile") as companies
     `
-    report.finalStats = finalStats[0]
+    // Convert BigInt to Number for JSON serialization
+    const finalStats = finalStatsRaw[0] ? {
+      users: Number(finalStatsRaw[0].users),
+      jobs: Number(finalStatsRaw[0].jobs),
+      companies: Number(finalStatsRaw[0].companies),
+    } : { users: 0, jobs: 0, companies: 0 }
+    report.finalStats = finalStats
     report.completedAt = new Date().toISOString()
 
     return NextResponse.json({
