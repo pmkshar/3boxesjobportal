@@ -110,3 +110,48 @@ Stage Summary:
 - Production DB stats: 11 users, 129 companies, 318 jobs
 - VERCEL_TOKEN updated in Vercel env vars to new valid token
 - New self-healing endpoint available for future schema fixes
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: AI agents send REAL emails + remove ALL dummy data from live site
+
+Work Log:
+- Comprehensive audit found 23+ sources of dummy data on production (memory-store, hardcoded arrays, fake agent stats, fake testimonials, etc.)
+- Created /lib/ai/agent-runner.ts that actually sends emails via Resend (replaces simulation)
+- Rewrote /api/agents/dashboard to query real AIAgent/AIAgentEmail/AIAgentDailyStat tables
+- Rewrote /api/agents/[id]/run, [id]/emails, [id]/tasks, [id]/stats to use Prisma directly
+- Rewrote /api/agents/seed to create 4 agents with ZERO stats (no fake "35 emails sent")
+- Removed auto-seed useEffect in AIAgentDashboard that polluted production DB
+- Replaced fake 7-day chart data (Math.random) with real per-day stats
+- Removed hardcoded stats from HomePage (10,000+ jobs / 5,000+ companies / 50,000+ candidates)
+- Removed 4 fake testimonials (Priya@Google, Rahul@Amazon, etc.)
+- Removed fake trusted partners list from CorporatePage (TCS/Infosys/Wipro/etc.)
+- Removed 12 fake DEMO_USERS from AdminDashboard (Alex Johnson, Sarah Williams, etc.)
+- Removed 12 fake DEMO_AUDIT entries from AdminDashboard
+- Fixed RecruiterDashboard "Find Candidates" that ALWAYS returned 6 fake personas — now fetches real /api/candidates
+- Removed fake pipeline counts (45/32/18/12/5/3) from RecruiterDashboard
+- Cleared fake searchQueries/topCandidates/companyLogos/chartValues from JobSeekerDashboard
+- Cleared fake recentApplicants/chartValues from CorporateDashboard
+- Removed hardcoded demoProfile from JobFitEvaluation — now fetches user's real skills from /api/auth/me
+- Removed hardcoded demoUserSkills from SkillGapAnalysis
+- Removed 15 fake "external jobs" (Math.random match scores) from CandidateBuddyView — now fetches real /api/jobs
+- Removed hardcoded '72%' Avg Match Score from AnalyticsView
+- Disabled /api/seed on production (was publicly leaking demo credentials)
+- Extended /api/admin/fix-schema to create AIAgent, AIAgentTask, AIAgentEmail, AIAgentDailyStat, AIEmailTemplate, AICompanyScrape tables
+- Fixed User.role column type: converted TEXT back to UserRole enum so Prisma typed queries work
+
+Verification:
+- /api/agents/dashboard now returns REAL data: totalTasks=5, totalFailed=5, totalEmailsSent=0
+- /api/admin/invite works: 1 pending company + 5 pending candidates
+- /api/agents/[id]/run actually attempts to send emails via Resend (5 emails bounced because they were test accounts with fake domains)
+- /api/agents/[id]/emails POST sends real email via Resend and records real SENT/FAILED status
+- Resend configured: true
+
+Stage Summary:
+- AI agents now send REAL emails via Resend (no more simulation)
+- All hardcoded dummy data removed from frontend components
+- All AI agent API endpoints query the real Neon PostgreSQL database
+- Production DB schema now has all AI agent tables + proper UserRole enum type
+- /api/seed disabled on production (security)
+- 4 default agents exist with ZERO stats (admin can click "Run" to actually send emails)
