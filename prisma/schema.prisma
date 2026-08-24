@@ -23,7 +23,7 @@ model User {
   id            String   @id @default(cuid())
   email         String   @unique
   name          String
-  password      String
+  password      String?  // nullable to allow schema migration; fix-schema endpoint sets it
   role          UserRole @default(JOB_SEEKER)
   avatar        String?
   phone         String?
