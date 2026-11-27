@@ -7,45 +7,22 @@
  */
 
 import { db } from '@/lib/db'
-import { sendTemplateEmail, sendEmail, isResendConfigured } from './sender'
+import { sendTemplateEmail, isEmailConfigured } from './sender'
 import type { TemplateName } from './templates'
+import { getSettings } from '@/lib/settings'
+import { withNotificationTable } from '@/lib/db-selfheal'
 
 // ─── Notification Preferences ─────────────────────────────────────
 
-export interface NotificationPreferences {
-  applicationUpdates: boolean
-  interviewReminders: boolean
-  jobAlerts: boolean
-  marketing: boolean
-  weeklyDigest: boolean
-  emailNotifications: boolean
-}
-
-export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
-  applicationUpdates: true,
-  interviewReminders: true,
-  jobAlerts: true,
-  marketing: true,
-  weeklyDigest: true,
-  emailNotifications: true,
-}
-
-/**
- * Parse user's notification preferences from the JSON string field.
- * Returns defaults if not set.
- */
-export function parseNotificationPreferences(prefsJson: string | null | undefined): NotificationPreferences {
-  if (!prefsJson) return { ...DEFAULT_NOTIFICATION_PREFERENCES }
-  try {
-    const parsed = JSON.parse(prefsJson)
-    return {
-      ...DEFAULT_NOTIFICATION_PREFERENCES,
-      ...parsed,
-    }
-  } catch {
-    return { ...DEFAULT_NOTIFICATION_PREFERENCES }
-  }
-}
+// Preferences and their labels are shared with client screens, so they live in a client-safe module.
+export {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  PREFERENCE_KEYS,
+  PREFERENCE_LABELS,
+  parseNotificationPreferences,
+  type NotificationPreferences,
+} from '@/lib/notification-preferences'
+import { DEFAULT_NOTIFICATION_PREFERENCES, parseNotificationPreferences, type NotificationPreferences } from '@/lib/notification-preferences'
 
 /**
  * Map template names to preference categories.
@@ -66,6 +43,12 @@ function getPreferenceCategory(templateName?: TemplateName): keyof NotificationP
     passwordReset: 'emailNotifications', // always send security emails
     emailVerification: 'emailNotifications', // always send security emails
     referralInvite: 'marketing',
+    newApplication: 'applicationUpdates',
+    announcement: 'announcements',
+    newRegistration: 'announcements',
+    newJobPosted: 'announcements',
+    companyVerification: 'applicationUpdates',
+    genericAlert: 'applicationUpdates',
   }
 
   return mapping[templateName]
@@ -109,12 +92,16 @@ export interface DispatchNotificationInput {
   emailData?: Record<string, unknown>
   sendInApp?: boolean // default true
   sendEmail?: boolean // default true (if template provided)
+  /** Override for the "only email verified addresses" site setting. */
+  requireVerified?: boolean
 }
 
 export interface DispatchResult {
   notificationId?: string
   emailSent: boolean
   emailError?: string
+  /** The email was not attempted because nothing is configured (see Admin → Email & SMTP). */
+  emailNotConfigured?: boolean
 }
 
 // ─── Single Notification Dispatch ─────────────────────────────────
@@ -129,16 +116,18 @@ export async function dispatchNotification(input: DispatchNotificationInput): Pr
   // ─── In-App Notification ──────────────────────────────────────
   if (input.sendInApp !== false) {
     try {
-      const notification = await db.notification.create({
-        data: {
-          userId: input.userId,
-          title: input.title,
-          message: input.message,
-          type: input.type,
-          link: input.link || null,
-          isRead: false,
-        },
-      })
+      const notification = await withNotificationTable(() =>
+        db.notification.create({
+          data: {
+            userId: input.userId,
+            title: input.title,
+            message: input.message,
+            type: input.type,
+            link: input.link || null,
+            isRead: false,
+          },
+        })
+      )
       result.notificationId = notification.id
     } catch (err) {
       console.error('[dispatcher] Failed to create in-app notification:', err)
@@ -149,9 +138,9 @@ export async function dispatchNotification(input: DispatchNotificationInput): Pr
   // ─── Email Notification ──────────────────────────────────────
   if (input.sendEmail !== false && input.emailTemplate) {
     try {
-      // Check if Resend is configured
-      if (!isResendConfigured()) {
-        console.warn('[dispatcher] RESEND_API_KEY not configured, skipping email')
+      if (!(await isEmailConfigured())) {
+        console.warn('[dispatcher] No email provider configured, skipping email')
+        result.emailNotConfigured = true
         return result
       }
 
@@ -161,8 +150,14 @@ export async function dispatchNotification(input: DispatchNotificationInput): Pr
         select: { email: true, emailVerified: true, notificationPreferences: true },
       })
 
-      if (!user || !user.emailVerified) {
-        console.warn(`[dispatcher] User ${input.userId} not found or email not verified, skipping email`)
+      if (!user?.email) {
+        console.warn(`[dispatcher] User ${input.userId} not found, skipping email`)
+        return result
+      }
+
+      const requireVerified = input.requireVerified ?? (await getSettings()).emailRequireVerified
+      if (requireVerified && !user.emailVerified) {
+        console.warn(`[dispatcher] User ${input.userId} email not verified, skipping email`)
         return result
       }
 
@@ -183,6 +178,7 @@ export async function dispatchNotification(input: DispatchNotificationInput): Pr
       result.emailSent = emailResult.success
       if (!emailResult.success) {
         result.emailError = emailResult.error
+        result.emailNotConfigured = emailResult.notConfigured
       }
     } catch (err) {
       console.error('[dispatcher] Failed to send email notification:', err)

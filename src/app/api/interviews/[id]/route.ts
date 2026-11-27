@@ -1,114 +1,78 @@
+/**
+ * Interview by id
+ *
+ *   GET          /api/interviews/{id}                     details (own interview, or hiring roles)
+ *   PUT | PATCH  /api/interviews/{id} { status, feedback, rating, … }   change (HIRING_ROLES)
+ *
+ * Auth: Bearer access token.
+ */
+
 import { NextRequest, NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import { HIRING_ROLES, forbidden, isHiringRole, requireAuth } from '@/lib/auth-helpers'
+import { notFound, updateInterview } from '@/lib/interview-actions'
 
-// GET: Get interview details by ID
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const dynamic = 'force-dynamic'
+
+export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(request)
+  if (auth instanceof NextResponse) return auth
+
+  const { id } = await context.params
   try {
-    const { id } = await params
-
-    try {
-      const { memoryStore } = await import('@/lib/memory-store')
-      if (await memoryStore.isDbAvailable()) {
-        const { db, ensureSeedData } = await import('@/lib/db')
-        await ensureSeedData()
-
-        const interview = await db.interview.findUnique({
-          where: { id },
+    const interview = await db.interview.findUnique({
+      where: { id },
+      include: {
+        user: { select: { id: true, name: true, email: true, avatar: true, phone: true } },
+        application: {
           include: {
-            user: { select: { id: true, name: true, email: true, avatar: true, phone: true } },
-            application: {
-              include: {
-                job: {
-                  select: {
-                    id: true, title: true, location: true, jobType: true,
-                    corporate: { select: { id: true, companyName: true, companyLogo: true } },
-                  },
-                },
-                resume: { select: { id: true, title: true, summary: true, skills: true } },
+            job: {
+              select: {
+                id: true,
+                title: true,
+                location: true,
+                jobType: true,
+                corporate: { select: { id: true, companyName: true, companyLogo: true } },
               },
             },
+            resume: { select: { id: true, title: true, summary: true, skills: true } },
           },
-        })
-
-        if (!interview) {
-          return NextResponse.json({ error: 'Interview not found' }, { status: 404 })
-        }
-
-        // Get interviewer details if assigned
-        let interviewer: { id: string; name: string; email: string; avatar: string | null } | null = null
-        if (interview.interviewerId) {
-          try {
-            interviewer = await db.user.findUnique({
-              where: { id: interview.interviewerId },
-              select: { id: true, name: true, email: true, avatar: true },
-            })
-          } catch { /* non-critical */ }
-        }
-
-        return NextResponse.json({ interview, interviewer })
-      }
-    } catch {
-      // Fall through
+        },
+      },
+    })
+    if (!interview) return notFound('Interview not found')
+    if (!isHiringRole(auth.role) && interview.userId !== auth.userId) {
+      return forbidden('You can only view your own interviews')
     }
 
-    return NextResponse.json({ error: 'Interview not found' }, { status: 404 })
+    const interviewer = interview.interviewerId
+      ? await db.user.findUnique({
+          where: { id: interview.interviewerId },
+          select: { id: true, name: true, email: true, avatar: true },
+        })
+      : null
+
+    return NextResponse.json({ interview, interviewer })
   } catch (error) {
-    console.error('Interview detail fetch error:', error)
-    return NextResponse.json({ error: 'Failed to fetch interview details' }, { status: 500 })
+    console.error('[api/interviews/[id]] Database error:', error)
+    return NextResponse.json({ error: 'Interview details are temporarily unavailable' }, { status: 503 })
   }
 }
 
-// PUT: Update interview (add feedback, rating, AI transcript)
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function change(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(request, HIRING_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  const { id } = await context.params
+  let body: Record<string, unknown> | null = null
   try {
-    const { id } = await params
-    const body = await request.json()
-    const { feedback, rating, aiTranscript, aiFeedback, status, notes } = body
-
-    try {
-      const { memoryStore } = await import('@/lib/memory-store')
-      if (await memoryStore.isDbAvailable()) {
-        const { db } = await import('@/lib/db')
-
-        const data: any = {}
-        if (feedback !== undefined) data.feedback = feedback
-        if (rating !== undefined) data.rating = rating
-        if (aiTranscript !== undefined) data.aiTranscript = aiTranscript
-        if (aiFeedback !== undefined) data.aiFeedback = aiFeedback
-        if (status !== undefined) data.status = status
-        if (notes !== undefined) data.notes = notes
-
-        const interview = await db.interview.update({
-          where: { id },
-          data,
-          include: {
-            user: { select: { id: true, name: true, email: true } },
-            application: {
-              include: {
-                job: { select: { title: true, corporate: { select: { companyName: true } } } },
-              },
-            },
-          },
-        })
-
-        // If adding feedback and marking complete, update application
-        if (status === 'completed' && interview.applicationId) {
-          try {
-            await db.application.update({
-              where: { id: interview.applicationId },
-              data: { status: 'INTERVIEWED' },
-            })
-          } catch { /* non-critical */ }
-        }
-
-        return NextResponse.json({ interview, message: 'Interview updated successfully' })
-      }
-    } catch {
-      // Fall through
-    }
-
-    return NextResponse.json({ message: 'Interview updated (demo mode)' })
-  } catch (error) {
-    console.error('Interview update error:', error)
-    return NextResponse.json({ error: 'Failed to update interview' }, { status: 500 })
+    body = await request.json()
+  } catch {
+    body = null
   }
+  if (!body) return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+  return updateInterview(auth, id, body)
 }
+
+export const PUT = change
+export const PATCH = change

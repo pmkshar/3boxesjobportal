@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
@@ -122,7 +123,7 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
     setLoading(true)
     try {
       const params = candidateView ? `candidateId=${user.id}` : ''
-      const res = await fetch(`/api/offers?${params}`)
+      const res = await apiFetch(`/api/offers?${params}`)
       if (res.ok) {
         const data = await res.json()
         setOffers(data.offers || [])
@@ -130,7 +131,7 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
       // Load applications for creating offers
       if (!candidateView) {
-        const appRes = await fetch(`/api/applications?userId=`)
+        const appRes = await apiFetch(`/api/applications?userId=`)
         if (appRes.ok) {
           const data = await appRes.json()
           setApplications(data.applications || [])
@@ -151,7 +152,7 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
     setCreating(true)
     try {
-      const res = await fetch('/api/offers', {
+      const res = await apiFetch('/api/offers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -183,7 +184,7 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
   const handleOfferAction = async (offerId: string, action: 'accepted' | 'rejected' | 'withdrawn') => {
     try {
-      const res = await fetch(`/api/offers/${offerId}`, {
+      const res = await apiFetch(`/api/offers/${offerId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: action }),

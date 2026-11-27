@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useMemo, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
@@ -34,19 +35,47 @@ import {
   PieChart, BarChart3, Save, RotateCcw, Upload, Zap, Thermometer,
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
-  Megaphone, ScrollText, Building2,
+  Megaphone, ScrollText, Building2, ExternalLink, MailCheck,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
+import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
+import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { AIAgentDashboard } from '@/components/portal/AIAgentDashboard'
 import { CompanyVerificationView } from '@/components/portal/CompanyVerificationView'
 import { CmsView } from '@/components/portal/CmsView'
 import { AdManagerView } from '@/components/portal/AdManagerView'
 import { AdminReportsView } from '@/components/portal/AdminReportsView'
 import { InviteView } from '@/components/portal/InviteView'
+import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
+import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
+import { NotificationsView } from '@/components/portal/NotificationsView'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
-type AdminView = 'dashboard' | 'users' | 'candidates' | 'roles' | 'interview' | 'settings' | 'audit' | 'ai-agents' | 'company-verification' | 'cms' | 'ads' | 'reports' | 'invite'
+// Every admin section is a URL under /admin/<section>; the ids live in ADMIN_VIEWS (src/lib/routes.ts).
+type AdminView = (typeof ADMIN_VIEWS)[number]
+
+/** Browser-tab / breadcrumb title per section. */
+const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
+  dashboard: 'Dashboard',
+  users: 'User Management',
+  candidates: 'Candidates',
+  'company-verification': 'Company Verification',
+  roles: 'Role & Access Management',
+  interview: 'AI Interview Config',
+  cms: 'Content Management',
+  ads: 'Ad Manager',
+  reports: 'Reports & Analytics',
+  invite: 'Invite & Onboard',
+  analytics: 'Analytics',
+  email: 'Email & SMTP',
+  settings: 'System Settings',
+  'ai-agents': 'AI Agents',
+  audit: 'Audit Logs',
+  notifications: 'Notification Center',
+}
 
 interface ManagedUser {
   id: string
@@ -195,11 +224,17 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'cms', label: 'CMS', icon: FileText },
   { id: 'ads', label: 'Ad Manager', icon: Megaphone },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
+  { id: 'analytics', label: 'Analytics', icon: Activity },
   { id: 'invite', label: 'Invite & Onboard', icon: Mail },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'email', label: 'Email & SMTP', icon: MailCheck },
   { id: 'settings', label: 'System Settings', icon: Settings },
   { id: 'ai-agents', label: 'AI Agents', icon: Bot },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
 ]
+
+/** Sections always offered in the mobile bottom bar; the rest are behind "More". */
+const MOBILE_NAV_ITEMS: AdminView[] = ['dashboard', 'users', 'notifications', 'analytics']
 
 // ─── Helper Components ─────────────────────────────────────────────────
 
@@ -315,7 +350,14 @@ function PieChartVisual({ data }: { data: { label: string; value: number; color:
 export function AdminDashboard() {
   const { user } = useAuthStore()
   const { theme } = useTheme()
-  const [activeView, setActiveView] = useState<AdminView>('dashboard')
+  const router = useRouter()
+  // The active section is the URL: /admin shows the dashboard, /admin/<section> that section.
+  const { view: activeView, navigate, hrefFor } = useRouteView('/admin', ADMIN_VIEWS, ADMIN_VIEW_TITLES)
+  // Signing out always returns to the public home page.
+  const handleLogout = () => {
+    useAuthStore.getState().logout()
+    router.push('/')
+  }
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -339,7 +381,7 @@ export function AdminDashboard() {
 
   const fetchRealStats = async () => {
     try {
-      const res = await fetch('/api/data-refresh')
+      const res = await apiFetch('/api/data-refresh')
       if (res.ok) {
         const data = await res.json()
         if (data.stats) {
@@ -359,7 +401,7 @@ export function AdminDashboard() {
   // Fetch real users from the API
   const fetchRealUsers = async () => {
     try {
-      const res = await fetch('/api/users')
+      const res = await apiFetch('/api/users')
       if (res.ok) {
         const data = await res.json()
         const apiUsers: ManagedUser[] = (data.users || []).map((u: any) => ({
@@ -416,24 +458,6 @@ export function AdminDashboard() {
     ],
     duration: { min: 15, max: 60, default: 30 },
     aiModel: { provider: 'openai', model: 'gpt-4o', temperature: 0.7 },
-  })
-
-  // ─── System Settings State ────────────────────────────────────────
-  const [generalSettings, setGeneralSettings] = useState({
-    portalName: '3 Boxes Jobs Portal',
-    supportEmail: 'support@3boxes.com',
-    maintenanceMode: false,
-    maxUploadSize: 10,
-    defaultLanguage: 'en',
-  })
-  const [emailSettings, setEmailSettings] = useState({
-    welcomeEmail: true, applicationNotification: true, interviewReminder: true,
-    weeklyDigest: true, marketingEmails: false, adminAlerts: true,
-  })
-  const [securitySettings, setSecuritySettings] = useState({
-    minPasswordLength: 8, requireUppercase: true, requireNumbers: true,
-    requireSpecialChars: true, sessionTimeout: 60, maxLoginAttempts: 5,
-    twoFactorAuth: false, ipWhitelist: '',
   })
 
   // ─── Audit Log State ─────────────────────────────────────────────
@@ -580,21 +604,7 @@ export function AdminDashboard() {
   }
 
   // ─── View Label Map ──────────────────────────────────────────────
-  const viewLabels: Record<AdminView, string> = {
-    dashboard: 'Dashboard',
-    users: 'User Management',
-    candidates: 'Candidates',
-    'company-verification': 'Company Verification',
-    roles: 'Role & Access Management',
-    interview: 'AI Interview Config',
-    cms: 'Content Management',
-    ads: 'Ad Manager',
-    reports: 'Reports & Analytics',
-    invite: 'Invite & Onboard',
-    settings: 'System Settings',
-    'ai-agents': 'AI Agents',
-    audit: 'Audit Logs',
-  }
+  const viewLabels = ADMIN_VIEW_TITLES
 
   // ─── RENDER SECTIONS ─────────────────────────────────────────────
 
@@ -1518,19 +1528,13 @@ export function AdminDashboard() {
     <div className="space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-[#0f172a]">System Settings</h2>
-        <p className="text-sm text-[#66789C]">Manage portal configuration, notifications, and security policies.</p>
+        <p className="text-sm text-[#66789C]">Email delivery, Google Analytics and production data.</p>
       </div>
 
-      <Tabs defaultValue="general" className="space-y-4">
+      <Tabs defaultValue="email" className="space-y-4">
         <TabsList className="bg-[#F3F4F6] h-9">
-          <TabsTrigger value="general" className="text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm">
-            <Globe className="h-3.5 w-3.5 mr-1" /> General
-          </TabsTrigger>
           <TabsTrigger value="email" className="text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm">
-            <Mail className="h-3.5 w-3.5 mr-1" /> Email
-          </TabsTrigger>
-          <TabsTrigger value="security" className="text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm">
-            <Lock className="h-3.5 w-3.5 mr-1" /> Security
+            <MailCheck className="h-3.5 w-3.5 mr-1" /> Email &amp; Google
           </TabsTrigger>
           {user?.role === 'SUPER_ADMIN' && (
             <TabsTrigger value="data-refresh" className="text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm">
@@ -1539,191 +1543,8 @@ export function AdminDashboard() {
           )}
         </TabsList>
 
-        {/* General Settings */}
-        <TabsContent value="general">
-          <Card className="border-[#E4E8EC]">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#0f172a]">General Portal Settings</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Portal Name</Label>
-                  <Input value={generalSettings.portalName} onChange={e => setGeneralSettings(p => ({ ...p, portalName: e.target.value }))}
-                    className="h-9 text-sm" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Support Email</Label>
-                  <Input type="email" value={generalSettings.supportEmail} onChange={e => setGeneralSettings(p => ({ ...p, supportEmail: e.target.value }))}
-                    className="h-9 text-sm" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Default Language</Label>
-                  <Select value={generalSettings.defaultLanguage} onValueChange={v => setGeneralSettings(p => ({ ...p, defaultLanguage: v }))}>
-                    <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="es">Spanish</SelectItem>
-                      <SelectItem value="fr">French</SelectItem>
-                      <SelectItem value="de">German</SelectItem>
-                      <SelectItem value="zh">Chinese</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Max Upload Size (MB)</Label>
-                  <Input type="number" value={generalSettings.maxUploadSize} onChange={e => setGeneralSettings(p => ({ ...p, maxUploadSize: Number(e.target.value) }))}
-                    className="h-9 text-sm" min={1} max={100} />
-                </div>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB]">
-                <div>
-                  <p className="text-sm font-medium text-[#0f172a]">Maintenance Mode</p>
-                  <p className="text-xs text-[#66789C]">Temporarily disable the portal for users</p>
-                </div>
-                <Switch checked={generalSettings.maintenanceMode}
-                  onCheckedChange={v => setGeneralSettings(p => ({ ...p, maintenanceMode: v }))} />
-              </div>
-              <div className="flex justify-end">
-                <Button className="text-white text-sm" style={{ backgroundColor: theme.primary }}
-                  onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
-                  onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}>
-                  <Save className="h-4 w-4 mr-1" /> Save Settings
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Email Settings */}
         <TabsContent value="email">
-          <Card className="border-[#E4E8EC]">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#0f172a]">Email Notification Settings</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {[
-                { key: 'welcomeEmail' as const, label: 'Welcome Email', desc: 'Send to new users upon registration' },
-                { key: 'applicationNotification' as const, label: 'Application Notifications', desc: 'Notify employers of new applications' },
-                { key: 'interviewReminder' as const, label: 'Interview Reminders', desc: 'Remind candidates before interviews' },
-                { key: 'weeklyDigest' as const, label: 'Weekly Digest', desc: 'Send weekly summary to all users' },
-                { key: 'marketingEmails' as const, label: 'Marketing Emails', desc: 'Promotional and feature update emails' },
-                { key: 'adminAlerts' as const, label: 'Admin Alerts', desc: 'Critical system alerts to administrators' },
-              ].map(item => (
-                <div key={item.key} className="flex items-center justify-between p-3 rounded-lg border border-[#E4E8EC] hover:bg-[#F9FAFB] transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg flex items-center justify-center"
-                      style={{ backgroundColor: emailSettings[item.key] ? `${theme.primary}12` : '#F3F4F6', color: emailSettings[item.key] ? theme.primary : '#9CA3AF' }}>
-                      <Bell className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-[#0f172a]">{item.label}</p>
-                      <p className="text-xs text-[#66789C]">{item.desc}</p>
-                    </div>
-                  </div>
-                  <Switch checked={emailSettings[item.key]}
-                    onCheckedChange={v => setEmailSettings(p => ({ ...p, [item.key]: v }))} />
-                </div>
-              ))}
-              <div className="flex justify-end pt-2">
-                <Button className="text-white text-sm" style={{ backgroundColor: theme.primary }}
-                  onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
-                  onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}>
-                  <Save className="h-4 w-4 mr-1" /> Save Settings
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Security Settings */}
-        <TabsContent value="security">
-          <Card className="border-[#E4E8EC]">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#0f172a]">Security Settings</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2 mb-3">
-                  <ShieldCheck className="h-4 w-4" style={{ color: theme.primary }} /> Password Policy
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm text-[#0f172a]">Minimum Password Length</Label>
-                    <Input type="number" value={securitySettings.minPasswordLength}
-                      onChange={e => setSecuritySettings(p => ({ ...p, minPasswordLength: Number(e.target.value) }))}
-                      className="h-9 text-sm" min={6} max={32} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm text-[#0f172a]">Max Login Attempts</Label>
-                    <Input type="number" value={securitySettings.maxLoginAttempts}
-                      onChange={e => setSecuritySettings(p => ({ ...p, maxLoginAttempts: Number(e.target.value) }))}
-                      className="h-9 text-sm" min={3} max={10} />
-                  </div>
-                </div>
-                <div className="space-y-2.5 mt-3">
-                  {[
-                    { key: 'requireUppercase' as const, label: 'Require uppercase letters' },
-                    { key: 'requireNumbers' as const, label: 'Require numbers' },
-                    { key: 'requireSpecialChars' as const, label: 'Require special characters' },
-                  ].map(item => (
-                    <div key={item.key} className="flex items-center gap-2">
-                      <Checkbox checked={securitySettings[item.key]}
-                        onCheckedChange={v => setSecuritySettings(p => ({ ...p, [item.key]: v }))}
-                        className="data-[state=checked]:bg-[var(--theme-primary)] data-[state=checked]:border-[var(--theme-primary)]" />
-                      <Label className="text-sm text-[#0f172a]">{item.label}</Label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <Separator />
-
-              <div>
-                <h3 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2 mb-3">
-                  <Clock className="h-4 w-4" style={{ color: theme.primary }} /> Session Management
-                </h3>
-                <div className="space-y-2">
-                  <Label className="text-sm text-[#0f172a]">Session Timeout (minutes)</Label>
-                  <Input type="number" value={securitySettings.sessionTimeout}
-                    onChange={e => setSecuritySettings(p => ({ ...p, sessionTimeout: Number(e.target.value) }))}
-                    className="h-9 text-sm w-32" min={5} max={480} />
-                </div>
-              </div>
-
-              <Separator />
-
-              <div>
-                <h3 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2 mb-3">
-                  <Key className="h-4 w-4" style={{ color: theme.primary }} /> Two-Factor Authentication
-                </h3>
-                <div className="flex items-center justify-between p-3 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB]">
-                  <div>
-                    <p className="text-sm font-medium text-[#0f172a]">Enable 2FA for all users</p>
-                    <p className="text-xs text-[#66789C]">Require two-factor authentication on login</p>
-                  </div>
-                  <Switch checked={securitySettings.twoFactorAuth}
-                    onCheckedChange={v => setSecuritySettings(p => ({ ...p, twoFactorAuth: v }))} />
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-sm text-[#0f172a]">IP Whitelist (one per line)</Label>
-                <Textarea value={securitySettings.ipWhitelist}
-                  onChange={e => setSecuritySettings(p => ({ ...p, ipWhitelist: e.target.value }))}
-                  placeholder="192.168.1.0/24&#10;10.0.0.1"
-                  className="text-sm min-h-[80px] mt-2" />
-              </div>
-
-              <div className="flex justify-end pt-2">
-                <Button className="text-white text-sm" style={{ backgroundColor: theme.primary }}
-                  onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
-                  onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}>
-                  <Save className="h-4 w-4 mr-1" /> Save Settings
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <EmailSettingsView />
         </TabsContent>
 
         {/* Data Refresh — Super Admin Only */}
@@ -1829,7 +1650,7 @@ export function AdminDashboard() {
                         setRefreshStatus('checking')
                         setRefreshData(null)
                         try {
-                          const res = await fetch('/api/data-refresh')
+                          const res = await apiFetch('/api/data-refresh')
                           const data = await res.json()
                           setRefreshData(data)
                           setRefreshStatus('idle')
@@ -1855,7 +1676,7 @@ export function AdminDashboard() {
                         setLastRefreshResult(null)
                         try {
                           const token = useAuthStore.getState().token
-                          const res = await fetch('/api/data-refresh', {
+                          const res = await apiFetch('/api/data-refresh', {
                             method: 'POST',
                             headers: {
                               'Content-Type': 'application/json',
@@ -1868,7 +1689,7 @@ export function AdminDashboard() {
                           setRefreshStatus(data.success ? 'success' : 'error')
                           // Re-check stats after refresh
                           if (data.success) {
-                            const statsRes = await fetch('/api/data-refresh')
+                            const statsRes = await apiFetch('/api/data-refresh')
                             const statsData = await statsRes.json()
                             setRefreshData(statsData)
                           }
@@ -1906,7 +1727,7 @@ export function AdminDashboard() {
                             setLastRefreshResult(null)
                             try {
                               const token = useAuthStore.getState().token
-                              const res = await fetch('/api/seed-production', {
+                              const res = await apiFetch('/api/seed-production', {
                                 method: 'POST',
                                 headers: {
                                   'Content-Type': 'application/json',
@@ -1931,7 +1752,7 @@ export function AdminDashboard() {
                               setLastRefreshTime(new Date().toLocaleString())
                               setRefreshStatus(data.success !== false ? 'success' : 'error')
                               // Re-check stats
-                              const statsRes = await fetch('/api/data-refresh')
+                              const statsRes = await apiFetch('/api/data-refresh')
                               const statsData = await statsRes.json()
                               setRefreshData(statsData)
                             } catch (err: any) {
@@ -2109,7 +1930,10 @@ export function AdminDashboard() {
       case 'ads': return <AdManagerView />
       case 'reports': return <AdminReportsView />
       case 'invite': return <InviteView />
+      case 'analytics': return <AdminAnalyticsView />
+      case 'notifications': return <NotificationsView allowAnnounce />
       case 'settings': return renderSettings()
+      case 'email': return <EmailSettingsView />
       case 'ai-agents': return <AIAgentDashboard />
       case 'audit': return renderAuditLogs()
     }
@@ -2138,17 +1962,19 @@ export function AdminDashboard() {
             <div className="px-5 pt-5 pb-2">
               <div className="flex items-center gap-2">
                 <Shield className="h-5 w-5" style={{ color: 'var(--theme-sidebar-active)' }} />
-                <span className="text-white font-bold text-sm">Super Admin</span>
+                <span className="text-white font-bold text-sm">{getRoleLabel(user?.role)} Panel</span>
               </div>
-              <p className="text-[10px] text-[#6B8AB8] mt-0.5 ml-7">Full system access</p>
+              <p className="text-[10px] text-[#6B8AB8] mt-0.5 ml-7 truncate">{user?.email}</p>
             </div>
           )}
 
-          {/* Nav items */}
-          <nav className="flex-1 px-3 pt-4 space-y-1">
+          {/* Nav items — each section is a real link (/admin/<section>) */}
+          <nav className="flex-1 px-3 pt-4 space-y-1 overflow-y-auto">
             {navItems.map((item) => (
-              <button key={item.id}
-                onClick={() => setActiveView(item.id)}
+              <Link key={item.id} href={hrefFor(item.id)}
+                onClick={(e) => handleLinkClick(e, () => navigate(item.id))}
+                aria-current={activeView === item.id ? 'page' : undefined}
+                title={sidebarOpen ? undefined : item.label}
                 className={`sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   activeView === item.id
                     ? 'active bg-[var(--theme-sidebar-hover)] text-white font-medium'
@@ -2156,39 +1982,37 @@ export function AdminDashboard() {
                 }`}>
                 <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
-              </button>
+              </Link>
             ))}
           </nav>
 
-          {/* System status indicator */}
-          {sidebarOpen && (
-            <div className="px-5 pb-3">
-              <div className="p-3 rounded-lg bg-[var(--theme-sidebar-hover)] border border-white/5">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs text-[#A3B8D0] font-medium">System Online</span>
-                </div>
-                <p className="text-[9px] text-[#6B8AB8]">Uptime: 99.97% · 0 incidents</p>
-              </div>
-            </div>
-          )}
-
-          {/* Bottom: ThemeSwitcher, Settings & Logout */}
+          {/* Bottom: ThemeSwitcher, Website, Settings & Logout */}
           <div className="px-3 pb-4 space-y-1">
-            {sidebarOpen && (
+            {sidebarOpen ? (
               <>
                 <ThemeSwitcher />
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors"
-                  onClick={() => setActiveView('settings')}>
+                <Link href="/"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  <ExternalLink className="h-[18px] w-[18px]" />
+                  <span>Back to Website</span>
+                </Link>
+                <Link href="/admin/settings"
+                  onClick={(e) => handleLinkClick(e, () => navigate('settings'))}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
                   <Settings className="h-[18px] w-[18px]" />
                   <span>Settings</span>
-                </button>
+                </Link>
                 <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-red-400 transition-colors"
-                  onClick={() => { useAuthStore.getState().logout(); window.location.reload() }}>
+                  onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" />
                   <span>Logout</span>
                 </button>
               </>
+            ) : (
+              <Link href="/" title="Back to website (home page)" aria-label="Back to website"
+                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                <ExternalLink className="h-[18px] w-[18px]" />
+              </Link>
             )}
           </div>
         </aside>
@@ -2201,26 +2025,29 @@ export function AdminDashboard() {
               <div className="flex items-center justify-between px-4 h-16 border-b border-[var(--theme-sidebar-hover)]">
                 <div className="flex items-center gap-2">
                   <Shield className="h-5 w-5" style={{ color: 'var(--theme-sidebar-active)' }} />
-                  <span className="text-white font-bold">Admin Panel</span>
+                  <span className="text-white font-bold">{getRoleLabel(user?.role)} Panel</span>
                 </div>
                 <button onClick={() => setMobileMenuOpen(false)} className="text-[#A3B8D0]"><X className="h-5 w-5" /></button>
               </div>
               <nav className="flex-1 px-3 pt-4 space-y-1">
                 {navItems.map((item) => (
-                  <button key={item.id}
-                    onClick={() => { setActiveView(item.id); setMobileMenuOpen(false) }}
+                  <Link key={item.id} href={hrefFor(item.id)}
+                    onClick={(e) => handleLinkClick(e, () => { navigate(item.id); setMobileMenuOpen(false) })}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                       activeView === item.id ? 'bg-[var(--theme-sidebar-hover)] text-white font-medium' : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
                     }`}>
                     <item.icon className="h-[18px] w-[18px]" />
                     <span>{item.label}</span>
-                  </button>
+                  </Link>
                 ))}
               </nav>
               <div className="px-3 pb-4 space-y-1">
                 <ThemeSwitcher />
+                <Link href="/" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-white">
+                  <ExternalLink className="h-[18px] w-[18px]" /><span>Back to Website</span>
+                </Link>
                 <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-red-400"
-                  onClick={() => { useAuthStore.getState().logout(); window.location.reload() }}>
+                  onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
                 </button>
               </div>
@@ -2231,15 +2058,24 @@ export function AdminDashboard() {
         {/* ─── Mobile Bottom Nav ────────────────────────────────── */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-2 py-1.5 shadow-lg">
           <div className="flex justify-around">
-            {navItems.slice(0, 4).map((item) => (
-              <button key={item.id} onClick={() => setActiveView(item.id)}
-                className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
-                  activeView === item.id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-                }`}>
-                <item.icon className="h-5 w-5 mb-0.5" />
-                <span className="truncate max-w-[56px] text-[10px]">{item.label.split(' ')[0]}</span>
-              </button>
-            ))}
+            {MOBILE_NAV_ITEMS.map((id) => {
+              const item = navItems.find(n => n.id === id)
+              if (!item) return null
+              return (
+                <Link key={item.id} href={hrefFor(item.id)}
+                  onClick={(e) => handleLinkClick(e, () => navigate(item.id))}
+                  className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
+                    activeView === item.id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
+                  }`}>
+                  <item.icon className="h-5 w-5 mb-0.5" />
+                  <span className="truncate max-w-[64px] text-[10px]">{item.label.split(' ')[0]}</span>
+                </Link>
+              )
+            })}
+            <Link href="/" className="flex flex-col items-center py-1 px-2 text-xs text-[#66789C]">
+              <Home className="h-5 w-5 mb-0.5" />
+              <span className="text-[10px]">Home</span>
+            </Link>
             <button className="flex flex-col items-center py-1 px-2 text-xs text-[#66789C]" onClick={() => setMobileMenuOpen(true)}>
               <Menu className="h-5 w-5 mb-0.5" />
               <span className="text-[10px]">More</span>
@@ -2252,12 +2088,22 @@ export function AdminDashboard() {
           {/* Breadcrumb */}
           <div className="px-4 lg:px-8 pt-5 pb-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-[#66789C]">
-                <Home className="h-3.5 w-3.5" />
-                <span className="hover:text-[var(--theme-primary)] cursor-pointer">Home</span>
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#66789C] flex-wrap">
+                <Link href="/" className="flex items-center gap-1.5 hover:text-[var(--theme-primary)]">
+                  <Home className="h-3.5 w-3.5" />
+                  <span>Home</span>
+                </Link>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#0f172a] font-medium">{viewLabels[activeView]}</span>
-              </div>
+                {activeView === 'dashboard' ? (
+                  <span className="text-[#0f172a] font-medium">Admin Dashboard</span>
+                ) : (
+                  <>
+                    <Link href="/admin" className="hover:text-[var(--theme-primary)]">Admin</Link>
+                    <ChevronRight className="h-3 w-3" />
+                    <span className="text-[#0f172a] font-medium" aria-current="page">{viewLabels[activeView]}</span>
+                  </>
+                )}
+              </nav>
               <div className="hidden sm:flex items-center gap-2 text-xs text-[#66789C]">
                 <Calendar className="h-3.5 w-3.5" />
                 {new Date().toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}

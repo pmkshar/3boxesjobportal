@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,7 +40,7 @@ export function AdminReportsView() {
     setLoading(true)
     try {
       const params = new URLSearchParams({ type: reportType, months })
-      const res = await fetch(`/api/admin/reports?${params}`)
+      const res = await apiFetch(`/api/admin/reports?${params}`)
       if (res.ok) {
         const data = await res.json()
         setReportData(data)

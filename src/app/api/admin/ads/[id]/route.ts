@@ -1,3 +1,4 @@
+import { requireAuth, ADMIN_ROLES } from '@/lib/auth-helpers'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
@@ -6,6 +7,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(req, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const { id } = await params
     const body = await req.json()
@@ -43,6 +47,9 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(req, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const { id } = await params
     const existing = await db.advertisement.findUnique({ where: { id } })

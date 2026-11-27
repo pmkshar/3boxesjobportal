@@ -1,8 +1,12 @@
+import { requireAuth, ADMIN_ROLES } from '@/lib/auth-helpers'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
 // GET /api/admin/ads - List all advertisements
 export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const { searchParams } = new URL(req.url)
     const type = searchParams.get('type') || 'all'
@@ -34,6 +38,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/admin/ads - Create a new advertisement
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const body = await req.json()
     const { title, type, content, targetUrl, companyId, jobId, startDate, endDate, isActive } = body

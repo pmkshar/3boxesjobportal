@@ -1,3 +1,4 @@
+import { requireAuth, ADMIN_ROLES } from '@/lib/auth-helpers'
 import { NextRequest, NextResponse } from 'next/server'
 
 /**
@@ -250,6 +251,9 @@ export async function POST(request: NextRequest) {
 // ─── GET: Invitation stats & user lists ──────────────────────────────
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const { db } = await import('@/lib/db')
     const { searchParams } = new URL(request.url)

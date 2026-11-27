@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -137,7 +138,7 @@ export function CandidateRankingView() {
     setRankings([])
     setSelectedIds(new Set())
     try {
-      const res = await fetch(`/api/applications?jobId=${jobId}`)
+      const res = await apiFetch(`/api/applications?jobId=${jobId}`)
       if (res.ok) {
         const data = await res.json()
         setApplications(data.applications || data || [])
@@ -208,7 +209,7 @@ export function CandidateRankingView() {
   // Shortlist / Reject
   const updateApplicationStatus = async (appId: string, status: 'SHORTLISTED' | 'REJECTED') => {
     try {
-      const res = await fetch(`/api/applications/${appId}`, {
+      const res = await apiFetch(`/api/applications/${appId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -218,6 +219,9 @@ export function CandidateRankingView() {
           prev.map((a) => (a.id === appId ? { ...a, status } : a))
         )
         toast.success(`Application ${status === 'SHORTLISTED' ? 'shortlisted' : 'rejected'}`)
+      } else {
+        const data = await res.json().catch(() => null)
+        toast.error(data?.error || 'Failed to update status')
       }
     } catch {
       toast.error('Failed to update status')

@@ -1,0 +1,122 @@
+/**
+ * Lazy table self-heal.
+ *
+ * The production database (Neon PostgreSQL) is not migrated by the build — tables are created by
+ * hand or through /api/admin/fix-schema — so a table that is new in the Prisma schema may not exist
+ * yet the first time a feature runs. `withTable()` retries a Prisma call once after creating the
+ * missing table. Prisma names SQLite/PostgreSQL tables exactly like the model (`"Notification"`,
+ * not the SQL-standard lower-case form), so the names below must match the model names. Every statement is idempotent (IF NOT EXISTS) and uses DDL that both PostgreSQL
+ * and SQLite accept.
+ */
+
+import { db } from '@/lib/db'
+
+export const NOTIFICATION_DDL = `
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "message" TEXT NOT NULL,
+  "type" TEXT NOT NULL DEFAULT 'info',
+  "isRead" BOOLEAN NOT NULL DEFAULT false,
+  "link" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "Notification_pkey" PRIMARY KEY ("id")
+`
+
+export const NOTIFICATION_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS "Notification_userId_idx" ON "Notification" ("userId")`,
+  `CREATE INDEX IF NOT EXISTS "Notification_userId_isRead_idx" ON "Notification" ("userId", "isRead")`,
+]
+
+/** Columns an older "Notification" table may lack; created on first use. */
+export const NOTIFICATION_COLUMNS: ReadonlyArray<[column: string, typeDef: string]> = [['link', 'TEXT']]
+
+export const ANALYTICS_EVENT_DDL = `
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "eventType" TEXT NOT NULL,
+  "category" TEXT,
+  "metadata" TEXT,
+  "timestamp" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "AnalyticsEvent_pkey" PRIMARY KEY ("id")
+`
+
+export const ANALYTICS_EVENT_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS "AnalyticsEvent_userId_idx" ON "AnalyticsEvent" ("userId")`,
+  `CREATE INDEX IF NOT EXISTS "AnalyticsEvent_timestamp_idx" ON "AnalyticsEvent" ("timestamp")`,
+]
+
+export const SITE_SETTING_DDL = `
+  "id" TEXT NOT NULL,
+  "key" TEXT NOT NULL,
+  "value" TEXT NOT NULL,
+  "isSecret" BOOLEAN NOT NULL DEFAULT false,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "SiteSetting_pkey" PRIMARY KEY ("id")
+`
+
+export const SITE_SETTING_INDEXES = [
+  `CREATE UNIQUE INDEX IF NOT EXISTS "SiteSetting_key_key" ON "SiteSetting" ("key")`,
+]
+
+/** True when Prisma reports that a table is missing (P2021). */
+export function isMissingTableError(error: unknown): boolean {
+  const err = error as { code?: string; message?: string; meta?: { message?: string } } | null
+  if (err?.code === 'P2021') return true
+  const text = `${err?.message ?? ''} ${err?.meta?.message ?? ''}`.toLowerCase()
+  return text.includes('does not exist') && text.includes('table')
+}
+
+export async function ensureTable(table: string, columns: string, indexes: readonly string[]): Promise<void> {
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) throw new Error(`Invalid table name: ${table}`)
+  await db.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "${table}" (${columns})`)
+  for (const statement of indexes) {
+    await db.$executeRawUnsafe(statement)
+  }
+}
+
+/**
+ * Runs `fn`; if it fails only because the table is missing, creates the table and runs it again.
+ */
+export async function withTable<T>(table: string, columns: string, indexes: readonly string[], fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error
+    await ensureTable(table, columns, indexes)
+    return fn()
+  }
+}
+
+/** True when Prisma reports that a column is missing (P2022). */
+export function isMissingColumnError(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === 'P2022'
+}
+
+/**
+ * The same idea for a column added to an existing table. PostgreSQL only — SQLite (local demos)
+ * gets its columns from `prisma db push` and does not support `ADD COLUMN IF NOT EXISTS`.
+ */
+export async function withColumn<T>(table: string, column: string, typeDef: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (error) {
+    const isPostgres = process.env.DATABASE_URL?.startsWith('postgresql')
+    const safeName = /^[A-Za-z_][A-Za-z0-9_]*$/
+    if (!isMissingColumnError(error) || !isPostgres || !safeName.test(table) || !safeName.test(column)) throw error
+    await db.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "${column}" ${typeDef}`)
+    return fn()
+  }
+}
+
+/**
+ * Runs a "Notification" query, creating the table — and the columns added after the first
+ * release when an older table lacks them — before trying again.
+ */
+export async function withNotificationTable<T>(fn: () => Promise<T>): Promise<T> {
+  const guarded = NOTIFICATION_COLUMNS.reduce<() => Promise<T>>(
+    (run, [column, typeDef]) => () => withColumn('Notification', column, typeDef, run),
+    fn,
+  )
+  return withTable('Notification', NOTIFICATION_DDL, NOTIFICATION_INDEXES, guarded)
+}

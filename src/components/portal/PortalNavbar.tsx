@@ -1,313 +1,182 @@
 'use client'
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/lib/store'
-import { getDemoCredentials, getEnvironmentLabel, isDemoEnvironment } from '@/lib/demo-credentials'
-import { toast } from 'sonner'
-import {
-  Briefcase, X, Mail, Lock, User, ChevronDown, Menu, Search,
-} from 'lucide-react'
+import { getRoleHome, getRoleLabel, portalPath } from '@/lib/routes'
+import { readQueryParam } from '@/lib/auth-redirect'
+import { ChevronDown, LayoutDashboard, LogOut, Menu } from 'lucide-react'
 import { ThreeBoxesLogo3D } from './LandingPage'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { NotificationCenter } from './NotificationCenter'
 
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/find-jobs', label: 'Find Jobs' },
+  { href: '/corporate', label: 'Companies' },
+  { href: '/ai-features', label: 'AI Features' },
+  { href: '/training', label: 'Training' },
+]
+
+/**
+ * Public website header. Sign-in and sign-up live on their own pages (/login, /register);
+ * signed-in users get a link to their portal, the notification bell and a sign-out menu.
+ */
 export function PortalNavbar() {
-  const { user, isAuthenticated, login: authLogin } = useAuthStore()
-  const credentials = getDemoCredentials()
-  const envLabel = getEnvironmentLabel()
-  const showDemo = isDemoEnvironment()
-  const [authView, setAuthView] = useState<'none' | 'login' | 'register'>('none')
+  const user = useAuthStore(s => s.user)
+  const isAuthenticated = useAuthStore(s => s.isAuthenticated)
+  const logout = useAuthStore(s => s.logout)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
 
-  // Login form state
-  const [loginEmail, setLoginEmail] = useState('')
-  const [loginPassword, setLoginPassword] = useState('')
-  const [loginLoading, setLoginLoading] = useState(false)
+  useEffect(() => {
+    void Promise.resolve(useAuthStore.persist.rehydrate()).catch(() => {})
+  }, [])
 
-  // Register form state
-  const [regName, setRegName] = useState('')
-  const [regEmail, setRegEmail] = useState('')
-  const [regPassword, setRegPassword] = useState('')
-  const [regRole, setRegRole] = useState('JOB_SEEKER')
-  const [regLoading, setRegLoading] = useState(false)
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    setUserMenuOpen(false)
+  }, [pathname])
 
-  const openLogin = () => setAuthView('login')
-  const openRegister = () => setAuthView('register')
-  const closeAuth = () => setAuthView('none')
-
-  const handleLogin = async () => {
-    if (!loginEmail || !loginPassword) { toast.error('Please fill in all fields'); return }
-    setLoginLoading(true)
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        authLogin(data.user, data.token)
-        toast.success(`Welcome back, ${data.user.name}!`)
-        closeAuth()
-      } else { toast.error(data.error || 'Login failed') }
-    } catch { toast.error('Network error') }
-    finally { setLoginLoading(false) }
+  // "next" keeps the visitor's destination through the login → register hop.
+  const authLink = (path: 'login' | 'register') => {
+    const next = readQueryParam('next')
+    return next ? `/${path}?next=${encodeURIComponent(next)}` : `/${path}`
   }
-
-  const handleRegister = async () => {
-    if (!regName || !regEmail || !regPassword) { toast.error('Please fill in all fields'); return }
-    setRegLoading(true)
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: regName, email: regEmail, password: regPassword, role: regRole }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        authLogin(data.user, data.token)
-        toast.success(`Welcome, ${data.user.name}!`)
-        closeAuth()
-      } else { toast.error(data.error || 'Registration failed') }
-    } catch { toast.error('Network error') }
-    finally { setRegLoading(false) }
-  }
-
-  const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/find-jobs', label: 'Find Jobs' },
-    { href: '/corporate', label: 'Companies' },
-    { href: '/ai-features', label: 'AI Features' },
-    { href: '/training', label: 'Training' },
-  ]
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/'
-    return pathname.startsWith(href)
+    return pathname === href || pathname.startsWith(`${href}/`)
   }
 
+  const handleLogout = () => {
+    logout()
+    setUserMenuOpen(false)
+    router.push('/')
+  }
+
+  const linkClass = (href: string) =>
+    `px-3 py-1.5 rounded-lg font-medium transition-colors ${
+      isActive(href)
+        ? 'bg-[#014217]/15 text-[#014217]'
+        : 'text-[#014217]/80 hover:text-[#014217] hover:bg-[#014217]/10'
+    }`
+
   return (
-    <>
-      <nav className="sticky top-0 z-50 bg-white shadow-sm border-b-2 border-[#014217]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-[130px]">
-            {/* Left: Logo */}
-            <Link href="/" className="flex items-center flex-shrink-0">
-              <ThreeBoxesLogo3D size={400} className="h-[130px] w-auto" />
-            </Link>
-            {/* Center: Navigation links */}
-            <div className="hidden lg:flex items-center gap-1 text-sm">
+    <nav className="sticky top-0 z-50 bg-white shadow-sm border-b-2 border-[#014217]/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[130px] gap-3">
+          <Link href="/" className="flex items-center flex-shrink-0" aria-label="3 Boxes Jobs home">
+            <ThreeBoxesLogo3D size={400} className="h-[130px] w-auto max-w-[46vw]" />
+          </Link>
+
+          <div className="hidden lg:flex items-center gap-1 text-sm">
+            {navLinks.map(link => (
+              <Link key={link.href} href={link.href} className={linkClass(link.href)}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            {isAuthenticated && user ? (
+              <>
+                <Badge className="hidden sm:inline-flex bg-[#014217]/15 text-[#014217] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
+                  {getRoleLabel(user.role)}
+                </Badge>
+                <NotificationCenter />
+                <Link href={getRoleHome(user.role)}>
+                  <Button className="bg-[#014217] hover:bg-[#066722] text-white font-bold shadow-md text-sm">
+                    <LayoutDashboard className="hidden sm:inline h-4 w-4 mr-1" /> Dashboard
+                  </Button>
+                </Link>
+                <div className="relative">
+                  <button
+                    onClick={() => setUserMenuOpen(v => !v)}
+                    aria-label="Account menu"
+                    aria-expanded={userMenuOpen}
+                    className="h-10 w-10 rounded-full bg-[#014217] text-white text-sm font-bold flex items-center justify-center hover:bg-[#066722]"
+                  >
+                    {(user.name || user.email || '?').charAt(0).toUpperCase()}
+                  </button>
+                  {userMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl border border-[#E4E8EC] shadow-lg py-2 z-50">
+                      <div className="px-4 py-2 border-b border-[#E4E8EC]">
+                        <p className="text-sm font-semibold text-[#0f172a] truncate">{user.name}</p>
+                        <p className="text-xs text-[#66789C] truncate">{user.email}</p>
+                      </div>
+                      <Link href={portalPath(user.role, 'profile')} className="block px-4 py-2 text-sm text-[#0f172a] hover:bg-[#F9FAFB]">My Profile</Link>
+                      <Link href={portalPath(user.role, 'notifications')} className="block px-4 py-2 text-sm text-[#0f172a] hover:bg-[#F9FAFB]">Notifications</Link>
+                      <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
+                        <LogOut className="h-4 w-4" /> Sign Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <Link href={authLink('login')}>
+                  <Button variant="ghost" className="text-[#014217] hover:text-[#014217] hover:bg-[#014217]/10]">
+                    Login
+                  </Button>
+                </Link>
+                <Link href={authLink('register')}>
+                  <Button className="bg-[#014217] hover:bg-[#066722] text-white font-bold shadow-md">
+                    Register Free
+                  </Button>
+                </Link>
+              </>
+            )}
+
+            <button
+              className="lg:hidden text-[#014217] p-2"
+              onClick={() => setMobileMenuOpen(v => !v)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="lg:hidden pb-4 border-t border-gray-200 mt-2 pt-3">
+            <div className="flex flex-col gap-1">
               {navLinks.map(link => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                    isActive(link.href)
-                      ? 'bg-[#014217]/15 text-[#014217]'
-                      : 'text-[#014217]/80 hover:text-[#014217] hover:bg-[#014217]/10'
-                  }`}
-                >
+                <Link key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)} className={linkClass(link.href)}>
                   {link.label}
                 </Link>
               ))}
-            </div>
-            {/* Right: Auth buttons */}
-            <div className="flex items-center gap-3">
               {isAuthenticated && user ? (
-                <div className="flex items-center gap-3">
-                  <Badge className="bg-[#014217]/15 text-[#014217] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
-                    {user.role === 'JOB_SEEKER' ? 'Job Seeker' : user.role === 'CORPORATE' ? 'Employer' : 'Admin'}
-                  </Badge>
-                  <Link href="/">
-                    <Button className="bg-[#014217] hover:bg-[#066722] text-white font-bold shadow-md text-sm">
-                      Dashboard
-                    </Button>
+                <>
+                  <Link href={getRoleHome(user.role)} onClick={() => setMobileMenuOpen(false)} className={linkClass(getRoleHome(user.role))}>
+                    Dashboard
                   </Link>
-                </div>
+                  <Link href={portalPath(user.role, 'notifications')} onClick={() => setMobileMenuOpen(false)} className={linkClass(portalPath(user.role, 'notifications'))}>
+                    Notifications
+                  </Link>
+                  <button onClick={handleLogout} className="mt-1 px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 text-left flex items-center gap-2">
+                    <LogOut className="h-4 w-4" /> Sign Out
+                  </button>
+                </>
               ) : (
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" className="text-[#014217] hover:text-[#014217] hover:bg-[#014217]/10" onClick={openLogin}>
-                    Login
-                  </Button>
-                  <Button className="bg-[#014217] hover:bg-[#066722] text-white font-bold shadow-md" onClick={openRegister}>
-                    Register Free
-                  </Button>
+                <div className="flex gap-2 mt-2">
+                  <Link href={authLink('login')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
+                    <Button variant="outline" className="w-full border-[#014217] text-[#014217]">Login</Button>
+                  </Link>
+                  <Link href={authLink('register')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
+                    <Button className="w-full bg-[#014217] hover:bg-[#066722] text-white">Register Free</Button>
+                  </Link>
                 </div>
               )}
-              {/* Mobile menu toggle */}
-              <button
-                className="lg:hidden text-[#014217] p-2"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              >
-                <Menu className="h-5 w-5" />
-              </button>
             </div>
           </div>
-
-          {/* Mobile menu */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden pb-4 border-t border-gray-200 mt-2 pt-3">
-              <div className="flex flex-col gap-1">
-                {navLinks.map(link => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      isActive(link.href)
-                        ? 'bg-[#014217]/15 text-[#014217]'
-                        : 'text-[#014217]/80 hover:text-[#014217] hover:bg-[#014217]/10'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </nav>
-
-      {/* ===== INLINE AUTH PANEL ===== */}
-      <AnimatePresence>
-        {authView !== 'none' && (
-          <motion.div
-            initial={{ x: '100%', opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: '100%', opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-[60] flex"
-          >
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="flex-1 bg-black/30 backdrop-blur-sm" onClick={closeAuth} />
-            <div className="w-full max-w-md bg-white shadow-2xl overflow-y-auto flex flex-col">
-              <div className="sticky top-0 bg-white z-10 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#014217]/10 flex items-center justify-center">
-                    <Briefcase className="h-4 w-4 text-[#014217]" />
-                  </div>
-                  <span className="font-bold text-gray-900">{authView === 'login' ? 'Sign In' : 'Create Account'}</span>
-                </div>
-                <button onClick={closeAuth} className="h-8 w-8 rounded-full hover:bg-gray-100 flex items-center justify-center">
-                  <X className="h-5 w-5 text-gray-400" />
-                </button>
-              </div>
-              <div className="flex-1 px-6 py-6">
-                {authView === 'login' ? (
-                  <div className="space-y-5">
-                    <div>
-                      <h2 className="text-2xl font-bold text-gray-900">Welcome Back!</h2>
-                      <p className="text-sm text-gray-500 mt-1">Sign in to access your AI-powered career dashboard</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700">Email Address</Label>
-                      <div className="relative mt-1.5">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <Input type="email" placeholder="you@example.com" value={loginEmail}
-                          onChange={(e) => setLoginEmail(e.target.value)} className="pl-10 h-11 border-gray-200 rounded-xl text-sm" />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <Label className="text-sm font-medium text-gray-700">Password</Label>
-                        <button className="text-xs font-medium text-[#014217] hover:underline">Forgot password?</button>
-                      </div>
-                      <div className="relative mt-1.5">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <Input type="password" placeholder="Enter your password" value={loginPassword}
-                          onChange={(e) => setLoginPassword(e.target.value)} className="pl-10 h-11 border-gray-200 rounded-xl text-sm"
-                          onKeyDown={(e) => e.key === 'Enter' && handleLogin()} />
-                      </div>
-                    </div>
-                    <Button className="w-full h-11 bg-[#014217] hover:bg-[#066722] text-white font-semibold rounded-xl text-sm" disabled={loginLoading} onClick={handleLogin}>
-                      {loginLoading ? 'Signing In...' : 'Sign In'}
-                    </Button>
-                    <p className="text-sm text-gray-500 text-center">Don&apos;t have an account? <button className="text-[#014217] font-semibold hover:underline" onClick={openRegister}>Register Free</button></p>
-                    {/* Demo accounts — only on demo site */}
-                    {showDemo && credentials && (
-                    <div className="bg-[#f0f8f0] rounded-xl p-3 text-xs text-gray-600">
-                      <p className="font-semibold text-[#014217] mb-1">{envLabel} Accounts:</p>
-                      {Object.entries(credentials).slice(0, 4).map(([role, cred]) => (
-                        <p key={role}>{cred.label}: {cred.email} / {cred.password}</p>
-                      ))}
-                    </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-5">
-                    <div>
-                      <h2 className="text-2xl font-bold text-gray-900">Join 3 Boxes Jobs</h2>
-                      <p className="text-sm text-gray-500 mt-1">Start your AI-powered career journey today</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700">Full Name</Label>
-                      <div className="relative mt-1.5">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <Input placeholder="Enter your full name" value={regName}
-                          onChange={(e) => setRegName(e.target.value)} className="pl-10 h-11 border-gray-200 rounded-xl text-sm" />
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700">Email Address</Label>
-                      <div className="relative mt-1.5">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <Input type="email" placeholder="you@example.com" value={regEmail}
-                          onChange={(e) => setRegEmail(e.target.value)} className="pl-10 h-11 border-gray-200 rounded-xl text-sm" />
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700">Password</Label>
-                      <div className="relative mt-1.5">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <Input type="password" placeholder="Create a strong password" value={regPassword}
-                          onChange={(e) => setRegPassword(e.target.value)} className="pl-10 h-11 border-gray-200 rounded-xl text-sm" />
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700">I am a...</Label>
-                      <div className="grid grid-cols-2 gap-3 mt-2">
-                        {[
-                          { value: 'JOB_SEEKER', label: 'Job Seeker', icon: Briefcase },
-                          { value: 'CORPORATE', label: 'Employer', icon: Building2Icon },
-                        ].map((role) => (
-                          <button key={role.value} onClick={() => setRegRole(role.value)}
-                            className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
-                              regRole === role.value ? 'border-[#014217] bg-[#f0f8f0] text-[#014217]' : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                            }`}>
-                            <role.icon className="h-4 w-4" />
-                            {role.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <Button className="w-full h-11 bg-[#014217] hover:bg-[#066722] text-white font-semibold rounded-xl text-sm" disabled={regLoading} onClick={handleRegister}>
-                      {regLoading ? 'Creating Account...' : 'Create Free Account'}
-                    </Button>
-                    <p className="text-sm text-gray-500 text-center">Already have an account? <button className="text-[#014217] font-semibold hover:underline" onClick={openLogin}>Sign In</button></p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
         )}
-      </AnimatePresence>
-    </>
-  )
-}
-
-// Simple building icon for register form
-function Building2Icon({ className }: { className?: string }) {
-  return (
-    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
-      <path d="M9 22V12h6v10" />
-      <path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01" />
-    </svg>
+      </div>
+    </nav>
   )
 }

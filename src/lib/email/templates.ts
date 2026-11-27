@@ -36,7 +36,7 @@ function header(subtitle?: string): string {
 
 function footer(unsubscribeLink?: string): string {
   const unsubHtml = unsubscribeLink
-    ? `<p style="margin: 4px 0;"><a href="${unsubscribeLink}" style="color: ${BRAND.primary}; text-decoration: underline;">Unsubscribe</a> &middot; <a href="${BRAND.website}/notification-preferences" style="color: ${BRAND.primary}; text-decoration: underline;">Manage preferences</a></p>`
+    ? `<p style="margin: 4px 0;">You receive these emails because notifications are on for your account. <a href="${unsubscribeLink}" style="color: ${BRAND.primary}; text-decoration: underline;">Manage notification preferences</a></p>`
     : ''
   return `
   <div style="text-align: center; margin-top: 24px; color: ${BRAND.textMuted}; font-size: 12px;">
@@ -64,7 +64,7 @@ function wrapper(innerHtml: string): string {
 
 function ctaButton(text: string, url: string): string {
   return `<div style="text-align: center; margin: 24px 0;">
-    <a href="${url}" style="background: ${BRAND.accent}; color: ${BRAND.white}; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">${text}</a>
+    <a href="${esc(url)}" style="background: ${BRAND.accent}; color: ${BRAND.white}; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">${esc(text)}</a>
   </div>`
 }
 
@@ -72,6 +72,29 @@ function contentCard(innerHtml: string): string {
   return `<div class="content-card" style="background: ${BRAND.white}; border-radius: 12px; padding: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
     ${innerHtml}
   </div>`
+}
+
+/** Escapes user-supplied text before it is placed into email HTML (names, job titles, messages). */
+export function esc(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/** Keeps line breaks in free-text messages after escaping. */
+function escParagraphs(value: unknown): string {
+  return esc(value)
+    .split(/\r?\n\s*\r?\n/)
+    .map(p => `<p style="color: ${BRAND.textDark}; line-height: 1.6;">${p.replace(/\r?\n/g, '<br>')}</p>`)
+    .join('\n      ')
+}
+
+/** Notification-preferences page of the recipient's portal (used as the email "unsubscribe" link). */
+function preferencesLink(portal: 'candidate' | 'employer' | 'recruiter' | 'admin'): string {
+  return `${BRAND.website}/login?next=/${portal}/notifications`
 }
 
 function supportLine(): string {
@@ -188,11 +211,11 @@ export function applicationReceived(data: ApplicationReceivedData): { subject: s
   const html = wrapper(`
     ${header('Application Confirmation')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.candidateName},</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your application for <strong>${data.jobTitle}</strong> at <strong>${data.companyName}</strong> has been received successfully.</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.candidateName)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your application for <strong>${esc(data.jobTitle)}</strong> at <strong>${esc(data.companyName)}</strong> has been received successfully.</p>
       <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
         <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">Application ID</p>
-        <p style="margin: 4px 0 0; color: ${BRAND.textDark}; font-weight: 600; font-size: 14px;">${data.applicationId}</p>
+        <p style="margin: 4px 0 0; color: ${BRAND.textDark}; font-weight: 600; font-size: 14px;">${esc(data.applicationId)}</p>
       </div>
       <h3 style="color: ${BRAND.primary};">What happens next?</h3>
       <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
@@ -200,10 +223,10 @@ export function applicationReceived(data: ApplicationReceivedData): { subject: s
         <li>AI-powered skill matching is being performed on your profile</li>
         <li>You'll receive updates as your application progresses</li>
       </ul>
-      ${ctaButton('Track Your Application', `${BRAND.website}/dashboard/applications`)}
+      ${ctaButton('Track Your Application', `${BRAND.website}/candidate/applications`)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=applicationReceived`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -227,17 +250,17 @@ export function applicationStatusUpdate(data: ApplicationStatusUpdateData): { su
   const html = wrapper(`
     ${header('Application Status Update')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.candidateName},</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your application for <strong>${data.jobTitle}</strong> at <strong>${data.companyName}</strong> has been updated.</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.candidateName)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your application for <strong>${esc(data.jobTitle)}</strong> at <strong>${esc(data.companyName)}</strong> has been updated.</p>
       <div style="background: ${isPositive ? '#e8f5e9' : '#fff3e0'}; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
         <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">Status</p>
         <p style="margin: 4px 0 0; color: ${isPositive ? BRAND.primary : BRAND.accent}; font-weight: 700; font-size: 18px;">${statusEmoji} ${newStatusLabel}</p>
       </div>
-      ${data.previousStatus ? `<p style="color: ${BRAND.textMuted}; font-size: 14px;">Previous status: ${statusLabels[data.previousStatus] || data.previousStatus}</p>` : ''}
+      ${data.previousStatus ? `<p style="color: ${BRAND.textMuted}; font-size: 14px;">Previous status: ${statusLabels[data.previousStatus] || esc(data.previousStatus)}</p>` : ''}
       ${ctaButton('View Application Details', data.applicationLink)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=applicationStatusUpdate`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -247,27 +270,27 @@ export function interviewScheduled(data: InterviewScheduledData): { subject: str
   const html = wrapper(`
     ${header('Interview Invitation')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.candidateName},</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Great news! You've been invited to an interview for <strong>${data.jobTitle}</strong> at <strong>${data.companyName}</strong>.</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.candidateName)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Great news! You've been invited to an interview for <strong>${esc(data.jobTitle)}</strong> at <strong>${esc(data.companyName)}</strong>.</p>
       <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 120px;">Date</td><td style="font-weight: 600;">${data.interviewDate}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Time</td><td style="font-weight: 600;">${data.interviewTime}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Type</td><td style="font-weight: 600;">${data.interviewType}</td></tr>
-          ${data.interviewerName ? `<tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Interviewer</td><td style="font-weight: 600;">${data.interviewerName}</td></tr>` : ''}
-          ${data.durationMinutes ? `<tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Duration</td><td style="font-weight: 600;">${data.durationMinutes} minutes</td></tr>` : ''}
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 120px;">Date</td><td style="font-weight: 600;">${esc(data.interviewDate)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Time</td><td style="font-weight: 600;">${esc(data.interviewTime)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Type</td><td style="font-weight: 600;">${esc(data.interviewType)}</td></tr>
+          ${data.interviewerName ? `<tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Interviewer</td><td style="font-weight: 600;">${esc(data.interviewerName)}</td></tr>` : ''}
+          ${data.durationMinutes ? `<tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Duration</td><td style="font-weight: 600;">${esc(data.durationMinutes)} minutes</td></tr>` : ''}
         </table>
       </div>
       ${data.meetingLink ? `
         <div style="background: #e8f5e9; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
           <p style="margin: 0 0 8px; color: ${BRAND.primary}; font-weight: 600;">Join Meeting</p>
-          <a href="${data.meetingLink}" style="color: ${BRAND.primary}; word-break: break-all; font-size: 14px;">${data.meetingLink}</a>
+          <a href="${esc(data.meetingLink)}" style="color: ${BRAND.primary}; word-break: break-all; font-size: 14px;">${esc(data.meetingLink)}</a>
         </div>
       ` : ''}
       ${data.location ? `
         <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
           <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">Venue</p>
-          <p style="margin: 4px 0 0; color: ${BRAND.textDark}; font-weight: 600;">${data.location}</p>
+          <p style="margin: 4px 0 0; color: ${BRAND.textDark}; font-weight: 600;">${esc(data.location)}</p>
         </div>
       ` : ''}
       <h3 style="color: ${BRAND.primary};">Tips for your interview:</h3>
@@ -276,10 +299,10 @@ export function interviewScheduled(data: InterviewScheduledData): { subject: str
         <li>Review the job description and company research</li>
         <li>Use our <strong>AI Mock Interview</strong> feature to practice</li>
       </ul>
-      ${ctaButton('Practice with AI Mock Interview', `${BRAND.website}/ai-interview`)}
+      ${ctaButton('View Interview Details', `${BRAND.website}/candidate/schedule`)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=interviewScheduled`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -292,29 +315,29 @@ export function interviewReminder(data: InterviewReminderData): { subject: strin
   const html = wrapper(`
     ${header('Interview Reminder')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.candidateName},</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.candidateName)},</h2>
       <div style="background: ${data.hoursBefore <= 1 ? '#ffebee' : '#fff3e0'}; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
         <p style="margin: 0; color: ${urgencyColor}; font-weight: 700; font-size: 18px;">⏰ ${urgencyText}</p>
       </div>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">This is a reminder for your <strong>${data.jobTitle}</strong> interview at <strong>${data.companyName}</strong>.</p>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">This is a reminder for your <strong>${esc(data.jobTitle)}</strong> interview at <strong>${esc(data.companyName)}</strong>.</p>
       <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 120px;">Date</td><td style="font-weight: 600;">${data.interviewDate}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Time</td><td style="font-weight: 600;">${data.interviewTime}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Type</td><td style="font-weight: 600;">${data.interviewType}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 120px;">Date</td><td style="font-weight: 600;">${esc(data.interviewDate)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Time</td><td style="font-weight: 600;">${esc(data.interviewTime)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Type</td><td style="font-weight: 600;">${esc(data.interviewType)}</td></tr>
         </table>
       </div>
       ${data.meetingLink ? ctaButton('Join Meeting Now', data.meetingLink) : ''}
       ${data.location ? `
         <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
           <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">Venue</p>
-          <p style="margin: 4px 0 0; color: ${BRAND.textDark}; font-weight: 600;">${data.location}</p>
+          <p style="margin: 4px 0 0; color: ${BRAND.textDark}; font-weight: 600;">${esc(data.location)}</p>
         </div>
       ` : ''}
       <p style="color: ${BRAND.textMuted}; font-size: 14px;">Good luck! You've got this. 💪</p>
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=interviewReminder`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -324,22 +347,22 @@ export function offerLetter(data: OfferLetterData): { subject: string; html: str
   const html = wrapper(`
     ${header('Congratulations!')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">🎉 Congratulations, ${data.candidateName}!</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">We're thrilled to inform you that <strong>${data.companyName}</strong> has extended an offer for <strong>${data.jobTitle}</strong>.</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">🎉 Congratulations, ${esc(data.candidateName)}!</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">We're thrilled to inform you that <strong>${esc(data.companyName)}</strong> has extended an offer for <strong>${esc(data.jobTitle)}</strong>.</p>
       <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Position</td><td style="font-weight: 600;">${data.jobTitle}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Company</td><td style="font-weight: 600;">${data.companyName}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Compensation</td><td style="font-weight: 600;">${data.salary}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Start Date</td><td style="font-weight: 600;">${data.startDate}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Offer Expires</td><td style="font-weight: 600; color: ${BRAND.accent};">${data.offerExpiryDate}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Position</td><td style="font-weight: 600;">${esc(data.jobTitle)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Company</td><td style="font-weight: 600;">${esc(data.companyName)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Compensation</td><td style="font-weight: 600;">${esc(data.salary)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Start Date</td><td style="font-weight: 600;">${esc(data.startDate)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Offer Expires</td><td style="font-weight: 600; color: ${BRAND.accent};">${esc(data.offerExpiryDate)}</td></tr>
         </table>
       </div>
       ${ctaButton('Review & Accept Offer', data.offerLink)}
       <p style="color: ${BRAND.textMuted}; font-size: 14px; text-align: center;">Please respond before the offer expiry date.</p>
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=offerLetter`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -349,8 +372,8 @@ export function jobAlert(data: JobAlertData): { subject: string; html: string } 
   const jobRows = data.jobs.map(job => `
     <tr>
       <td style="padding: 12px 8px; border-bottom: 1px solid ${BRAND.borderLight};">
-        <a href="${job.jobLink}" style="color: ${BRAND.primary}; font-weight: 600; text-decoration: none;">${job.title}</a>
-        <p style="margin: 4px 0 0; color: ${BRAND.textMuted}; font-size: 13px;">${job.companyName} &middot; ${job.location}${job.salary ? ` &middot; ${job.salary}` : ''}</p>
+        <a href="${esc(job.jobLink)}" style="color: ${BRAND.primary}; font-weight: 600; text-decoration: none;">${esc(job.title)}</a>
+        <p style="margin: 4px 0 0; color: ${BRAND.textMuted}; font-size: 13px;">${esc(job.companyName)} &middot; ${esc(job.location)}${job.salary ? ` &middot; ${esc(job.salary)}` : ''}</p>
         ${job.matchScore ? `<p style="margin: 2px 0 0; color: ${BRAND.primary}; font-size: 12px;">Match Score: ${job.matchScore}%</p>` : ''}
       </td>
     </tr>
@@ -359,7 +382,7 @@ export function jobAlert(data: JobAlertData): { subject: string; html: string } 
   const html = wrapper(`
     ${header('New Job Matches')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.candidateName},</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.candidateName)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">We found <strong>${data.jobs.length}</strong> new job${data.jobs.length > 1 ? 's' : ''} that match your skills and preferences.</p>
       <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
         ${jobRows}
@@ -367,21 +390,21 @@ export function jobAlert(data: JobAlertData): { subject: string; html: string } 
       ${ctaButton('View All Matching Jobs', `${BRAND.website}/find-jobs`)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=jobAlert`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
 
 export function welcomeCandidate(data: WelcomeCandidateData): { subject: string; html: string } {
   const subject = 'Welcome to 3 Boxes Jobs — Your AI-Powered Career Journey Begins!'
-  const loginUrl = data.loginUrl || BRAND.website
+  const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const credentialsHtml = (data.email && data.tempPassword) ? `
     <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
       <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
       <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
-        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${data.email}</td></tr>
-        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${data.tempPassword}</td></tr>
-        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${loginUrl}" style="color: ${BRAND.primary};">${loginUrl.replace('https://', '')}</a></td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(data.tempPassword)}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${esc(loginUrl)}" style="color: ${BRAND.primary};">${esc(loginUrl).replace('https://', '')}</a></td></tr>
       </table>
       <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
     </div>
@@ -389,7 +412,7 @@ export function welcomeCandidate(data: WelcomeCandidateData): { subject: string;
   const html = wrapper(`
     ${header('AI-Powered Career Platform')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome aboard, ${data.name}!</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome aboard, ${esc(data.name)}!</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">Thank you for joining <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal that matches you with the perfect opportunities using intelligent skill analysis.</p>
       ${credentialsHtml}
       <h3 style="color: ${BRAND.primary};">What you can do now:</h3>
@@ -403,7 +426,7 @@ export function welcomeCandidate(data: WelcomeCandidateData): { subject: string;
       ${ctaButton('Start Exploring Jobs', `${BRAND.website}/find-jobs`)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=welcomeCandidate`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -413,8 +436,8 @@ export function welcomeRecruiter(data: WelcomeRecruiterData): { subject: string;
   const html = wrapper(`
     ${header('AI-Powered Recruitment Platform')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome, ${data.name}!</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">You're now part of <strong>${data.companyName}</strong>'s recruitment team on <strong>3 Boxes Jobs</strong>. Here's what you can do:</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome, ${esc(data.name)}!</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">You're now part of <strong>${esc(data.companyName)}</strong>'s recruitment team on <strong>3 Boxes Jobs</strong>. Here's what you can do:</p>
       <h3 style="color: ${BRAND.primary};">Your recruiter toolkit:</h3>
       <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
         <li><strong>AI Job Matching</strong> &mdash; Get matched candidates ranked by AI skill scores</li>
@@ -423,24 +446,24 @@ export function welcomeRecruiter(data: WelcomeRecruiterData): { subject: string;
         <li><strong>Candidate Outreach</strong> &mdash; Send personalized messages to top candidates</li>
         <li><strong>Analytics Dashboard</strong> &mdash; Track hiring pipeline and performance metrics</li>
       </ul>
-      ${ctaButton('Go to Your Dashboard', `${BRAND.website}/dashboard`)}
+      ${ctaButton('Go to Your Portal', `${BRAND.website}/recruiter`)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=welcomeRecruiter`)}
+    ${footer(preferencesLink('recruiter'))}
   `)
   return { subject, html }
 }
 
 export function welcomeCompany(data: WelcomeCompanyData): { subject: string; html: string } {
   const subject = `${data.companyName} is Now Onboarded on 3 Boxes Jobs!`
-  const loginUrl = data.loginUrl || BRAND.website
+  const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const credentialsHtml = (data.email && data.tempPassword) ? `
     <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
       <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
       <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
-        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${data.email}</td></tr>
-        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${data.tempPassword}</td></tr>
-        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${loginUrl}" style="color: ${BRAND.primary};">${loginUrl.replace('https://', '')}</a></td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(data.tempPassword)}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${esc(loginUrl)}" style="color: ${BRAND.primary};">${esc(loginUrl).replace('https://', '')}</a></td></tr>
       </table>
       <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
     </div>
@@ -448,7 +471,7 @@ export function welcomeCompany(data: WelcomeCompanyData): { subject: string; htm
   const html = wrapper(`
     ${header('AI-Powered Recruitment Platform')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome, ${data.companyName}!</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome, ${esc(data.companyName)}!</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your company is now officially onboarded on <strong>3 Boxes Jobs</strong> &mdash; India's most innovative AI-powered recruitment platform. We're excited to help you find the best talent.</p>
       ${credentialsHtml}
       <h3 style="color: ${BRAND.primary};">Your recruitment toolkit:</h3>
@@ -459,10 +482,10 @@ export function welcomeCompany(data: WelcomeCompanyData): { subject: string; htm
         <li><strong>Interview Scheduling</strong> &mdash; Built-in scheduling and AI mock interview tools</li>
         <li><strong>Analytics Dashboard</strong> &mdash; Track hiring pipeline and performance metrics</li>
       </ul>
-      ${ctaButton('Go to Your Dashboard', `${BRAND.website}/dashboard`)}
+      ${ctaButton('Go to Your Portal', `${BRAND.website}/employer`)}
       <p style="color: ${BRAND.textMuted}; font-size: 14px; border-top: 1px solid ${BRAND.borderLight}; padding-top: 16px;">Need help? Reach us at <a href="mailto:${BRAND.supportEmail}" style="color: ${BRAND.primary};">${BRAND.supportEmail}</a></p>
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=welcomeCompany`)}
+    ${footer(preferencesLink('employer'))}
   `)
   return { subject, html }
 }
@@ -472,10 +495,10 @@ export function passwordReset(data: PasswordResetData): { subject: string; html:
   const html = wrapper(`
     ${header('Account Security')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.name},</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.name)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">We received a request to reset your password. Click the button below to create a new password.</p>
       ${ctaButton('Reset Password', data.resetLink)}
-      <p style="color: ${BRAND.textMuted}; font-size: 14px; text-align: center;">This link expires in <strong>${data.expiryHours} hours</strong>.</p>
+      <p style="color: ${BRAND.textMuted}; font-size: 14px; text-align: center;">This link expires in <strong>${esc(data.expiryHours)} hours</strong>.</p>
       <p style="color: ${BRAND.textMuted}; font-size: 13px;">If you didn't request a password reset, you can safely ignore this email. Your password will remain unchanged.</p>
       ${supportLine()}
     `)}
@@ -489,7 +512,7 @@ export function emailVerification(data: EmailVerificationData): { subject: strin
   const html = wrapper(`
     ${header('Email Verification')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${data.name},</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.name)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">Please verify your email address to complete your registration and access all features of 3 Boxes Jobs.</p>
       ${ctaButton('Verify Email Address', data.verificationLink)}
       <p style="color: ${BRAND.textMuted}; font-size: 13px; text-align: center;">This link expires in 24 hours. If you didn't create an account, you can safely ignore this email.</p>
@@ -508,19 +531,19 @@ export function referralInvite(data: ReferralInviteData): { subject: string; htm
   const html = wrapper(`
     ${header('You\'ve Been Referred!')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">You've been referred by ${data.referrerName}!</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${data.referrerName} from <strong>${data.referrerCompany}</strong> thinks you'd be a great fit${data.jobTitle ? ` for <strong>${data.jobTitle}</strong>` : ''}.</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">You've been referred by ${esc(data.referrerName)}!</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${esc(data.referrerName)} from <strong>${esc(data.referrerCompany)}</strong> thinks you'd be a great fit${data.jobTitle ? ` for <strong>${esc(data.jobTitle)}</strong>` : ''}.</p>
       ${data.jobTitle ? `
         <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
           <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">Position</p>
-          <p style="margin: 4px 0 0; color: ${BRAND.primary}; font-weight: 600; font-size: 16px;">${data.jobTitle}</p>
+          <p style="margin: 4px 0 0; color: ${BRAND.primary}; font-weight: 600; font-size: 16px;">${esc(data.jobTitle)}</p>
         </div>
       ` : ''}
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">3 Boxes Jobs uses AI-powered matching to connect you with the best opportunities. Join now to get started!</p>
       ${ctaButton('Accept Referral & Join', data.referralLink)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=referralInvite`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
 }
@@ -537,7 +560,7 @@ export interface OnboardingInviteData {
 }
 
 export function onboardingInvite(data: OnboardingInviteData): { subject: string; html: string } {
-  const loginUrl = data.loginUrl || BRAND.website
+  const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const isCandidate = data.role === 'candidate'
   const roleLabel = isCandidate ? 'Candidate' : 'Company'
   const subject = `You're Invited! Join 3 Boxes Jobs as a ${roleLabel}`
@@ -560,32 +583,196 @@ export function onboardingInvite(data: OnboardingInviteData): { subject: string;
   `
   const customMessageHtml = data.customMessage ? `
     <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${data.customMessage}</p>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${escParagraphs(data.customMessage)}</p>
     </div>
   ` : ''
   const html = wrapper(`
     ${header('You\'re Invited to Join!')}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${data.name},</h2>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${esc(data.name)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">You have been invited to join <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. We're excited to have you on board!</p>
       ${customMessageHtml}
       <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${data.email}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${data.tempPassword}</td></tr>
-          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${loginUrl}" style="color: ${BRAND.primary};">${loginUrl.replace('https://', '')}</a></td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(data.tempPassword)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${esc(loginUrl)}" style="color: ${BRAND.primary};">${esc(loginUrl).replace('https://', '')}</a></td></tr>
         </table>
         <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
       </div>
       <h3 style="color: ${BRAND.primary};">Portal Features:</h3>
       ${featuresHtml}
-      ${ctaButton('Change Password & Get Started', `${loginUrl}/change-password`)}
+      ${ctaButton('Sign In & Get Started', `${loginUrl}`)}
       ${supportLine()}
     `)}
-    ${footer(`${BRAND.website}/unsubscribe?template=onboardingInvite`)}
+    ${footer(preferencesLink('candidate'))}
   `)
   return { subject, html }
+}
+
+// ─── Activity & Administrative Templates ─────────────────────────
+
+export interface NewApplicationData {
+  candidateName: string
+  jobTitle: string
+  companyName: string
+  matchScore?: number
+  applicationLink: string
+}
+
+export interface AnnouncementData {
+  name: string
+  title: string
+  message: string
+  link?: string
+  linkLabel?: string
+  /** Recipient's portal; drives the "manage preferences" link (defaults to candidate). */
+  portal?: 'candidate' | 'employer' | 'recruiter'
+}
+
+export interface NewRegistrationData {
+  name: string
+  email: string
+  role: string
+  profileLink: string
+}
+
+export interface NewJobPostedData {
+  jobTitle: string
+  companyName: string
+  postedBy: string
+  jobLink: string
+}
+
+export interface CompanyVerificationData {
+  contactName: string
+  companyName: string
+  approved: boolean
+  note?: string
+  portalUrl: string
+}
+
+export function newApplication(data: NewApplicationData): { subject: string; html: string } {
+  const subject = `New Application: ${data.candidateName} for ${data.jobTitle}`
+  const html = wrapper(`
+    ${header('New Job Application')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hello ${esc(data.companyName)} team,</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;"><strong>${esc(data.candidateName)}</strong> has applied for <strong>${esc(data.jobTitle)}</strong>.</p>
+      <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
+        <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">AI match score</p>
+        <p style="margin: 4px 0 0; color: ${BRAND.primary}; font-weight: 700; font-size: 20px;">${Number.isFinite(data.matchScore) ? `${data.matchScore}%` : 'Being calculated'}</p>
+      </div>
+      <p style="color: ${BRAND.textMuted}; line-height: 1.6; font-size: 14px;">Review the profile and update the application status to keep the candidate informed.</p>
+      ${ctaButton('Review Application', data.applicationLink)}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink('employer'))}
+  `)
+  return { subject, html }
+}
+
+export function announcement(data: AnnouncementData): { subject: string; html: string } {
+  const html = wrapper(`
+    ${header('Announcement')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">${esc(data.title)}</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Hello ${esc(data.name)},</p>
+      ${escParagraphs(data.message)}
+      ${data.link ? ctaButton(esc(data.linkLabel || 'Open'), data.link) : ''}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink(data.portal || 'candidate'))}
+  `)
+  return { subject: data.title, html }
+}
+
+export function newRegistration(data: NewRegistrationData): { subject: string; html: string } {
+  const subject = `New Registration: ${data.name} (${data.role})`
+  const html = wrapper(`
+    ${header('New User Registration')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">A new user just joined</h2>
+      <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 20px; margin: 16px 0;">
+        <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Name</td><td style="font-weight: 600;">${esc(data.name)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Email</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Registered as</td><td style="font-weight: 600;">${esc(data.role)}</td></tr>
+        </table>
+      </div>
+      ${ctaButton('View User', data.profileLink)}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink('admin'))}
+  `)
+  return { subject, html }
+}
+
+export function newJobPosted(data: NewJobPostedData): { subject: string; html: string } {
+  const subject = `New Job Posted: ${data.jobTitle} at ${data.companyName}`
+  const html = wrapper(`
+    ${header('New Job Posting')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">A new job is live on the portal</h2>
+      <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 20px; margin: 16px 0;">
+        <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Job title</td><td style="font-weight: 600;">${esc(data.jobTitle)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Company</td><td style="font-weight: 600;">${esc(data.companyName)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Posted by</td><td style="font-weight: 600;">${esc(data.postedBy)}</td></tr>
+        </table>
+      </div>
+      ${ctaButton('Review Job', data.jobLink)}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink('admin'))}
+  `)
+  return { subject, html }
+}
+
+export function companyVerification(data: CompanyVerificationData): { subject: string; html: string } {
+  const subject = data.approved
+    ? `Company Verified: ${data.companyName} on 3 Boxes Jobs`
+    : `Company Verification Needs Attention: ${data.companyName}`
+  const html = wrapper(`
+    ${header(data.approved ? 'Company Verified' : 'Verification Update')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hello ${esc(data.contactName)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${data.approved
+        ? `Good news! <strong>${esc(data.companyName)}</strong> is now a <strong>verified company</strong> on 3 Boxes Jobs. A verified badge is shown next to your jobs and company profile.`
+        : `We could not verify <strong>${esc(data.companyName)}</strong> yet. ${data.note ? esc(data.note) : 'Please check the company details in your profile (legal name, website and documents) and submit again.'}`}</p>
+      ${ctaButton(data.approved ? 'Go to Your Portal' : 'Update Company Profile', data.portalUrl)}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink('employer'))}
+  `)
+  return { subject, html }
+}
+
+export interface GenericAlertData {
+  name: string
+  title: string
+  message: string
+  link?: string
+  linkLabel?: string
+  /** Recipient's portal; drives the "manage preferences" link (defaults to candidate). */
+  portal?: 'candidate' | 'employer' | 'recruiter'
+}
+
+/** Alert for events without a dedicated template (interview cancelled, offer withdrawn, …). */
+export function genericAlert(data: GenericAlertData): { subject: string; html: string } {
+  const html = wrapper(`
+    ${header('Account Alert')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">${esc(data.title)}</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Hello ${esc(data.name)},</p>
+      ${escParagraphs(data.message)}
+      ${data.link ? ctaButton(esc(data.linkLabel || 'View Details'), data.link) : ''}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink(data.portal || 'candidate'))}
+  `)
+  return { subject: data.title, html }
 }
 
 // ─── Template Registry ────────────────────────────────────────────
@@ -604,6 +791,12 @@ export type TemplateName =
   | 'emailVerification'
   | 'referralInvite'
   | 'onboardingInvite'
+  | 'newApplication'
+  | 'announcement'
+  | 'newRegistration'
+  | 'newJobPosted'
+  | 'companyVerification'
+  | 'genericAlert'
 
 /**
  * Map template names to their render functions.
@@ -623,4 +816,10 @@ export const templateRegistry: Record<TemplateName, (data: any) => { subject: st
   emailVerification,
   referralInvite,
   onboardingInvite,
+  newApplication,
+  announcement,
+  newRegistration,
+  newJobPosted,
+  companyVerification,
+  genericAlert,
 }

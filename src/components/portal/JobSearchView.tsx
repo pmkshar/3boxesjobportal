@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { Card, CardContent } from '@/components/ui/card'
@@ -137,7 +138,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
     if (!user) { toast.error('Please login first'); return }
     setApplying(true)
     try {
-      const res = await fetch('/api/applications', {
+      const res = await apiFetch('/api/applications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jobId, userId: user.id }),

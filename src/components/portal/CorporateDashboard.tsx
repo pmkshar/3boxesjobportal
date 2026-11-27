@@ -1,8 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { apiFetch } from '@/lib/api-client'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
+import { EMPLOYER_VIEWS } from '@/lib/routes'
+import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -19,6 +24,7 @@ import { InterviewScheduler } from './InterviewScheduler'
 import { CandidateRankingView } from './CandidateRankingView'
 import { ResumeScreeningView } from './ResumeScreeningView'
 import { PricingPage } from './PricingPage'
+import { NotificationsView } from './NotificationsView'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Briefcase, FileCheck, Building2, BarChart3, Plus,
@@ -26,10 +32,28 @@ import {
   ChevronRight, Eye, CheckCircle2, XCircle, Star,
   Calendar, FileText, Brain, GraduationCap, ArrowUpRight, ArrowDownRight,
   LogOut, Settings, User, Home, Menu, X, PieChart, BriefcaseMedical,
-  UserCheck, Award, MessageSquare, Globe, Zap, UserSearch, CreditCard,
+  UserCheck, Award, MessageSquare, Globe, Zap, UserSearch, CreditCard, Bell,
 } from 'lucide-react'
 
-type View = 'dashboard' | 'post-job' | 'my-jobs' | 'applications' | 'find-candidates' | 'candidate-ranking' | 'resume-screening' | 'interviews' | 'offers' | 'pricing' | 'profile' | 'analytics'
+// Every section is a URL under /employer/<section>; the ids live in EMPLOYER_VIEWS (src/lib/routes.ts).
+type View = (typeof EMPLOYER_VIEWS)[number]
+
+/** Browser-tab title per section. */
+const VIEW_TITLES: Record<View, string> = {
+  dashboard: 'Dashboard',
+  'post-job': 'Post a Job',
+  'my-jobs': 'My Jobs',
+  applications: 'Applications',
+  'find-candidates': 'Find Candidates',
+  'candidate-ranking': 'AI Candidate Ranking',
+  'resume-screening': 'Resume Screening',
+  interviews: 'Interviews',
+  offers: 'Offers',
+  pricing: 'Pricing',
+  profile: 'Company Profile',
+  analytics: 'Analytics',
+  notifications: 'Notifications',
+}
 
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -44,12 +68,24 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'pricing', label: 'Pricing', icon: CreditCard },
   { id: 'profile', label: 'Company Profile', icon: Building2 },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+]
+
+/** Mobile bottom bar: [section id, short label] */
+const MOBILE_NAV: [View, string][] = [
+  ['dashboard', 'Home'], ['post-job', 'Post Job'], ['applications', 'Applied'], ['notifications', 'Alerts'], ['profile', 'Profile'],
 ]
 
 export function CorporateDashboard() {
   const { user } = useAuthStore()
   const { theme } = useTheme()
-  const [activeView, setActiveView] = useState<View>('dashboard')
+  const router = useRouter()
+  // The active section is the URL: /employer shows the dashboard, /employer/<section> that section.
+  const { view: activeView, navigate, hrefFor } = useRouteView('/employer', EMPLOYER_VIEWS, VIEW_TITLES)
+  const handleLogout = () => {
+    useAuthStore.getState().logout()
+    router.push('/')
+  }
   const [stats, setStats] = useState({ totalJobs: 0, activeJobs: 0, totalApplications: 0, shortlisted: 0 })
   const [jobs, setJobs] = useState<any[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -103,7 +139,7 @@ export function CorporateDashboard() {
 
   const renderContent = () => {
     switch (activeView) {
-      case 'dashboard': return <CorpDashboardHome stats={stats} jobs={jobs} onNavigate={setActiveView} />
+      case 'dashboard': return <CorpDashboardHome stats={stats} jobs={jobs} onNavigate={navigate} />
       case 'post-job': return <PostJobForm onPosted={loadJobs} />
       case 'my-jobs': return <MyJobsList jobs={jobs} onRefresh={loadJobs} />
       case 'applications': return <CorpApplications />
@@ -115,6 +151,7 @@ export function CorporateDashboard() {
       case 'pricing': return <PricingPage />
       case 'profile': return <CompanyProfile />
       case 'analytics': return <CorpAnalytics stats={stats} jobs={jobs} />
+      case 'notifications': return <NotificationsView />
     }
   }
 
@@ -131,9 +168,13 @@ export function CorporateDashboard() {
             <ChevronRight className={`h-3 w-3 text-gray-600 transition-transform ${sidebarOpen ? 'rotate-180' : ''}`} />
           </button>
 
-          <nav className="flex-1 px-3 pt-6 space-y-1">
+          {/* Nav items — each section is a real link (/employer/<section>) */}
+          <nav className="flex-1 px-3 pt-6 space-y-1 overflow-y-auto">
             {navItems.map((item) => (
-              <button key={item.id} onClick={() => setActiveView(item.id)}
+              <Link key={item.id} href={hrefFor(item.id)}
+                onClick={(e) => handleLinkClick(e, () => navigate(item.id))}
+                aria-current={activeView === item.id ? 'page' : undefined}
+                title={sidebarOpen ? undefined : item.label}
                 className={`sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   activeView === item.id
                     ? 'active bg-[var(--theme-sidebar-hover)] text-white font-medium'
@@ -141,7 +182,7 @@ export function CorporateDashboard() {
                 }`}>
                 <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
-              </button>
+              </Link>
             ))}
           </nav>
 
@@ -161,7 +202,7 @@ export function CorporateDashboard() {
                   <p className="text-[10px] text-[#6B8AB8] mt-1 leading-tight">Complete your company profile to attract top talent</p>
                 </div>
                 <Button size="sm" className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs rounded-lg h-8"
-                  onClick={() => setActiveView('profile')}>
+                  onClick={() => navigate('profile')}>
                   Complete Profile
                 </Button>
               </div>
@@ -175,26 +216,37 @@ export function CorporateDashboard() {
                 <span className="block text-xl font-bold text-white -mt-1">TALENT?</span>
                 <p className="text-[9px] text-[#8BA6C4] mt-1 leading-tight">Post your job and reach thousands of candidates</p>
                 <Button size="sm" variant="outline" className="w-full mt-3 text-xs h-7 border-[var(--theme-sidebar-active)] text-[var(--theme-sidebar-active)] hover:bg-[var(--theme-sidebar-active)]"
-                  onClick={() => setActiveView('post-job')}>
+                  onClick={() => navigate('post-job')}>
                   Post Job Now
                 </Button>
               </div>
             </div>
           )}
 
+          {/* Bottom: ThemeSwitcher, Website & Logout */}
           <div className="px-3 pb-4 space-y-1">
-            {sidebarOpen && (
+            {sidebarOpen ? (
               <>
                 <ThemeSwitcher />
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors"
-                  onClick={() => setActiveView('profile')}>
+                <Link href="/"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  <Globe className="h-[18px] w-[18px]" /><span>Back to Website</span>
+                </Link>
+                <Link href="/employer/profile"
+                  onClick={(e) => handleLinkClick(e, () => navigate('profile'))}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
                   <Settings className="h-[18px] w-[18px]" /><span>Settings</span>
-                </button>
+                </Link>
                 <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-red-400 transition-colors"
-                  onClick={() => { useAuthStore.getState().logout(); window.location.reload() }}>
+                  onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
                 </button>
               </>
+            ) : (
+              <Link href="/" title="Back to website (home page)" aria-label="Back to website"
+                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                <Globe className="h-[18px] w-[18px]" />
+              </Link>
             )}
           </div>
         </aside>
@@ -210,14 +262,23 @@ export function CorporateDashboard() {
               </div>
               <nav className="flex-1 px-3 pt-4 space-y-1">
                 {navItems.map((item) => (
-                  <button key={item.id} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false) }}
+                  <Link key={item.id} href={hrefFor(item.id)}
+                    onClick={(e) => handleLinkClick(e, () => { navigate(item.id); setMobileMenuOpen(false) })}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                       activeView === item.id ? 'bg-[var(--theme-sidebar-hover)] text-white font-medium' : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
                     }`}>
                     <item.icon className="h-[18px] w-[18px]" /><span>{item.label}</span>
-                  </button>
+                  </Link>
                 ))}
               </nav>
+              <div className="px-3 pb-4 space-y-1">
+                <Link href="/" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-white">
+                  <Globe className="h-[18px] w-[18px]" /><span>Back to Website</span>
+                </Link>
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-red-400" onClick={handleLogout}>
+                  <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -225,15 +286,21 @@ export function CorporateDashboard() {
         {/* Mobile bottom nav */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-2 py-1.5 shadow-lg">
           <div className="flex justify-around">
-            {navItems.slice(0, 4).map((item) => (
-              <button key={item.id} onClick={() => setActiveView(item.id)}
-                className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
-                  activeView === item.id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-                }`}>
-                <item.icon className="h-5 w-5 mb-0.5" />
-                <span className="truncate max-w-[56px] text-[10px]">{item.label}</span>
-              </button>
-            ))}
+            {MOBILE_NAV.map(([id, shortLabel]) => {
+              const item = navItems.find(n => n.id === id)
+              if (!item) return null
+              const Icon = item.icon
+              return (
+                <Link key={id} href={hrefFor(id)}
+                  onClick={(e) => handleLinkClick(e, () => navigate(id))}
+                  className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
+                    activeView === id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
+                  }`}>
+                  <Icon className="h-5 w-5 mb-0.5" />
+                  <span className="truncate max-w-[64px] text-[10px]">{shortLabel}</span>
+                </Link>
+              )
+            })}
             <button className="flex flex-col items-center py-1 px-2 text-xs text-[#66789C]" onClick={() => setMobileMenuOpen(true)}>
               <Menu className="h-5 w-5 mb-0.5" /><span className="text-[10px]">More</span>
             </button>
@@ -243,14 +310,22 @@ export function CorporateDashboard() {
         {/* Main Content */}
         <main className="flex-1 min-w-0">
           <div className="px-4 lg:px-8 pt-5 pb-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-[#66789C]">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#66789C] flex-wrap">
+              <Link href="/" className="flex items-center gap-1.5 hover:text-[var(--theme-primary)]">
                 <Home className="h-3.5 w-3.5" />
-                <span className="hover:text-[var(--theme-primary)] cursor-pointer">Home</span>
-                <ChevronRight className="h-3 w-3" />
-                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'post-job' ? 'Post Job' : activeView === 'my-jobs' ? 'My Jobs' : activeView === 'find-candidates' ? 'Find Candidates' : activeView}</span>
-              </div>
-            </div>
+                <span>Home</span>
+              </Link>
+              <ChevronRight className="h-3 w-3" />
+              {activeView === 'dashboard' ? (
+                <span className="text-[#0f172a] font-medium">Employer Dashboard</span>
+              ) : (
+                <>
+                  <Link href="/employer" className="hover:text-[var(--theme-primary)]">Employer Portal</Link>
+                  <ChevronRight className="h-3 w-3" />
+                  <span className="text-[#0f172a] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
+                </>
+              )}
+            </nav>
           </div>
           <div className="p-4 lg:p-8 pb-24 lg:pb-8">{renderContent()}</div>
         </main>
@@ -509,7 +584,7 @@ function PostJobForm({ onPosted }: { onPosted: () => void }) {
       const meData = await meRes.json()
       if (!meData.corporateProfile) { toast.error('Corporate profile not found'); return }
 
-      const res = await fetch('/api/jobs', {
+      const res = await apiFetch('/api/jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -525,7 +600,10 @@ function PostJobForm({ onPosted }: { onPosted: () => void }) {
         toast.success('Job posted successfully!')
         setForm({ title: '', description: '', requirements: '', responsibilities: '', salaryMin: '', salaryMax: '', jobType: 'full-time', experienceMin: '', experienceMax: '', location: '', isRemote: false, skills: '', benefits: '', openings: '1', closingDate: '' })
         onPosted()
-      } else { toast.error('Failed to post job') }
+      } else {
+        const data = await res.json().catch(() => null)
+        toast.error(data?.error || 'Failed to post job')
+      }
     } catch { toast.error('Network error') }
     finally { setLoading(false) }
   }
@@ -635,12 +713,18 @@ function CorpApplications() {
 
   const updateStatus = async (id: string, status: string) => {
     try {
-      const res = await fetch('/api/applications', {
+      const res = await apiFetch('/api/applications', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status }),
       })
-      if (res.ok) { toast.success(`Status updated to ${status}`); loadApplications() }
+      if (res.ok) {
+        toast.success(`Status updated to ${String(status).replace(/_/g, ' ').toLowerCase()}`)
+        loadApplications()
+      } else {
+        const data = await res.json().catch(() => null)
+        toast.error(data?.error || 'Could not update the application status')
+      }
     } catch { toast.error('Failed to update') }
   }
 

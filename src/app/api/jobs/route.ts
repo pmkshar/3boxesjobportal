@@ -1,5 +1,19 @@
+/**
+ * Jobs API
+ *
+ *   GET  /api/jobs?search=&jobType=&location=&page=&limit=   public job search
+ *   POST /api/jobs { title, description, … }                 publish a job (HIRING_ROLES)
+ *
+ * Posting needs a signed-in hiring user. An employer can only post for its own company
+ * profile (taken from the token, never trusted from the body).
+ */
+
 import { NextRequest, NextResponse } from 'next/server'
 import { dbAdapter } from '@/lib/db-adapter'
+import { HIRING_ROLES, requireAuth } from '@/lib/auth-helpers'
+import { readJobFields, resolveCompanyForNewJob } from '@/lib/job-input'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,31 +41,48 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth(request, HIRING_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  let body: Record<string, unknown> | null = null
   try {
-    const body = await request.json()
-    const { corporateId, title, description } = body
+    body = await request.json()
+  } catch {
+    body = null
+  }
+  if (!body) return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
 
-    if (!corporateId || !title || !description) {
-      return NextResponse.json({ error: 'Corporate ID, title, and description are required' }, { status: 400 })
-    }
+  const fields = readJobFields(body)
+  if ('response' in fields) return fields.response
+  const data = fields.data
+  if (!data.title || !data.description) {
+    return NextResponse.json({ error: 'title and description are required' }, { status: 400 })
+  }
 
+  const company = await resolveCompanyForNewJob(auth, body.corporateId)
+  if ('response' in company) return company.response
+
+  const text = (key: string) => (typeof data[key] === 'string' ? (data[key] as string) : undefined)
+  const number = (key: string) => (typeof data[key] === 'number' ? (data[key] as number) : undefined)
+
+  try {
     const result = await dbAdapter.createJob({
-      corporateId,
-      title,
-      description,
-      requirements: body.requirements,
-      responsibilities: body.responsibilities,
-      salaryMin: body.salaryMin,
-      salaryMax: body.salaryMax,
-      jobType: body.jobType,
-      experienceMin: body.experienceMin,
-      experienceMax: body.experienceMax,
-      location: body.location,
-      isRemote: body.isRemote,
-      skills: body.skills,
-      benefits: body.benefits,
-      openings: body.openings,
-      closingDate: body.closingDate,
+      corporateId: company.corporateId,
+      title: String(data.title),
+      description: String(data.description),
+      requirements: text('requirements'),
+      responsibilities: text('responsibilities'),
+      salaryMin: number('salaryMin'),
+      salaryMax: number('salaryMax'),
+      jobType: text('jobType'),
+      experienceMin: number('experienceMin'),
+      experienceMax: number('experienceMax'),
+      location: text('location'),
+      isRemote: data.isRemote === true,
+      skills: text('skills'),
+      benefits: text('benefits'),
+      openings: number('openings'),
+      closingDate: data.closingDate instanceof Date ? data.closingDate.toISOString() : undefined,
     })
 
     if (result.error) {

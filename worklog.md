@@ -155,3 +155,8 @@ Stage Summary:
 - Production DB schema now has all AI agent tables + proper UserRole enum type
 - /api/seed disabled on production (security)
 - 4 default agents exist with ZERO stats (admin can click "Run" to actually send emails)
+
+
+## 2026-11-27 — URL navigation, notifications, SMTP settings, analytics, SEO
+
+See `download/release-notes-2026-11-27.md` for the full list of changes and the open inputs.

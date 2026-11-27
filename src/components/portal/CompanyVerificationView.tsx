@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -70,7 +71,7 @@ export function CompanyVerificationView() {
       const params = new URLSearchParams()
       if (statusFilter !== 'all') params.set('status', statusFilter)
       if (search) params.set('search', search)
-      const res = await fetch(`/api/admin/companies?${params}`)
+      const res = await apiFetch(`/api/admin/companies?${params}`)
       if (res.ok) {
         const data = await res.json()
         setCompanies(data.companies || [])
@@ -93,7 +94,7 @@ export function CompanyVerificationView() {
       if (actionType === 'reject') body.reason = actionReason
       if (actionType === 'approve' || actionType === 'request_info') body.notes = actionNotes
 
-      const res = await fetch('/api/admin/companies', {
+      const res = await apiFetch('/api/admin/companies', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

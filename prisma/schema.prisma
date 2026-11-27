@@ -460,6 +460,16 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+// ─── Site Settings (admin-editable: SMTP, Google Analytics, portal) ──────
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  isSecret  Boolean  @default(false) // value is encrypted at rest
+  updatedAt DateTime @updatedAt
+}
+
 // ─── Saved Jobs ──────────────────────────────────────────────
 
 model SavedJob {

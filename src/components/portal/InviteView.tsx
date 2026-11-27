@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect, useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -92,7 +93,7 @@ export function InviteView() {
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
-      const statsRes = await fetch('/api/admin/invite')
+      const statsRes = await apiFetch('/api/admin/invite')
       if (statsRes.ok) {
         const data = await statsRes.json()
         setStats(data.stats)
@@ -144,7 +145,7 @@ export function InviteView() {
         body.selectedIds = Array.from(selectedIds)
       }
 
-      const res = await fetch('/api/admin/invite', {
+      const res = await apiFetch('/api/admin/invite', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -191,7 +192,7 @@ export function InviteView() {
     setInviting(true)
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
-      const res = await fetch('/api/admin/invite', {
+      const res = await apiFetch('/api/admin/invite', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

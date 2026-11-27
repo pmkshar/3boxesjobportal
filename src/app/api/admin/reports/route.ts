@@ -1,9 +1,13 @@
+import { requireAuth, ADMIN_ROLES } from '@/lib/auth-helpers'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
 
 // GET /api/admin/reports?type=revenue|growth|user-activity|company-activity|recruiter-performance|ai-accuracy
 export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const { searchParams } = new URL(req.url)
     const type = searchParams.get('type') || 'revenue'

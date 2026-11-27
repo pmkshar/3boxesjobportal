@@ -3,6 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme";
+import { AuthHydrator } from "@/components/portal/RoleGuard";
+import { GoogleAnalytics } from "@/components/portal/GoogleAnalytics";
+import { OG_IMAGE, organizationJsonLd } from "@/lib/seo";
+import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,10 +26,17 @@ export const viewport: Viewport = {
   themeColor: "#014217",
 };
 
+// Google Search Console ownership tag (optional): set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code from the HTML-tag method.
+const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
-  title: "3 Boxes Jobs - AI-Powered Job Portal",
-  description: "India's first AI-powered job portal with smart resume building, AI mock interviews, skill auto-updates, and intelligent job matching. Built for job seekers, corporates, and recruiters.",
-  keywords: ["3 Boxes Jobs", "AI Job Portal", "Smart Resume", "AI Interview", "Job Search", "Recruitment", "Skills Training"],
+  metadataBase: new URL(absoluteUrl("/")),
+  title: {
+    default: `${SITE_NAME} – AI-Powered Job Portal for Jobs in India`,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: "Search and apply to jobs across India with AI-powered matching, an ATS-friendly resume builder, AI mock interviews and skill gap analysis.",
+  keywords: ["3 Boxes Jobs", "jobs in India", "AI job portal", "job search India", "smart resume builder", "AI mock interview", "recruitment platform", "post a job"],
   authors: [{ name: "3 Boxes Jobs Team" }],
   manifest: "/manifest.json",
   icons: {
@@ -43,14 +54,27 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "3 Boxes Jobs",
   },
-  openGraph: {
-    title: "3 Boxes Jobs - AI-Powered Job Portal",
-    description: "Smart job matching, AI resume builder, mock interviews & skill auto-updates",
-    type: "website",
-    siteName: "3 Boxes Jobs",
-    images: [{ url: "/icons/icon-512x512.png" }],
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
   },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [OG_IMAGE],
+  },
+  ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
 };
+
+const structuredData = organizationJsonLd();
 
 export default function RootLayout({
   children,
@@ -67,12 +91,18 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-TileColor" content="#014217" />
         <meta name="msapplication-tap-highlight" content="no" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <ThemeProvider>
+          <AuthHydrator />
           {children}
+          <GoogleAnalytics />
           <Toaster position="top-right" richColors />
         </ThemeProvider>
         {/* Service Worker Registration */}

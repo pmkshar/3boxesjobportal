@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
@@ -125,14 +126,14 @@ export function InterviewScheduler() {
     setLoading(true)
     try {
       // Load interviews
-      const intvRes = await fetch(`/api/interviews?candidateId=&status=`)
+      const intvRes = await apiFetch(`/api/interviews?candidateId=&status=`)
       if (intvRes.ok) {
         const data = await intvRes.json()
         setInterviews(data.interviews || [])
       }
 
       // Load applications (for scheduling new interviews)
-      const appRes = await fetch(`/api/applications?userId=`)
+      const appRes = await apiFetch(`/api/applications?userId=`)
       if (appRes.ok) {
         const data = await appRes.json()
         setApplications(data.applications || [])
@@ -140,7 +141,7 @@ export function InterviewScheduler() {
 
       // Load potential interviewers (corporate/recruiter users)
       try {
-        const usersRes = await fetch(`/api/users?role=CORPORATE&limit=20`)
+        const usersRes = await apiFetch(`/api/users?role=CORPORATE&limit=20`)
         if (usersRes.ok) {
           const data = await usersRes.json()
           setInterviewers(data.users || [])
@@ -181,7 +182,7 @@ export function InterviewScheduler() {
     setScheduling(true)
     try {
       const scheduledAt = new Date(`${scheduledDate}T${scheduledTime}`).toISOString()
-      const res = await fetch('/api/interviews', {
+      const res = await apiFetch('/api/interviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -218,7 +219,7 @@ export function InterviewScheduler() {
     if (!selectedInterview) return
 
     try {
-      const res = await fetch(`/api/interviews/${selectedInterview.id}`, {
+      const res = await apiFetch(`/api/interviews/${selectedInterview.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -245,7 +246,7 @@ export function InterviewScheduler() {
 
   const handleCancelInterview = async (interviewId: string) => {
     try {
-      const res = await fetch('/api/interviews', {
+      const res = await apiFetch('/api/interviews', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: interviewId, status: 'cancelled' }),

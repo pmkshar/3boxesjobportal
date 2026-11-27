@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -73,7 +74,7 @@ export function AdManagerView() {
     try {
       const params = new URLSearchParams()
       if (typeFilter !== 'all') params.set('type', typeFilter)
-      const res = await fetch(`/api/admin/ads?${params}`)
+      const res = await apiFetch(`/api/admin/ads?${params}`)
       if (res.ok) {
         const data = await res.json()
         setAds(data.ads || [])
@@ -118,7 +119,7 @@ export function AdManagerView() {
       })
 
       if (editingAd) {
-        const res = await fetch(`/api/admin/ads/${editingAd.id}`, {
+        const res = await apiFetch(`/api/admin/ads/${editingAd.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -129,7 +130,7 @@ export function AdManagerView() {
         })
         if (res.ok) { setDialogOpen(false); fetchAds() }
       } else {
-        const res = await fetch('/api/admin/ads', {
+        const res = await apiFetch('/api/admin/ads', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -149,7 +150,7 @@ export function AdManagerView() {
 
   const toggleActive = async (ad: Ad) => {
     try {
-      const res = await fetch(`/api/admin/ads/${ad.id}`, {
+      const res = await apiFetch(`/api/admin/ads/${ad.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive: !ad.isActive }),
@@ -162,7 +163,7 @@ export function AdManagerView() {
 
   const deleteAd = async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/ads/${id}`, { method: 'DELETE' })
+      const res = await apiFetch(`/api/admin/ads/${id}`, { method: 'DELETE' })
       if (res.ok) { setDeleteConfirm(null); fetchAds() }
     } catch (err) {
       console.error('Failed to delete ad:', err)

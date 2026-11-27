@@ -1,8 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
+import { RECRUITER_VIEWS } from '@/lib/routes'
+import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -16,6 +20,7 @@ import { InterviewScheduler } from './InterviewScheduler'
 import { OfferManager } from './OfferManager'
 import { CandidateRankingView } from './CandidateRankingView'
 import { PricingPage } from './PricingPage'
+import { NotificationsView } from './NotificationsView'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Search, Users, Calendar, BarChart3, UserCheck,
@@ -23,10 +28,25 @@ import {
   ChevronRight, Eye, CheckCircle2, ArrowUpRight, ArrowDownRight,
   LogOut, Settings, Home, Menu, X, FileText, Brain, Award,
   MessageSquare, Phone, Mail, Building2, Zap, Plus, DollarSign,
-  UserSearch, CreditCard,
+  UserSearch, CreditCard, Bell, Globe,
 } from 'lucide-react'
 
-type View = 'dashboard' | 'search' | 'pipeline' | 'candidate-ranking' | 'interviews' | 'offers' | 'pricing' | 'analytics' | 'profile'
+// Every section is a URL under /recruiter/<section>; the ids live in RECRUITER_VIEWS (src/lib/routes.ts).
+type View = (typeof RECRUITER_VIEWS)[number]
+
+/** Browser-tab title per section. */
+const VIEW_TITLES: Record<View, string> = {
+  dashboard: 'Dashboard',
+  search: 'Find Candidates',
+  'candidate-ranking': 'AI Candidate Ranking',
+  pipeline: 'Pipeline',
+  interviews: 'Interviews',
+  offers: 'Offers',
+  pricing: 'Pricing',
+  analytics: 'Analytics',
+  profile: 'My Profile',
+  notifications: 'Notifications',
+}
 
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -37,19 +57,31 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'offers', label: 'Offers', icon: DollarSign },
   { id: 'pricing', label: 'Pricing', icon: CreditCard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'profile', label: 'My Profile', icon: UserCheck },
+]
+
+/** Mobile bottom bar: [section id, short label] */
+const MOBILE_NAV: [View, string][] = [
+  ['dashboard', 'Home'], ['search', 'Search'], ['pipeline', 'Pipeline'], ['notifications', 'Alerts'], ['profile', 'Profile'],
 ]
 
 export function RecruiterDashboard() {
   const { user } = useAuthStore()
   const { theme } = useTheme()
-  const [activeView, setActiveView] = useState<View>('dashboard')
+  const router = useRouter()
+  // The active section is the URL: /recruiter shows the dashboard, /recruiter/<section> that section.
+  const { view: activeView, navigate, hrefFor } = useRouteView('/recruiter', RECRUITER_VIEWS, VIEW_TITLES)
+  const handleLogout = () => {
+    useAuthStore.getState().logout()
+    router.push('/')
+  }
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const renderContent = () => {
     switch (activeView) {
-      case 'dashboard': return <RecruiterDashboardHome onNavigate={setActiveView} />
+      case 'dashboard': return <RecruiterDashboardHome onNavigate={navigate} />
       case 'search': return <CandidateSearch />
       case 'candidate-ranking': return <CandidateRankingView />
       case 'pipeline': return <PipelineView />
@@ -58,6 +90,7 @@ export function RecruiterDashboard() {
       case 'pricing': return <PricingPage />
       case 'analytics': return <RecruiterAnalytics />
       case 'profile': return <RecruiterProfile />
+      case 'notifications': return <NotificationsView />
     }
   }
 
@@ -74,9 +107,13 @@ export function RecruiterDashboard() {
             <ChevronRight className={`h-3 w-3 text-gray-600 transition-transform ${sidebarOpen ? 'rotate-180' : ''}`} />
           </button>
 
-          <nav className="flex-1 px-3 pt-6 space-y-1">
+          {/* Nav items — each section is a real link (/recruiter/<section>) */}
+          <nav className="flex-1 px-3 pt-6 space-y-1 overflow-y-auto">
             {navItems.map((item) => (
-              <button key={item.id} onClick={() => setActiveView(item.id)}
+              <Link key={item.id} href={hrefFor(item.id)}
+                onClick={(e) => handleLinkClick(e, () => navigate(item.id))}
+                aria-current={activeView === item.id ? 'page' : undefined}
+                title={sidebarOpen ? undefined : item.label}
                 className={`sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   activeView === item.id
                     ? 'active bg-[var(--theme-sidebar-hover)] text-white font-medium'
@@ -84,7 +121,7 @@ export function RecruiterDashboard() {
                 }`}>
                 <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
-              </button>
+              </Link>
             ))}
           </nav>
 
@@ -104,7 +141,7 @@ export function RecruiterDashboard() {
                   <p className="text-[10px] text-[#6B8AB8] mt-1 leading-tight">Complete your recruiter profile to build trust</p>
                 </div>
                 <Button size="sm" className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs rounded-lg h-8"
-                  onClick={() => setActiveView('profile')}>
+                  onClick={() => navigate('profile')}>
                   Complete Profile
                 </Button>
               </div>
@@ -119,26 +156,37 @@ export function RecruiterDashboard() {
                 <p className="text-[9px] text-[#8BA6C4] mt-1 leading-tight">Access premium sourcing tools and analytics</p>
                 <Button size="sm" variant="outline" className="w-full mt-3 text-xs h-7 border-[var(--theme-primary)] text-[var(--theme-primary)] hover:bg-[var(--theme-primary)]/10"
                   style={{ color: theme.primary, borderColor: theme.primary }}
-                  onClick={() => setActiveView('search')}>
+                  onClick={() => navigate('search')}>
                   Find Candidates
                 </Button>
               </div>
             </div>
           )}
 
+          {/* Bottom: ThemeSwitcher, Website & Logout */}
           <div className="px-3 pb-4 space-y-1">
-            {sidebarOpen && (
+            {sidebarOpen ? (
               <>
                 <ThemeSwitcher />
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors"
-                  onClick={() => setActiveView('profile')}>
+                <Link href="/"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  <Globe className="h-[18px] w-[18px]" /><span>Back to Website</span>
+                </Link>
+                <Link href="/recruiter/profile"
+                  onClick={(e) => handleLinkClick(e, () => navigate('profile'))}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
                   <Settings className="h-[18px] w-[18px]" /><span>Settings</span>
-                </button>
+                </Link>
                 <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-red-400 transition-colors"
-                  onClick={() => { useAuthStore.getState().logout(); window.location.reload() }}>
+                  onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
                 </button>
               </>
+            ) : (
+              <Link href="/" title="Back to website (home page)" aria-label="Back to website"
+                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                <Globe className="h-[18px] w-[18px]" />
+              </Link>
             )}
           </div>
         </aside>
@@ -154,14 +202,23 @@ export function RecruiterDashboard() {
               </div>
               <nav className="flex-1 px-3 pt-4 space-y-1">
                 {navItems.map((item) => (
-                  <button key={item.id} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false) }}
+                  <Link key={item.id} href={hrefFor(item.id)}
+                    onClick={(e) => handleLinkClick(e, () => { navigate(item.id); setMobileMenuOpen(false) })}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                       activeView === item.id ? 'bg-[var(--theme-sidebar-hover)] text-white font-medium' : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
                     }`}>
                     <item.icon className="h-[18px] w-[18px]" /><span>{item.label}</span>
-                  </button>
+                  </Link>
                 ))}
               </nav>
+              <div className="px-3 pb-4 space-y-1">
+                <Link href="/" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-white">
+                  <Globe className="h-[18px] w-[18px]" /><span>Back to Website</span>
+                </Link>
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-red-400" onClick={handleLogout}>
+                  <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -169,15 +226,21 @@ export function RecruiterDashboard() {
         {/* Mobile bottom nav */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-2 py-1.5 shadow-lg">
           <div className="flex justify-around">
-            {navItems.slice(0, 4).map((item) => (
-              <button key={item.id} onClick={() => setActiveView(item.id)}
-                className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
-                  activeView === item.id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-                }`}>
-                <item.icon className="h-5 w-5 mb-0.5" />
-                <span className="truncate max-w-[56px] text-[10px]">{item.label}</span>
-              </button>
-            ))}
+            {MOBILE_NAV.map(([id, shortLabel]) => {
+              const item = navItems.find(n => n.id === id)
+              if (!item) return null
+              const Icon = item.icon
+              return (
+                <Link key={id} href={hrefFor(id)}
+                  onClick={(e) => handleLinkClick(e, () => navigate(id))}
+                  className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
+                    activeView === id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
+                  }`}>
+                  <Icon className="h-5 w-5 mb-0.5" />
+                  <span className="truncate max-w-[64px] text-[10px]">{shortLabel}</span>
+                </Link>
+              )
+            })}
             <button className="flex flex-col items-center py-1 px-2 text-xs text-[#66789C]" onClick={() => setMobileMenuOpen(true)}>
               <Menu className="h-5 w-5 mb-0.5" /><span className="text-[10px]">More</span>
             </button>
@@ -187,14 +250,22 @@ export function RecruiterDashboard() {
         {/* Main Content */}
         <main className="flex-1 min-w-0">
           <div className="px-4 lg:px-8 pt-5 pb-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-[#66789C]">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#66789C] flex-wrap">
+              <Link href="/" className="flex items-center gap-1.5 hover:text-[var(--theme-primary)]">
                 <Home className="h-3.5 w-3.5" />
-                <span className="hover:text-[var(--theme-primary)] cursor-pointer">Home</span>
-                <ChevronRight className="h-3 w-3" />
-                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'search' ? 'Find Candidates' : activeView === 'offers' ? 'Offers' : activeView}</span>
-              </div>
-            </div>
+                <span>Home</span>
+              </Link>
+              <ChevronRight className="h-3 w-3" />
+              {activeView === 'dashboard' ? (
+                <span className="text-[#0f172a] font-medium">Recruiter Dashboard</span>
+              ) : (
+                <>
+                  <Link href="/recruiter" className="hover:text-[var(--theme-primary)]">Recruiter Portal</Link>
+                  <ChevronRight className="h-3 w-3" />
+                  <span className="text-[#0f172a] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
+                </>
+              )}
+            </nav>
           </div>
           <div className="p-4 lg:p-8 pb-24 lg:pb-8">{renderContent()}</div>
         </main>

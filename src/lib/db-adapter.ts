@@ -10,6 +10,12 @@
 
 import { memoryStore } from './memory-store'
 import { hashPassword, verifyPasswordSmart } from './auth'
+import {
+  notifyApplicationStatusChanged,
+  notifyApplicationSubmitted,
+  notifyJobPosted,
+  notifyUserRegistered,
+} from './notify'
 
 // ─── Mode Detection ──────────────────────────────────────────
 
@@ -27,6 +33,9 @@ async function getDb() {
 
 // Cache db availability check
 let _prismaAvailable: boolean | null = null
+
+/** Upper bound for unfiltered list queries so one request cannot pull the whole table. */
+const MAX_LIST_ROWS = 500
 
 async function isPrismaAvailable(): Promise<boolean> {
   if (_prismaAvailable === true) return true
@@ -215,6 +224,11 @@ export const dbAdapter = {
             recruiterProfile: true,
           },
         })
+
+        // Welcome alert for the user + heads-up for administrators (best effort)
+        try {
+          await notifyUserRegistered({ userId: user.id, name: user.name, email: user.email, role: user.role })
+        } catch { /* non-critical */ }
 
         return {
           user: {
@@ -412,7 +426,21 @@ export const dbAdapter = {
             status: 'ACTIVE',
             closingDate: data.closingDate ? new Date(data.closingDate) : null,
           },
+          include: { corporate: { select: { id: true, companyName: true, userId: true } } },
         })
+
+        // Confirmation for the company + heads-up for administrators (best effort)
+        try {
+          const poster = await db.user.findUnique({ where: { id: job.corporate.userId }, select: { name: true } })
+          await notifyJobPosted({
+            jobId: job.id,
+            jobTitle: job.title,
+            corporateId: job.corporate.id,
+            companyName: job.corporate.companyName,
+            postedBy: poster?.name || job.corporate.companyName,
+          })
+        } catch { /* non-critical */ }
+
         return { job, message: 'Job posted successfully' }
       } catch (error) {
         console.error('[db-adapter] Prisma createJob failed, falling back to memory:', error)
@@ -533,18 +561,24 @@ export const dbAdapter = {
 
   // ─── Applications ──────────────────────────────────────────
 
-  async getApplications(userId?: string, jobId?: string): Promise<any> {
+  /**
+   * Applications of one user, one job, or — when neither is given — every application.
+   * `corporateUserId` limits the result to the jobs of that employer's company.
+   */
+  async getApplications(userId?: string, jobId?: string, corporateUserId?: string): Promise<any> {
     if (await isPrismaAvailable()) {
       try {
         const db = await getDb()
+        const ownCompanyJobs = corporateUserId ? { corporate: { userId: corporateUserId } } : undefined
         if (userId && jobId) {
-          const application = await db.application.findFirst({ where: { userId, jobId } })
+          const application = await db.application.findFirst({ where: { userId, jobId, ...(ownCompanyJobs ? { job: ownCompanyJobs } : {}) } })
           return { application }
         }
 
         const where: any = {}
         if (userId) where.userId = userId
         if (jobId) where.jobId = jobId
+        if (ownCompanyJobs) where.job = ownCompanyJobs
 
         const applications = await db.application.findMany({
           where,
@@ -554,6 +588,7 @@ export const dbAdapter = {
             resume: true,
           },
           orderBy: { appliedDate: 'desc' },
+          take: MAX_LIST_ROWS,
         })
 
         return { applications }
@@ -579,7 +614,12 @@ export const dbAdapter = {
         if (existing) return { error: 'Already applied to this job', status: 409 }
 
         // Calculate AI match score
-        const job = await db.job.findUnique({ where: { id: data.jobId } })
+        const job = await db.job.findUnique({
+          where: { id: data.jobId },
+          include: { corporate: { select: { id: true, companyName: true } } },
+        })
+        if (!job) return { error: 'Job not found', status: 404 }
+        if (job.status !== 'ACTIVE') return { error: 'This job is not open for applications', status: 409 }
         const profile = await db.jobSeekerProfile.findUnique({ where: { userId: data.userId } })
         let aiMatchScore = 50
         if (job?.skills && profile?.skills) {
@@ -599,11 +639,24 @@ export const dbAdapter = {
           },
         })
 
-        // Track analytics + notification (best effort)
+        // Track analytics + alerts (best effort — a failed alert must not fail the application)
         try {
           await db.analyticsEvent.create({ data: { userId: data.userId, eventType: 'job_applied', category: 'application', metadata: JSON.stringify({ jobId: data.jobId, aiMatchScore }) } })
-          await db.notification.create({ data: { userId: data.userId, title: 'Application Submitted', message: `You have successfully applied for the position. AI Match Score: ${aiMatchScore}%`, type: 'success' } })
         } catch { /* non-critical */ }
+        if (job?.corporate) {
+          const candidate = await db.user.findUnique({ where: { id: data.userId }, select: { name: true } })
+          try {
+            await notifyApplicationSubmitted({
+              applicationId: application.id,
+              candidateId: data.userId,
+              candidateName: candidate?.name || 'A candidate',
+              jobTitle: job.title,
+              corporateId: job.corporate.id,
+              companyName: job.corporate.companyName,
+              matchScore: aiMatchScore,
+            })
+          } catch { /* non-critical */ }
+        }
 
         return { application, aiMatchScore, message: 'Application submitted successfully' }
       } catch (error) {
@@ -622,18 +675,30 @@ export const dbAdapter = {
     if (await isPrismaAvailable()) {
       try {
         const db = await getDb()
+        const before = await db.application.findUnique({
+          where: { id },
+          include: {
+            user: { select: { id: true, name: true } },
+            job: { include: { corporate: { select: { companyName: true } } } },
+          },
+        })
+        if (!before) return { error: 'Application not found', status: 404 }
+
         const application = await db.application.update({ where: { id }, data })
-        // Notification (best effort)
-        try {
-          await db.notification.create({
-            data: {
-              userId: application.userId,
-              title: 'Application Update',
-              message: `Your application status has been updated to: ${data.status?.replace(/_/g, ' ') || 'updated'}`,
-              type: data.status === 'REJECTED' ? 'warning' : 'success',
-            },
-          })
-        } catch { /* non-critical */ }
+
+        // Alert the candidate about the new status (best effort)
+        if (data.status && data.status !== before.status) {
+          try {
+            await notifyApplicationStatusChanged({
+              candidateId: before.userId,
+              candidateName: before.user.name,
+              jobTitle: before.job.title,
+              companyName: before.job.corporate.companyName,
+              previousStatus: before.status,
+              status: data.status,
+            })
+          } catch { /* non-critical */ }
+        }
         return { application, message: 'Application updated successfully' }
       } catch (error) {
         console.error('[db-adapter] Prisma updateApplication failed:', error)

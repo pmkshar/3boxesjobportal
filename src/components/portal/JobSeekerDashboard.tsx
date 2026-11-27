@@ -1,8 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
+import { CANDIDATE_VIEWS } from '@/lib/routes'
+import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { JobSearchView } from './JobSearchView'
 import { ApplicationsView } from './ApplicationsView'
 import { ResumeBuilder } from './ResumeBuilder'
@@ -14,6 +18,8 @@ import { SkillGapAnalysis } from './SkillGapAnalysis'
 import { JobFitEvaluation } from './JobFitEvaluation'
 import { ApplicationTracker } from './ApplicationTracker'
 import { CandidateBuddyView } from './CandidateBuddyView'
+import { NotificationsView } from './NotificationsView'
+import { CandidateScheduleView } from './CandidateScheduleView'
 import { Navbar } from './Navbar'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -25,15 +31,35 @@ import {
   Users, Calendar, Clock, MapPin, DollarSign, Star, MessageSquare,
   Eye, CheckCircle2, ArrowUpRight, ArrowDownRight, LogOut, Settings,
   Monitor, Banknote, Lightbulb, Headphones, BookOpen, FilePlus2,
-  BarChart2, UserCheck, Home, X, Menu, ChevronLeft, Bot,
+  BarChart2, UserCheck, Home, X, Menu, ChevronLeft, Bot, Bell, Globe, CalendarClock,
 } from 'lucide-react'
 
-type View = 'dashboard' | 'jobs' | 'applications' | 'resume' | 'interview' | 'training' | 'analytics' | 'profile' | 'skill-gap' | 'job-fit' | 'tracker' | 'ai-buddy'
+// Every section is a URL under /candidate/<section>; the ids live in CANDIDATE_VIEWS (src/lib/routes.ts).
+type View = (typeof CANDIDATE_VIEWS)[number]
+
+/** Browser-tab title per section. */
+const VIEW_TITLES: Record<View, string> = {
+  dashboard: 'Dashboard',
+  jobs: 'Find Jobs',
+  applications: 'Applications',
+  tracker: 'Application Tracker',
+  resume: 'CV Manager',
+  interview: 'AI Interview',
+  schedule: 'Interviews & Offers',
+  'ai-buddy': 'AI Buddy',
+  'skill-gap': 'Skill Gap Analysis',
+  'job-fit': 'Job Fit Evaluation',
+  training: 'Training',
+  analytics: 'Analytics',
+  profile: 'My Profile',
+  notifications: 'Notifications',
+}
 
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'jobs', label: 'Find Jobs', icon: Search },
   { id: 'applications', label: 'Applications', icon: FileCheck },
+  { id: 'schedule', label: 'Interviews & Offers', icon: CalendarClock },
   { id: 'tracker', label: 'Tracker', icon: FileCheck },
   { id: 'resume', label: 'CV Manager', icon: FileText },
   { id: 'interview', label: 'AI Interview', icon: Brain },
@@ -42,13 +68,25 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'job-fit', label: 'Job Fit', icon: Target },
   { id: 'training', label: 'Training', icon: GraduationCap },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'profile', label: 'My Profile', icon: User },
+]
+
+/** Mobile bottom bar: [section id, short label] */
+const MOBILE_NAV: [View, string][] = [
+  ['dashboard', 'Home'], ['jobs', 'Jobs'], ['notifications', 'Alerts'], ['interview', 'Interview'], ['resume', 'CV'],
 ]
 
 export function JobSeekerDashboard() {
   const { user } = useAuthStore()
   const { theme } = useTheme()
-  const [activeView, setActiveView] = useState<View>('dashboard')
+  const router = useRouter()
+  // The active section is the URL: /candidate shows the dashboard, /candidate/<section> that section.
+  const { view: activeView, navigate, hrefFor } = useRouteView('/candidate', CANDIDATE_VIEWS, VIEW_TITLES)
+  const handleLogout = () => {
+    useAuthStore.getState().logout()
+    router.push('/')
+  }
   const [stats, setStats] = useState<any>(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [recentJobs, setRecentJobs] = useState<any[]>([])
@@ -79,9 +117,10 @@ export function JobSeekerDashboard() {
 
   const renderContent = () => {
     switch (activeView) {
-      case 'dashboard': return <DashboardHome stats={stats} recentJobs={recentJobs} onNavigate={setActiveView} />
+      case 'dashboard': return <DashboardHome stats={stats} recentJobs={recentJobs} onNavigate={navigate} />
       case 'jobs': return <JobSearchView embedded />
       case 'applications': return <ApplicationsView />
+      case 'schedule': return <CandidateScheduleView />
       case 'tracker': return <ApplicationTracker />
       case 'resume': return <ResumeBuilder />
       case 'interview': return <AiInterviewView />
@@ -90,6 +129,7 @@ export function JobSeekerDashboard() {
       case 'job-fit': return <JobFitEvaluation />
       case 'training': return <TrainingView />
       case 'analytics': return <AnalyticsView />
+      case 'notifications': return <NotificationsView />
       case 'profile': return <ProfileView />
     }
   }
@@ -110,11 +150,13 @@ export function JobSeekerDashboard() {
             <ChevronRight className={`h-3 w-3 text-gray-600 transition-transform ${sidebarOpen ? 'rotate-180' : ''}`} />
           </button>
 
-          {/* Nav items */}
+          {/* Nav items — each section is a real link (/candidate/<section>) */}
           <nav className="flex-1 px-3 pt-6 space-y-1 overflow-y-auto">
             {navItems.map((item) => (
-              <button key={item.id}
-                onClick={() => setActiveView(item.id)}
+              <Link key={item.id} href={hrefFor(item.id)}
+                onClick={(e) => handleLinkClick(e, () => navigate(item.id))}
+                aria-current={activeView === item.id ? 'page' : undefined}
+                title={sidebarOpen ? undefined : item.label}
                 className={`sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   activeView === item.id
                     ? 'active bg-[var(--theme-sidebar-hover)] text-white font-medium'
@@ -122,7 +164,7 @@ export function JobSeekerDashboard() {
                 }`}>
                 <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
-              </button>
+              </Link>
             ))}
           </nav>
 
@@ -146,7 +188,7 @@ export function JobSeekerDashboard() {
                   <p className="text-[10px] text-[#6B8AB8] mt-1 leading-tight">Add details to boost your career visibility</p>
                 </div>
                 <Button size="sm" className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs rounded-lg h-8"
-                  onClick={() => setActiveView('profile')}>
+                  onClick={() => navigate('profile')}>
                   Complete Profile
                 </Button>
               </div>
@@ -161,29 +203,34 @@ export function JobSeekerDashboard() {
                 <span className="block text-xl font-bold text-white -mt-1">HIRING</span>
                 <p className="text-[9px] text-[#8BA6C4] mt-1 leading-tight">Explore thousands of job opportunities</p>
                 <Button size="sm" variant="outline" className="w-full mt-3 text-xs h-7 border-[var(--theme-primary)] text-[var(--theme-sidebar-active)] hover:bg-white/10"
-                  onClick={() => setActiveView('jobs')}>
+                  onClick={() => navigate('jobs')}>
                   Know More
                 </Button>
               </div>
             </div>
           )}
 
-          {/* Bottom: ThemeSwitcher, Settings & Logout */}
+          {/* Bottom: ThemeSwitcher, Website & Logout */}
           <div className="px-3 pb-4 space-y-1">
-            {sidebarOpen && (
+            {sidebarOpen ? (
               <>
                 <ThemeSwitcher />
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors"
-                  onClick={() => setActiveView('profile')}>
-                  <Settings className="h-[18px] w-[18px]" />
-                  <span>Settings</span>
-                </button>
+                <Link href="/"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  <Globe className="h-[18px] w-[18px]" />
+                  <span>Back to Website</span>
+                </Link>
                 <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-red-400 transition-colors"
-                  onClick={() => { useAuthStore.getState().logout(); window.location.reload() }}>
+                  onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" />
                   <span>Logout</span>
                 </button>
               </>
+            ) : (
+              <Link href="/" title="Back to website (home page)" aria-label="Back to website"
+                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                <Globe className="h-[18px] w-[18px]" />
+              </Link>
             )}
           </div>
         </aside>
@@ -199,20 +246,23 @@ export function JobSeekerDashboard() {
               </div>
               <nav className="flex-1 px-3 pt-4 space-y-1 pb-4">
                 {navItems.map((item) => (
-                  <button key={item.id}
-                    onClick={() => { setActiveView(item.id); setMobileMenuOpen(false) }}
+                  <Link key={item.id} href={hrefFor(item.id)}
+                    onClick={(e) => handleLinkClick(e, () => { navigate(item.id); setMobileMenuOpen(false) })}
                     className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-all ${
                       activeView === item.id ? 'bg-[var(--theme-sidebar-hover)] text-white font-medium' : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
                     }`}>
                     <item.icon className="h-5 w-5" />
                     <span>{item.label}</span>
-                  </button>
+                  </Link>
                 ))}
               </nav>
               <div className="px-3 pb-6 space-y-1 border-t border-[var(--theme-sidebar-hover)] pt-3">
                 <ThemeSwitcher />
+                <Link href="/" className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-[#A3B8D0] hover:text-white">
+                  <Globe className="h-5 w-5" /><span>Back to Website</span>
+                </Link>
                 <button className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-[#A3B8D0] hover:text-red-400"
-                  onClick={() => { useAuthStore.getState().logout(); window.location.reload() }}>
+                  onClick={handleLogout}>
                   <LogOut className="h-5 w-5" /><span>Logout</span>
                 </button>
               </div>
@@ -223,39 +273,21 @@ export function JobSeekerDashboard() {
         {/* Mobile bottom nav - shows key features with More button */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 safe-area-bottom">
           <div className="flex justify-around items-center px-1 py-1.5">
-            {/* Home */}
-            <button onClick={() => setActiveView('dashboard')}
-              className={`flex flex-col items-center py-1 px-1.5 rounded-lg transition-colors min-w-0 ${
-                activeView === 'dashboard' ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-              }`}>
-              <LayoutDashboard className="h-5 w-5" />
-              <span className="text-[9px] mt-0.5 truncate">Home</span>
-            </button>
-            {/* Find Jobs */}
-            <button onClick={() => setActiveView('jobs')}
-              className={`flex flex-col items-center py-1 px-1.5 rounded-lg transition-colors min-w-0 ${
-                activeView === 'jobs' ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-              }`}>
-              <Search className="h-5 w-5" />
-              <span className="text-[9px] mt-0.5 truncate">Jobs</span>
-            </button>
-            {/* AI Interview */}
-            <button onClick={() => setActiveView('interview')}
-              className={`flex flex-col items-center py-1 px-1.5 rounded-lg transition-colors min-w-0 ${
-                activeView === 'interview' ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-              }`}>
-              <Brain className="h-5 w-5" />
-              <span className="text-[9px] mt-0.5 truncate">Interview</span>
-            </button>
-            {/* CV Manager */}
-            <button onClick={() => setActiveView('resume')}
-              className={`flex flex-col items-center py-1 px-1.5 rounded-lg transition-colors min-w-0 ${
-                activeView === 'resume' ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
-              }`}>
-              <FileText className="h-5 w-5" />
-              <span className="text-[9px] mt-0.5 truncate">CV</span>
-            </button>
-            {/* More */}
+            {MOBILE_NAV.map(([id, shortLabel]) => {
+              const item = navItems.find(n => n.id === id)
+              if (!item) return null
+              const Icon = item.icon
+              return (
+                <Link key={id} href={hrefFor(id)}
+                  onClick={(e) => handleLinkClick(e, () => navigate(id))}
+                  className={`flex flex-col items-center py-1 px-1.5 rounded-lg transition-colors min-w-0 ${
+                    activeView === id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
+                  }`}>
+                  <Icon className="h-5 w-5" />
+                  <span className="text-[9px] mt-0.5 truncate">{shortLabel}</span>
+                </Link>
+              )
+            })}
             <button className="flex flex-col items-center py-1 px-1.5 rounded-lg text-[#66789C] min-w-0" onClick={() => setMobileMenuOpen(true)}>
               <Menu className="h-5 w-5" />
               <span className="text-[9px] mt-0.5">More</span>
@@ -268,12 +300,22 @@ export function JobSeekerDashboard() {
           {/* Breadcrumb - JobBox style */}
           <div className="px-4 lg:px-8 pt-5 pb-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-[#66789C]">
-                <Home className="h-3.5 w-3.5" />
-                <span className="hover:text-[var(--theme-primary)] cursor-pointer">Home</span>
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#66789C] flex-wrap">
+                <Link href="/" className="flex items-center gap-1.5 hover:text-[var(--theme-primary)]">
+                  <Home className="h-3.5 w-3.5" />
+                  <span>Home</span>
+                </Link>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#0f172a] font-medium capitalize">{activeView === 'jobs' ? 'Find Jobs' : activeView === 'resume' ? 'CV Manager' : activeView === 'interview' ? 'AI Interview' : activeView === 'skill-gap' ? 'Skill Gap' : activeView === 'job-fit' ? 'Job Fit' : activeView === 'tracker' ? 'Tracker' : activeView === 'ai-buddy' ? 'AI Buddy' : activeView}</span>
-              </div>
+                {activeView === 'dashboard' ? (
+                  <span className="text-[#0f172a] font-medium">Job Seeker Dashboard</span>
+                ) : (
+                  <>
+                    <Link href="/candidate" className="hover:text-[var(--theme-primary)]">Job Seeker Portal</Link>
+                    <ChevronRight className="h-3 w-3" />
+                    <span className="text-[#0f172a] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
+                  </>
+                )}
+              </nav>
               <div className="hidden sm:flex items-center gap-2 text-xs text-[#66789C]">
                 <Calendar className="h-3.5 w-3.5" />
                 {new Date().toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}

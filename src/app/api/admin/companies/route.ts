@@ -1,25 +1,43 @@
+/**
+ * Company verification (admin application)
+ *
+ *   GET /api/admin/companies?status=all|pending|verified|rejected&search=   list companies
+ *   PUT /api/admin/companies { companyId, action: approve | reject | request_info, notes?, reason? }
+ *
+ * Auth: Bearer access token of an administrator (SUPER_ADMIN or ADMIN). Every decision creates
+ * an in-app alert for the company and queues the email after the response.
+ */
+
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { ADMIN_ROLES, requireAuth } from '@/lib/auth-helpers'
+import { notifyCompany, notifyCompanyVerified } from '@/lib/notify'
 
-// GET /api/admin/companies - List companies with verification status filter
-export async function GET(req: NextRequest) {
+export const dynamic = 'force-dynamic'
+
+const NO_STORE = { 'Cache-Control': 'no-store, max-age=0' }
+
+export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
   try {
-    const { searchParams } = new URL(req.url)
+    const { searchParams } = new URL(request.url)
     const status = searchParams.get('status') || 'all'
     const search = searchParams.get('search') || ''
 
-    const where: any = {}
-
+    const where: Record<string, unknown> = {}
     if (status === 'pending') {
-      where.isVerified = false
+      where.AND = [
+        { isVerified: false },
+        { OR: [{ description: null }, { NOT: { description: { contains: '[REJECTED' } } }] },
+      ]
     } else if (status === 'verified') {
       where.isVerified = true
     } else if (status === 'rejected') {
-      // Companies that were rejected - we use a convention:
-      // isVerified = false AND description contains "[REJECTED]"
-      // For simplicity, we'll just return unverified ones for "rejected"
+      // A rejection is stored as the marker "[REJECTED: reason]" at the end of the description.
       where.isVerified = false
-      where.description = { contains: '[REJECTED]' }
+      where.description = { contains: '[REJECTED' }
     }
 
     if (search) {
@@ -33,69 +51,66 @@ export async function GET(req: NextRequest) {
     const companies = await db.corporateProfile.findMany({
       where,
       include: {
-        user: {
-          select: { id: true, name: true, email: true, phone: true, avatar: true, createdAt: true }
-        },
-        jobs: {
-          select: { id: true, title: true, status: true },
-          take: 5,
-        }
+        user: { select: { id: true, name: true, email: true, phone: true, avatar: true, createdAt: true } },
+        jobs: { select: { id: true, title: true, status: true }, take: 5 },
       },
       orderBy: { createdAt: 'desc' },
+      take: 500,
     })
 
     const total = await db.corporateProfile.count({ where })
-    const pending = await db.corporateProfile.count({ where: { isVerified: false } })
     const verified = await db.corporateProfile.count({ where: { isVerified: true } })
 
-    return NextResponse.json({
-      companies,
-      stats: { total, pending, verified },
-    })
-  } catch (error: any) {
+    return NextResponse.json({ companies, stats: { total, pending: Math.max(0, total - verified), verified } }, { headers: NO_STORE })
+  } catch (error) {
     console.error('[admin/companies] GET error:', error)
-    return NextResponse.json({ error: error.message || 'Failed to fetch companies' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to fetch companies' }, { status: 500 })
   }
 }
 
-// PUT /api/admin/companies - Update verification status
-export async function PUT(req: NextRequest) {
+export async function PUT(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  let body: Record<string, unknown> | null = null
   try {
-    const body = await req.json()
-    const { companyId, action, notes, reason } = body
+    body = await request.json()
+  } catch {
+    body = null
+  }
+  const companyId = typeof body?.companyId === 'string' ? body.companyId.trim() : ''
+  const action = typeof body?.action === 'string' ? body.action.trim() : ''
+  const notes = typeof body?.notes === 'string' ? body.notes.trim().slice(0, 1000) : ''
+  const reason = typeof body?.reason === 'string' ? body.reason.trim().slice(0, 500) : ''
 
-    if (!companyId || !action) {
-      return NextResponse.json({ error: 'companyId and action are required' }, { status: 400 })
-    }
+  if (!companyId || !action) {
+    return NextResponse.json({ error: 'companyId and action are required' }, { status: 400 })
+  }
 
+  try {
     const company = await db.corporateProfile.findUnique({
       where: { id: companyId },
       include: { user: { select: { id: true, name: true, email: true } } },
     })
-
     if (!company) {
       return NextResponse.json({ error: 'Company not found' }, { status: 404 })
     }
 
+    const contactName = company.user.name
+    const description = company.description || ''
+
     if (action === 'approve') {
       const updated = await db.corporateProfile.update({
         where: { id: companyId },
-        data: {
-          isVerified: true,
-          description: company.description?.replace('[REJECTED]', '').trim() || company.description,
-        },
+        data: { isVerified: true, description: description.replace(/\s*\[REJECTED(?::[^\]]*)?\]\s*/g, ' ').trim() || description },
       })
-
-      // Create notification for company user
-      await db.notification.create({
-        data: {
-          userId: company.userId,
-          title: 'Company Verified!',
-          message: `Congratulations! ${company.companyName} has been verified on 3 Boxes Jobs.${notes ? ` Admin notes: ${notes}` : ''}`,
-          type: 'success',
-        },
+      await notifyCompanyVerified({
+        corporateId: company.id,
+        contactName,
+        companyName: company.companyName,
+        approved: true,
+        note: notes || null,
       })
-
       return NextResponse.json({ company: updated, message: 'Company approved successfully' })
     }
 
@@ -103,43 +118,45 @@ export async function PUT(req: NextRequest) {
       if (!reason) {
         return NextResponse.json({ error: 'Reason is required for rejection' }, { status: 400 })
       }
-
+      const baseDescription = description.replace(/\s*\[REJECTED(?::[^\]]*)?\]\s*/g, ' ').trim()
       const updated = await db.corporateProfile.update({
         where: { id: companyId },
-        data: {
-          isVerified: false,
-          description: `${company.description || ''} [REJECTED: ${reason}]`.trim(),
-        },
+        data: { isVerified: false, description: `${baseDescription} [REJECTED: ${reason}]`.trim() },
       })
-
-      await db.notification.create({
-        data: {
-          userId: company.userId,
-          title: 'Verification Update',
-          message: `Your company ${company.companyName} verification was not approved. Reason: ${reason}`,
-          type: 'warning',
-        },
+      await notifyCompanyVerified({
+        corporateId: company.id,
+        contactName,
+        companyName: company.companyName,
+        approved: false,
+        note: reason,
       })
-
       return NextResponse.json({ company: updated, message: 'Company rejected' })
     }
 
     if (action === 'request_info') {
-      await db.notification.create({
-        data: {
-          userId: company.userId,
-          title: 'Additional Information Required',
-          message: `We need more information to verify ${company.companyName}.${notes ? ` Requested: ${notes}` : ''}`,
-          type: 'info',
+      if (!notes) {
+        return NextResponse.json({ error: 'notes are required to request information' }, { status: 400 })
+      }
+      await notifyCompany(company.id, {
+        type: 'info',
+        title: 'Additional information required',
+        message: `To verify ${company.companyName} we need more information: ${notes}`,
+        link: '/employer/profile',
+        emailTemplate: 'genericAlert',
+        emailData: {
+          name: contactName,
+          title: 'Additional information required',
+          message: `To verify ${company.companyName} on 3 Boxes Jobs we need some more information: ${notes}\n\nPlease update your company profile and submit it again.`,
+          link: '/employer/profile',
+          portal: 'employer',
         },
       })
-
       return NextResponse.json({ message: 'Info request sent to company' })
     }
 
     return NextResponse.json({ error: 'Invalid action. Use: approve, reject, request_info' }, { status: 400 })
-  } catch (error: any) {
+  } catch (error) {
     console.error('[admin/companies] PUT error:', error)
-    return NextResponse.json({ error: error.message || 'Failed to update company' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to update company' }, { status: 500 })
   }
 }

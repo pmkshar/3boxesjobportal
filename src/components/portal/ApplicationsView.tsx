@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api-client'
 import { useState, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { Card, CardContent } from '@/components/ui/card'
@@ -31,7 +32,7 @@ export function ApplicationsView() {
     if (!user) return
     setLoading(true)
     try {
-      const res = await fetch(`/api/applications?userId=${user.id}`)
+      const res = await apiFetch(`/api/applications?userId=${user.id}`)
       if (res.ok) {
         const data = await res.json()
         let apps = data.applications || []
