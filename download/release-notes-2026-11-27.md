@@ -150,3 +150,25 @@ Repository: https://github.com/pmkshar/3boxesjobportal · Website: https://3boxe
 - The file `google25a2af36fbf28127.html` now sits at the site root and is served as-is:
   **https://3boxesjobs.com/google25a2af36fbf28127.html** → `google-site-verification: google25a2af36fbf28127.html`.
   Retry the verification in Search Console (HTML file method) — it should pass now.
+
+## 2026-11-28 (fourth release): Google Analytics live with your Google tag
+
+**Your Google tag is now installed on every public page of 3boxesjobs.com**
+- **Measurement ID `G-EJ9XJS1EX3` and Google tag `GTM-KHBVZKJH` are both saved** under Admin → Email & Google.
+  I verified with Google's servers that these two IDs are aliases of the **same** Google tag (the
+  GTM-KHBVZKJH container itself carries the GA4 config for G-EJ9XJS1EX3), so the site loads exactly
+  one tag — loading both would double-count every visit.
+- The site now loads `googletagmanager.com/gtag/js?id=GTM-KHBVZKJH` (your tag) on every public page
+  after the visitor accepts the analytics cookies. **Verified live in a real browser on
+  https://3boxesjobs.com** — the tag loaded and a real page view was recorded. Open Google Analytics
+  → Reports → Realtime and you will see the visit.
+- Page views are also reported on every in-site navigation (job searches, job pages), not just the
+  first landing page. Signed-in admin/portal pages are deliberately not tracked, and visits count
+  only after the visitor accepts analytics cookies (privacy notice at the bottom of public pages).
+- The Analytics page banner now shows the green "tag is added to every page" state.
+- New optional **Google tag ID** field under Email & Google, so either a Measurement ID (G-…) or a
+  Google tag ID (GTM-…) can be pasted — whichever Google shows you.
+
+**Optional next step (figures inside the portal):** to see visitors, sessions and traffic sources on
+the Analytics page itself, paste the **GA4 property ID** and a **service-account JSON key** under
+Email & Google. The web tracking above does not need them — it is already fully working.

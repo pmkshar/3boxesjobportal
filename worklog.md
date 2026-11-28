@@ -211,3 +211,17 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   on the page and route changes are tracked. Nothing to deploy — the moment the owner pastes
   their real G-… ID under Admin → Email & Google, tracking starts (no redeploy needed).
 - Re-seeded the local admin (scripts/seed-local-admin.mjs) after the sandbox recycle.
+
+## 2026-11-28 (3) — Google Analytics configured on production with the owner's Google tag
+
+- Owner supplied Measurement ID G-EJ9XJS1EX3 + Google tag snippet GTM-KHBVZKJH. Empirically verified
+  the GTM container script itself contains G-EJ9XJS1EX3 → the two IDs are aliases of the same tag,
+  so exactly one is loaded (loading both would double-count). Measurement ID saved immediately via
+  the settings API (no deploy); code then gained a gaGoogleTagId setting (validation G-/GTM-/AW-,
+  served by /api/settings/public, preferred by the GoogleAnalytics loader; banner + Email & Google
+  UI cover both). Deployed 7412a6f/01ae5fc, saved GTM-KHBVZKJH.
+- Verified locally with throwaway IDs (GTM preferred → gtag/js?id=GTM-…; fallback to G-… after
+  clearing the tag ID; badge + /email field render; test IDs removed). Verified LIVE on production:
+  public API serves both IDs, and in a real browser after clicking "Accept analytics" the script
+  googletagmanager.com/gtag/js?id=GTM-KHBVZKJH loads with exactly one page_view per page load.
+- Local dev DB was wiped by a sandbox recycle → recreated (prisma db push + seed scripts).
