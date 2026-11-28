@@ -18,7 +18,7 @@ import {
 
 type TextKey =
   | 'smtpHost' | 'smtpPort' | 'smtpUser' | 'smtpPassword' | 'smtpFromName' | 'smtpFromEmail' | 'smtpReplyTo'
-  | 'gaMeasurementId' | 'gaPropertyId' | 'gaServiceAccountJson' | 'googleSiteVerification'
+  | 'gaMeasurementId' | 'gaGoogleTagId' | 'gaPropertyId' | 'gaServiceAccountJson' | 'googleSiteVerification'
 
 type SecretKey = 'smtpPassword' | 'gaServiceAccountJson'
 
@@ -34,12 +34,12 @@ interface TestResult {
 }
 
 const SMTP_FIELDS: TextKey[] = ['smtpHost', 'smtpPort', 'smtpUser', 'smtpPassword', 'smtpFromName', 'smtpFromEmail', 'smtpReplyTo']
-const GA_FIELDS: TextKey[] = ['gaMeasurementId', 'gaPropertyId', 'gaServiceAccountJson', 'googleSiteVerification']
+const GA_FIELDS: TextKey[] = ['gaMeasurementId', 'gaGoogleTagId', 'gaPropertyId', 'gaServiceAccountJson', 'googleSiteVerification']
 const SECRETS: SecretKey[] = ['smtpPassword', 'gaServiceAccountJson']
 
 const EMPTY_FORM: Record<TextKey, string> = {
   smtpHost: '', smtpPort: '587', smtpUser: '', smtpPassword: '', smtpFromName: '', smtpFromEmail: '', smtpReplyTo: '',
-  gaMeasurementId: '', gaPropertyId: '', gaServiceAccountJson: '', googleSiteVerification: '',
+  gaMeasurementId: '', gaGoogleTagId: '', gaPropertyId: '', gaServiceAccountJson: '', googleSiteVerification: '',
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -406,13 +406,15 @@ export function EmailSettingsView() {
                 <BarChart3 className="h-4 w-4 text-[#014217]" /> Google Analytics &amp; Search Console
               </CardTitle>
               <CardDescription className="text-xs text-[#66789C]">
-                The Measurement ID adds Google Analytics to every public page. The property ID and service account let the Analytics page read your Google Analytics figures.
+                The Google tag (GTM-…) or Measurement ID (G-…) adds Google Analytics to every public page — one of the two is enough, they are aliases of the same tag. The property ID and service account let the Analytics page read your Google Analytics figures.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-wrap gap-2 text-xs">
-                <Badge className={`${meta.gaMeasurementId ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F3F4F6] text-[#66789C]'} border-0 rounded-full`}>
-                  {meta.gaMeasurementId ? `Website tracking on (${String(meta.gaMeasurementId)})` : 'Website tracking off — no Measurement ID saved'}
+                <Badge className={`${meta.gaMeasurementId || meta.gaGoogleTagId ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F3F4F6] text-[#66789C]'} border-0 rounded-full`}>
+                  {meta.gaMeasurementId || meta.gaGoogleTagId
+                    ? `Website tracking on (${String(meta.gaGoogleTagId || meta.gaMeasurementId)})`
+                    : 'Website tracking off — no Measurement ID or Google tag ID saved'}
                 </Badge>
                 <Badge className={`${meta.gaPropertyId && meta.gaServiceAccountJsonSet ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F3F4F6] text-[#66789C]'} border-0 rounded-full`}>
                   {meta.gaPropertyId && meta.gaServiceAccountJsonSet ? 'Analytics page can read Google Analytics data' : 'Analytics page shows portal figures only'}
@@ -422,6 +424,10 @@ export function EmailSettingsView() {
                 <Field id="ga-measurement-id" label="Google Analytics Measurement ID" error={errorFor('gaMeasurementId')}
                   hint="Looks like G-XXXXXXXXXX (Google Analytics → Admin → Data streams). Saves add the tracking code to every page.">
                   <Input id="ga-measurement-id" value={form.gaMeasurementId} onChange={set('gaMeasurementId')} placeholder="G-XXXXXXXXXX" className="h-9 text-sm bg-white border-[#E4E8EC] font-mono" autoComplete="off" />
+                </Field>
+                <Field id="ga-google-tag-id" label="Google tag ID (optional)" error={errorFor('gaGoogleTagId')}
+                  hint="The GTM-XXXXXXX code Google shows under “Google tag” in your Analytics install instructions. When saved, the site loads this tag; leave empty to use the Measurement ID only.">
+                  <Input id="ga-google-tag-id" value={form.gaGoogleTagId} onChange={set('gaGoogleTagId')} placeholder="GTM-XXXXXXX" className="h-9 text-sm bg-white border-[#E4E8EC] font-mono" autoComplete="off" />
                 </Field>
                 <Field id="ga-property-id" label="GA4 property ID" error={errorFor('gaPropertyId')}
                   hint="Digits only (Google Analytics → Admin → Property settings). Needed for the Analytics page.">

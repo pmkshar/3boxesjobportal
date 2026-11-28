@@ -3,8 +3,10 @@
 /**
  * Google Analytics 4 helpers for client components.
  *
- * The Measurement ID is supplied by <GoogleAnalytics /> (from the environment or the admin
- * Analytics settings). Until initGa() runs, every call here is a harmless no-op.
+ * The tag ID (Measurement ID G-… or Google tag GTM-…) is supplied by <GoogleAnalytics /> (from
+ * the environment or the admin Analytics settings). The gtag.js URL works for both forms — it is
+ * Google's official Google-tag snippet; a GTM-… alias and its G-… measurement ID are the same
+ * Google tag, so only one is ever loaded. Until initGa() runs, every call here is a harmless no-op.
  */
 
 import { useEffect } from 'react'
@@ -27,7 +29,7 @@ function gtag(...args: unknown[]) {
   window.dataLayer.push(args)
 }
 
-/** Loads gtag.js for a Measurement ID. Returns true only when it newly started tracking (repeat calls are no-ops). */
+/** Loads gtag.js for a Google tag ID (G-… measurement ID or GTM-… container alias). Returns true only when it newly started tracking (repeat calls are no-ops). */
 export function initGa(measurementId: string): boolean {
   const id = measurementId?.trim()
   if (!id || typeof window === 'undefined') return false

@@ -273,7 +273,8 @@ export async function GET(request: NextRequest) {
       }),
       events: events.map((row) => ({ eventType: row.eventType, count: row._count._all })),
       tracking: {
-        measurementId: Boolean(settings.gaMeasurementId.trim()),
+        // The site tag is installed when either the Measurement ID or a Google tag (GTM-…) ID is saved.
+        measurementId: Boolean(settings.gaMeasurementId.trim() || settings.gaGoogleTagId.trim()),
         configured: Boolean(settings.gaPropertyId.trim() && settings.gaServiceAccountJson.trim()),
       },
       google,

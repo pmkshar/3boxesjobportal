@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Local end-to-end check of the Google Analytics pipeline.
 
-Saves a syntactically valid TEST Measurement ID (G-TESTTEST01 — obviously fake,
+Saves syntactically valid TEST IDs (G-TESTTEST01 / GTM-TESTTEST01 — obviously fake,
 used only on the local dev server), then verifies:
-  1. /api/settings/public exposes it to the browser,
+  1. /api/settings/public exposes them to the browser,
   2. /api/admin/analytics reports tracking.measurementId = true (banner clears).
-Run with --clean at the end to remove the test ID from the local database.
+With --tag-only: removes the Google tag ID, so the site must fall back to the Measurement ID.
+Run with --clean at the end to remove the test IDs from the local database.
 """
 import json
 import os
@@ -14,6 +15,7 @@ import urllib.request
 
 BASE = 'http://localhost:3000'
 TEST_ID = 'G-TESTTEST01'
+TEST_TAG_ID = 'GTM-TESTTEST01'
 
 
 def call(method, path, body=None, token=None):
@@ -34,12 +36,18 @@ login = call('POST', '/api/auth/login', {'email': 'superadmin@3boxesjobs.com', '
 token = login['token']
 
 if '--clean' in sys.argv:
-    result = call('PUT', '/api/admin/settings', {'settings': {'gaMeasurementId': ''}, 'clearKeys': ['gaMeasurementId']}, token)
-    print('cleaned ->', json.dumps(result['settings'].get('gaMeasurementId')))
+    result = call('PUT', '/api/admin/settings', {'settings': {'gaMeasurementId': '', 'gaGoogleTagId': ''}, 'clearKeys': ['gaMeasurementId', 'gaGoogleTagId']}, token)
+    print('cleaned ->', json.dumps({k: result['settings'].get(k) for k in ('gaMeasurementId', 'gaGoogleTagId')}))
     sys.exit(0)
 
-call('PUT', '/api/admin/settings', {'settings': {'gaMeasurementId': TEST_ID}}, token)
+if '--tag-only' in sys.argv:
+    # Remove the Google tag ID: the site must fall back to the Measurement ID.
+    call('PUT', '/api/admin/settings', {'settings': {'gaGoogleTagId': ''}, 'clearKeys': ['gaGoogleTagId']}, token)
+else:
+    call('PUT', '/api/admin/settings', {'settings': {'gaMeasurementId': TEST_ID, 'gaGoogleTagId': TEST_TAG_ID}}, token)
+
 public = call('GET', '/api/settings/public')
 print('public API gaMeasurementId:', json.dumps(public.get('gaMeasurementId')))
+print('public API gaGoogleTagId:', json.dumps(public.get('gaGoogleTagId')))
 analytics = call('GET', '/api/admin/analytics?range=7', token=token)
-print('analytics tracking flag:', json.dumps(analytics.get('tracking')))
+print('analytics banner flag:', json.dumps(analytics.get('tracking')))

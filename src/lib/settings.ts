@@ -28,6 +28,8 @@ export interface SiteSettings {
   smtpReplyTo: string
   emailRequireVerified: boolean
   gaMeasurementId: string
+  /** Optional Google tag ID (GTM-…) — when set, the site loads this tag instead of the Measurement ID. */
+  gaGoogleTagId: string
   gaPropertyId: string
   gaServiceAccountJson: string
   googleSiteVerification: string
@@ -42,7 +44,7 @@ export const DEFAULT_SMTP_FROM_NAME = '3 Boxes Jobs'
 export const SECRET_KEYS: readonly SettingKey[] = ['smtpPassword', 'gaServiceAccountJson']
 
 /** Keys exposed publicly (no authentication) through /api/settings/public. */
-export const PUBLIC_KEYS: readonly SettingKey[] = ['portalName', 'supportEmail', 'gaMeasurementId', 'googleSiteVerification']
+export const PUBLIC_KEYS: readonly SettingKey[] = ['portalName', 'supportEmail', 'gaMeasurementId', 'gaGoogleTagId', 'googleSiteVerification']
 
 export const SETTINGS_DEFAULTS: SiteSettings = {
   portalName: '3 Boxes Jobs',
@@ -57,6 +59,7 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
   smtpReplyTo: '',
   emailRequireVerified: false,
   gaMeasurementId: '',
+  gaGoogleTagId: '',
   gaPropertyId: '',
   gaServiceAccountJson: '',
   googleSiteVerification: '',
@@ -78,6 +81,7 @@ const ENV_KEYS: Partial<Record<SettingKey, string>> = {
   smtpReplyTo: 'SMTP_REPLY_TO',
   emailRequireVerified: 'EMAIL_REQUIRE_VERIFIED',
   gaMeasurementId: 'NEXT_PUBLIC_GA_MEASUREMENT_ID',
+  gaGoogleTagId: 'NEXT_PUBLIC_GA_TAG_ID',
   gaPropertyId: 'GA4_PROPERTY_ID',
   gaServiceAccountJson: 'GA4_SERVICE_ACCOUNT_JSON',
   googleSiteVerification: 'NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION',
@@ -187,12 +191,13 @@ export async function getSettings(): Promise<SiteSettings> {
   return result
 }
 
-export async function getPublicSettings(): Promise<Pick<SiteSettings, 'portalName' | 'supportEmail' | 'gaMeasurementId' | 'googleSiteVerification'>> {
+export async function getPublicSettings(): Promise<Pick<SiteSettings, 'portalName' | 'supportEmail' | 'gaMeasurementId' | 'gaGoogleTagId' | 'googleSiteVerification'>> {
   const all = await getSettings()
   return {
     portalName: all.portalName,
     supportEmail: all.supportEmail,
     gaMeasurementId: all.gaMeasurementId.trim(),
+    gaGoogleTagId: all.gaGoogleTagId.trim(),
     googleSiteVerification: all.googleSiteVerification.trim(),
   }
 }
@@ -253,6 +258,12 @@ export function validateSettingsPatch(patch: Record<string, unknown>): Partial<R
         break
       case 'gaMeasurementId':
         if (text && !/^G-[A-Z0-9_-]+$/i.test(text)) throw new SettingsValidationError(key, 'Measurement ID looks like G-XXXXXXXXXX')
+        clean[key] = text.toUpperCase()
+        break
+      case 'gaGoogleTagId':
+        // The Google tag shown by Google Analytics may use a GTM-… container ID (alias of the same
+        // tag as the G-… measurement ID). Either form works; both together would double-count.
+        if (text && !/^(G|GTM|AW)-[A-Z0-9_-]+$/i.test(text)) throw new SettingsValidationError(key, 'Google tag ID looks like G-XXXXXXXXXX or GTM-XXXXXXX')
         clean[key] = text.toUpperCase()
         break
       case 'gaPropertyId':

@@ -1,6 +1,7 @@
 /**
- * Public site settings — the few values the browser needs (Google Analytics Measurement ID,
- * Search Console verification code, portal name, support address). No secrets, no authentication.
+ * Public site settings — the few values the browser needs (Google Analytics Measurement ID /
+ * Google tag ID, Search Console verification code, portal name, support address). No secrets,
+ * no authentication.
  *
  *   GET /api/settings/public
  */
@@ -22,6 +23,7 @@ export async function GET() {
         portalName: process.env.NEXT_PUBLIC_APP_NAME || '3 Boxes Jobs',
         supportEmail: process.env.SUPPORT_EMAIL || 'support@3boxesjobs.com',
         gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '',
+        gaGoogleTagId: process.env.NEXT_PUBLIC_GA_TAG_ID || '',
         googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || '',
       },
       { headers: CACHE_HEADERS }

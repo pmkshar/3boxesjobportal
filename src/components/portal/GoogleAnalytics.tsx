@@ -37,15 +37,18 @@ function saveConsent(choice: ConsentChoice) {
 /**
  * Google Analytics 4 for the public website.
  *
- * The Measurement ID comes from the admin Analytics settings (GET /api/settings/public)
- * or from NEXT_PUBLIC_GA_MEASUREMENT_ID. gtag.js is loaded only after the visitor accepts
- * analytics cookies, and never on signed-in portal pages. Nothing is loaded when no ID is configured.
+ * The Google tag ID (GTM-…, preferred) or the Measurement ID (G-…) comes from the admin
+ * Analytics settings (GET /api/settings/public) or from NEXT_PUBLIC_GA_TAG_ID /
+ * NEXT_PUBLIC_GA_MEASUREMENT_ID. Exactly one tag is loaded — a GTM-… ID and its G-… alias
+ * are the same Google tag, so loading both would double-count every visit. gtag.js is loaded
+ * only after the visitor accepts analytics cookies, and never on signed-in portal pages.
+ * Nothing is loaded when no ID is configured.
  */
 export function GoogleAnalytics() {
   const pathname = usePathname()
   // 'unknown' until localStorage has been read, so the banner does not flash for people who already chose.
   const [consent, setConsent] = useState<ConsentState>('unknown')
-  const [measurementId, setMeasurementId] = useState<string | null>(null)
+  const [tagId, setTagId] = useState<string | null>(null)
 
   usePageViewTracking()
 
@@ -55,13 +58,13 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     let cancelled = false
-    const fromEnv = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
+    const fromEnv = process.env.NEXT_PUBLIC_GA_TAG_ID?.trim() || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
     const apply = (value?: string | null) => {
-      if (!cancelled) setMeasurementId(value?.trim() || fromEnv || null)
+      if (!cancelled) setTagId(value?.trim() || fromEnv || null)
     }
     fetch('/api/settings/public', { cache: 'no-store' })
       .then(res => (res.ok ? res.json() : {}))
-      .then(data => apply(data?.gaMeasurementId))
+      .then(data => apply(data?.gaGoogleTagId || data?.gaMeasurementId))
       .catch(() => apply(null))
     return () => { cancelled = true }
   }, [])
@@ -69,13 +72,13 @@ export function GoogleAnalytics() {
   const isPrivate = !pathname || isPrivatePath(pathname)
 
   useEffect(() => {
-    if (consent !== 'accepted' || !measurementId || isPrivate) return
+    if (consent !== 'accepted' || !tagId || isPrivate) return
     // The first successful load reports the page the visitor is already on; later route
     // changes are reported by usePageViewTracking().
-    if (initGa(measurementId)) {
+    if (initGa(tagId)) {
       trackPageView(window.location.pathname + window.location.search, document.title)
     }
-  }, [consent, measurementId, isPrivate])
+  }, [consent, tagId, isPrivate])
 
   const choose = (choice: ConsentChoice) => {
     saveConsent(choice)

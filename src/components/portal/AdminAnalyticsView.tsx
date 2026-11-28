@@ -274,7 +274,7 @@ export function AdminAnalyticsView() {
               <div>
                 <p className="font-semibold">Google Analytics is not installed on the website yet</p>
                 <p className="mt-0.5">
-                  Add the Measurement ID (G-…) under{' '}
+                  Add the Measurement ID (G-…) or Google tag ID (GTM-…) under{' '}
                   <Link href="/email" className="font-medium underline">Email &amp; Google</Link> and every page starts reporting visits.
                 </p>
               </div>
