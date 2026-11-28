@@ -121,3 +121,13 @@ Repository: https://github.com/pmkshar/3boxesjobportal · Website: https://3boxe
   "Back to Website", the logo opens the site and the profile menu has "Home Page".
 - The public website no longer shows the green **"Dashboard"** button that linked into the admin/portal area —
   that reverse link was removed.
+
+### Verified live on https://3boxesjobs.com (commit `fda4f3d`)
+
+- Signed in as the super admin → lands on `/admin`; clicking **User Management** changes the address to
+  **https://3boxesjobs.com/users** (same for every sidebar section).
+- The bell shows real alerts derived from the live database ("318 active jobs on the portal",
+  "1 application awaiting review", …) and the full notifications page opens without errors.
+- The avatar dropdown works: **Profile → /profile** (account, editable contact details, change password),
+  **Settings → /settings** (Email & Google, Data Refresh).
+- The admin header has the **Front-end Portal** button; the public website no longer shows a Dashboard button.
