@@ -189,3 +189,12 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
 - Verified in a real browser locally: login → /admin; click User Management → /users; bell shows 3 real
   alerts; View-all → /notifications; dropdown Profile → /profile (save shows "Profile saved"); Settings →
   /settings; public site has no Dashboard link.
+
+## 2026-11-28 — SMTP live + Google Search Console verification file
+
+- SMTP auth tested against md-in-59.webhostbox.net:465: noreply@3boxesjobs.com + given password OK;
+  noreply@3boxeshrms.com rejected (535). Configured production via PUT /api/admin/settings
+  (scripts/configure-smtp-production.py, password via env, encrypted at rest in SiteSetting).
+  Test email POST ?action=test-email → sent:true from production (Vercel egress to 465 works).
+- GSC HTML verification file public/google25a2af36fbf28127.html (copied from upload/) — 200 locally,
+  committed as 93760a1.
