@@ -59,6 +59,20 @@ export const SITE_SETTING_INDEXES = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "SiteSetting_key_key" ON "SiteSetting" ("key")`,
 ]
 
+export const SOFTWARE_FEEDBACK_DDL = `
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "liked" BOOLEAN NOT NULL,
+  "comment" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "SoftwareFeedback_pkey" PRIMARY KEY ("id")
+`
+
+export const SOFTWARE_FEEDBACK_INDEXES = [
+  `CREATE UNIQUE INDEX IF NOT EXISTS "SoftwareFeedback_userId_key" ON "SoftwareFeedback" ("userId")`,
+]
+
 /** True when Prisma reports that a table is missing (P2021). */
 export function isMissingTableError(error: unknown): boolean {
   const err = error as { code?: string; message?: string; meta?: { message?: string } } | null
@@ -119,4 +133,9 @@ export async function withNotificationTable<T>(fn: () => Promise<T>): Promise<T>
     fn,
   )
   return withTable('Notification', NOTIFICATION_DDL, NOTIFICATION_INDEXES, guarded)
+}
+
+/** Runs a "SoftwareFeedback" query, creating the table on production before trying again. */
+export async function withSoftwareFeedbackTable<T>(fn: () => Promise<T>): Promise<T> {
+  return withTable('SoftwareFeedback', SOFTWARE_FEEDBACK_DDL, SOFTWARE_FEEDBACK_INDEXES, fn)
 }

@@ -40,12 +40,14 @@ export const ROLE_BASE_PATH: Record<PortalRole, string> = {
 export const ADMIN_ROOT_SECTIONS = [
   'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
   'ads', 'reports', 'analytics', 'invite', 'notifications', 'email', 'settings', 'ai-agents', 'audit',
+  'feedback',
 ] as const
 
 /** All sections the admin application can show (root sections + dashboard). */
 export const ADMIN_VIEWS = [
   'dashboard', 'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
   'ads', 'reports', 'invite', 'analytics', 'email', 'settings', 'ai-agents', 'audit', 'notifications',
+  'feedback',
 ] as const
 
 export const CANDIDATE_VIEWS = [

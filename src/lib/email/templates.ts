@@ -490,8 +490,107 @@ export function welcomeCompany(data: WelcomeCompanyData): { subject: string; htm
   return { subject, html }
 }
 
-export function passwordReset(data: PasswordResetData): { subject: string; html: string } {
-  const subject = 'Reset Your Password — 3 Boxes Jobs'
+// ─── Welcome Greeting Card (all roles) ────────────────────────────
+
+export interface WelcomeCardData {
+  name: string
+  email: string
+  /** Raw portal role (JOB_SEEKER, CORPORATE, RECRUITER, ADMIN, …) — labels are derived here. */
+  role: string
+  /** Temporary password, shown in the credentials box (admin-created users). */
+  tempPassword?: string
+  loginUrl?: string
+  /** Where the user signed up themselves — changes the wording from "we created" to "you joined". */
+  selfRegistered?: boolean
+}
+
+const WELCOME_ROLE_LABELS: Record<string, string> = {
+  JOB_SEEKER: 'Job Seeker',
+  CORPORATE: 'Corporate',
+  RECRUITER: 'Recruiter',
+  ADMIN: 'Administrator',
+  SUPER_ADMIN: 'Administrator',
+  HR_MANAGER: 'HR Manager',
+  INTERVIEWER: 'Interviewer',
+}
+
+function welcomeRoleHighlights(role: string): string {
+  if (role === 'JOB_SEEKER') {
+    return `
+      <li><strong>Smart Job Matching</strong> &mdash; see jobs that fit your skills</li>
+      <li><strong>AI Resume Builder</strong> &mdash; an ATS-friendly resume in minutes</li>
+      <li><strong>AI Mock Interviews</strong> &mdash; practice before the real one</li>
+      <li><strong>Application Tracker</strong> &mdash; every status in one place</li>`
+  }
+  if (role === 'CORPORATE' || role === 'HR_MANAGER') {
+    return `
+      <li><strong>Post jobs</strong> and let AI match candidates for you</li>
+      <li><strong>Smart screening</strong> &mdash; ranked resumes with skill scores</li>
+      <li><strong>Interview scheduling</strong> and offers in one pipeline</li>
+      <li><strong>Analytics dashboard</strong> for your hiring funnel</li>`
+  }
+  if (role === 'RECRUITER' || role === 'INTERVIEWER') {
+    return `
+      <li><strong>AI candidate matching</strong> with skill-score rankings</li>
+      <li><strong>Resume screening</strong> tools and candidate outreach</li>
+      <li><strong>Interview scheduling</strong> with built-in video slots</li>
+      <li><strong>Analytics</strong> on your placements and pipeline</li>`
+  }
+  return `
+    <li><strong>Full portal administration</strong> &mdash; users, roles and settings</li>
+    <li><strong>Analytics &amp; reports</strong> across the whole platform</li>
+    <li><strong>Email &amp; notification centre</strong> for every announcement</li>`
+}
+
+/**
+ * Greeting-card welcome email — sent automatically for every newly created user
+ * (admin-created or self-registered), for every role. The card image is served
+ * from the site itself: https://3boxesjobs.com/images/welcome-card.jpg
+ */
+export function welcomeCard(data: WelcomeCardData): { subject: string; html: string } {
+  const loginUrl = data.loginUrl || `${BRAND.website}/login`
+  const roleLabel = WELCOME_ROLE_LABELS[data.role] || 'Member'
+  const subject = `Welcome to 3 Boxes Jobs, ${data.name}!`
+  const credentialsHtml = data.tempPassword ? `
+    <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Details</h3>
+      <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(data.tempPassword)}</td></tr>
+        <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${esc(loginUrl)}" style="color: ${BRAND.primary};">${esc(loginUrl).replace('https://', '')}</a></td></tr>
+      </table>
+      <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">&#9888; Please change your password after your first login for security.</p>
+    </div>
+  ` : `
+    <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <p style="margin: 0; color: ${BRAND.textDark}; font-size: 14px;">Sign in with the email address <strong>${esc(data.email)}</strong> and the password you chose.</p>
+    </div>
+  `
+  const intro = data.selfRegistered
+    ? `Thank you for joining <strong>3 Boxes Jobs</strong>! Your <strong>${roleLabel}</strong> account is ready — log in any time to explore everything the software can do for you.`
+    : `Your <strong>${roleLabel}</strong> account on <strong>3 Boxes Jobs</strong> has just been created for you. Log in with the details below and take a look around — everything is ready to go.`
+  const html = wrapper(`
+    ${contentCard(`
+      <a href="${esc(loginUrl)}" style="text-decoration: none; display: block;">
+        <img src="${BRAND.website}/images/welcome-card.jpg" alt="A warm welcome from 3 Boxes Jobs" width="600"
+             style="width: 100%; max-width: 600px; height: auto; display: block; border-radius: 8px; margin: 0 auto;" />
+      </a>
+      <h2 style="color: ${BRAND.primary}; margin-top: 20px;">Dear ${esc(data.name)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">${intro}</p>
+      ${credentialsHtml}
+      <h3 style="color: ${BRAND.primary};">What you can do in the software:</h3>
+      <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
+        ${welcomeRoleHighlights(data.role)}
+      </ul>
+      ${ctaButton('Login & Explore the Portal', `${loginUrl}`)}
+      ${supportLine()}
+    `)}
+    ${footer()}
+  `)
+  return { subject, html }
+}
+
+export function passwordReset(data: PasswordResetData): { subject: string; html: string } {  const subject = 'Reset Your Password — 3 Boxes Jobs'
   const html = wrapper(`
     ${header('Account Security')}
     ${contentCard(`
@@ -787,6 +886,7 @@ export type TemplateName =
   | 'welcomeCandidate'
   | 'welcomeRecruiter'
   | 'welcomeCompany'
+  | 'welcomeCard'
   | 'passwordReset'
   | 'emailVerification'
   | 'referralInvite'
@@ -812,6 +912,7 @@ export const templateRegistry: Record<TemplateName, (data: any) => { subject: st
   welcomeCandidate,
   welcomeRecruiter,
   welcomeCompany,
+  welcomeCard,
   passwordReset,
   emailVerification,
   referralInvite,

@@ -13,6 +13,11 @@ function cacheKey(config: SmtpConfig): string {
   return JSON.stringify([config.host, config.port, config.secure, config.user, config.password])
 }
 
+/** Loopback / private relays: TLS is usually unavailable there and the connection is already local. */
+function isLoopbackHost(host: string): boolean {
+  return /^(localhost|127\.|\[?::1\]?$|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(host)
+}
+
 export function getSmtpTransporter(config: SmtpConfig): Transporter {
   const key = cacheKey(config)
   if (cached && cached.key === key) return cached.transporter
@@ -21,14 +26,15 @@ export function getSmtpTransporter(config: SmtpConfig): Transporter {
     port: config.port,
     secure: config.secure,
     auth: config.user ? { user: config.user, pass: config.password } : undefined,
-    // On a STARTTLS port never fall back to a plaintext connection.
-    requireTLS: !config.secure,
+    // On a STARTTLS port never fall back to a plaintext connection — except towards a
+    // loopback relay (local setups, e.g. a local postfix), where TLS is normally absent.
+    requireTLS: !config.secure && !isLoopbackHost(config.host),
     connectionTimeout: 15_000,
     greetingTimeout: 15_000,
     socketTimeout: 30_000,
   })
   cached = { key, transporter }
-  return transporter
+  return cached.transporter
 }
 
 export async function verifySmtpConnection(config: SmtpConfig): Promise<{ ok: true } | { ok: false; error: string }> {

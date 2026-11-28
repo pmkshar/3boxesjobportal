@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { dbAdapter } from '@/lib/db-adapter'
 import { validatePasswordStrength } from '@/lib/auth'
+import { sendWelcomeEmailQuietly } from '@/lib/email/welcome'
 
 export async function POST(request: NextRequest) {
   try {
@@ -46,6 +47,14 @@ export async function POST(request: NextRequest) {
 
     if (result.error) {
       return NextResponse.json({ error: result.error }, { status: result.status || 400 })
+    }
+
+    // Greeting-card welcome email (best effort — never blocks the registration).
+    if (result.user?.email) {
+      sendWelcomeEmailQuietly(
+        { id: result.user.id, name: result.user.name, email: result.user.email, role: result.user.role },
+        { loginUrl: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://3boxesjobs.com'}/login`, selfRegistered: true },
+      )
     }
 
     return NextResponse.json(

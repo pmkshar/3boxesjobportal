@@ -30,6 +30,7 @@ const SECTION_TITLES: Record<string, string> = {
   settings: 'System Settings',
   'ai-agents': 'AI Agents',
   audit: 'Audit Logs',
+  feedback: 'Software Feedback',
 }
 
 interface SectionPageProps {

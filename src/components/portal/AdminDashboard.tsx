@@ -1,6 +1,7 @@
 'use client'
 
-import { apiFetch } from '@/lib/api-client'
+import { apiFetch, apiJson, apiErrorMessage } from '@/lib/api-client'
+import { toast } from 'sonner'
 import { useState, useMemo, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
@@ -36,7 +37,7 @@ import {
   PieChart, BarChart3, Save, RotateCcw, Upload, Zap, Thermometer,
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
-  Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User,
+  Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User, MessageSquareHeart,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
@@ -49,6 +50,7 @@ import { AdminReportsView } from '@/components/portal/AdminReportsView'
 import { InviteView } from '@/components/portal/InviteView'
 import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
 import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
+import { SoftwareFeedbackView } from '@/components/portal/SoftwareFeedbackView'
 import { NotificationsView } from '@/components/portal/NotificationsView'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -77,6 +79,7 @@ const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
   'ai-agents': 'AI Agents',
   audit: 'Audit Logs',
   notifications: 'Notification Center',
+  feedback: 'Software Feedback',
 }
 
 interface ManagedUser {
@@ -230,6 +233,7 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'analytics', label: 'Analytics', icon: Activity },
   { id: 'invite', label: 'Invite & Onboard', icon: Mail },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'feedback', label: 'Software Feedback', icon: MessageSquareHeart },
   { id: 'email', label: 'Email & SMTP', icon: MailCheck },
   { id: 'settings', label: 'System Settings', icon: Settings },
   { id: 'ai-agents', label: 'AI Agents', icon: Bot },
@@ -373,6 +377,10 @@ export function AdminDashboard() {
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null)
   const [viewingUser, setViewingUser] = useState<ManagedUser | null>(null)
   const [userForm, setUserForm] = useState({ name: '', email: '', role: 'JOB_SEEKER' as UserRole, department: '', status: 'active' as ManagedUser['status'] })
+  /** While POST /api/users is in flight. */
+  const [savingUser, setSavingUser] = useState(false)
+  /** Success panel shown after a real creation: temporary password + welcome-email status. */
+  const [createdResult, setCreatedResult] = useState<{ name: string; email: string; tempPassword: string; emailSent: boolean; emailError?: string } | null>(null)
 
   // ─── Real Stats from /api/data-refresh (Neon DB) ─────────────────
   const [realStats, setRealStats] = useState<{ users: number; companies: number; jobs: number; activeJobs: number; courses: number } | null>(null)
@@ -513,6 +521,7 @@ export function AdminDashboard() {
   const openCreateUser = () => {
     setEditingUser(null)
     setUserForm({ name: '', email: '', role: 'JOB_SEEKER', department: '', status: 'active' })
+    setCreatedResult(null)
     setUserDialogOpen(true)
   }
 
@@ -522,22 +531,51 @@ export function AdminDashboard() {
     setUserDialogOpen(true)
   }
 
-  const saveUser = () => {
+  const saveUser = async () => {
     if (!userForm.name || !userForm.email) return
     if (editingUser) {
       setUsers(prev => prev.map(u => u.id === editingUser.id ? {
         ...u, name: userForm.name, email: userForm.email, role: userForm.role,
         department: userForm.department, status: userForm.status,
       } : u))
-    } else {
-      const newUser: ManagedUser = {
-        id: String(Date.now()), name: userForm.name, email: userForm.email,
-        role: userForm.role, department: userForm.department, status: userForm.status,
-        lastLogin: '-', createdAt: new Date().toISOString().split('T')[0],
-      }
-      setUsers(prev => [...prev, newUser])
+      setUserDialogOpen(false)
+      return
     }
+
+    // Real creation: database record, generated temporary password, welcome email.
+    setSavingUser(true)
+    try {
+      const result = await apiJson<{
+        user: { id: string; name: string; email: string; role: string }
+        tempPassword: string
+        welcomeEmail: { sent: boolean; error?: string }
+      }>('/api/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: userForm.name,
+          email: userForm.email,
+          role: userForm.role,
+          ...(userForm.role === 'CORPORATE' && userForm.department ? { companyName: userForm.department } : {}),
+        }),
+      })
+      setCreatedResult({
+        name: result.user.name,
+        email: result.user.email,
+        tempPassword: result.tempPassword,
+        emailSent: result.welcomeEmail?.sent ?? false,
+        emailError: result.welcomeEmail?.error,
+      })
+      await fetchRealUsers()
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not create the user'))
+    } finally {
+      setSavingUser(false)
+    }
+  }
+
+  const closeUserDialog = () => {
     setUserDialogOpen(false)
+    setCreatedResult(null)
   }
 
   const toggleUserStatus = (id: string) => {
@@ -824,61 +862,107 @@ export function AdminDashboard() {
       </Card>
 
       {/* Create/Edit User Dialog */}
-      <Dialog open={userDialogOpen} onOpenChange={setUserDialogOpen}>
+      <Dialog open={userDialogOpen} onOpenChange={(open) => { if (!open) closeUserDialog(); else setUserDialogOpen(true) }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-[#0f172a]">{editingUser ? 'Edit User' : 'Create New User'}</DialogTitle>
             <DialogDescription className="text-[#66789C]">
-              {editingUser ? 'Update user details and role assignment.' : 'Add a new user to the portal and assign their role.'}
+              {editingUser
+                ? 'Update user details and role assignment.'
+                : createdResult
+                  ? 'The account is live and the welcome email is on its way.'
+                  : 'Add a new user to the portal — they get a welcome email with a greeting card and their login details, so they can sign in right away.'}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#0f172a]">Full Name</Label>
-              <Input value={userForm.name} onChange={e => setUserForm(p => ({ ...p, name: e.target.value }))}
-                placeholder="Enter full name" className="h-9 text-sm" />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#0f172a]">Email</Label>
-              <Input type="email" value={userForm.email} onChange={e => setUserForm(p => ({ ...p, email: e.target.value }))}
-                placeholder="Enter email address" className="h-9 text-sm" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Role</Label>
-                <Select value={userForm.role} onValueChange={v => setUserForm(p => ({ ...p, role: v as UserRole }))}>
-                  <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+
+          {createdResult ? (
+            <div className="space-y-4 py-2">
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <div>
+                  <p className="font-semibold">{createdResult.name} can now log in</p>
+                  <p className="mt-0.5">
+                    {createdResult.emailSent
+                      ? 'A welcome email with the greeting card and their temporary password has been sent.'
+                      : 'The welcome email could not be sent (see below) — share the temporary password manually.'}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Status</Label>
-                <Select value={userForm.status} onValueChange={v => setUserForm(p => ({ ...p, status: v as ManagedUser['status'] }))}>
-                  <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                    <SelectItem value="suspended">Suspended</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="space-y-2 rounded-xl border border-[#E4E8EC] bg-[#F9FAFB] p-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-[#66789C]">Temporary password</p>
+                <div className="flex items-center justify-between gap-3">
+                  <code className="rounded-lg bg-white border border-[#E4E8EC] px-3 py-1.5 text-sm font-mono">{createdResult.tempPassword}</code>
+                  <Button type="button" variant="outline" size="sm"
+                    onClick={() => { void navigator.clipboard?.writeText(createdResult.tempPassword); toast.success('Password copied') }}>
+                    Copy
+                  </Button>
+                </div>
+                <p className="text-xs text-[#66789C]">They will be asked to choose a new password on first login.</p>
+                {!createdResult.emailSent && createdResult.emailError && (
+                  <p className="text-xs text-rose-600">Email error: {createdResult.emailError}</p>
+                )}
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#0f172a]">Department</Label>
-              <Input value={userForm.department} onChange={e => setUserForm(p => ({ ...p, department: e.target.value }))}
-                placeholder="Enter department (optional)" className="h-9 text-sm" />
+          ) : (
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-[#0f172a]">Full Name</Label>
+                <Input value={userForm.name} onChange={e => setUserForm(p => ({ ...p, name: e.target.value }))}
+                  placeholder="Enter full name" className="h-9 text-sm" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-[#0f172a]">Email</Label>
+                <Input type="email" value={userForm.email} onChange={e => setUserForm(p => ({ ...p, email: e.target.value }))}
+                  placeholder="Enter email address" className="h-9 text-sm" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-[#0f172a]">Role</Label>
+                  <Select value={userForm.role} onValueChange={v => setUserForm(p => ({ ...p, role: v as UserRole }))}>
+                    <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-[#0f172a]">Status</Label>
+                  <Select value={userForm.status} onValueChange={v => setUserForm(p => ({ ...p, status: v as ManagedUser['status'] }))}>
+                    <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="suspended">Suspended</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-[#0f172a]">{userForm.role === 'CORPORATE' ? 'Company Name' : 'Department'}</Label>
+                <Input value={userForm.department} onChange={e => setUserForm(p => ({ ...p, department: e.target.value }))}
+                  placeholder={userForm.role === 'CORPORATE' ? 'Company name (optional)' : 'Enter department (optional)'} className="h-9 text-sm" />
+              </div>
             </div>
-          </div>
+          )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setUserDialogOpen(false)} className="text-sm">Cancel</Button>
-            <Button className="text-white text-sm" onClick={saveUser}
-              style={{ backgroundColor: theme.primary }}
-              onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
-              onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}>
-              {editingUser ? 'Save Changes' : 'Create User'}
-            </Button>
+            {createdResult ? (
+              <Button className="text-white text-sm" onClick={closeUserDialog}
+                style={{ backgroundColor: theme.primary }}
+                onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
+                onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}>
+                Done
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" onClick={closeUserDialog} className="text-sm" disabled={savingUser}>Cancel</Button>
+                <Button className="text-white text-sm" onClick={() => void saveUser()} disabled={savingUser}
+                  style={{ backgroundColor: theme.primary }}
+                  onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
+                  onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}>
+                  {savingUser ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Creating…</>) : (editingUser ? 'Save Changes' : 'Create User')}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1940,6 +2024,7 @@ export function AdminDashboard() {
       case 'email': return <EmailSettingsView />
       case 'ai-agents': return <AIAgentDashboard />
       case 'audit': return renderAuditLogs()
+      case 'feedback': return <SoftwareFeedbackView />
     }
   }
 

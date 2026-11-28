@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme";
 import { AuthHydrator } from "@/components/portal/RoleGuard";
 import { GoogleAnalytics } from "@/components/portal/GoogleAnalytics";
+import { SoftwareFeedbackPopup } from "@/components/portal/SoftwareFeedbackPopup";
 import { OG_IMAGE, organizationJsonLd } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
@@ -103,6 +104,7 @@ export default function RootLayout({
           <AuthHydrator />
           {children}
           <GoogleAnalytics />
+          <SoftwareFeedbackPopup />
           <Toaster position="top-right" richColors />
         </ThemeProvider>
         {/* Service Worker Registration */}

@@ -1,0 +1,185 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAuthStore } from '@/lib/store'
+import { apiJson, apiErrorMessage } from '@/lib/api-client'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
+import { CheckCircle2, Loader2, MessageSquareHeart, ThumbsDown, ThumbsUp } from 'lucide-react'
+
+/** Asked this many seconds after the user lands in the portal, so it never blocks their first screen. */
+const ASK_DELAY_MS = 6000
+/** Suppresses a dismissed popup for the rest of the browser session (asked again after the next login). */
+const DISMISS_KEY = '3boxes-feedback-dismissed'
+
+type Step = 'asking' | 'comment' | 'saving' | 'thanks'
+
+/**
+ * Post-login software-feedback popup — shown once per signed-in user (their answer is stored
+ * server-side), on every portal (candidate, corporate, recruiter, admin). "How is your
+ * experience?" Yes records a like; No asks what should be better and stores the comment.
+ * Answers land in Admin → Software Feedback.
+ */
+export function SoftwareFeedbackPopup() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const user = useAuthStore((state) => state.user)
+  const [open, setOpen] = useState(false)
+  const [step, setStep] = useState<Step>('asking')
+  const [comment, setComment] = useState('')
+  const [error, setError] = useState('')
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const askedFor = useRef<string | null>(null)
+
+  useEffect(() => () => { timers.current.forEach(clearTimeout) }, [])
+
+  const ask = useCallback((userId: string) => {
+    if (askedFor.current === userId) return
+    askedFor.current = userId
+    if (typeof window !== 'undefined' && window.sessionStorage.getItem(DISMISS_KEY)) return
+
+    void (async () => {
+      try {
+        const status = await apiJson<{ given: boolean }>(`/api/feedback?cb=${Date.now()}`)
+        if (status.given) return
+      } catch {
+        return // Status unknown (or signed out) — do not nag.
+      }
+      timers.current.push(setTimeout(() => {
+        setStep('asking')
+        setComment('')
+        setError('')
+        setOpen(true)
+      }, ASK_DELAY_MS))
+    })()
+  }, [])
+
+  useEffect(() => {
+    if (isAuthenticated && user?.id) ask(user.id)
+    if (!isAuthenticated) {
+      askedFor.current = null
+      timers.current.forEach(clearTimeout)
+      timers.current = []
+      setOpen(false)
+    }
+  }, [isAuthenticated, user?.id, ask])
+
+  const submit = useCallback(async (liked: boolean, text: string) => {
+    setStep('saving')
+    setError('')
+    try {
+      await apiJson('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ liked, comment: text || undefined }),
+      })
+      setStep('thanks')
+      timers.current.push(setTimeout(() => setOpen(false), 2200))
+    } catch (err) {
+      setStep(liked ? 'asking' : 'comment')
+      setError(apiErrorMessage(err, 'Could not save your feedback. Please try again.'))
+    }
+  }, [])
+
+  const dismiss = useCallback(() => {
+    setOpen(false)
+    try { window.sessionStorage.setItem(DISMISS_KEY, '1') } catch { /* storage blocked — will re-ask */ }
+  }, [])
+
+  const firstName = user?.name?.split(' ')[0] || 'there'
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (!next) dismiss() }}>
+      <DialogContent className="max-w-md p-0 overflow-hidden gap-0">
+        <div className="h-28 sm:h-32 w-full relative bg-[#014217]">
+          {/* Fallback colour block; the card image loads on top when reachable. */}
+          <img
+            src="/images/welcome-card.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={(e) => { (e.target as HTMLElement).style.display = 'none' }}
+          />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <p className="text-white font-semibold drop-shadow text-lg sm:text-xl px-4 text-center">Quick question, {firstName} 👋</p>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {step === 'asking' && (
+            <>
+              <DialogHeader className="space-y-1.5 text-left">
+                <DialogTitle className="flex items-center gap-2 text-lg text-[#0f172a]">
+                  <MessageSquareHeart className="h-5 w-5 text-[#014217]" /> How is your experience using the software?
+                </DialogTitle>
+                <DialogDescription className="text-sm text-[#66789C]">
+                  Your answer helps us make 3 Boxes Jobs better for you.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => void submit(true, '')}
+                  className="rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors p-4 text-left space-y-1.5"
+                >
+                  <ThumbsUp className="h-5 w-5 text-emerald-600" />
+                  <p className="text-sm font-semibold text-emerald-900">Yes, it&apos;s good</p>
+                  <p className="text-xs text-emerald-700">I like using it</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep('comment')}
+                  className="rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors p-4 text-left space-y-1.5"
+                >
+                  <ThumbsDown className="h-5 w-5 text-amber-600" />
+                  <p className="text-sm font-semibold text-amber-900">No, needs work</p>
+                  <p className="text-xs text-amber-700">Tell us what to improve</p>
+                </button>
+              </div>
+              {error && <p className="text-xs text-rose-600">{error}</p>}
+            </>
+          )}
+
+          {step === 'comment' && (
+            <>
+              <DialogHeader className="space-y-1.5 text-left">
+                <DialogTitle className="text-lg text-[#0f172a]">Sorry to hear that — what should we improve?</DialogTitle>
+                <DialogDescription className="text-sm text-[#66789C]">
+                  A sentence or two is plenty. We read every comment.
+                </DialogDescription>
+              </DialogHeader>
+              <Textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                rows={4}
+                maxLength={2000}
+                placeholder="What is not working well for you?"
+                className="text-sm bg-white border-[#E4E8EC]"
+                autoFocus
+              />
+              {error && <p className="text-xs text-rose-600">{error}</p>}
+              <div className="flex items-center justify-between gap-3">
+                <Button variant="link" className="text-xs text-[#66789C] px-0" onClick={dismiss}>Not now</Button>
+                <Button
+                  className="text-white"
+                  style={{ backgroundColor: '#014217' }}
+                  disabled={comment.trim().length < 3 || step === 'saving'}
+                  onClick={() => void submit(false, comment.trim())}
+                >
+                  {step === 'saving' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                  Send feedback
+                </Button>
+              </div>
+            </>
+          )}
+
+          {step === 'thanks' && (
+            <div className="flex flex-col items-center gap-2 py-4 text-center">
+              <CheckCircle2 className="h-10 w-10 text-emerald-600" />
+              <p className="text-base font-semibold text-[#0f172a]">Thank you!</p>
+              <p className="text-sm text-[#66789C]">Your feedback has been recorded.</p>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

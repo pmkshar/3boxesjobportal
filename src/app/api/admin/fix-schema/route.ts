@@ -473,6 +473,18 @@ export async function GET(request: NextRequest) {
           CONSTRAINT "AICompanyScrape_pkey" PRIMARY KEY ("id")
         )`,
       },
+      {
+        name: 'SoftwareFeedback',
+        sql: `CREATE TABLE IF NOT EXISTS "SoftwareFeedback" (
+          "id" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "liked" BOOLEAN NOT NULL,
+          "comment" TEXT,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "SoftwareFeedback_pkey" PRIMARY KEY ("id")
+        )`,
+      },
     ]
 
     for (const t of tablesToCreate) {
@@ -495,6 +507,7 @@ export async function GET(request: NextRequest) {
       { table: 'VerificationToken', columns: ['identifier', 'token'], name: 'VerificationToken_identifier_token_key' },
       { table: 'CMSPage', columns: ['slug'], name: 'CMSPage_slug_key' },
       { table: 'AIAgentDailyStat', columns: ['agentId', 'date'], name: 'AIAgentDailyStat_agentId_date_key' },
+      { table: 'SoftwareFeedback', columns: ['userId'], name: 'SoftwareFeedback_userId_key' },
     ]
     for (const idx of uniqueIndexes) {
       try {

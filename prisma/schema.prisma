@@ -70,6 +70,7 @@ model User {
   skillAssessments    SkillAssessment[]
   cmsPages            CMSPage[]
   subscription        Subscription?
+  softwareFeedback    SoftwareFeedback?
 }
 
 // ─── NextAuth Models ──────────────────────────────────────────────
@@ -468,6 +469,19 @@ model SiteSetting {
   value     String
   isSecret  Boolean  @default(false) // value is encrypted at rest
   updatedAt DateTime @updatedAt
+}
+
+// ─── Software Feedback (post-login "How is your experience?" popup) ──────
+
+model SoftwareFeedback {
+  id        String   @id @default(cuid())
+  userId    String   @unique // one response per user; answering again updates it
+  liked     Boolean  // true = good experience, false = needs improvement
+  comment   String?  // asked when the user answers "No"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ─── Saved Jobs ──────────────────────────────────────────────
