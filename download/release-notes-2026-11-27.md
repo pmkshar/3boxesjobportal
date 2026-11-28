@@ -172,3 +172,35 @@ Repository: https://github.com/pmkshar/3boxesjobportal · Website: https://3boxe
 **Optional next step (figures inside the portal):** to see visitors, sessions and traffic sources on
 the Analytics page itself, paste the **GA4 property ID** and a **service-account JSON key** under
 Email & Google. The web tracking above does not need them — it is already fully working.
+
+## 2026-11-28 (fifth release): welcome emails, feedback popup, Software Feedback section
+
+**1. Every new user now gets a welcome email with a greeting card — and can really log in**
+- Root cause fixed: the old "Add User" dialog in User Management only added a row to the page —
+  no database record, no password, no email, so such "users" could never sign in. It now creates
+  a real account: a temporary password is generated, the user is asked to set their own password
+  on first login, and the account appears in the user list immediately.
+- The welcome email (brand greeting-card image, personal greeting, role-specific highlights,
+  login details and a Login button) is sent automatically for **every** creation path: users you
+  create in the portal, and candidates, corporates and recruiters who register themselves.
+- After creating a user, the dialog shows their temporary password (with a Copy button) and
+  whether the welcome email went out, so you can also pass it on manually.
+- Verified end-to-end: local SMTP test captured 5 emails (greeting card + credentials), and a
+  user created in the dialog signed in with the emailed password.
+
+**2. "How is your experience?" popup after login**
+- A few seconds after any signed-in user opens the portal (candidates, corporates, recruiters,
+  admins alike) a popup asks how their experience with the software is: **Yes, it's good** or
+  **No, needs work**. Choosing No asks for a short comment. Each user is asked once; declining
+  to answer postpones it to their next login.
+
+**3. Software Feedback section in the admin application**
+- New sidebar section **Software Feedback** (/feedback): every answer with the user's name, role,
+  Yes/No, their comment and date — plus counters (responses, happy users %, needs improvement,
+  with comments) and filters. Verified live: the first answer is already recorded there.
+
+**Live test data on production** (yours to keep or ignore): users `welcome-test@3boxesjobs.com`
+(temp password `U%e0UhiQGMyn`) and `dialog-test@3boxesjobs.com` (temp password `XA34pYTP$4F2`),
+and one feedback answer from the Super Admin. The two 550 "No Such User Here" email rejections
+in the test runs are expected — those test mailboxes do not exist; the SMTP pipeline is the same
+one that already delivered your test email to a real inbox.

@@ -225,3 +225,25 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   public API serves both IDs, and in a real browser after clicking "Accept analytics" the script
   googletagmanager.com/gtag/js?id=GTM-KHBVZKJH loads with exactly one page_view per page load.
 - Local dev DB was wiped by a sandbox recycle → recreated (prisma db push + seed scripts).
+
+## 2026-11-28 (4) — Welcome emails, post-login feedback popup, admin Software Feedback
+
+- Root cause of the owner's complaint: AdminDashboard's Add-User dialog wrote only to local React
+  state (no DB record, no password). Now POST /api/users creates the real user via dbAdapter
+  (role profiles included) + generated temp password + mustChangePassword, then sends a
+  welcomeCard template email (greeting-card image at public/images/welcome-card.jpg, AI-generated,
+  credentials box when admin-created, "password you chose" for self-registrations on
+  /api/auth/register). Dialog rewired: async save, temp-password success panel with copy button,
+  toasts, server-side list refresh.
+- SoftwareFeedback model (one row per user) + SOFTWARE_FEEDBACK self-heal DDL (withTable on first
+  API call — confirmed working on production) + fix-schema entries. /api/feedback (status+upsert),
+  /api/admin/feedback (listing+summary). SoftwareFeedbackPopup mounted in the root layout
+  (6s delay, once per user, session-scoped dismissal); admin /feedback section with KPIs, filters,
+  table.
+- smtp.ts: STARTTLS no longer forced towards loopback/private relays so local relay setups work;
+  real hosts unchanged.
+- Verified locally: SMTP catcher (raw asyncio, no STARTTLS) captured+MIME-decoded 5 welcome
+  emails; browser: popup → No → comment → stored; admin section shows rows; dialog user logged in
+  with emailed password. Verified on production: card image 200, /feedback section shows the
+  superadmin's popup answer, Add-User dialog creates users and the SMTP send is really attempted
+  (550 rejection of the fake test mailbox = expected).
