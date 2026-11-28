@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { RoleGuard } from '@/components/portal/RoleGuard'
 import { AdminDashboard } from '@/components/portal/AdminDashboard'
-import { ADMIN_ROLES, ADMIN_VIEWS } from '@/lib/routes'
+import { ADMIN_ROLES, ADMIN_ROOT_SECTIONS } from '@/lib/routes'
 
 export const metadata: Metadata = {
   title: 'Admin',
@@ -18,8 +18,13 @@ interface AdminPageProps {
 export default async function AdminPage({ params }: AdminPageProps) {
   const { view } = await params
   const section = view?.[0]
-  // Unknown sections get a real 404 instead of silently showing the dashboard.
-  if (section && !(ADMIN_VIEWS as readonly string[]).includes(section)) notFound()
+
+  if (section) {
+    // Admin sections now live at the site root (/users, /analytics, …).
+    // Old links (emails, bookmarks, notifications) are redirected to the new URLs.
+    if (!(ADMIN_ROOT_SECTIONS as readonly string[]).includes(section)) notFound()
+    redirect(`/${section}`)
+  }
 
   return (
     <RoleGuard allow={ADMIN_ROLES}>

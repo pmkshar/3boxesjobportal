@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
 import { Navbar } from '@/components/portal/Navbar'
+import { AdminProfileView } from '@/components/portal/AdminProfileView'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -35,7 +36,7 @@ import {
   PieChart, BarChart3, Save, RotateCcw, Upload, Zap, Thermometer,
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
-  Megaphone, ScrollText, Building2, ExternalLink, MailCheck,
+  Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
@@ -60,6 +61,7 @@ type AdminView = (typeof ADMIN_VIEWS)[number]
 /** Browser-tab / breadcrumb title per section. */
 const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
   dashboard: 'Dashboard',
+  profile: 'My Profile',
   users: 'User Management',
   candidates: 'Candidates',
   'company-verification': 'Company Verification',
@@ -216,6 +218,7 @@ const DEMO_AUDIT: AuditEntry[] = []
 
 const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'profile', label: 'My Profile', icon: User },
   { id: 'users', label: 'User Management', icon: Users },
   { id: 'candidates', label: 'Candidates', icon: GraduationCap },
   { id: 'company-verification', label: 'Company Verify', icon: CheckCircle2 },
@@ -352,7 +355,7 @@ export function AdminDashboard() {
   const { theme } = useTheme()
   const router = useRouter()
   // The active section is the URL: /admin shows the dashboard, /admin/<section> that section.
-  const { view: activeView, navigate, hrefFor } = useRouteView('/admin', ADMIN_VIEWS, ADMIN_VIEW_TITLES)
+  const { view: activeView, navigate, hrefFor } = useRouteView('/admin', ADMIN_VIEWS, ADMIN_VIEW_TITLES, { rootSections: true })
   // Signing out always returns to the public home page.
   const handleLogout = () => {
     useAuthStore.getState().logout()
@@ -1921,6 +1924,7 @@ export function AdminDashboard() {
   const renderContent = () => {
     switch (activeView) {
       case 'dashboard': return renderDashboard()
+      case 'profile': return <AdminProfileView />
       case 'users': return renderUserManagement()
       case 'candidates': return renderCandidatesView()
       case 'company-verification': return <CompanyVerificationView />
@@ -1968,7 +1972,7 @@ export function AdminDashboard() {
             </div>
           )}
 
-          {/* Nav items — each section is a real link (/admin/<section>) */}
+          {/* Nav items — each section is a real link at the site root (/users, /analytics, …) */}
           <nav className="flex-1 px-3 pt-4 space-y-1 overflow-y-auto">
             {navItems.map((item) => (
               <Link key={item.id} href={hrefFor(item.id)}
@@ -1996,7 +2000,7 @@ export function AdminDashboard() {
                   <ExternalLink className="h-[18px] w-[18px]" />
                   <span>Back to Website</span>
                 </Link>
-                <Link href="/admin/settings"
+                <Link href={hrefFor('settings')}
                   onClick={(e) => handleLinkClick(e, () => navigate('settings'))}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
                   <Settings className="h-[18px] w-[18px]" />

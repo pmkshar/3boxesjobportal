@@ -87,3 +87,37 @@ Repository: https://github.com/pmkshar/3boxesjobportal · Website: https://3boxe
 - `/api/admin/settings` live-returns the default sender `noreply@3boxeshrms.com` (port 587) — change it any time under Admin → Email & SMTP.
 - `/api/admin/analytics?range=30d` live-returns real totals from the database (users 11, jobs 318, by-role breakdown) plus GA4 numbers once the service account is configured.
 - `/api/notifications` answers with the signed-in user's alerts and unread count.
+
+## 2026-11-28 (second release): admin URLs at the site root + fixed dropdown, alerts and navigation
+
+**Admin pages now sit directly at the site root** (as requested)
+- Clicking **User Management** in the admin application changes the address to **https://3boxesjobs.com/users** — and the same for every section:
+  `/users`, `/candidates`, `/company-verification`, `/roles`, `/interview`, `/cms`, `/ads`, `/reports`,
+  `/analytics`, `/invite`, `/notifications`, `/email`, `/settings`, `/ai-agents`, `/audit`, plus the new `/profile`.
+- The admin home is still `/admin`, and old `/admin/<section>` links redirect to the new `/​<section>` addresses.
+- The candidate, employer and recruiter portals keep their own prefixed sections (`/candidate/jobs`, …).
+
+**Fixed: the avatar dropdown (profile & settings)**
+- **Profile** in the avatar dropdown used to open `/admin/profile`, which did not exist (404). There is now a real
+  **My Profile** page at `/profile`: account overview, editable name/phone/location/bio (saved via the new
+  `PATCH /api/profile`, scoped to your own account) and a working change-password form.
+- **Settings** opens the System Settings page at `/settings` (Email & Google, Data Refresh) — verified working.
+- The sidebar also has a "My Profile" item now.
+
+**Fixed: the notification centre crash (why alerts "did not work")**
+- Opening the notifications page crashed with a client-side exception (`useAuthStore is not defined` — a missing
+  import). This is fixed; the bell, the drop-down and the full notifications page now work.
+- **First-run alerts are real**: when a signed-in user has no alerts yet, the portal derives a few from live
+  database counts (companies awaiting verification, applications awaiting review, new registrations, active jobs,
+  profile completeness…) so the bell is never empty. Ongoing alerts keep coming from real events.
+
+**Fixed: sidebar clicks sometimes did not change the URL**
+- The service worker answered page navigations from a stale cache, which broke Next.js client-side navigation
+  (the router fetched the target route and got an old cached HTML page back, so the address never changed).
+  The worker (v2) now never touches page navigations and never caches authorized API responses or private pages.
+
+**Front-end portal ↔ admin application, the right way round**
+- The admin header now has a clear **"Front-end Portal"** button (next to the bell); the sidebar keeps
+  "Back to Website", the logo opens the site and the profile menu has "Home Page".
+- The public website no longer shows the green **"Dashboard"** button that linked into the admin/portal area —
+  that reverse link was removed.

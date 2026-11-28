@@ -266,7 +266,7 @@ export function EmailSettingsView() {
           <h2 className="text-lg font-semibold text-[#0f172a]">Email &amp; Google</h2>
           <p className="text-sm text-[#66789C]">Outgoing mail server, sender address and Google Analytics — editable here, effective immediately.</p>
         </div>
-        <Link href="/admin/analytics" className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#E4E8EC] px-3 py-1.5 text-sm font-medium text-[#014217] hover:bg-[#014217]/10">
+        <Link href="/analytics" className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#E4E8EC] px-3 py-1.5 text-sm font-medium text-[#014217] hover:bg-[#014217]/10">
           <BarChart3 className="h-4 w-4" /> Open Analytics page
         </Link>
       </div>

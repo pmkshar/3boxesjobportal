@@ -117,7 +117,7 @@ function GooglePanel({ range, data, loading, onRetry }: { range: number; data: G
         <CardContent className="p-5 text-sm text-[#0f172a] space-y-2">
           <p className="font-semibold">Google Analytics figures are not connected yet</p>
           <p>To show visitors, sessions and traffic sources from your Google Analytics property, save the GA4 property ID and a service-account key under Email &amp; Google.</p>
-          <Link href="/admin/email" className="inline-flex items-center gap-1 font-medium" style={{ color: GREEN }}>
+          <Link href="/email" className="inline-flex items-center gap-1 font-medium" style={{ color: GREEN }}>
             Open the Google settings <ExternalLink className="h-4 w-4" />
           </Link>
         </CardContent>
@@ -133,7 +133,7 @@ function GooglePanel({ range, data, loading, onRetry }: { range: number; data: G
           <p>{data.error}</p>
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" className="border-amber-300 text-amber-900 hover:bg-amber-100" onClick={onRetry}>Try again</Button>
-            <Link href="/admin/email" className="inline-flex items-center font-medium underline">Check the Google settings</Link>
+            <Link href="/email" className="inline-flex items-center font-medium underline">Check the Google settings</Link>
           </div>
         </CardContent>
       </Card>
@@ -275,7 +275,7 @@ export function AdminAnalyticsView() {
                 <p className="font-semibold">Google Analytics is not installed on the website yet</p>
                 <p className="mt-0.5">
                   Add the Measurement ID (G-…) under{' '}
-                  <Link href="/admin/email" className="font-medium underline">Email &amp; Google</Link> and every page starts reporting visits.
+                  <Link href="/email" className="font-medium underline">Email &amp; Google</Link> and every page starts reporting visits.
                 </p>
               </div>
             </div>

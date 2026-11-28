@@ -13,6 +13,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { withNotificationTable } from '@/lib/db-selfheal'
 import { requireAuth } from '@/lib/auth-helpers'
+import { ensureBootstrapNotifications } from '@/lib/notification-bootstrap'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,6 +50,14 @@ export async function GET(request: NextRequest) {
   const limit = Math.min(50, Math.max(1, parseInt(params.get('limit') || '20', 10) || 20))
 
   try {
+    // First visit with an empty centre: derive a few real alerts from the
+    // database so the bell is not blank. No-ops once the user has any alerts.
+    try {
+      await ensureBootstrapNotifications(auth.userId, auth.role)
+    } catch (bootstrapError) {
+      console.error('[api/notifications] Bootstrap alerts failed:', bootstrapError)
+    }
+
     const [notifications, unreadCount, total] = await withNotificationTable(() =>
       Promise.all([
         db.notification.findMany({

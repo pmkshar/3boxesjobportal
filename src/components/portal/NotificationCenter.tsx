@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { formatDistanceToNow } from 'date-fns'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/lib/store'
-import { getRoleHome } from '@/lib/routes'
+import { notificationsPath } from '@/lib/routes'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Bell, CheckCheck, Inbox, Loader2, RefreshCw } from 'lucide-react'
@@ -39,7 +39,8 @@ export function NotificationCenter() {
   // Rows opened from the bell are marked read and drop out of this short list.
   const [dismissed, setDismissed] = useState<string[]>([])
 
-  const viewAllPath = user ? `${getRoleHome(user.role)}/notifications` : '/'
+  // Admin notifications live at /notifications; other portals under their base path.
+  const viewAllPath = user ? notificationsPath(user.role) : '/'
   const visible = items.filter((item) => !dismissed.includes(item.id)).slice(0, SHOWN)
 
   // Arriving right after an action (apply, schedule, …): pick up its alert on the next page change.

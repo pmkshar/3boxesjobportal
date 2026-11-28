@@ -12,11 +12,11 @@ import { Input } from '@/components/ui/input'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { getRoleLabel, portalPath } from '@/lib/routes'
+import { getRoleLabel, notificationsPath, portalPath, settingsPath } from '@/lib/routes'
 import { NotificationCenter } from './NotificationCenter'
 import { ThreeBoxesLogo } from './LandingPage'
 import {
-  LogOut, User, Settings, ChevronDown, Search, X, Plus, Globe, Bell,
+  LogOut, User, Settings, ChevronDown, Search, X, Plus, Globe, Bell, ExternalLink,
 } from 'lucide-react'
 
 // Where the header search box leads for each role (roles without an entry get no search box).
@@ -100,11 +100,15 @@ export function Navbar() {
               </Link>
             )}
 
-            {/* Back to the public website */}
-            <Link href="/" title="Go to the home page" aria-label="Go to the home page"
-              className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium text-[#014217] hover:bg-[#014217]/10 transition-colors">
-              <Globe className="h-4 w-4" />
-              <span className="hidden sm:inline">Website</span>
+            {/* Front-end portal (public website) — prominent, as the owner asked for a clear way back */}
+            <Link href="/" title="Open the front-end portal (public website)" aria-label="Open the front-end portal (public website)"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-sm font-semibold border border-[#014217]/30 text-[#014217] hover:bg-[#014217]/10 transition-colors">
+              <ExternalLink className="h-4 w-4" />
+              Front-end Portal
+            </Link>
+            <Link href="/" title="Open the front-end portal (public website)" aria-label="Open the front-end portal (public website)"
+              className="sm:hidden flex items-center justify-center h-9 w-9 rounded-lg text-[#014217] border border-[#014217]/30 hover:bg-[#014217]/10 transition-colors">
+              <ExternalLink className="h-4 w-4" />
             </Link>
 
             {searchTarget && (
@@ -140,15 +144,11 @@ export function Navbar() {
                   <Link href={portalPath(user.role, 'profile')}><User className="mr-2 h-4 w-4 text-[#66789C]" /> Profile</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
-                  <Link href={portalPath(user.role, 'notifications')}><Bell className="mr-2 h-4 w-4 text-[#66789C]" /> Notifications</Link>
+                  <Link href={notificationsPath(user.role)}><Bell className="mr-2 h-4 w-4 text-[#66789C]" /> Notifications</Link>
                 </DropdownMenuItem>
-                {user.role !== 'JOB_SEEKER' && (
-                  <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
-                    <Link href={user.role === 'CORPORATE' ? '/employer/profile' : user.role === 'RECRUITER' ? '/recruiter/profile' : '/admin/settings'}>
-                      <Settings className="mr-2 h-4 w-4 text-[#66789C]" /> Settings
-                    </Link>
-                  </DropdownMenuItem>
-                )}
+                <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
+                  <Link href={settingsPath(user.role)}><Settings className="mr-2 h-4 w-4 text-[#66789C]" /> Settings</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
                   <Link href="/"><Globe className="mr-2 h-4 w-4 text-[#66789C]" /> Home Page</Link>
                 </DropdownMenuItem>

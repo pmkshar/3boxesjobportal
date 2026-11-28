@@ -6,9 +6,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/lib/store'
-import { getRoleHome, getRoleLabel, portalPath } from '@/lib/routes'
+import { getRoleLabel, portalPath } from '@/lib/routes'
 import { readQueryParam } from '@/lib/auth-redirect'
-import { ChevronDown, LayoutDashboard, LogOut, Menu } from 'lucide-react'
+import { ChevronDown, LogOut, Menu } from 'lucide-react'
 import { ThreeBoxesLogo3D } from './LandingPage'
 import { NotificationCenter } from './NotificationCenter'
 
@@ -89,11 +89,9 @@ export function PortalNavbar() {
                   {getRoleLabel(user.role)}
                 </Badge>
                 <NotificationCenter />
-                <Link href={getRoleHome(user.role)}>
-                  <Button className="bg-[#014217] hover:bg-[#066722] text-white font-bold shadow-md text-sm">
-                    <LayoutDashboard className="hidden sm:inline h-4 w-4 mr-1" /> Dashboard
-                  </Button>
-                </Link>
+                {/* No "Dashboard" link here on purpose: portal → website is one-way from the
+                    admin/portal applications (their header has the "Front-end Portal" button).
+                    The public site stays the public site. */}
                 <div className="relative">
                   <button
                     onClick={() => setUserMenuOpen(v => !v)}
@@ -153,9 +151,6 @@ export function PortalNavbar() {
               ))}
               {isAuthenticated && user ? (
                 <>
-                  <Link href={getRoleHome(user.role)} onClick={() => setMobileMenuOpen(false)} className={linkClass(getRoleHome(user.role))}>
-                    Dashboard
-                  </Link>
                   <Link href={portalPath(user.role, 'notifications')} onClick={() => setMobileMenuOpen(false)} className={linkClass(portalPath(user.role, 'notifications'))}>
                     Notifications
                   </Link>

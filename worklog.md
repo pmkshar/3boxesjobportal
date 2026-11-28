@@ -170,3 +170,22 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
 - tsc: no new errors from this release (pre-existing errors are excluded by
   `typescript.ignoreBuildErrors`, unchanged).
 - Pushed to GitHub main with the user's PAT and deployed to Vercel (see final report).
+
+## 2026-11-28 — admin URLs at site root, dropdown/profile/settings fixes, live alerts
+
+- Admin sections moved from /admin/<section> to /<section> (User Management = /users). New root route
+  src/app/[section]/page.tsx (validated against ADMIN_ROOT_SECTIONS); /admin stays the admin home and
+  /admin/<section> 307-redirects to /<section>. routes.ts (portalPath/settingsPath/notificationsPath,
+  isPrivatePath) and use-route-view (rootSections mode) updated.
+- Avatar dropdown fixed: Profile → /profile (new AdminProfileView + PATCH /api/profile, own-account only),
+  Settings → /settings (System Settings page). "My Profile" added to the sidebar.
+- Notification crash fixed (NotificationsView used useAuthStore without importing it — the notifications
+  page died with "Application error: a client-side exception").
+- New lib/notification-bootstrap.ts: first visit with zero alerts derives real DB counts into alerts
+  (unverified companies, pending applications, new registrations, active jobs, profile completeness).
+- Service worker v2: never answers page navigations (the v1 cache-first HTML broke router.push — URL did not
+  change on sidebar clicks), never caches authorized/private responses; old v1 cache is wiped on activate.
+- Admin header "Front-end Portal" button; public navbar's green "Dashboard" (reverse) button removed.
+- Verified in a real browser locally: login → /admin; click User Management → /users; bell shows 3 real
+  alerts; View-all → /notifications; dropdown Profile → /profile (save shows "Profile saved"); Settings →
+  /settings; public site has no Dashboard link.

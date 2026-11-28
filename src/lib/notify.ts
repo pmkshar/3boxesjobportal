@@ -269,9 +269,9 @@ export async function notifyUserRegistered(params: { userId: string; name: strin
     type: 'info',
     title: 'New registration',
     message: `${name} (${email}) joined as ${roleLabel}.`,
-    link: '/admin/users',
+    link: '/users',
     emailTemplate: 'newRegistration',
-    emailData: { name, email, role: roleLabel, profileLink: '/admin/users' },
+    emailData: { name, email, role: roleLabel, profileLink: '/users' },
   })
 }
 

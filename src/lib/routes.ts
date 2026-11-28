@@ -1,11 +1,11 @@
 /**
  * Portal routes — single source of truth for URL structure.
  *
- * Every signed-in area lives under its own base path and every section
- * (sidebar item) is a URL segment, so pages can be bookmarked, shared and
- * reached with the browser back/forward buttons:
+ * Admin sections live directly at the site root (as the owner asked):
+ *   /users, /companies-verification… — every admin sidebar item is /<section>,
+ *   e.g. "User Management" is https://3boxesjobs.com/users.
+ *   The admin home itself is /admin, and old /admin/<section> links redirect.
  *
- *   /admin/…            Admin application (ADMIN, SUPER_ADMIN, HR_MANAGER, INTERVIEWER)
  *   /candidate/…        Job seeker portal
  *   /employer/…         Corporate / employer portal
  *   /recruiter/…        Recruiter portal
@@ -32,9 +32,19 @@ export const ROLE_BASE_PATH: Record<PortalRole, string> = {
   INTERVIEWER: '/admin',
 }
 
-/** Section ids are part of the public URL — rename only with a redirect. */
+/**
+ * Sections of the admin application that have their own top-level URL
+ * (https://3boxesjobs.com/<section>). Rendered by src/app/[section]/page.tsx.
+ * 'dashboard' is not here because the admin home is /admin.
+ */
+export const ADMIN_ROOT_SECTIONS = [
+  'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
+  'ads', 'reports', 'analytics', 'invite', 'notifications', 'email', 'settings', 'ai-agents', 'audit',
+] as const
+
+/** All sections the admin application can show (root sections + dashboard). */
 export const ADMIN_VIEWS = [
-  'dashboard', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
+  'dashboard', 'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
   'ads', 'reports', 'invite', 'analytics', 'email', 'settings', 'ai-agents', 'audit', 'notifications',
 ] as const
 
@@ -64,6 +74,13 @@ const VIEWS_BY_BASE_PATH: Record<string, readonly string[]> = {
   '/candidate': CANDIDATE_VIEWS,
   '/employer': EMPLOYER_VIEWS,
   '/recruiter': RECRUITER_VIEWS,
+}
+
+const ADMIN_ROLE_SET = new Set<string>(ADMIN_ROLES as readonly string[])
+
+/** True for the four admin roles — their sections live at the site root. */
+export function isAdminRole(role?: string | null): boolean {
+  return !!role && ADMIN_ROLE_SET.has(role)
 }
 
 const ROLE_LABELS: Record<PortalRole, string> = {
@@ -99,11 +116,33 @@ export function getRoleLabel(role?: string | null): string {
   return ROLE_LABELS[role as PortalRole] ?? role.replace(/_/g, ' ')
 }
 
-/** Absolute path of a section inside a role's portal. */
+/**
+ * Absolute path of a section inside a role's portal.
+ * Admin sections sit at the site root (/users, /analytics, …); the admin
+ * dashboard itself is /admin. Other portals keep their base path prefix.
+ */
 export function portalPath(role: string | null | undefined, view: string): string {
+  if (isAdminRole(role)) {
+    if (view === DEFAULT_VIEW) return '/admin'
+    return (ADMIN_ROOT_SECTIONS as readonly string[]).includes(view) ? `/${view}` : '/admin'
+  }
   const base = roleBasePath(role)
   if (!base) return '/'
   return view === DEFAULT_VIEW ? base : `${base}/${view}`
+}
+
+/** Where the full notifications screen of a role lives (admin: root section). */
+export function notificationsPath(role: string | null | undefined): string {
+  return portalPath(role, 'notifications')
+}
+
+/**
+ * Settings screen of a role. Admins have System Settings at /settings; the
+ * other portals keep everything on their profile page (no settings section).
+ */
+export function settingsPath(role: string | null | undefined): string {
+  if (isAdminRole(role)) return '/settings'
+  return portalPath(role, 'profile')
 }
 
 /** Section ids valid under a base path. */
@@ -126,6 +165,11 @@ export function sectionFromPathname(pathname: string | null | undefined, basePat
 
 /** Signed-in and auth pages: never indexed, never cached by the service worker. */
 export function isPrivatePath(pathname: string): boolean {
+  // Admin sections live at the site root (/users, /analytics, …) — each is private.
+  if (/^\/([a-z-]+)(\/|$)/.test(pathname)) {
+    const first = pathname.split('/')[1]
+    if ((ADMIN_ROOT_SECTIONS as readonly string[]).includes(first)) return true
+  }
   return /^\/(admin|candidate|employer|recruiter|login|register)(\/|$)/.test(pathname)
 }
 

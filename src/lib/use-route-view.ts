@@ -7,26 +7,41 @@ import { DEFAULT_VIEW, getAreaTitle, pageTitle, sectionFromPathname } from './ro
 /**
  * Keeps a dashboard's active section in sync with the browser URL.
  *
- * The URL is the source of truth: `/admin/users` shows the "users" section,
- * so sections can be bookmarked, shared and reached with back/forward.
- * Clicking a section updates local state immediately (instant feedback) and
- * pushes the matching URL; when the URL changes from outside (back/forward,
- * direct link) the local state follows.
+ * The URL is the source of truth, so sections can be bookmarked, shared and
+ * reached with back/forward. Clicking a section updates local state immediately
+ * (instant feedback) and pushes the matching URL; when the URL changes from
+ * outside (back/forward, direct link) the local state follows.
+ *
+ * Two layouts are supported:
+ *  - prefixed (default):  sections live under the base path — /candidate/jobs.
+ *  - rootSections:        sections live at the site root — /users, /analytics —
+ *    while the dashboard section itself keeps the base path (/admin). This is
+ *    the admin application layout the owner asked for.
  *
  * `validViews` must be a stable (module-level) array.
  */
 export function useRouteView<V extends string>(
   basePath: string,
   validViews: readonly V[],
-  titles: Partial<Record<V, string>>
+  titles: Partial<Record<V, string>>,
+  opts?: { rootSections?: boolean }
 ) {
+  const rootSections = !!opts?.rootSections
   const pathname = usePathname()
   const router = useRouter()
 
   const routeView = useMemo<V>(() => {
-    const section = sectionFromPathname(pathname, basePath) ?? DEFAULT_VIEW
+    let section: string
+    if (rootSections) {
+      // First URL segment is the section (/users → users); the dashboard home
+      // (/admin or /) maps to 'dashboard'.
+      section = pathname ? pathname.split('/')[1] || DEFAULT_VIEW : DEFAULT_VIEW
+    } else {
+      section = sectionFromPathname(pathname, basePath) ?? DEFAULT_VIEW
+    }
+    if (section === basePath.replace('/', '')) section = DEFAULT_VIEW // /admin → dashboard
     return (validViews as readonly string[]).includes(section) ? (section as V) : (DEFAULT_VIEW as V)
-  }, [pathname, basePath, validViews])
+  }, [pathname, basePath, validViews, rootSections])
 
   const [view, setView] = useState<V>(routeView)
 
@@ -41,8 +56,11 @@ export function useRouteView<V extends string>(
   }, [view, titles, basePath])
 
   const hrefFor = useCallback(
-    (next: V) => (next === DEFAULT_VIEW ? basePath : `${basePath}/${next}`),
-    [basePath]
+    (next: V) => {
+      if (next === DEFAULT_VIEW) return basePath
+      return rootSections ? `/${next}` : `${basePath}/${next}`
+    },
+    [basePath, rootSections]
   )
 
   const navigate = useCallback(
