@@ -131,3 +131,22 @@ Repository: https://github.com/pmkshar/3boxesjobportal · Website: https://3boxe
 - The avatar dropdown works: **Profile → /profile** (account, editable contact details, change password),
   **Settings → /settings** (Email & Google, Data Refresh).
 - The admin header has the **Front-end Portal** button; the public website no longer shows a Dashboard button.
+
+## 2026-11-28 (third release): live SMTP email delivery + Google Search Console verification
+
+**Email now sends from your own mail server (saved in Admin → Email & SMTP, no redeploy needed)**
+- SMTP server: **md-in-59.webhostbox.net, port 465** (implicit TLS, forced by the app for 465).
+- Working account (verified by a real login test): **noreply@3boxesjobs.com** — the credentials given
+  for noreply@3boxeshrms.com were rejected by the server (535 Incorrect authentication data), while
+  noreply@3boxesjobs.com with the same password authenticates. Mails go out as
+  **3 Boxes Jobs <noreply@3boxesjobs.com>**.
+- The password is stored **encrypted at rest** in the site-settings table (AES-256-GCM); it is never
+  returned to the browser and is not in the repository.
+- A **test email was sent successfully from production** (message received by the noreply@3boxesjobs.com
+  mailbox) — application confirmations, status updates, interview invitations and offer letters now go
+  out through this account. You can re-test anytime under Admin → Email & SMTP → Send test email.
+
+**Google Search Console — HTML file verification**
+- The file `google25a2af36fbf28127.html` now sits at the site root and is served as-is:
+  **https://3boxesjobs.com/google25a2af36fbf28127.html** → `google-site-verification: google25a2af36fbf28127.html`.
+  Retry the verification in Search Console (HTML file method) — it should pass now.
