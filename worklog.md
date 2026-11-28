@@ -198,3 +198,16 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   Test email POST ?action=test-email → sent:true from production (Vercel egress to 465 works).
 - GSC HTML verification file public/google25a2af36fbf28127.html (copied from upload/) — 200 locally,
   committed as 93760a1.
+
+## 2026-11-28 (2) — Google Analytics investigation
+
+- The amber banner on /analytics is correct behaviour, not a bug: it appears when no Measurement ID
+  is saved (production has NO GA config at all: no G-… ID, no property ID, no service account;
+  nothing in the repo or env either — the ID exists only in the owner's Google account).
+- Verified the whole pipeline locally end-to-end with a throwaway test ID (G-TESTTEST01, local
+  SQLite only, removed afterwards): PUT /api/admin/settings → /api/settings/public serves it →
+  admin analytics tracking flag flips true (banner turns green) → real browser test: after
+  clicking "Accept analytics" on the cookie notice, googletagmanager.com/gtag/js?id=… is injected
+  on the page and route changes are tracked. Nothing to deploy — the moment the owner pastes
+  their real G-… ID under Admin → Email & Google, tracking starts (no redeploy needed).
+- Re-seeded the local admin (scripts/seed-local-admin.mjs) after the sandbox recycle.
