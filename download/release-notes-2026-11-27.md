@@ -74,3 +74,16 @@ Repository: https://github.com/pmkshar/3boxesjobportal · Website: https://3boxe
 - Email is sent only to users whose email notifications are on (default: on). The "verified addresses only" switch is off by default.
 - The Google login buttons on the login page do not yet sign users into the portal store; use email and password for now.
 - Interview meeting links are entered by the scheduler (Zoom, Google Meet, Teams or in-person).
+
+## Deployed and verified (2026-11-28)
+
+- Pushed to GitHub `main` (commit `7ea30a6`) with the access token; both connected Vercel projects
+  (**3boxesjobs-production**, which serves 3boxesjobs.com, and **3boxesjobportal**) built and deployed automatically — no manual CLI deploy needed.
+- Verified live on https://3boxesjobs.com:
+  `/`, `/login`, `/register`, `/admin`, `/admin/analytics`, `/admin/notifications`, `/admin/email`,
+  `/candidate`, `/candidate/schedule`, `/employer`, `/recruiter`, `/robots.txt`, `/sitemap.xml` all answer 200,
+  `/admin` carries the title "Admin · 3 Boxes Jobs", and a real job page renders with its own SEO title
+  (for example "Frontend Engineer - React at Zoho Corporation · 3 Boxes Jobs").
+- `/api/admin/settings` live-returns the default sender `noreply@3boxeshrms.com` (port 587) — change it any time under Admin → Email & SMTP.
+- `/api/admin/analytics?range=30d` live-returns real totals from the database (users 11, jobs 318, by-role breakdown) plus GA4 numbers once the service account is configured.
+- `/api/notifications` answers with the signed-in user's alerts and unread count.
