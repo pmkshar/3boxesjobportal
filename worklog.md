@@ -160,3 +160,13 @@ Stage Summary:
 ## 2026-11-27 — URL navigation, notifications, SMTP settings, analytics, SEO
 
 See `download/release-notes-2026-11-27.md` for the full list of changes and the open inputs.
+
+## 2026-11-28 — verification and release
+
+- Local production build verified: `npx next build` compiles and `next start` serves
+  `/ /login /register /admin /admin/analytics /candidate /employer /recruiter /robots.txt /sitemap.xml`
+  with 200; `/jobs/<unknown>` correctly 404s.
+- sitemap.xml renders real site URLs; `/admin` HTML title is "Admin · 3 Boxes Jobs".
+- tsc: no new errors from this release (pre-existing errors are excluded by
+  `typescript.ignoreBuildErrors`, unchanged).
+- Pushed to GitHub main with the user's PAT and deployed to Vercel (see final report).
