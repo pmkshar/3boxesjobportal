@@ -71,7 +71,7 @@ export function PortalNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[72px] gap-3">
           <Link href="/" className="flex items-center flex-shrink-0" aria-label="3 Boxes Jobs home">
-            <ThreeBoxesLogo3D size={400} className="h-12 lg:h-[52px] w-auto max-w-[46vw]" />
+            <ThreeBoxesLogo3D size={400} className="h-11 sm:h-12 lg:h-[52px] w-auto max-w-[36vw] sm:max-w-[46vw] lg:max-w-none" />
           </Link>
 
           <div className="hidden lg:flex items-center gap-1 text-sm">
@@ -119,12 +119,12 @@ export function PortalNavbar() {
             ) : (
               <>
                 <Link href={authLink('login')}>
-                  <Button variant="ghost" className="text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb] font-semibold">
+                  <Button variant="ghost" className="text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb] font-semibold px-2.5 sm:px-4 text-sm">
                     Login
                   </Button>
                 </Link>
                 <Link href={authLink('register')}>
-                  <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform">
+                  <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform px-3 sm:px-5 text-sm">
                     Register Free
                   </Button>
                 </Link>
