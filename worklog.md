@@ -274,3 +274,26 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   candidates 0, jobs 318→310 (all real scraped listings), applications 0, login/home pages
   contain no demo markers. Orphaned corporate profiles (~19, no jobs, no owner) render nowhere;
   noted as cosmetic leftovers.
+
+## 2026-11-29 — Full listing purge: production now live users only
+
+- Purge capability: POST /api/admin/purge { scope: 'listings' } removes all Jobs, orphaned
+  CorporateProfiles (profiles whose owning user no longer exists — the dataset-import
+  leftovers), and the seeded TrainingCourse catalog in one transaction. Scope
+  'agent-counters' recomputes each AIAgent's stat counters from its real rows so history
+  cleanups never leave stale numbers. DELETE /api/agents/{id}/emails removes stored e-mail
+  rows (scoped per agent). Users, agents, templates, plans, settings, feedback are never
+  touched by the purge.
+- Honest empty states: LandingPage featured-jobs grid no longer shows infinite skeleton
+  loaders when there are no jobs ("No live openings right now" + employer CTA); category
+  tiles show the real count instead of the fabricated "Many jobs"; TrainingView renders a
+  "No courses published yet" state pointing to marqaicourses.com. Public /training page
+  keeps its static marqaicourses.com catalog (real business content, not DB data).
+- Production purge executed (backup-first via admin API): 310 scraped jobs, 129 orphaned
+  company profiles, 17 seeded training courses, 36 seed agent tasks, 21 stale agent e-mails,
+  6 stale notifications; agent counters recomputed to zeros. Backups:
+  prod-inventory/backup-final-purge-20261129-150950.json (+ backup-seed-tasks-20261129.json).
+- Verified live: /api/data-refresh shows users=2 (superadmin + vardhani@marqaitech.com),
+  everything else 0; all key pages 200; landing/find-jobs HTML contains no scraped-company
+  or demo markers; sitemap lists only static routes; deleted job URL 404s. Next up (per
+  owner): rework content + e-mail alerts/invitations flows on this clean baseline.
