@@ -319,3 +319,29 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   white-on-blue with navy hover.
 - Verified live on Vercel (commits 45d8368, 6365fb4): home, find-jobs, training, login,
   admin dashboard, 375px mobile — all JobBox-styled, honest zero stats, no overflow.
+
+## 2026-11-29 — Homepage matched to JobBox index-4 reference + logo rebrand
+
+- Logo recolored to the JobBox navy/blue format (green→navy #05264e/#3c65f5 gradient,
+  orange→blue) via scripts/recolor_logo.py; PWA icons + apple-touch-icon regenerated.
+  Root cause of the "tiny logo" found and fixed: ThreeBoxesLogo3D assumed a 1.78:1
+  aspect while the trimmed artwork is 3.545:1 — object-contain was shrinking it.
+  Component ratio corrected; headers now render it at h-12 (52px desktop), footers 88px.
+- Generated 7 JobBox-style flat-vector illustrations (scripts/gen_illustrations.sh):
+  hero office scene + 6 job-card covers (public/illustrations/).
+- HomePage hero rebuilt to the template: "Get The Right Job / You Deserve" (blue accent
+  + underline block), truthful description, white search bar with Experience/Location
+  selects + keyword + blue Search, "Popular Searches" underlined links, right-side
+  illustration blended via mix-blend-multiply. Old glass stats bar removed (template
+  doesn't show one in the hero).
+- Featured Jobs replaced by "Latest Jobs Post": centered title, category pill tabs
+  (All + 6 categories, active pill = light-blue bg + blue border, filters jobs by
+  keywords), and JobBox cards — illustration cover by category, job-type badge
+  (Fulltime blue / Freelance green), location+skill chips, salary in blue, 2-line
+  description, hover-up.
+- Mobile fixes: 375px header overflow (inline auth buttons hidden on phones — the
+  hamburger menu already contains Login/Register Free), Experience/Location select
+  truncation, keyword min-width.
+- Verified live on Vercel (commits 6661e0a, 549aaff, fafad33, c191a47): desktop hero
+  matches the reference screenshot, Latest Jobs Post pills + honest empty state,
+  mobile 375px clean.
