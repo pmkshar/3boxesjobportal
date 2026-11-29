@@ -39,11 +39,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Request body must be JSON: { scope: "listings" }' }, { status: 400 })
   }
 
-  if (body.scope !== 'listings') {
-    return NextResponse.json({ error: 'Unknown scope. Only { scope: "listings" } is supported.' }, { status: 400 })
+  if (body.scope !== 'listings' && body.scope !== 'agent-counters') {
+    return NextResponse.json({ error: 'Unknown scope. Use { scope: "listings" } or { scope: "agent-counters" }.' }, { status: 400 })
   }
 
   try {
+    if (body.scope === 'agent-counters') {
+      // Recompute each agent's stat counters from the rows that actually exist,
+      // so history cleanups don't leave stale numbers behind.
+      const agents = await db.aIAgent.findMany({ select: { id: true } })
+      const result = await db.$transaction(async (tx) => {
+        const recount: Record<string, { totalTasks: number; totalSuccess: number; totalFailed: number; totalEmailsSent: number }> = {}
+        for (const a of agents) {
+          const [tasks, success, failed, emailsSent] = await Promise.all([
+            tx.aIAgentTask.count({ where: { agentId: a.id } }),
+            tx.aIAgentTask.count({ where: { agentId: a.id, status: 'COMPLETED' } }),
+            tx.aIAgentTask.count({ where: { agentId: a.id, status: 'FAILED' } }),
+            tx.aIAgentEmail.count({ where: { agentId: a.id, status: 'SENT' } }),
+          ])
+          await tx.aIAgent.update({
+            where: { id: a.id },
+            data: { totalTasks: tasks, totalSuccess: success, totalFailed: failed, totalEmailsSent: emailsSent },
+          })
+          recount[a.id] = { totalTasks: tasks, totalSuccess: success, totalFailed: failed, totalEmailsSent: emailsSent }
+        }
+        return recount
+      })
+      return NextResponse.json({ recounted: result, message: 'Agent counters recomputed from stored rows.' }, { headers: NO_STORE })
+    }
+
     const result = await db.$transaction(async (tx) => {
       // Live users stay; their corporate profiles (company accounts) must stay with them.
       const liveUserIds = (await tx.user.findMany({ select: { id: true } })).map(u => u.id)
