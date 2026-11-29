@@ -247,3 +247,30 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   with emailed password. Verified on production: card image 200, /feedback section shows the
   superadmin's popup answer, Add-User dialog creates users and the SMTP send is really attempted
   (550 rejection of the fake test mailbox = expected).
+
+## 2026-11-29 — Dummy-data audit completed: portal + production DB now live-data only
+
+- Front-end audit (21 fixes): deleted demo-credentials.ts + its 5 login/footer/landing banners
+  ("Password: demo123" gone), memory-store.ts (2,018 lines), and every fabricated stat —
+  landing 10,000+/50,000+/95% counters, TCS/Google/Amazon endorsement marquees and testimonial
+  personas, "Hello, Priya!" mock-up jobs, recruiter pipeline/interviews/analytics fake rows,
+  job-seeker fake profile-views/messages/change%, corporate dashboard fake trends,
+  ApplicationTracker's 10 demo applications, CandidateBuddy's fake job generator, fabricated
+  Google Meet links (real meeting URL now required). Landing stats + marquees now render real
+  counts / real employers from /api/data-refresh + live listings.
+- Back-end: /api/ai-interview rewritten Prisma-only (no demo-mode sessions; was broken via
+  missing ensureSeedData); deleted all 5 seed/data-injection routes (seed, seed-candidates,
+  seed-production, sync-live-data, live-dataset); fix-schema no longer upserts demo users or
+  resets passwords to demo123; admin revenue report now real Subscription plan prices (was
+  offers×2500+apps×50); training completion really merges course skills into the profile.
+- Admin capability added: GET/DELETE /api/users/{id} (last-admin guard, cascade report),
+  DELETE /api/agents/scrapes, DELETE /api/agents/{id}/tasks. Type errors 61→8 (2 in src/);
+  build passes.
+- Production data cleanup (backup-first, via the deployed admin API): deleted 12 demo/test
+  users (dialog-test, welcome-test, seeker/recruiter/hrmanager/interviewer/admin/hr@3boxesjobs,
+  4× salesdatabase.local), 10 failed seed tasks, and the 8 seed jobs of the demo company
+  "3 Boxes Technologies". Backups: prod-inventory/backup-before-cleanup-20261129-144704.json,
+  backup-demo-jobs-20261129-144801.json. Verified: users 14→2 (superadmin + vardhani only),
+  candidates 0, jobs 318→310 (all real scraped listings), applications 0, login/home pages
+  contain no demo markers. Orphaned corporate profiles (~19, no jobs, no owner) render nowhere;
+  noted as cosmetic leftovers.
