@@ -71,7 +71,7 @@ export function PortalNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[72px] gap-3">
           <Link href="/" className="flex items-center flex-shrink-0" aria-label="3 Boxes Jobs home">
-            <ThreeBoxesLogo3D size={400} className="h-11 sm:h-12 lg:h-[52px] w-auto max-w-[36vw] sm:max-w-[46vw] lg:max-w-none" />
+            <ThreeBoxesLogo3D size={400} className="h-12 lg:h-[52px] w-auto max-w-[46vw] lg:max-w-none" />
           </Link>
 
           <div className="hidden lg:flex items-center gap-1 text-sm">
@@ -83,6 +83,7 @@ export function PortalNavbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden sm:flex items-center gap-2 sm:gap-3">
             {isAuthenticated && user ? (
               <>
                 <Badge className="hidden sm:inline-flex bg-[#05264e]/15 text-[#05264e] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
@@ -130,6 +131,7 @@ export function PortalNavbar() {
                 </Link>
               </>
             )}
+            </div>
 
             <button
               className="lg:hidden text-[#05264e] p-2"
