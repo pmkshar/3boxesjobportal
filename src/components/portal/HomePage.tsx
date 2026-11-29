@@ -24,7 +24,7 @@ import {
 
 // Job categories config
 const jobCategoriesConfig = [
-  { icon: Code, label: 'IT & Software', keywords: ['React', 'Node', 'Python', 'TypeScript', 'AWS', 'Docker'], color: 'bg-[#eff2fb] text-green-700 border-[#e0e6f7]' },
+  { icon: Code, label: 'IT & Software', keywords: ['React', 'Node', 'Python', 'TypeScript', 'AWS', 'Docker'], color: 'bg-[#eff2fb] text-[#3c65f5] border-[#e0e6f7]' },
   { icon: IndianRupee, label: 'Banking & Finance', keywords: ['CA', 'CFA', 'Accounting', 'Banking', 'Investment'], color: 'bg-amber-50 text-amber-700 border-amber-200' },
   { icon: Heart, label: 'Healthcare', keywords: ['Doctor', 'Nurse', 'Pharma', 'Medical', 'Clinical'], color: 'bg-red-50 text-red-700 border-red-200' },
   { icon: PenTool, label: 'Marketing', keywords: ['SEO', 'Content', 'Social Media', 'Brand', 'Growth'], color: 'bg-[#fff8eb] text-purple-700 border-[#ffecc8]' },
@@ -53,6 +53,17 @@ const formatSalary = (min?: number, max?: number) => {
   const fmt = (n: number) => n >= 100000 ? `${(n / 100000).toFixed(0)}L` : `${(n / 1000).toFixed(0)}K`
   if (min && max) return `₹${fmt(min)} - ₹${fmt(max)}/mo`
   return min ? `₹${fmt(min)}+/mo` : `Up to ₹${fmt(max!)}/mo`
+}
+
+// Pick a JobBox-style illustration cover based on the job title/skills
+const coverFor = (job: any) => {
+  const hay = `${job.title || ''} ${job.skills || ''}`.toLowerCase()
+  if (/(marketing|seo|content|brand|growth)/.test(hay)) return '/illustrations/job-4.png'
+  if (/(data|ml|ai|analytic|science)/.test(hay)) return '/illustrations/job-5.png'
+  if (/(mobile|flutter|android|ios|react native)/.test(hay)) return '/illustrations/job-6.png'
+  if (/(design|ui|ux|graphic|front ?end|web)/.test(hay)) return '/illustrations/job-3.png'
+  if (/(python|backend|node|java|full ?stack|developer|engineer)/.test(hay)) return '/illustrations/job-2.png'
+  return '/illustrations/job-1.png'
 }
 
 const timeAgo = (dateStr: string) => {
@@ -92,7 +103,18 @@ export function HomePage() {
   const [searchSkill, setSearchSkill] = useState('')
   const [searchLocation, setSearchLocation] = useState('')
   const [searchExp, setSearchExp] = useState('')
+  const [activeCat, setActiveCat] = useState('All')
+
   const [jobs, setJobs] = useState<any[]>([])
+  // Jobs filtered by the active category pill (keyword match like the category tiles)
+  const filteredJobs = activeCat === 'All'
+    ? jobs
+    : jobs.filter((job: any) => {
+        const cat = jobCategoriesConfig.find(c => c.label === activeCat)
+        if (!cat) return true
+        const hay = `${job.title || ''} ${job.skills || ''} ${job.description || ''}`.toLowerCase()
+        return cat.keywords.some(k => hay.includes(k.toLowerCase()))
+      })
   const [loading, setLoading] = useState(true)
   const [realStats, setRealStats] = useState<{ activeJobs: number; companies: number; candidates: number; interviews: number } | null>(null)
   const { user, isAuthenticated } = useAuthStore()
@@ -161,134 +183,131 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* ===== HERO — JobBox index-4 light banner ===== */}
-      <section className="relative bg-[#eff2fb] pb-32 pt-10 overflow-hidden">
-        {/* Soft decorative blobs */}
+      {/* ===== HERO — JobBox index-4 ===== */}
+      <section className="relative bg-[#eff2fb] overflow-hidden">
+        {/* soft decorative blobs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#3c65f5]/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/3 -right-32 w-[28rem] h-[28rem] bg-[#e0e6f7]/70 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-white/70 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 -right-24 w-[30rem] h-[30rem] bg-[#e0e6f7]/60 rounded-full blur-3xl" />
         </div>
 
-        {/* Hero illustration - HR Professional image */}
-        <div className="absolute right-0 bottom-0 w-80 lg:w-[420px] opacity-90 pointer-events-none hidden lg:block">
-          <Image
-            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=500&fit=crop"
-            alt="HR Professional"
-            width={420}
-            height={400}
-            className="object-cover rounded-tl-[3rem]"
-            priority
-          />
-        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-16 pb-12 lg:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+            {/* Left — headline, description, search bar (template block-banner) */}
+            <div>
+              <motion.h1
+                initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}
+                className="text-4xl sm:text-[44px] lg:text-[48px] lg:leading-[60px] font-bold text-[#05264e]"
+              >
+                Get The{' '}
+                <span className="relative inline-block">
+                  <span className="absolute left-0 bottom-1 w-full h-[16px] bg-[#3c65f5] opacity-10" aria-hidden />
+                  <span className="relative text-[#3c65f5]">Right Job</span>
+                </span>
+                <br className="hidden sm:block" /> You Deserve
+              </motion.h1>
+              <motion.p
+                initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }}
+                className="mt-5 text-[15px] sm:text-base text-[#4f5e64] max-w-xl"
+              >
+                Search and apply to jobs across India with AI-powered matching, an ATS-friendly
+                resume builder, AI mock interviews and skill gap analysis — free for every job seeker.
+              </motion.p>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14">
-          <div className="text-center max-w-3xl mx-auto mb-8">
-            <motion.div
-              initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-1.5 mb-5 shadow-sm border border-[#e0e6f7]"
-            >
-              <Sparkles className="h-4 w-4 text-[#3c65f5]" />
-              <span className="text-sm text-[#05264e] font-semibold">India&apos;s #1 AI-Powered Job Portal</span>
-            </motion.div>
-            <motion.h1
-              initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}
-              className="text-4xl sm:text-5xl lg:text-[48px] lg:leading-[60px] font-bold text-[#05264e] leading-tight"
-            >
-              Find Your Dream Job with{' '}
-              <span className="relative inline-block">
-                <span className="absolute left-0 bottom-1 w-full h-[16px] bg-[#3c65f5] opacity-10" aria-hidden />
-                <span className="relative text-[#3c65f5]">AI-Powered</span>
-              </span>{' '}
-              Precision
-            </motion.h1>
-            <motion.p
-              initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}
-              className="mt-4 text-base sm:text-lg text-[#4f5e64] max-w-2xl mx-auto"
-            >
-              Smart resumes, AI mock interviews, skill auto-updates &amp; intelligent job matching — your complete career platform
-            </motion.p>
-          </div>
-
-          {/* ===== SEARCH BAR ===== */}
-          <motion.div
-            initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}
-            className="max-w-4xl mx-auto"
-          >
-            <div className="bg-white rounded-2xl shadow-xl border border-[#e0e6f7] p-2 sm:p-3">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[#a0abb8]" />
-                  <Input
-                    placeholder="Skills, Designations, Companies"
+              {/* Search bar — template form-find: two selects + keyword + blue Search */}
+              <motion.div
+                initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}
+                className="mt-8 bg-white rounded-lg border border-[#e0e6f7] shadow-[0_12px_30px_-12px_rgba(10,42,105,0.18)] p-2 flex flex-col sm:flex-row items-stretch gap-2"
+              >
+                <div className="relative flex-1 sm:flex-none sm:w-[120px]">
+                  <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a0abb8] pointer-events-none" />
+                  <select
+                    value={searchExp}
+                    onChange={(e) => setSearchExp(e.target.value)}
+                    className="w-full h-11 pl-9 pr-7 rounded-md text-sm font-medium text-[#4f5e64] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#3c65f5] appearance-none cursor-pointer"
+                  >
+                    <option value="">Experience</option>
+                    <option>Fresher</option>
+                    <option>1 year</option>
+                    <option>2 years</option>
+                    <option>3 years</option>
+                    <option>5+ years</option>
+                  </select>
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a0abb8] pointer-events-none" />
+                </div>
+                <div className="relative flex-1 sm:flex-none sm:w-[150px]">
+                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a0abb8] pointer-events-none" />
+                  <select
+                    value={searchLocation}
+                    onChange={(e) => setSearchLocation(e.target.value)}
+                    className="w-full h-11 pl-9 pr-7 rounded-md text-sm font-medium text-[#4f5e64] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#3c65f5] appearance-none cursor-pointer"
+                  >
+                    <option value="">Location</option>
+                    <option>All India</option>
+                    <option>Bengaluru</option>
+                    <option>Mumbai</option>
+                    <option>Delhi NCR</option>
+                    <option>Hyderabad</option>
+                    <option>Chennai</option>
+                    <option>Pune</option>
+                    <option>Kolkata</option>
+                    <option>Remote</option>
+                  </select>
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a0abb8] pointer-events-none" />
+                </div>
+                <div className="relative flex-[1.5]">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a0abb8] pointer-events-none" />
+                  <input
                     value={searchSkill}
                     onChange={(e) => setSearchSkill(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="pl-10 h-12 border-0 focus-visible:ring-0 text-base bg-gray-50 rounded-xl"
+                    placeholder="Your keyword..."
+                    className="w-full h-11 pl-9 pr-3 rounded-md text-sm text-[#05264e] placeholder:text-[#a0abb8] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#3c65f5]"
                   />
                 </div>
-                <div className="flex-1 relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[#a0abb8]" />
-                  <Input
-                    placeholder="Location (City, State)"
-                    value={searchLocation}
-                    onChange={(e) => setSearchLocation(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="pl-10 h-12 border-0 focus-visible:ring-0 text-base bg-gray-50 rounded-xl"
-                  />
-                </div>
-                <div className="sm:w-36 relative">
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[#a0abb8]" />
-                  <Input
-                    placeholder="Experience"
-                    value={searchExp}
-                    onChange={(e) => setSearchExp(e.target.value)}
-                    className="pl-10 h-12 border-0 focus-visible:ring-0 text-base bg-gray-50 rounded-xl"
-                  />
-                </div>
-                <Button className="h-12 px-8 bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold text-base rounded-xl whitespace-nowrap shadow-md"
-                  onClick={handleSearch}>
-                  <Search className="h-5 w-5 mr-2" /> Search
-                </Button>
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2 justify-center">
-              {['React', 'Python', 'AWS', 'Data Science', 'DevOps', 'Product Manager'].map(tag => (
-                <button key={tag} className="px-3 py-1 text-xs font-semibold bg-[#e0e6f7] text-[#3c65f5] rounded-md hover:bg-[#3c65f5] hover:text-white transition-colors"
-                  onClick={() => { setSearchSkill(tag); setTimeout(() => handleSearch(), 100) }}>
-                  {tag}
+                <button
+                  onClick={handleSearch}
+                  className="h-11 px-6 bg-[#3c65f5] hover:bg-[#05264e] text-white text-sm font-semibold rounded-md flex items-center justify-center gap-2 transition-colors flex-shrink-0"
+                >
+                  <Search className="h-4 w-4" /> Search
                 </button>
-              ))}
+              </motion.div>
+
+              {/* Popular searches — template style: gray label + underlined links */}
+              <motion.p
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
+                className="mt-5 text-xs text-[#66789c]"
+              >
+                Popular Searches:{' '}
+                {['Designer', 'Developer', 'Data Science', 'Marketing', 'Sales', 'Engineer'].map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => { setSearchSkill(t); setTimeout(handleSearch, 80) }}
+                    className="underline underline-offset-2 text-[#4f5e64] hover:text-[#3c65f5] mx-1 font-medium"
+                  >
+                    {t}
+                  </button>
+                ))}
+              </motion.p>
             </div>
-          </motion.div>
 
-          {/* Stats bar */}
-          <motion.div
-            initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }}
-            className="mt-10 flex flex-wrap justify-center gap-4 sm:gap-6"
-          >
-            {[
-              { label: 'Active Jobs', value: realStats ? fmtStat(realStats.activeJobs) : '', icon: Briefcase },
-              { label: 'Companies', value: realStats ? fmtStat(realStats.companies) : '', icon: Building2 },
-              { label: 'Candidates', value: realStats ? fmtStat(realStats.candidates) : '', icon: Users },
-              { label: 'AI Interviews', value: realStats ? fmtStat(realStats.interviews) : '', icon: Brain },
-            ].filter(stat => stat.value !== '').map(stat => (
-              <div key={stat.label} className="text-center flex flex-col items-center bg-white border border-[#e0e6f7] rounded-2xl px-5 py-3 min-w-[120px] shadow-sm">
-                <stat.icon className="h-5 w-5 text-[#3c65f5] mb-1" />
-                <div className="text-xl sm:text-2xl font-extrabold text-[#05264e]">{stat.value}</div>
-                <div className="text-xs sm:text-sm text-[#66789c]">{stat.label}</div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* Curved bottom */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-            <path d="M0 60L60 52C120 44 240 28 360 22C480 16 600 20 720 24C840 28 960 32 1080 30C1200 28 1320 20 1380 16L1440 12V60H0Z" fill="white" />
-          </svg>
+            {/* Right — flat office illustration (template banner-imgs) */}
+            <motion.div
+              initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }}
+              className="relative hidden md:block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/illustrations/hero.png"
+                alt="Colleagues collaborating at work"
+                className="w-full h-auto mix-blend-multiply select-none"
+                draggable={false}
+              />
+            </motion.div>
+          </div>
         </div>
       </section>
+
 
       {/* ===== WHY 3 BOXES / MEANING SECTION ===== */}
       <section className="py-16 bg-gradient-to-b from-white to-[#eff2fb]/30 relative overflow-hidden">
@@ -453,88 +472,106 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ===== FEATURED JOBS (JobHub Card Style) ===== */}
-      <section className="py-16 bg-gradient-to-b from-[#f5f7fc] to-[#eef2f9] relative overflow-hidden">
-        {/* Decorative gradient orbs */}
-        <div className="absolute top-0 left-1/4 w-80 h-80 bg-[#e0e6f7]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-100/8 rounded-full blur-3xl pointer-events-none" />
-
+      {/* ===== LATEST JOBS POST — JobBox index-4 card grid ===== */}
+      <section className="py-16 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">Featured <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">Jobs</span></h2>
-              <p className="text-gray-500 text-sm mt-1">Hand-picked opportunities matched by AI</p>
-            </div>
-            <Link href="/find-jobs">
-              <Button variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#eff2fb] font-semibold text-sm rounded-xl">
-                View All Jobs <ArrowRight className="h-4 w-4 ml-1" />
-              </Button>
-            </Link>
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#05264e]">Latest Jobs Post</h2>
+            <p className="mt-2 text-sm sm:text-base text-[#66789c]">Explore the different types of available jobs to apply. Discover which job is right for you.</p>
+          </div>
+
+          {/* Category pill tabs (template: first active with blue border) */}
+          <div className="flex flex-wrap justify-center gap-2.5 mb-10">
+            <button
+              onClick={() => setActiveCat('All')}
+              className={`inline-flex items-center gap-2 border rounded-md px-4 py-2 text-xs font-semibold transition-all ${
+                activeCat === 'All'
+                  ? 'bg-[#eff2fb] border-[#3c65f5] text-[#05264e]'
+                  : 'bg-white border-[#e0e6f7] text-[#4f5e64] hover:border-[#3c65f5] hover:text-[#3c65f5]'
+              }`}
+            >
+              <Briefcase className="h-3.5 w-3.5" /> All
+            </button>
+            {jobCategoriesConfig.slice(0, 6).map((cat) => (
+              <button
+                key={cat.label}
+                onClick={() => setActiveCat(cat.label)}
+                className={`inline-flex items-center gap-2 border rounded-md px-4 py-2 text-xs font-semibold transition-all ${
+                  activeCat === cat.label
+                    ? 'bg-[#eff2fb] border-[#3c65f5] text-[#05264e]'
+                    : 'bg-white border-[#e0e6f7] text-[#4f5e64] hover:border-[#3c65f5] hover:text-[#3c65f5]'
+                }`}
+              >
+                <cat.icon className="h-3.5 w-3.5" /> {cat.label}
+              </button>
+            ))}
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <Card key={i} className="animate-pulse border-0 shadow-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Card key={i} className="animate-pulse border border-[#e0e6f7] rounded-lg overflow-hidden">
                   <CardContent className="p-0">
-                    <div className="h-[120px] bg-[#f5f7fc] rounded-t-xl" />
-                    <div className="p-4 space-y-3">
-                      <div className="h-4 bg-[#f5f7fc] rounded w-3/4" />
-                      <div className="h-3 bg-[#f5f7fc] rounded w-1/2" />
-                      <div className="h-3 bg-[#f5f7fc] rounded w-2/3" />
+                    <div className="h-[190px] bg-[#eff2fb]" />
+                    <div className="p-5 space-y-3">
+                      <div className="h-4 bg-[#eff2fb] rounded w-3/4" />
+                      <div className="h-3 bg-[#eff2fb] rounded w-1/2" />
+                      <div className="h-3 bg-[#eff2fb] rounded w-2/3" />
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
-          ) : jobs.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl shadow-sm">
-              <Briefcase className="h-12 w-12 mx-auto mb-3 text-gray-200" />
-              <p className="text-lg font-semibold text-gray-900">No jobs available yet</p>
-              <p className="text-sm text-gray-500 mt-1">Check back soon for new opportunities</p>
+          ) : filteredJobs.length === 0 ? (
+            <div className="text-center py-12 bg-[#f8faff] rounded-lg border border-[#e0e6f7]">
+              <Briefcase className="h-12 w-12 mx-auto mb-3 text-[#e0e6f7]" />
+              <p className="text-lg font-semibold text-[#05264e]">No jobs available yet</p>
+              <p className="text-sm text-[#66789c] mt-1">Check back soon for new opportunities</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {jobs.map((job, i) => (
-                <Card key={job.id}
-                  className="hover:-translate-y-1 transition-all duration-300 cursor-pointer group border-0 shadow-sm hover:shadow-xl overflow-hidden hover:border-l-4 hover:border-l-[#05264e]"
-                  onClick={() => { window.location.href = '/find-jobs' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredJobs.slice(0, 6).map((job, i) => (
+                <Card
+                  key={job.id}
+                  className="hover-up group cursor-pointer border border-[#e0e6f7] bg-white rounded-lg overflow-hidden shadow-none hover:shadow-[0_10px_20px_-5px_rgba(10,42,105,0.08)] hover:border-[#b4c0e0]"
+                  onClick={() => { window.location.href = '/find-jobs' }}
+                >
                   <CardContent className="p-0">
-                    {/* Card Top - Company Color Banner */}
-                    <div className={`relative h-[120px] ${getCompanyColor(job.corporate?.companyName)} flex items-center justify-center overflow-hidden`}>
-                      <div className="absolute inset-0 opacity-20" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
-                      <span className="text-4xl font-bold text-white/30 select-none">
-                        {getCompanyInitial(job.corporate?.companyName)}
+                    {/* Illustration cover with job-type badge (template card) */}
+                    <div className="relative h-[190px] overflow-hidden bg-[#eff2fb]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverFor(job)}
+                        alt=""
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                      <span
+                        className="absolute top-3 left-3 text-[10px] font-bold text-white px-2.5 py-1 rounded uppercase tracking-wide shadow-sm"
+                        style={{ backgroundColor: (job.jobType || '').toLowerCase().includes('free') ? '#198754' : '#3c65f5' }}
+                      >
+                        {job.jobType || 'Fulltime'}
                       </span>
-                      {job.isRemote && (
-                        <label className="absolute top-3 left-3 bg-[#3c65f5] text-white text-[10px] font-semibold px-2.5 py-1 rounded-md uppercase tracking-wide shadow-sm">Remote</label>
-                      )}
-                      {i < 3 && !job.isRemote && (
-                        <label className="absolute top-3 left-3 bg-[#d93025] text-white text-[10px] font-semibold px-2.5 py-1 rounded-md uppercase tracking-wide shadow-sm">Urgent</label>
-                      )}
                     </div>
-                    <div className="p-4">
-                      <div className="flex items-center justify-between mb-2.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className={`w-8 h-8 rounded-lg ${getCompanyColor(job.corporate?.companyName)} flex items-center justify-center text-white font-bold text-xs flex-shrink-0 shadow-sm`}>
-                            {getCompanyInitial(job.corporate?.companyName)}
-                          </div>
-                          <span className="text-xs text-gray-500 truncate font-medium">{job.corporate?.companyName || 'Company'}</span>
-                        </div>
-                        <Badge className="bg-gray-50 text-gray-500 border-0 text-[10px] rounded-md px-2 py-0.5 font-medium capitalize flex-shrink-0">
-                          {job.jobType || 'Full Time'}
-                        </Badge>
-                      </div>
-                      <h5 className="font-semibold text-gray-900 text-sm leading-snug group-hover:text-[#05264e] transition-colors line-clamp-2 mb-2">
+                    <div className="p-5">
+                      <h3 className="font-bold text-[15px] text-[#05264e] leading-snug mb-2.5 line-clamp-2 group-hover:text-[#3c65f5] transition-colors">
                         {job.title}
-                      </h5>
-                      <div className="flex items-center gap-3 text-[11px] text-gray-500 mb-3">
-                        <span className="flex items-center gap-1"><Clock className="h-3 w-3 text-[#05264e]" /> {job.postedDate ? timeAgo(job.postedDate) : 'Recently'}</span>
-                        <span className="flex items-center gap-1"><MapPin className="h-3 w-3 text-[#05264e]" /> {job.location || 'Remote'}</span>
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                        <span className="inline-flex items-center gap-1 bg-[#e0e6f7] text-[#3c65f5] rounded px-2 py-1 text-[10px] font-semibold">
+                          <MapPin className="h-3 w-3" /> {job.location || 'Remote'}
+                        </span>
+                        {(job.skills || '').split(',').filter(Boolean).slice(0, 2).map((sk: string) => (
+                          <span key={sk} className="inline-flex items-center bg-[#e0e6f7] text-[#3c65f5] rounded px-2 py-1 text-[10px] font-semibold">
+                            {sk.trim()}
+                          </span>
+                        ))}
                       </div>
-                      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                        <span className="font-semibold text-[#05264e] text-sm">{formatSalary(job.salaryMin, job.salaryMax)}</span>
-                        <Shield className="h-4 w-4 text-[#05264e]" />
+                      <p className="text-xs text-[#66789c] leading-relaxed line-clamp-2 mb-3">
+                        {job.description || 'Apply now and take the next step in your career.'}
+                      </p>
+                      <div className="flex items-center justify-between pt-3 border-t border-[#e0e6f7]">
+                        <span className="font-bold text-[#3c65f5] text-sm">{formatSalary(job.salaryMin, job.salaryMax)}</span>
+                        <span className="text-[11px] text-[#66789c]">{job.postedDate ? timeAgo(job.postedDate) : 'Recently'}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -545,13 +582,14 @@ export function HomePage() {
 
           <div className="text-center mt-8">
             <Link href="/find-jobs">
-              <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-8 h-11 rounded-xl shadow-md">
+              <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold px-8 h-11 rounded-md shadow-sm">
                 Browse All Jobs <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
             </Link>
           </div>
         </div>
       </section>
+
 
       {/* ===== COMPANIES HIRING (real employers from live listings) ===== */}
       {liveCompanies.length > 0 && (

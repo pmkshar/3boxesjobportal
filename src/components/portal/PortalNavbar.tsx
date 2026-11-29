@@ -71,7 +71,7 @@ export function PortalNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[72px] gap-3">
           <Link href="/" className="flex items-center flex-shrink-0" aria-label="3 Boxes Jobs home">
-            <ThreeBoxesLogo3D size={400} className="h-10 lg:h-11 w-auto max-w-[46vw]" />
+            <ThreeBoxesLogo3D size={400} className="h-12 lg:h-[52px] w-auto max-w-[46vw]" />
           </Link>
 
           <div className="hidden lg:flex items-center gap-1 text-sm">

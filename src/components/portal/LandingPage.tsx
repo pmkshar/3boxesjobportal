@@ -285,7 +285,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           <div className="flex items-center justify-between h-[72px]">
             {/* Left: Logo */}
             <div className="flex items-center flex-shrink-0">
-              <ThreeBoxesLogo3D size={400} className="h-10 lg:h-11 w-auto" />
+              <ThreeBoxesLogo3D size={400} className="h-12 lg:h-[52px] w-auto" />
             </div>
             {/* Center: Navigation links */}
             <div className="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#05264e]">
@@ -1505,7 +1505,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2">
               <div className="mb-4">
-                <ThreeBoxesLogo3D size={500} className="h-[70px] sm:h-[80px] w-auto" />
+                <ThreeBoxesLogo3D size={500} className="h-[78px] sm:h-[88px] w-auto" />
               </div>
               <p className="text-sm leading-relaxed max-w-sm">India&apos;s first AI-powered career platform with smart resume building, AI mock interviews, skill auto-updates, and intelligent job matching. The three boxes represent the complete career journey.</p>
               <div className="mt-4 flex items-center gap-2 text-xs text-[#66789c]">
@@ -1554,8 +1554,9 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
 
 // ===== 3D LOGO COMPONENT =====
 export function ThreeBoxesLogo3D({ size = 300, className = '' }: { size?: number; className?: string }) {
-  // Logo PNG: 1672x941 ≈ 1.78:1 ratio. Default size=300 → height=168
-  const height = Math.round(size * 0.56)
+  // Logo PNG (trimmed): 1482x418 ≈ 3.545:1. `size` is the rendered width;
+  // height classes (h-*) + w-auto override where passed in className.
+  const height = Math.round(size / 3.545)
   return (
     <img
       src="/logo.png"

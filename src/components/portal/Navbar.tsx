@@ -66,7 +66,7 @@ export function Navbar() {
         {/* Left: Logo (opens the public website) + Role badge */}
         <div className="flex items-center gap-3 flex-shrink-0 min-w-0">
           <Link href="/" aria-label="3 Boxes Jobs — home page" className="flex items-center">
-            <ThreeBoxesLogo size={400} className="h-10 w-auto" />
+            <ThreeBoxesLogo size={400} className="h-12 w-auto" />
           </Link>
           {isAuthenticated && user && (
             <Badge className="hidden sm:inline-flex text-[10px] font-semibold border-0 rounded-full px-3 py-0.5"

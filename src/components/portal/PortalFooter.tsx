@@ -11,7 +11,7 @@ export function PortalFooter() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="lg:col-span-2">
             <div className="mb-4">
-              <ThreeBoxesLogo3D size={500} className="h-[70px] sm:h-[80px] w-auto" />
+              <ThreeBoxesLogo3D size={500} className="h-[78px] sm:h-[88px] w-auto" />
             </div>
             <p className="text-sm leading-relaxed max-w-sm">India&apos;s first AI-powered career platform with smart resume building, AI mock interviews, skill auto-updates, and intelligent job matching. The three boxes represent the complete career journey.</p>
             <div className="mt-4 flex items-center gap-2 text-xs text-[#66789c]">

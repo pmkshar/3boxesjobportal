@@ -326,7 +326,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       <header className="border-b border-[#E4E8EC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           <Link href="/" aria-label="3 Boxes Jobs home" className="flex items-center">
-            <ThreeBoxesLogo size={150} />
+            <ThreeBoxesLogo size={190} />
           </Link>
           <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#05264e] hover:text-[#3c65f5]">
             <ArrowLeft className="h-4 w-4" /> Back to website
