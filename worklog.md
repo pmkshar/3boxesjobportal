@@ -297,3 +297,25 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   everything else 0; all key pages 200; landing/find-jobs HTML contains no scraped-company
   or demo markers; sitemap lists only static routes; deleted job URL 404s. Next up (per
   owner): rework content + e-mail alerts/invitations flows on this clean baseline.
+
+## 2026-11-29 — JobBox index-4 UI re-theme across the whole portal
+
+- Design system adopted from jobbox-nextjs-v4.vercel.app/index-4: Plus Jakarta Sans
+  typography (self-hosted woff2 400–800 via next/font/local — build-time Google Fonts
+  fetch is unavailable in the sandbox), navy #05264e headings, blue #3c65f5 primary,
+  light surfaces #eff2fb/#f8faff with #e0e6f7 borders, white sticky headers, light footers.
+- Palette sweep: all legacy green/orange literals mapped across 60+ files
+  (#014217→#05264e, #04a331/#f26405/#066722→#3c65f5, light-green tints→JobBox surfaces);
+  emerald-* → blue-*; leftover #22c55e accents → blue; dead navy hovers fixed.
+- Token layer: shadcn oklch variables (light + dark + sidebar) moved from green hues to
+  the JobBox navy/blue scale; all six role themes in lib/theme.tsx unified on JobBox.
+- Layout: HomePage (live homepage) hero rebuilt to the index-4 light banner (navy 48px
+  headline with blue underline accent, white search card, blue tag chips, white stat
+  cards); LandingPage got the same treatment plus a 72px white sticky header and JobBox
+  light footer; PortalNavbar/PortalFooter/dashboard Navbar slimmed to 72px with small logo;
+  all public pages + dashboards inherit via PublicPageLayout.
+- Fixes found in visual QA: outline buttons on dark hero bands rendered white-on-white
+  (bg-background now white) — made transparent; broken gradient artifact; JobBox CTAs
+  white-on-blue with navy hover.
+- Verified live on Vercel (commits 45d8368, 6365fb4): home, find-jobs, training, login,
+  admin dashboard, 375px mobile — all JobBox-styled, honest zero stats, no overflow.
