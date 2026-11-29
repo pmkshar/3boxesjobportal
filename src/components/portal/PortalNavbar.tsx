@@ -60,18 +60,18 @@ export function PortalNavbar() {
   }
 
   const linkClass = (href: string) =>
-    `px-3 py-1.5 rounded-lg font-medium transition-colors ${
+    `px-3 py-1.5 rounded-md font-semibold text-sm transition-colors ${
       isActive(href)
-        ? 'bg-[#014217]/15 text-[#014217]'
-        : 'text-[#014217]/80 hover:text-[#014217] hover:bg-[#014217]/10'
+        ? 'bg-[#eff2fb] text-[#3c65f5]'
+        : 'text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb]'
     }`
 
   return (
-    <nav className="sticky top-0 z-50 bg-white shadow-sm border-b-2 border-[#014217]/10">
+    <nav className="sticky top-0 z-50 bg-white border-b border-[#e0e6f6]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[130px] gap-3">
+        <div className="flex items-center justify-between h-[72px] gap-3">
           <Link href="/" className="flex items-center flex-shrink-0" aria-label="3 Boxes Jobs home">
-            <ThreeBoxesLogo3D size={400} className="h-[130px] w-auto max-w-[46vw]" />
+            <ThreeBoxesLogo3D size={400} className="h-10 lg:h-11 w-auto max-w-[46vw]" />
           </Link>
 
           <div className="hidden lg:flex items-center gap-1 text-sm">
@@ -85,7 +85,7 @@ export function PortalNavbar() {
           <div className="flex items-center gap-2 sm:gap-3">
             {isAuthenticated && user ? (
               <>
-                <Badge className="hidden sm:inline-flex bg-[#014217]/15 text-[#014217] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
+                <Badge className="hidden sm:inline-flex bg-[#05264e]/15 text-[#05264e] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
                   {getRoleLabel(user.role)}
                 </Badge>
                 <NotificationCenter />
@@ -97,18 +97,18 @@ export function PortalNavbar() {
                     onClick={() => setUserMenuOpen(v => !v)}
                     aria-label="Account menu"
                     aria-expanded={userMenuOpen}
-                    className="h-10 w-10 rounded-full bg-[#014217] text-white text-sm font-bold flex items-center justify-center hover:bg-[#066722]"
+                    className="h-10 w-10 rounded-full bg-[#05264e] text-white text-sm font-bold flex items-center justify-center hover:bg-[#3c65f5]"
                   >
                     {(user.name || user.email || '?').charAt(0).toUpperCase()}
                   </button>
                   {userMenuOpen && (
                     <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl border border-[#E4E8EC] shadow-lg py-2 z-50">
                       <div className="px-4 py-2 border-b border-[#E4E8EC]">
-                        <p className="text-sm font-semibold text-[#0f172a] truncate">{user.name}</p>
+                        <p className="text-sm font-semibold text-[#05264e] truncate">{user.name}</p>
                         <p className="text-xs text-[#66789C] truncate">{user.email}</p>
                       </div>
-                      <Link href={portalPath(user.role, 'profile')} className="block px-4 py-2 text-sm text-[#0f172a] hover:bg-[#F9FAFB]">My Profile</Link>
-                      <Link href={portalPath(user.role, 'notifications')} className="block px-4 py-2 text-sm text-[#0f172a] hover:bg-[#F9FAFB]">Notifications</Link>
+                      <Link href={portalPath(user.role, 'profile')} className="block px-4 py-2 text-sm text-[#05264e] hover:bg-[#F9FAFB]">My Profile</Link>
+                      <Link href={portalPath(user.role, 'notifications')} className="block px-4 py-2 text-sm text-[#05264e] hover:bg-[#F9FAFB]">Notifications</Link>
                       <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
                         <LogOut className="h-4 w-4" /> Sign Out
                       </button>
@@ -119,12 +119,12 @@ export function PortalNavbar() {
             ) : (
               <>
                 <Link href={authLink('login')}>
-                  <Button variant="ghost" className="text-[#014217] hover:text-[#014217] hover:bg-[#014217]/10]">
+                  <Button variant="ghost" className="text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb] font-semibold">
                     Login
                   </Button>
                 </Link>
                 <Link href={authLink('register')}>
-                  <Button className="bg-[#014217] hover:bg-[#066722] text-white font-bold shadow-md">
+                  <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform">
                     Register Free
                   </Button>
                 </Link>
@@ -132,7 +132,7 @@ export function PortalNavbar() {
             )}
 
             <button
-              className="lg:hidden text-[#014217] p-2"
+              className="lg:hidden text-[#05264e] p-2"
               onClick={() => setMobileMenuOpen(v => !v)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
@@ -161,11 +161,11 @@ export function PortalNavbar() {
               ) : (
                 <div className="flex gap-2 mt-2">
                   <Link href={authLink('login')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                    <Button variant="outline" className="w-full border-[#014217] text-[#014217]">Login</Button>
+                    <Button variant="outline" className="w-full border-[#05264e] text-[#05264e]">Login</Button>
                   </Link>
-                  <Link href={authLink('register')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                    <Button className="w-full bg-[#014217] hover:bg-[#066722] text-white">Register Free</Button>
-                  </Link>
+                <Link href={authLink('register')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
+                  <Button className="w-full bg-[#3c65f5] hover:bg-[#05264e] text-white">Register Free</Button>
+                </Link>
                 </div>
               )}
             </div>

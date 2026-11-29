@@ -93,7 +93,7 @@ export function AdminReportsView() {
               <div className="flex-1 h-6 bg-[#F9FAFB] rounded-md overflow-hidden relative">
                 <div className="h-full rounded-md transition-all duration-500"
                   style={{ width: `${pct}%`, backgroundColor: color }} />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-[#0f172a]">
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-[#05264e]">
                   {typeof val === 'number' ? val.toLocaleString() : val}
                 </span>
               </div>
@@ -124,7 +124,7 @@ export function AdminReportsView() {
                 </div>
                 <div>
                   <p className="text-xs text-[#66789C]">{label}</p>
-                  <p className="text-sm font-bold text-[#0f172a]">{displayVal}</p>
+                  <p className="text-sm font-bold text-[#05264e]">{displayVal}</p>
                 </div>
               </CardContent>
             </Card>
@@ -151,12 +151,12 @@ export function AdminReportsView() {
           {/* Bar Charts */}
           {chartValueKeys.map(key => {
             const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase())
-            const colors = [theme.primary, '#014217', '#ea5703', '#0D9488', '#D97706']
+            const colors = [theme.primary, '#05264e', '#ea5703', '#0D9488', '#D97706']
             const colorIdx = chartValueKeys.indexOf(key)
             return (
               <Card key={key} className="border-[#E4E8EC]">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold text-[#0f172a]">{label}</CardTitle>
+                  <CardTitle className="text-sm font-semibold text-[#05264e]">{label}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {renderBarChart(data, 'label', key, colors[colorIdx % colors.length])}
@@ -183,7 +183,7 @@ export function AdminReportsView() {
                     {data.map((row: any, i: number) => (
                       <TableRow key={i} className="hover:bg-[#F9FAFB]">
                         {columns.map(col => (
-                          <TableCell key={col} className="text-sm text-[#0f172a]">
+                          <TableCell key={col} className="text-sm text-[#05264e]">
                             {typeof row[col] === 'number' ? row[col].toLocaleString() : String(row[col] ?? '')}
                           </TableCell>
                         ))}
@@ -221,7 +221,7 @@ export function AdminReportsView() {
                   {data.map((row: any, i: number) => (
                     <TableRow key={i} className="hover:bg-[#F9FAFB]">
                       {columns.map(col => (
-                        <TableCell key={col} className="text-sm text-[#0f172a]">
+                        <TableCell key={col} className="text-sm text-[#05264e]">
                           {typeof row[col] === 'number' ? row[col].toLocaleString() : String(row[col] ?? '')}
                         </TableCell>
                       ))}
@@ -242,7 +242,7 @@ export function AdminReportsView() {
             <Card key={i} className="border-[#E4E8EC]">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0f172a]">{item.metric}</span>
+                  <span className="text-sm font-medium text-[#05264e]">{item.metric}</span>
                   <span className="text-lg font-bold" style={{ color: theme.primary }}>{item.value}{item.max ? `/${item.max}` : ''}</span>
                 </div>
                 {item.max && (
@@ -268,7 +268,7 @@ export function AdminReportsView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Reports & Analytics</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Reports & Analytics</h2>
           <p className="text-sm text-[#66789C]">{reportLabel}</p>
         </div>
         <Button variant="outline" className="text-sm rounded-lg" onClick={exportCsv} disabled={!reportData}>

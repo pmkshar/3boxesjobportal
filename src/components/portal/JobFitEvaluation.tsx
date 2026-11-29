@@ -636,7 +636,7 @@ export function JobFitEvaluation() {
                 <ScoreRing score={result.skillsMatch} label="Skills Match" color={getScoreColor(result.skillsMatch)} />
                 <div className="mt-2 w-full">
                   <div className="flex items-center gap-1 text-xs text-gray-500 mt-1">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                    <CheckCircle2 className="h-3 w-3 text-blue-500" />
                     {result.matchedSkills.length} matched
                   </div>
                   <div className="flex items-center gap-1 text-xs text-gray-500">
@@ -686,9 +686,9 @@ export function JobFitEvaluation() {
           {/* Strengths & Gaps */}
           <div className="grid md:grid-cols-2 gap-4">
             {/* Strengths */}
-            <Card className="border-emerald-200">
+            <Card className="border-blue-200">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2 text-emerald-700">
+                <CardTitle className="text-sm flex items-center gap-2 text-blue-700">
                   <CheckCircle2 className="h-4 w-4" />
                   Your Strengths
                 </CardTitle>
@@ -697,7 +697,7 @@ export function JobFitEvaluation() {
                 <ul className="space-y-2">
                   {result.strengths.length > 0 ? result.strengths.map((s, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
                       {s}
                     </li>
                   )) : (
@@ -706,11 +706,11 @@ export function JobFitEvaluation() {
                 </ul>
 
                 {result.matchedSkills.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-emerald-100">
-                    <p className="text-xs font-medium text-emerald-600 mb-2">Matched Skills</p>
+                  <div className="mt-3 pt-3 border-t border-blue-100">
+                    <p className="text-xs font-medium text-blue-600 mb-2">Matched Skills</p>
                     <div className="flex flex-wrap gap-1.5">
                       {result.matchedSkills.map(skill => (
-                        <Badge key={skill} className="bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs">
+                        <Badge key={skill} className="bg-blue-100 text-blue-700 border border-blue-200 text-xs">
                           {skill}
                         </Badge>
                       ))}

@@ -9,13 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FileCheck, Building2, MapPin, Clock, TrendingUp, BarChart3 } from 'lucide-react'
 
 const statusColors: Record<string, string> = {
-  APPLIED: 'bg-blue-100 text-[#066722]',
+  APPLIED: 'bg-blue-100 text-[#3c65f5]',
   SCREENING: 'bg-yellow-100 text-yellow-700',
   SHORTLISTED: 'bg-purple-100 text-purple-700',
-  INTERVIEW_SCHEDULED: 'bg-indigo-100 text-[#014217]',
+  INTERVIEW_SCHEDULED: 'bg-indigo-100 text-[#05264e]',
   INTERVIEWED: 'bg-cyan-100 text-cyan-700',
-  OFFERED: 'bg-emerald-100 text-emerald-700',
-  HIRED: 'bg-[#d8ecd8] text-green-800',
+  OFFERED: 'bg-blue-100 text-blue-700',
+  HIRED: 'bg-[#e0e6f7] text-green-800',
   REJECTED: 'bg-red-100 text-red-700',
   WITHDRAWN: 'bg-gray-100 text-gray-600',
 }
@@ -79,8 +79,8 @@ export function ApplicationsView() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                      <Building2 className="h-5 w-5 text-emerald-600" />
+                    <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                      <Building2 className="h-5 w-5 text-blue-600" />
                     </div>
                     <div>
                       <h3 className="font-medium text-gray-900">{app.job?.title || 'Unknown Job'}</h3>
@@ -88,7 +88,7 @@ export function ApplicationsView() {
                       <div className="flex items-center gap-3 mt-1 text-xs text-gray-400">
                         <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Applied {new Date(app.appliedDate).toLocaleDateString()}</span>
                         {app.aiMatchScore != null && (
-                          <span className="flex items-center gap-1 text-emerald-600">
+                          <span className="flex items-center gap-1 text-blue-600">
                             <TrendingUp className="h-3 w-3" /> AI Match: {app.aiMatchScore}%
                           </span>
                         )}

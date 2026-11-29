@@ -61,7 +61,7 @@ export function ProfileView() {
     setProfile({ ...profile, skills: currentSkills.join(', ') })
   }
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin h-8 w-8 border-4 border-emerald-600 border-t-transparent rounded-full" /></div>
+  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full" /></div>
 
   const skills = profile?.skills ? profile.skills.split(',').map((s: string) => s.trim()).filter(Boolean) : []
 
@@ -69,20 +69,20 @@ export function ProfileView() {
     <div className="max-w-2xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-gray-900">My Profile</h2>
-        <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={handleSave} disabled={saving}>
+        <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleSave} disabled={saving}>
           <Save className="h-4 w-4 mr-1" /> {saving ? 'Saving...' : 'Save Profile'}
         </Button>
       </div>
 
       {/* Profile Completeness */}
-      <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+      <Card className="bg-gradient-to-r from-blue-50 to-teal-50 border-blue-200">
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-emerald-800">Profile Completeness</span>
-            <span className="text-sm font-bold text-emerald-700">{profile?.profileComplete || 0}%</span>
+            <span className="text-sm font-medium text-blue-800">Profile Completeness</span>
+            <span className="text-sm font-bold text-blue-700">{profile?.profileComplete || 0}%</span>
           </div>
           <Progress value={profile?.profileComplete || 0} className="h-2" />
-          <p className="text-xs text-emerald-600 mt-1">Complete your profile to increase visibility by up to 80%</p>
+          <p className="text-xs text-blue-600 mt-1">Complete your profile to increase visibility by up to 80%</p>
         </CardContent>
       </Card>
 
@@ -169,7 +169,7 @@ export function ProfileView() {
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2"><Star className="h-4 w-4" /> Skills
             <Badge variant="outline" className="ml-2">{skills.length} skills</Badge>
-            {profile?.aiSkillScore > 0 && <Badge className="bg-emerald-100 text-emerald-700 ml-1">AI Score: {profile.aiSkillScore}</Badge>}
+            {profile?.aiSkillScore > 0 && <Badge className="bg-blue-100 text-blue-700 ml-1">AI Score: {profile.aiSkillScore}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">

@@ -93,19 +93,19 @@ export function GoogleAnalytics() {
       aria-label="Cookie notice"
       className="fixed bottom-4 left-4 right-4 sm:left-6 sm:bottom-6 sm:right-auto sm:max-w-md z-[70] bg-white border border-[#E4E8EC] rounded-xl shadow-2xl p-4"
     >
-      <p className="text-sm text-[#0f172a]">
+      <p className="text-sm text-[#05264e]">
         We use analytics cookies (Google Analytics) to understand how the site is used and improve it.
       </p>
       <div className="mt-3 flex items-center gap-2">
         <button
           onClick={() => choose('accepted')}
-          className="px-4 py-2 rounded-lg bg-[#014217] hover:bg-[#066722] text-white text-sm font-semibold"
+          className="px-4 py-2 rounded-lg bg-[#05264e] hover:bg-[#3c65f5] text-white text-sm font-semibold"
         >
           Accept analytics
         </button>
         <button
           onClick={() => choose('declined')}
-          className="px-4 py-2 rounded-lg border border-[#E4E8EC] text-[#014217] hover:bg-[#F9FAFB] text-sm font-medium"
+          className="px-4 py-2 rounded-lg border border-[#E4E8EC] text-[#05264e] hover:bg-[#F9FAFB] text-sm font-medium"
         >
           Decline
         </button>

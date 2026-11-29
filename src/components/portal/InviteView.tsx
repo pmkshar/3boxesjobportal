@@ -290,7 +290,7 @@ export function InviteView() {
   if (loading && !stats) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-[#014217]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#05264e]" />
         <span className="ml-3 text-gray-500">Loading invitation data...</span>
       </div>
     )
@@ -300,14 +300,14 @@ export function InviteView() {
     <div className="space-y-6">
       {/* ═══ Stats Cards ════════════════════════════════════════════ */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card className="border-l-4 border-l-[#014217]">
+        <Card className="border-l-4 border-l-[#05264e]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Companies</p>
-                <p className="text-2xl font-bold text-[#014217]">{stats?.totalCompanies || 0}</p>
+                <p className="text-2xl font-bold text-[#05264e]">{stats?.totalCompanies || 0}</p>
               </div>
-              <Building2 className="h-8 w-8 text-[#014217] opacity-20" />
+              <Building2 className="h-8 w-8 text-[#05264e] opacity-20" />
             </div>
             <div className="flex gap-4 mt-2 text-xs">
               <span className="text-green-600">Invited: {stats?.invitedCompanies || 0}</span>
@@ -316,14 +316,14 @@ export function InviteView() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-[#f26405]">
+        <Card className="border-l-4 border-l-[#3c65f5]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Candidates</p>
-                <p className="text-2xl font-bold text-[#f26405]">{stats?.totalCandidates || 0}</p>
+                <p className="text-2xl font-bold text-[#3c65f5]">{stats?.totalCandidates || 0}</p>
               </div>
-              <GraduationCap className="h-8 w-8 text-[#f26405] opacity-20" />
+              <GraduationCap className="h-8 w-8 text-[#3c65f5] opacity-20" />
             </div>
             <div className="flex gap-4 mt-2 text-xs">
               <span className="text-green-600">Invited: {stats?.invitedCandidates || 0}</span>
@@ -355,7 +355,7 @@ export function InviteView() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
-            <Send className="h-5 w-5 text-[#014217]" />
+            <Send className="h-5 w-5 text-[#05264e]" />
             Bulk Invite Actions
           </CardTitle>
           <CardDescription>Send onboarding invitations with login credentials to companies and candidates</CardDescription>
@@ -370,7 +370,7 @@ export function InviteView() {
                 count: stats?.pendingCompanies || 0,
               })}
               disabled={inviting || (stats?.pendingCompanies || 0) === 0}
-              className="bg-[#014217] hover:bg-[#066722] text-white gap-2"
+              className="bg-[#05264e] hover:bg-[#3c65f5] text-white gap-2"
             >
               <Building2 className="h-4 w-4" />
               Invite All Companies
@@ -387,7 +387,7 @@ export function InviteView() {
                 count: stats?.pendingCandidates || 0,
               })}
               disabled={inviting || (stats?.pendingCandidates || 0) === 0}
-              className="bg-[#f26405] hover:bg-[#d45504] text-white gap-2"
+              className="bg-[#3c65f5] hover:bg-[#d45504] text-white gap-2"
             >
               <GraduationCap className="h-4 w-4" />
               Invite All Candidates
@@ -423,7 +423,7 @@ export function InviteView() {
                 })}
                 disabled={inviting}
                 variant="outline"
-                className="gap-2 border-[#014217] text-[#014217]"
+                className="gap-2 border-[#05264e] text-[#05264e]"
               >
                 <Mail className="h-4 w-4" />
                 Invite {selectedIds.size} Selected
@@ -572,7 +572,7 @@ export function InviteView() {
                                 size="sm"
                                 onClick={() => handleSingleInvite(user.id)}
                                 disabled={inviting}
-                                className="gap-1 text-[#014217] hover:text-[#066722]"
+                                className="gap-1 text-[#05264e] hover:text-[#3c65f5]"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 Resend
@@ -583,7 +583,7 @@ export function InviteView() {
                                 size="sm"
                                 onClick={() => handleSingleInvite(user.id)}
                                 disabled={inviting}
-                                className="gap-1 text-[#f26405] hover:text-[#d45504]"
+                                className="gap-1 text-[#3c65f5] hover:text-[#d45504]"
                               >
                                 <Send className="h-3.5 w-3.5" />
                                 Invite
@@ -646,7 +646,7 @@ export function InviteView() {
                                 size="sm"
                                 onClick={() => handleSingleInvite(user.id)}
                                 disabled={inviting}
-                                className="gap-1 text-[#014217] hover:text-[#066722]"
+                                className="gap-1 text-[#05264e] hover:text-[#3c65f5]"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 Resend
@@ -657,7 +657,7 @@ export function InviteView() {
                                 size="sm"
                                 onClick={() => handleSingleInvite(user.id)}
                                 disabled={inviting}
-                                className="gap-1 text-[#f26405] hover:text-[#d45504]"
+                                className="gap-1 text-[#3c65f5] hover:text-[#d45504]"
                               >
                                 <Send className="h-3.5 w-3.5" />
                                 Invite
@@ -700,9 +700,9 @@ export function InviteView() {
                     item.role === 'CORPORATE' ? 'bg-green-100' : 'bg-orange-100'
                   }`}>
                     {item.role === 'CORPORATE' ? (
-                      <Building2 className="h-4 w-4 text-[#014217]" />
+                      <Building2 className="h-4 w-4 text-[#05264e]" />
                     ) : (
-                      <GraduationCap className="h-4 w-4 text-[#f26405]" />
+                      <GraduationCap className="h-4 w-4 text-[#3c65f5]" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -757,7 +757,7 @@ export function InviteView() {
             <Button
               onClick={() => handleInvite(confirmDialog.action)}
               disabled={inviting}
-              className="bg-[#014217] hover:bg-[#066722] text-white gap-2"
+              className="bg-[#05264e] hover:bg-[#3c65f5] text-white gap-2"
             >
               {inviting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -806,7 +806,7 @@ export function InviteView() {
           <DialogFooter>
             <Button
               onClick={() => setResultDialog(prev => ({ ...prev, open: false }))}
-              className={resultDialog.success ? 'bg-[#014217] hover:bg-[#066722] text-white' : ''}
+              className={resultDialog.success ? 'bg-[#05264e] hover:bg-[#3c65f5] text-white' : ''}
             >
               OK
             </Button>

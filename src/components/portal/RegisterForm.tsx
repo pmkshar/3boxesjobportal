@@ -44,8 +44,8 @@ const strengthColors: Record<string, string> = {
   weak: 'bg-red-500',
   fair: 'bg-orange-500',
   good: 'bg-yellow-500',
-  strong: 'bg-emerald-600',
-  'very-strong': 'bg-emerald-700',
+  strong: 'bg-blue-600',
+  'very-strong': 'bg-blue-700',
 }
 
 /** Registration form. On success the visitor is sent to /login with the email filled in. */
@@ -129,12 +129,12 @@ export function RegisterForm() {
             return (
               <Card
                 key={role.value}
-                className={`cursor-pointer transition-all ${selected ? 'border-[#014217] bg-[#014217]/5 ring-1 ring-[#014217]' : 'border-gray-200 hover:border-gray-300'}`}
+                className={`cursor-pointer transition-all ${selected ? 'border-[#05264e] bg-[#05264e]/5 ring-1 ring-[#05264e]' : 'border-gray-200 hover:border-gray-300'}`}
                 onClick={() => setSelectedRole(role.value)}
               >
                 <CardContent className="p-3 text-center">
-                  <Icon className={`h-6 w-6 mx-auto mb-1 ${selected ? 'text-[#014217]' : 'text-gray-400'}`} />
-                  <div className={`text-xs font-medium ${selected ? 'text-[#014217]' : 'text-gray-600'}`}>{role.label}</div>
+                  <Icon className={`h-6 w-6 mx-auto mb-1 ${selected ? 'text-[#05264e]' : 'text-gray-400'}`} />
+                  <div className={`text-xs font-medium ${selected ? 'text-[#05264e]' : 'text-gray-600'}`}>{role.label}</div>
                 </CardContent>
               </Card>
             )
@@ -228,7 +228,7 @@ export function RegisterForm() {
         </div>
       )}
 
-      <Button className="w-full h-11 bg-[#014217] hover:bg-[#066722]" onClick={handleSubmit} disabled={loading}>
+      <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleSubmit} disabled={loading}>
         {loading ? 'Creating account...' : 'Create Account'} <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
     </div>

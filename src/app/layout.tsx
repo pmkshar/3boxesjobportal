@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme";
@@ -9,9 +10,18 @@ import { SoftwareFeedbackPopup } from "@/components/portal/SoftwareFeedbackPopup
 import { OG_IMAGE, organizationJsonLd } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
-const geistSans = Geist({
+// JobBox template typography — Plus Jakarta Sans, self-hosted so builds never
+// depend on fetching Google Fonts.
+const jakartaSans = localFont({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  src: [
+    { path: "./fonts/pjs-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/pjs-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/pjs-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/pjs-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/pjs-800.woff2", weight: "800", style: "normal" },
+  ],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -24,7 +34,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#014217",
+  themeColor: "#05264e",
 };
 
 // Google Search Console ownership tag (optional): set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code from the HTML-tag method.
@@ -90,7 +100,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="msapplication-TileColor" content="#014217" />
+        <meta name="msapplication-TileColor" content="#05264e" />
         <meta name="msapplication-tap-highlight" content="no" />
         <script
           type="application/ld+json"
@@ -98,7 +108,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${jakartaSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <ThemeProvider>
           <AuthHydrator />

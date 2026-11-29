@@ -33,7 +33,7 @@ const courses = [
     description: 'Build end-to-end web applications with Java, Spring Boot, Hibernate, and React. Learn REST API design, microservices architecture, and deployment.',
     skills: ['Java', 'Spring Boot', 'Microservices', 'React'],
     icon: Cpu,
-    gradient: 'from-emerald-500 to-teal-600',
+    gradient: 'from-blue-500 to-teal-600',
   },
   {
     id: 'dotnet-fullstack-development',
@@ -77,7 +77,7 @@ const courses = [
     description: 'Comprehensive Python course from fundamentals to advanced concepts. Covers data structures, OOP, web development with Django/Flask, automation, and data science basics.',
     skills: ['Python', 'Django', 'Flask', 'Automation'],
     icon: Trophy,
-    gradient: 'from-green-500 to-emerald-600',
+    gradient: 'from-[#eff2fb]0 to-blue-600',
   },
   {
     id: 'soft-skills-communication',
@@ -99,7 +99,7 @@ const courses = [
     description: 'Exclusive curated course for 3Boxes platform developers. Covers the full tech stack, best practices, deployment workflows, and integration patterns. Free for 3Boxes developers.',
     skills: ['React', 'Node.js', 'Next.js', 'PostgreSQL'],
     icon: Star,
-    gradient: 'from-[#014217] to-[#066722]',
+    gradient: 'from-[#05264e] to-[#3c65f5]',
   },
 ]
 
@@ -107,7 +107,7 @@ export function TrainingPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* ===== HERO BANNER ===== */}
-      <section className="relative bg-gradient-to-br from-[#014217] via-[#066722] to-[#22c55e] py-16 pb-20 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-[#05264e] to-[#3c65f5] py-16 pb-20 overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v22H20v-1.5zM0 22v2h20v-2H0zm0 4v2h20v-2H0zm0 4v2h20v-2H0zm0 4v2h20v-2H0z\' fill=\'%23ffffff\' fill-opacity=\'0.15\' fill-rule=\'evenodd\'/%3E%3C/svg%3E")'}} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}>
@@ -115,14 +115,14 @@ export function TrainingPage() {
               <GraduationCap className="h-3.5 w-3.5 mr-1" /> Powered by MarqAI Courses
             </Badge>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
-              Learn Software with <span className="text-[#04a331]">AI Voice Tutoring</span>
+              Learn Software with <span className="text-[#3c65f5]">AI Voice Tutoring</span>
             </h1>
-            <p className="text-[#d8ecd8]/80 mt-4 text-base sm:text-lg max-w-2xl mx-auto">
+            <p className="text-[#e0e6f7]/80 mt-4 text-base sm:text-lg max-w-2xl mx-auto">
               AI & ML, Full Stack Java, .NET, Mobile Dev, Flutter, Python — voice-led tutoring in Indian English, Hindi, Telugu, Tamil & Kannada. Every course auto-updates your 3 Boxes profile.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer">
-                <Button className="bg-[#f26405] hover:bg-[#04a331] text-green-900 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+                <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                   <GraduationCap className="h-5 w-5 mr-2" /> Explore MarqAI Courses
                 </Button>
               </a>
@@ -145,8 +145,8 @@ export function TrainingPage() {
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">From MarqAI Courses</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Courses Available on <span className="text-[#014217]">marqaicourses.com</span></h2>
+            <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">From MarqAI Courses</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Courses Available on <span className="text-[#05264e]">marqaicourses.com</span></h2>
             <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Career-track programs with AI voice tutoring, graded quizzes, video walkthroughs, and verified certificates</p>
           </div>
 
@@ -175,10 +175,10 @@ export function TrainingPage() {
                       ))}
                     </div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className={`text-sm font-bold ${course.price === 'FREE' ? 'text-emerald-600' : 'text-gray-900'}`}>{course.price}</span>
+                      <span className={`text-sm font-bold ${course.price === 'FREE' ? 'text-blue-600' : 'text-gray-900'}`}>{course.price}</span>
                     </div>
                     <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="block">
-                      <Button size="sm" className="w-full bg-[#014217] hover:bg-[#066722] text-white font-semibold rounded-lg text-xs">
+                      <Button size="sm" className="w-full bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold rounded-lg text-xs">
                         <ExternalLink className="h-3 w-3 mr-1" /> View on MarqAI Courses
                       </Button>
                     </a>
@@ -196,9 +196,9 @@ export function TrainingPage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left - Training Benefits */}
             <motion.div initial={{ x: -20, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Why Train With Us</Badge>
+              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Why Train With Us</Badge>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
-                Complete a Course, <span className="text-[#014217]">Boost Your Career</span> Automatically
+                Complete a Course, <span className="text-[#05264e]">Boost Your Career</span> Automatically
               </h2>
               <p className="text-gray-500 mt-4 text-sm leading-relaxed">
                 Unlike standalone learning platforms, 3 Boxes training is deeply integrated with your career profile. Every skill you learn immediately enhances your visibility to employers, improves your AI match scores, and updates across all your resumes — zero manual work required.
@@ -213,8 +213,8 @@ export function TrainingPage() {
                   { icon: Headphones, title: 'Human Tutors', desc: '1:1 live mentoring and code reviews with experienced instructors for personalized guidance and career advice.' },
                 ].map((benefit, i) => (
                   <div key={i} className="flex gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#f0f8f0] flex items-center justify-center flex-shrink-0">
-                      <benefit.icon className="h-5 w-5 text-[#014217]" />
+                    <div className="w-10 h-10 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
+                      <benefit.icon className="h-5 w-5 text-[#05264e]" />
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900 text-sm">{benefit.title}</h4>
@@ -227,7 +227,7 @@ export function TrainingPage() {
               {/* CTA Buttons */}
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer">
-                  <Button className="bg-[#014217] hover:bg-[#066722] text-white font-semibold px-6 h-11 rounded-xl shadow-md">
+                  <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-6 h-11 rounded-xl shadow-md">
                     <GraduationCap className="h-5 w-5 mr-2" /> Explore MarqAI Courses
                   </Button>
                 </a>
@@ -239,21 +239,21 @@ export function TrainingPage() {
               <Card className="border-0 shadow-lg overflow-hidden">
                 <CardContent className="p-0">
                   {/* Header */}
-                  <div className="bg-gradient-to-br from-[#014217] to-[#066722] p-6 text-center relative">
+                  <div className="bg-gradient-to-br from-[#05264e] to-[#3c65f5] p-6 text-center relative">
                     <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                     <GraduationCap className="h-10 w-10 text-white mx-auto mb-2" />
                     <h3 className="text-lg font-bold text-white">Training → Profile → Job</h3>
-                    <p className="text-[#d8ecd8]/80 text-xs mt-1">See how training transforms your career journey</p>
+                    <p className="text-[#e0e6f7]/80 text-xs mt-1">See how training transforms your career journey</p>
                   </div>
 
                   {/* Workflow Steps */}
                   <div className="p-6 space-y-0">
                     {[
-                      { step: '1', icon: BookOpen, title: 'Enroll in a Course', desc: 'Choose from 8 career-track courses on MarqAI Courses', color: 'bg-[#014217]', line: true },
-                      { step: '2', icon: Cpu, title: 'Learn with AI Voice Tutor', desc: 'Interactive lessons with voice tutoring in 5+ Indian languages', color: 'bg-[#04a331]', line: true },
-                      { step: '3', icon: Zap, title: 'Skills Auto-Update', desc: 'Your 3 Boxes profile & resume update automatically with new skills', color: 'bg-[#f26405]', line: true },
-                      { step: '4', icon: Target, title: 'Higher Match Scores', desc: 'AI re-calculates your job match scores — higher visibility to employers', color: 'bg-[#066722]', line: true },
-                      { step: '5', icon: Trophy, title: 'Get Interview Calls', desc: 'More matches = more interviews = faster hiring', color: 'bg-[#014217]', line: false },
+                      { step: '1', icon: BookOpen, title: 'Enroll in a Course', desc: 'Choose from 8 career-track courses on MarqAI Courses', color: 'bg-[#05264e]', line: true },
+                      { step: '2', icon: Cpu, title: 'Learn with AI Voice Tutor', desc: 'Interactive lessons with voice tutoring in 5+ Indian languages', color: 'bg-[#3c65f5]', line: true },
+                      { step: '3', icon: Zap, title: 'Skills Auto-Update', desc: 'Your 3 Boxes profile & resume update automatically with new skills', color: 'bg-[#3c65f5]', line: true },
+                      { step: '4', icon: Target, title: 'Higher Match Scores', desc: 'AI re-calculates your job match scores — higher visibility to employers', color: 'bg-[#3c65f5]', line: true },
+                      { step: '5', icon: Trophy, title: 'Get Interview Calls', desc: 'More matches = more interviews = faster hiring', color: 'bg-[#05264e]', line: false },
                     ].map((item, i) => (
                       <div key={i}>
                         <div className="flex items-center gap-4">
@@ -264,7 +264,7 @@ export function TrainingPage() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <item.icon className="h-4 w-4 text-[#014217]" />
+                              <item.icon className="h-4 w-4 text-[#05264e]" />
                               <h4 className="font-semibold text-gray-900 text-sm">{item.title}</h4>
                             </div>
                             <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
@@ -272,7 +272,7 @@ export function TrainingPage() {
                         </div>
                         {item.line && (
                           <div className="flex ml-[22px] my-2">
-                            <div className="w-0.5 h-6 bg-gradient-to-b from-[#014217]/40 to-[#014217]/10" />
+                            <div className="w-0.5 h-6 bg-gradient-to-b from-[#05264e]/40 to-[#05264e]/10" />
                           </div>
                         )}
                       </div>
@@ -290,10 +290,10 @@ export function TrainingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: BookOpen, value: '8', label: 'Career Track Courses', color: 'text-[#014217]' },
-              { icon: Mic, value: '5+', label: 'Voice Tutor Languages', color: 'text-[#04a331]' },
-              { icon: FileCheck, value: '100%', label: 'Verified Certificates', color: 'text-[#f26405]' },
-              { icon: TrendingUp, value: '3X', label: 'More Interview Calls', color: 'text-[#066722]' },
+              { icon: BookOpen, value: '8', label: 'Career Track Courses', color: 'text-[#05264e]' },
+              { icon: Mic, value: '5+', label: 'Voice Tutor Languages', color: 'text-[#3c65f5]' },
+              { icon: FileCheck, value: '100%', label: 'Verified Certificates', color: 'text-[#3c65f5]' },
+              { icon: TrendingUp, value: '3X', label: 'More Interview Calls', color: 'text-[#3c65f5]' },
             ].map((stat, i) => (
               <div key={i} className="text-center p-6 rounded-xl bg-[#f5f7fc]">
                 <stat.icon className={`h-8 w-8 mx-auto mb-3 ${stat.color}`} />
@@ -306,15 +306,15 @@ export function TrainingPage() {
       </section>
 
       {/* ===== CTA SECTION ===== */}
-      <section className="py-16 bg-gradient-to-br from-[#014217] via-[#066722] to-[#22c55e] relative overflow-hidden">
+      <section className="py-16 bg-gradient-to-br from-[#05264e] to-[#3c65f5] relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'}} />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <GraduationCap className="h-12 w-12 text-[#04a331] mx-auto mb-4" />
+          <GraduationCap className="h-12 w-12 text-[#3c65f5] mx-auto mb-4" />
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Start Learning Today on MarqAI Courses</h2>
-          <p className="text-[#d8ecd8]/80 mt-3 text-base max-w-xl mx-auto">Every course you complete makes your profile stronger, your match scores higher, and your career opportunities broader. Start now — it&apos;s free.</p>
+          <p className="text-[#e0e6f7]/80 mt-3 text-base max-w-xl mx-auto">Every course you complete makes your profile stronger, your match scores higher, and your career opportunities broader. Start now — it&apos;s free.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer">
-              <Button className="bg-[#f26405] hover:bg-[#04a331] text-green-900 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+              <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                 <GraduationCap className="h-5 w-5 mr-2" /> Open MarqAI Courses
               </Button>
             </a>

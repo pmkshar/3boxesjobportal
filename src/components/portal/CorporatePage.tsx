@@ -12,7 +12,7 @@ import { Building2, Target, Brain, BarChart3, Users, Globe, Award, Clock, CheckC
 const topCompanies: { name: string; logo: string }[] = []
 
 const companyColors = [
-  'bg-[#014217]', 'bg-[#04a331]', 'bg-[#f26405]', 'bg-[#d93025]',
+  'bg-[#05264e]', 'bg-[#3c65f5]', 'bg-[#3c65f5]', 'bg-[#d93025]',
   'bg-[#7c66ff]', 'bg-[#a55fff]', 'bg-[#00cc9a]', 'bg-[#2869fe]',
 ]
 
@@ -79,19 +79,19 @@ export function CorporatePage() {
   return (
     <div className="min-h-screen bg-white">
       {/* ===== HERO BANNER ===== */}
-      <section className="relative bg-gradient-to-br from-[#014217] via-[#066722] to-[#22c55e] py-16 pb-20 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-[#05264e] to-[#3c65f5] py-16 pb-20 overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v22H20v-1.5zM0 22v2h20v-2H0zm0 4v2h20v-2H0zm0 4v2h20v-2H0zm0 4v2h20v-2H0z\' fill=\'%23ffffff\' fill-opacity=\'0.15\' fill-rule=\'evenodd\'/%3E%3C/svg%3E")'}} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}>
             <Badge className="bg-white/15 text-white border-0 rounded-full px-5 py-1.5 text-xs font-semibold mb-4">For Corporates & Employers</Badge>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
-              Hire Smarter with <span className="text-[#04a331]">AI-Powered</span> Recruitment
+              Hire Smarter with <span className="text-[#3c65f5]">AI-Powered</span> Recruitment
             </h1>
-            <p className="text-[#d8ecd8]/80 mt-4 text-base sm:text-lg max-w-2xl mx-auto">
+            <p className="text-[#e0e6f7]/80 mt-4 text-base sm:text-lg max-w-2xl mx-auto">
               From startups to enterprises — join Indian companies using 3 Boxes Jobs for faster, smarter, AI-driven hiring that delivers better candidates.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Button className="bg-[#f26405] hover:bg-[#04a331] text-green-900 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+              <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                 <Building2 className="h-5 w-5 mr-2" /> Post a Job Free
               </Button>
               <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12 text-base rounded-xl">
@@ -104,7 +104,7 @@ export function CorporatePage() {
               {statsToShow.map((stat, i) => (
                 <div key={i} className="text-center">
                   <div className="text-2xl sm:text-3xl font-extrabold">{stat.value}</div>
-                  <div className="text-[#b0d9b5]/70 text-xs mt-0.5">{stat.label}</div>
+                  <div className="text-[#b4c0e0]/70 text-xs mt-0.5">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -118,7 +118,7 @@ export function CorporatePage() {
       <section className="py-12 bg-gray-50 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="text-[#014217]">Hire Through Us</span></h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="text-[#05264e]">Hire Through Us</span></h2>
             <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Real Indian companies with active job postings on 3 Boxes Jobs</p>
           </div>
           {/* Infinite Marquee */}
@@ -128,7 +128,7 @@ export function CorporatePage() {
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-marquee whitespace-nowrap">
                 {[...displayCompanies, ...displayCompanies, ...displayCompanies].map((c, i) => (
-                  <div key={`${c.name}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white hover:border-[#014217]/30 hover:bg-[#f0f8f0] transition-all group shadow-sm">
+                  <div key={`${c.name}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white hover:border-[#05264e]/30 hover:bg-[#eff2fb] transition-all group shadow-sm">
                     <div className="flex items-center gap-2">
                       <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c.name)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
                         {c.logo}
@@ -148,8 +148,8 @@ export function CorporatePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Recruitment Workflow</Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Why Corporates Choose <span className="text-[#014217]">3 Boxes</span></h2>
+              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Recruitment Workflow</Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Why Corporates Choose <span className="text-[#05264e]">3 Boxes</span></h2>
               <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Our AI-powered recruitment platform transforms every step of your hiring journey</p>
             </motion.div>
           </div>
@@ -162,28 +162,28 @@ export function CorporatePage() {
                 icon: Building2,
                 title: 'Post Jobs Instantly',
                 desc: 'Create job postings in minutes with AI-assisted job description generation. Reach thousands of qualified candidates immediately across our platform.',
-                color: 'from-[#014217] to-[#066722]',
+                color: 'from-[#05264e] to-[#3c65f5]',
               },
               {
                 step: '02',
                 icon: Target,
                 title: 'AI Smart Matching',
                 desc: 'Our AI engine analyzes skills, experience, and cultural fit to match you with the most relevant candidates — no more sifting through hundreds of irrelevant resumes.',
-                color: 'from-[#04a331] to-[#014217]',
+                color: 'from-[#3c65f5] to-[#05264e]',
               },
               {
                 step: '03',
                 icon: Brain,
                 title: 'AI Interview Insights',
                 desc: 'Get AI-generated interview summaries, skill ratings, and culture-fit analysis before you even meet the candidate. Save 70% of screening time.',
-                color: 'from-[#f26405] to-[#e85a05]',
+                color: 'from-[#3c65f5] to-[#e85a05]',
               },
               {
                 step: '04',
                 icon: BarChart3,
                 title: 'Analytics Dashboard',
                 desc: 'Real-time hiring analytics — track application funnels, time-to-hire, candidate quality scores, and ROI on your job postings with actionable insights.',
-                color: 'from-[#066722] to-[#014217]',
+                color: 'from-[#3c65f5] to-[#05264e]',
               },
             ].map((item, i) => (
               <motion.div key={item.step}
@@ -197,8 +197,8 @@ export function CorporatePage() {
                 {i < 3 && (
                   <div className="hidden lg:block absolute top-12 -right-3 w-6">
                     <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                      <path d="M0 6L8 6L12 2L16 6L24 6" stroke="#014217" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-                      <circle cx="24" cy="6" r="2" fill="#014217" opacity="0.3" />
+                      <path d="M0 6L8 6L12 2L16 6L24 6" stroke="#05264e" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
+                      <circle cx="24" cy="6" r="2" fill="#05264e" opacity="0.3" />
                     </svg>
                   </div>
                 )}
@@ -207,8 +207,8 @@ export function CorporatePage() {
                     <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} text-white font-bold text-lg mb-4 group-hover:scale-110 transition-transform shadow-md`}>
                       {item.step}
                     </div>
-                    <div className="w-10 h-10 rounded-lg bg-[#f0f8f0] flex items-center justify-center mb-3">
-                      <item.icon className="h-5 w-5 text-[#014217]" />
+                    <div className="w-10 h-10 rounded-lg bg-[#eff2fb] flex items-center justify-center mb-3">
+                      <item.icon className="h-5 w-5 text-[#05264e]" />
                     </div>
                     <h4 className="font-bold text-gray-900 text-base mb-2">{item.title}</h4>
                     <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
@@ -224,7 +224,7 @@ export function CorporatePage() {
       <section className="py-16 bg-[#f5f7fc]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Complete <span className="text-[#014217]">Hiring Solution</span></h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Complete <span className="text-[#05264e]">Hiring Solution</span></h2>
             <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Everything you need to find, evaluate, and hire the best talent — powered by AI</p>
           </div>
 
@@ -245,8 +245,8 @@ export function CorporatePage() {
               >
                 <Card className="border-0 shadow-sm h-full hover:shadow-md transition-all">
                   <CardContent className="p-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#f0f8f0] flex items-center justify-center mb-4">
-                      <benefit.icon className="h-6 w-6 text-[#014217]" />
+                    <div className="w-12 h-12 rounded-xl bg-[#eff2fb] flex items-center justify-center mb-4">
+                      <benefit.icon className="h-6 w-6 text-[#05264e]" />
                     </div>
                     <h4 className="font-bold text-gray-900 text-base mb-2">{benefit.title}</h4>
                     <p className="text-sm text-gray-500 leading-relaxed">{benefit.desc}</p>
@@ -259,16 +259,16 @@ export function CorporatePage() {
       </section>
 
       {/* ===== CTA SECTION ===== */}
-      <section className="py-16 bg-gradient-to-br from-[#014217] via-[#066722] to-[#22c55e] relative overflow-hidden">
+      <section className="py-16 bg-gradient-to-br from-[#05264e] to-[#3c65f5] relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'}} />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to Transform Your Hiring?</h2>
-          <p className="text-[#d8ecd8]/80 mt-3 text-base max-w-xl mx-auto">Join companies that have already streamlined their recruitment with 3 Boxes Jobs AI-powered platform. Start posting jobs for free today.</p>
+          <p className="text-[#e0e6f7]/80 mt-3 text-base max-w-xl mx-auto">Join companies that have already streamlined their recruitment with 3 Boxes Jobs AI-powered platform. Start posting jobs for free today.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Button className="bg-[#f26405] hover:bg-[#04a331] text-green-900 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+            <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
               <Building2 className="h-5 w-5 mr-2" /> Register Your Company
             </Button>
-            <p className="text-[#b0d9b5]/70 text-sm">Free to post. Pay only when you hire.</p>
+            <p className="text-[#b4c0e0]/70 text-sm">Free to post. Pay only when you hire.</p>
           </div>
         </div>
       </section>

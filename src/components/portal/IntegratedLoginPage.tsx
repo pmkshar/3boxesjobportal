@@ -20,17 +20,17 @@ import { ThreeBoxesLogo3D } from './LandingPage'
 
 // Company Brand Color Palette (from Logo - Green + Orange)
 const CG = {
-  50: '#f0f8f0',
-  100: '#d8ecd8',
-  200: '#b0d9b5',
+  50: '#eff2fb',
+  100: '#e0e6f7',
+  200: '#b4c0e0',
   300: '#7ec07e',
-  400: '#04a331',
-  500: '#04a331',
-  600: '#014217',
-  700: '#066722',
-  800: '#014217',
-  900: '#013b0b',
-  dark: '#0f172a',
+  400: '#3c65f5',
+  500: '#3c65f5',
+  600: '#05264e',
+  700: '#3c65f5',
+  800: '#05264e',
+  900: '#05264e',
+  dark: '#05264e',
 }
 // Brand Accent Orange (from Logo)
 const CA = {
@@ -39,7 +39,7 @@ const CA = {
   200: '#ffd699',
   300: '#fdba64',
   400: '#fda01a',
-  500: '#f26405',
+  500: '#3c65f5',
   600: '#f76305',
   700: '#ea5703',
   800: '#c2410c',
@@ -705,7 +705,7 @@ export function IntegratedLoginPage() {
                           key={role.value}
                           className={`cursor-pointer transition-all duration-200 ${
                             selectedRole === role.value
-                              ? 'border-2 bg-[#f0f8f0]/50 shadow-sm'
+                              ? 'border-2 bg-[#eff2fb]/50 shadow-sm'
                               : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
                           }`}
                           style={{

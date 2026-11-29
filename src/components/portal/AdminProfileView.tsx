@@ -151,7 +151,7 @@ export function AdminProfileView() {
   return (
     <div className="space-y-4 max-w-4xl">
       <div>
-        <h2 className="text-lg font-semibold text-[#0f172a]">My Profile</h2>
+        <h2 className="text-lg font-semibold text-[#05264e]">My Profile</h2>
         <p className="text-sm text-[#66789C]">
           Your account details, contact information and password — changes apply only to your own account.
         </p>
@@ -160,7 +160,7 @@ export function AdminProfileView() {
       {/* Account overview */}
       <Card className="border-[#E4E8EC]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
             <User className="h-4 w-4" style={{ color: theme.primary }} /> Account
           </CardTitle>
         </CardHeader>
@@ -173,13 +173,13 @@ export function AdminProfileView() {
             </Avatar>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-base font-semibold text-[#0f172a] truncate">{profile?.name || user?.name}</p>
+                <p className="text-base font-semibold text-[#05264e] truncate">{profile?.name || user?.name}</p>
                 <Badge className="text-[10px] font-semibold border-0 rounded-full px-2.5 py-0.5"
                   style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
                   {getRoleLabel(profile?.role || user?.role)}
                 </Badge>
                 {profile?.emailVerified && (
-                  <Badge className="text-[10px] font-semibold border-0 rounded-full px-2.5 py-0.5 bg-emerald-50 text-emerald-700">
+                  <Badge className="text-[10px] font-semibold border-0 rounded-full px-2.5 py-0.5 bg-blue-50 text-blue-700">
                     <CheckCircle2 className="mr-1 h-3 w-3" /> Email verified
                   </Badge>
                 )}
@@ -201,7 +201,7 @@ export function AdminProfileView() {
       {/* Contact details */}
       <Card className="border-[#E4E8EC]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
             <Phone className="h-4 w-4" style={{ color: theme.primary }} /> Contact Information
           </CardTitle>
           <CardDescription className="text-xs text-[#66789C]">
@@ -249,7 +249,7 @@ export function AdminProfileView() {
       {/* Security */}
       <Card className="border-[#E4E8EC]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
             <Key className="h-4 w-4" style={{ color: theme.primary }} /> Change Password
           </CardTitle>
           <CardDescription className="text-xs text-[#66789C]">
@@ -287,7 +287,7 @@ export function AdminProfileView() {
       {/* Notification preferences shortcut */}
       <Card className="border-[#E4E8EC]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
             <Bell className="h-4 w-4" style={{ color: theme.primary }} /> Notification preferences
           </CardTitle>
         </CardHeader>

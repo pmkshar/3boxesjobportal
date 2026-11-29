@@ -193,7 +193,7 @@ export function PricingPage() {
           <Switch checked={annual} onCheckedChange={setAnnual} />
           <span className={`text-sm ${annual ? 'font-semibold text-gray-900' : 'text-gray-500'}`}>
             Annual
-            <Badge className="ml-1.5 bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0">Save 20%</Badge>
+            <Badge className="ml-1.5 bg-blue-100 text-blue-700 text-[10px] px-1.5 py-0">Save 20%</Badge>
           </span>
         </div>
       </div>
@@ -213,7 +213,7 @@ export function PricingPage() {
               key={plan.id}
               className={`relative transition-all hover:shadow-lg ${
                 isPopular ? 'ring-2 ring-purple-500 shadow-lg' : ''
-              } ${isCurrentPlan ? 'ring-2 ring-emerald-500' : ''}`}
+              } ${isCurrentPlan ? 'ring-2 ring-blue-500' : ''}`}
             >
               {isPopular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -225,7 +225,7 @@ export function PricingPage() {
 
               {isCurrentPlan && !isPopular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-emerald-600 text-white px-3 py-0.5 text-xs">
+                  <Badge className="bg-blue-600 text-white px-3 py-0.5 text-xs">
                     Current Plan
                   </Badge>
                 </div>
@@ -253,7 +253,7 @@ export function PricingPage() {
                   )}
                 </div>
                 {annual && plan.price > 0 && !isEnterprise && (
-                  <p className="text-xs text-emerald-600 mt-1">
+                  <p className="text-xs text-blue-600 mt-1">
                     Save {formatPrice(plan.price * 12 - price)}/year
                   </p>
                 )}

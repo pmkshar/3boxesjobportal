@@ -2,7 +2,7 @@
  * Email Template System — 3 Boxes Jobs
  *
  * Professional, responsive HTML email templates with 3 Boxes Jobs branding.
- * Green theme (#014217), responsive, with logo placeholder and footer.
+ * Green theme (#05264e), responsive, with logo placeholder and footer.
  */
 
 // ─── Brand Constants ──────────────────────────────────────────────
@@ -10,9 +10,9 @@
 const BRAND = {
   name: '3 Boxes Jobs',
   tagline: 'India\'s First AI-Powered Job Portal',
-  primary: '#014217',
-  primaryLight: '#066722',
-  accent: '#f26405',
+  primary: '#05264e',
+  primaryLight: '#3c65f5',
+  accent: '#3c65f5',
   white: '#ffffff',
   bgLight: '#f5f7fc',
   textDark: '#202124',
@@ -252,7 +252,7 @@ export function applicationStatusUpdate(data: ApplicationStatusUpdateData): { su
     ${contentCard(`
       <h2 style="color: ${BRAND.primary}; margin-top: 0;">Hi ${esc(data.candidateName)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">Your application for <strong>${esc(data.jobTitle)}</strong> at <strong>${esc(data.companyName)}</strong> has been updated.</p>
-      <div style="background: ${isPositive ? '#e8f5e9' : '#fff3e0'}; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
+      <div style="background: ${isPositive ? '#eff2fb' : '#fff3e0'}; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
         <p style="margin: 0; color: ${BRAND.textMuted}; font-size: 13px;">Status</p>
         <p style="margin: 4px 0 0; color: ${isPositive ? BRAND.primary : BRAND.accent}; font-weight: 700; font-size: 18px;">${statusEmoji} ${newStatusLabel}</p>
       </div>
@@ -282,7 +282,7 @@ export function interviewScheduled(data: InterviewScheduledData): { subject: str
         </table>
       </div>
       ${data.meetingLink ? `
-        <div style="background: #e8f5e9; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
+        <div style="background: #eff2fb; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
           <p style="margin: 0 0 8px; color: ${BRAND.primary}; font-weight: 600;">Join Meeting</p>
           <a href="${esc(data.meetingLink)}" style="color: ${BRAND.primary}; word-break: break-all; font-size: 14px;">${esc(data.meetingLink)}</a>
         </div>
@@ -349,7 +349,7 @@ export function offerLetter(data: OfferLetterData): { subject: string; html: str
     ${contentCard(`
       <h2 style="color: ${BRAND.primary}; margin-top: 0;">🎉 Congratulations, ${esc(data.candidateName)}!</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">We're thrilled to inform you that <strong>${esc(data.companyName)}</strong> has extended an offer for <strong>${esc(data.jobTitle)}</strong>.</p>
-      <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
           <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Position</td><td style="font-weight: 600;">${esc(data.jobTitle)}</td></tr>
           <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Company</td><td style="font-weight: 600;">${esc(data.companyName)}</td></tr>
@@ -399,7 +399,7 @@ export function welcomeCandidate(data: WelcomeCandidateData): { subject: string;
   const subject = 'Welcome to 3 Boxes Jobs — Your AI-Powered Career Journey Begins!'
   const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const credentialsHtml = (data.email && data.tempPassword) ? `
-    <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+    <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
       <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
       <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
         <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
@@ -458,7 +458,7 @@ export function welcomeCompany(data: WelcomeCompanyData): { subject: string; htm
   const subject = `${data.companyName} is Now Onboarded on 3 Boxes Jobs!`
   const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const credentialsHtml = (data.email && data.tempPassword) ? `
-    <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+    <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
       <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
       <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
         <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
@@ -552,7 +552,7 @@ export function welcomeCard(data: WelcomeCardData): { subject: string; html: str
   const roleLabel = WELCOME_ROLE_LABELS[data.role] || 'Member'
   const subject = `Welcome to 3 Boxes Jobs, ${data.name}!`
   const credentialsHtml = data.tempPassword ? `
-    <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+    <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
       <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Details</h3>
       <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
         <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
@@ -691,7 +691,7 @@ export function onboardingInvite(data: OnboardingInviteData): { subject: string;
       <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${esc(data.name)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">You have been invited to join <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. We're excited to have you on board!</p>
       ${customMessageHtml}
-      <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
           <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>

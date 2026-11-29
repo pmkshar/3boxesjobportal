@@ -36,7 +36,7 @@ const STATUS_LABELS: Record<string, string> = {
 const STATUS_STYLES: Record<string, string> = {
   scheduled: 'bg-blue-50 text-blue-700 border-blue-200',
   rescheduled: 'bg-amber-50 text-amber-700 border-amber-200',
-  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  completed: 'bg-blue-50 text-blue-700 border-blue-200',
   cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
 }
 
@@ -105,7 +105,7 @@ export function CandidateScheduleView() {
     `rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
       tab === value
         ? 'bg-[var(--theme-primary)] text-white'
-        : 'bg-white text-[#66789C] hover:text-[#0f172a] border border-[#E4E8EC]'
+        : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
     }`
 
   const renderInterview = (interview: ScheduledInterview) => {
@@ -115,9 +115,9 @@ export function CandidateScheduleView() {
         <CardContent className="p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-semibold text-[#0f172a]">{interview.application?.job.title || 'Interview'}</p>
+              <p className="font-semibold text-[#05264e]">{interview.application?.job.title || 'Interview'}</p>
               <p className="text-sm text-[#66789C]">{interview.application?.job.corporate.companyName}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#0f172a]">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#05264e]">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarClock className="h-4 w-4 text-[var(--theme-primary)]" />
                   {formatWhen(interview.scheduledAt)}
@@ -154,7 +154,7 @@ export function CandidateScheduleView() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#0f172a]">Interviews &amp; Offers</h2>
+          <h2 className="text-xl font-bold text-[#05264e]">Interviews &amp; Offers</h2>
           <p className="text-sm text-[#66789C]">Interview invitations from companies and the offers you have received.</p>
         </div>
         <div className="flex gap-2">
@@ -182,7 +182,7 @@ export function CandidateScheduleView() {
           ) : interviews.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#E4E8EC] bg-white p-10 text-center">
               <Inbox className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-              <p className="font-medium text-[#0f172a]">No interviews yet</p>
+              <p className="font-medium text-[#05264e]">No interviews yet</p>
               <p className="mt-1 text-sm text-[#66789C]">
                 When a company schedules an interview with you, the date, time and meeting link appear here.
               </p>

@@ -177,18 +177,18 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
     return (
       <div className="space-y-5 mt-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#014217]/10 flex items-center justify-center">
-            <Shield className="h-5 w-5 text-[#014217]" />
+          <div className="w-10 h-10 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
+            <Shield className="h-5 w-5 text-[#05264e]" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#0f172a]">Two-Factor Authentication</h2>
+            <h2 className="text-lg font-semibold text-[#05264e]">Two-Factor Authentication</h2>
             <p className="text-xs text-[#66789C]">Verify it is you</p>
           </div>
         </div>
 
-        <div className="bg-[#f0f8f0] border border-[#d8ecd8] rounded-lg p-3 text-sm">
-          <span className="flex items-center gap-2 font-medium text-[#066722]"><Smartphone className="h-4 w-4" /> Enter your authenticator code</span>
-          <p className="mt-1 text-[#014217]">Open your authenticator app (Google Authenticator, Authy, 1Password) and enter the 6-digit verification code.</p>
+        <div className="bg-[#eff2fb] border border-[#e0e6f7] rounded-lg p-3 text-sm">
+          <span className="flex items-center gap-2 font-medium text-[#3c65f5]"><Smartphone className="h-4 w-4" /> Enter your authenticator code</span>
+          <p className="mt-1 text-[#05264e]">Open your authenticator app (Google Authenticator, Authy, 1Password) and enter the 6-digit verification code.</p>
         </div>
 
         <div className="flex justify-center gap-2">
@@ -203,7 +203,7 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
               value={digit}
               onChange={e => handleOtpChange(index, e.target.value)}
               onKeyDown={e => handleOtpKeyDown(index, e)}
-              className="w-11 h-12 text-center text-lg font-bold border-2 focus:border-[#014217] rounded-lg"
+              className="w-11 h-12 text-center text-lg font-bold border-2 focus:border-[#05264e] rounded-lg"
               autoFocus={index === 0}
             />
           ))}
@@ -211,7 +211,7 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
 
         {error && <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>}
 
-        <Button className="w-full h-11 bg-[#014217] hover:bg-[#066722]" onClick={handle2FAVerification} disabled={loading}>
+        <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handle2FAVerification} disabled={loading}>
           {loading ? 'Verifying...' : 'Verify & Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
 
@@ -265,7 +265,7 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
         <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>
       )}
 
-      <Button className="w-full h-11 bg-[#014217] hover:bg-[#066722]" onClick={handleLogin} disabled={loading}>
+      <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleLogin} disabled={loading}>
         {loading ? 'Signing in...' : 'Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
 
@@ -328,14 +328,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           <Link href="/" aria-label="3 Boxes Jobs home" className="flex items-center">
             <ThreeBoxesLogo size={150} />
           </Link>
-          <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#014217] hover:text-[#066722]">
+          <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#05264e] hover:text-[#3c65f5]">
             <ArrowLeft className="h-4 w-4" /> Back to website
           </Link>
         </div>
       </header>
 
       <main className="flex-1 grid lg:grid-cols-2">
-        <section className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#014217] via-[#066722] to-[#22c55e] text-white p-12">
+        <section className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#05264e] to-[#3c65f5] text-white p-12">
           <div>
             <p className="text-sm font-medium uppercase tracking-wider text-white/70">3 Boxes Jobs</p>
             <h1 className="mt-3 text-4xl font-bold leading-tight">
@@ -375,9 +375,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
             <p className="mt-6 text-center text-sm text-gray-500">
               {isLogin ? (
-                <>Don&apos;t have an account? <button className="text-[#014217] font-semibold hover:underline" onClick={() => switchMode('register')}>Register Free</button></>
+                <>Don&apos;t have an account? <button className="text-[#05264e] font-semibold hover:underline" onClick={() => switchMode('register')}>Register Free</button></>
               ) : (
-                <>Already have an account? <button className="text-[#014217] font-semibold hover:underline" onClick={() => switchMode('login')}>Sign In</button></>
+                <>Already have an account? <button className="text-[#05264e] font-semibold hover:underline" onClick={() => switchMode('login')}>Sign In</button></>
               )}
             </p>
           </div>

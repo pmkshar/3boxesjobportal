@@ -203,7 +203,7 @@ export function CmsView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Content Management</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Content Management</h2>
           <p className="text-sm text-[#66789C]">{pages.length} pages</p>
         </div>
         <Button className="text-white text-sm rounded-lg"
@@ -272,7 +272,7 @@ export function CmsView() {
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#0f172a] truncate">{page.title}</p>
+                              <p className="text-sm font-medium text-[#05264e] truncate">{page.title}</p>
                               {page.category && <p className="text-[10px] text-[#66789C]">{page.category}</p>}
                             </div>
                           </div>
@@ -285,7 +285,7 @@ export function CmsView() {
                         <TableCell className="hidden md:table-cell text-xs text-[#66789C] font-mono">{page.slug}</TableCell>
                         <TableCell>
                           {page.isPublished ? (
-                            <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700">
+                            <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-blue-50 text-blue-700">
                               <CheckCircle2 className="h-3 w-3 mr-0.5" /> Published
                             </Badge>
                           ) : (
@@ -299,11 +299,11 @@ export function CmsView() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#014217]"
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]"
                               onClick={() => togglePublish(page)} title={page.isPublished ? 'Unpublish' : 'Publish'}>
-                              {page.isPublished ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
+                              {page.isPublished ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />}
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#014217]"
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]"
                               onClick={() => openEdit(page)} title="Edit">
                               <Edit className="h-3.5 w-3.5" />
                             </Button>
@@ -339,12 +339,12 @@ export function CmsView() {
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#0f172a]">Title *</Label>
+                <Label className="text-xs font-medium text-[#05264e]">Title *</Label>
                 <Input value={form.title} onChange={e => handleTitleChange(e.target.value)}
                   placeholder="Page title" className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#0f172a]">Slug *</Label>
+                <Label className="text-xs font-medium text-[#05264e]">Slug *</Label>
                 <Input value={form.slug} onChange={e => setForm(prev => ({ ...prev, slug: e.target.value }))}
                   placeholder="page-url-slug" className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg font-mono" />
               </div>
@@ -352,7 +352,7 @@ export function CmsView() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#0f172a]">Type</Label>
+                <Label className="text-xs font-medium text-[#05264e]">Type</Label>
                 <Select value={form.type} onValueChange={v => setForm(prev => ({ ...prev, type: v }))}>
                   <SelectTrigger className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
                     <SelectValue />
@@ -365,14 +365,14 @@ export function CmsView() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#0f172a]">Category</Label>
+                <Label className="text-xs font-medium text-[#05264e]">Category</Label>
                 <Input value={form.category} onChange={e => setForm(prev => ({ ...prev, category: e.target.value }))}
                   placeholder="Optional category" className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#0f172a]">Content (Markdown)</Label>
+              <Label className="text-xs font-medium text-[#05264e]">Content (Markdown)</Label>
               <Textarea value={form.content} onChange={e => setForm(prev => ({ ...prev, content: e.target.value }))}
                 placeholder="Write your content in markdown..."
                 className="min-h-[300px] text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg font-mono" />
@@ -380,7 +380,7 @@ export function CmsView() {
 
             {/* SEO Fields */}
             <div className="p-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] space-y-3">
-              <p className="text-xs font-semibold text-[#0f172a]">SEO Settings</p>
+              <p className="text-xs font-semibold text-[#05264e]">SEO Settings</p>
               <div className="space-y-1.5">
                 <Label className="text-[11px] text-[#66789C]">Meta Title</Label>
                 <Input value={form.metaTitle} onChange={e => setForm(prev => ({ ...prev, metaTitle: e.target.value }))}
@@ -395,7 +395,7 @@ export function CmsView() {
 
             <div className="flex items-center gap-3">
               <Switch checked={form.isPublished} onCheckedChange={v => setForm(prev => ({ ...prev, isPublished: v }))} />
-              <Label className="text-sm text-[#0f172a]">{form.isPublished ? 'Published' : 'Draft'}</Label>
+              <Label className="text-sm text-[#05264e]">{form.isPublished ? 'Published' : 'Draft'}</Label>
             </div>
           </div>
           <DialogFooter className="gap-2">

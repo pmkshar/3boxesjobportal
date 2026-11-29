@@ -14,8 +14,8 @@ import { onNewNotification, useNotifications, type NotificationItem } from '@/li
 const SHOWN = 8
 
 const TYPE_DOT: Record<string, string> = {
-  info: 'bg-[#014217]',
-  success: 'bg-emerald-500',
+  info: 'bg-[#05264e]',
+  success: 'bg-blue-500',
   warning: 'bg-amber-500',
   error: 'bg-rose-500',
 }
@@ -93,12 +93,12 @@ export function NotificationCenter() {
         <button
           type="button"
           aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#66789C] hover:bg-[#F9FAFB] hover:text-[#0f172a] transition-colors"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#66789C] hover:bg-[#F9FAFB] hover:text-[#05264e] transition-colors"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span
-              className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#014217] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
+              className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#05264e] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
               aria-hidden="true"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -109,7 +109,7 @@ export function NotificationCenter() {
       <PopoverContent align="end" sideOffset={8} className="w-[min(92vw,380px)] p-0 border-[#E4E8EC] rounded-xl shadow-lg">
         <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#E4E8EC]">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#0f172a]">Notifications</p>
+            <p className="text-sm font-semibold text-[#05264e]">Notifications</p>
             <p className="text-xs text-[#66789C]">{unreadCount > 0 ? `${unreadCount} unread` : 'You are up to date'}</p>
           </div>
           <div className="flex items-center gap-1">
@@ -130,7 +130,7 @@ export function NotificationCenter() {
           ) : visible.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <Inbox className="mx-auto mb-2 h-8 w-8 text-gray-300" />
-              <p className="text-sm text-[#0f172a]">No notifications yet</p>
+              <p className="text-sm text-[#05264e]">No notifications yet</p>
               <p className="mt-1 text-xs text-[#66789C]">Application updates, interviews and offers will show up here.</p>
             </div>
           ) : (
@@ -141,7 +141,7 @@ export function NotificationCenter() {
                     type="button"
                     onClick={() => openItem(item)}
                     className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[#F9FAFB] transition-colors ${
-                      item.isRead ? '' : 'bg-[#014217]/[0.04]'
+                      item.isRead ? '' : 'bg-[#05264e]/[0.04]'
                     }`}
                   >
                     <span
@@ -151,7 +151,7 @@ export function NotificationCenter() {
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-[#0f172a] truncate">{item.title}</span>
+                      <span className="block text-sm font-semibold text-[#05264e] truncate">{item.title}</span>
                       <span className="block text-xs text-[#66789C] line-clamp-2">{item.message}</span>
                       <span className="mt-1 block text-[11px] text-[#66789C]">
                         {item.createdAt ? formatDistanceToNow(new Date(item.createdAt), { addSuffix: true }) : ''}
@@ -168,7 +168,7 @@ export function NotificationCenter() {
         <div className="p-2 border-t border-[#E4E8EC]">
           <Button
             variant="ghost"
-            className="w-full text-sm font-medium text-[#014217] hover:bg-[#014217]/10"
+            className="w-full text-sm font-medium text-[#05264e] hover:bg-[#05264e]/10"
             onClick={() => { setOpen(false); if (pathname !== viewAllPath) router.push(viewAllPath) }}
           >
             View all notifications

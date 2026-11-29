@@ -55,13 +55,13 @@ interface UploadedResume {
 // ─── Helpers ────────────────────────────────────────────────────────
 
 function scoreColor(score: number): string {
-  if (score >= 80) return 'text-emerald-600'
+  if (score >= 80) return 'text-blue-600'
   if (score >= 60) return 'text-amber-600'
   return 'text-red-500'
 }
 
 function scoreBarColor(score: number): string {
-  if (score >= 80) return 'bg-emerald-500'
+  if (score >= 80) return 'bg-blue-500'
   if (score >= 60) return 'bg-amber-500'
   return 'bg-red-500'
 }
@@ -444,7 +444,7 @@ export function ResumeScreeningView() {
               <Button
                 onClick={rankAllResumes}
                 disabled={rankLoading || !selectedJobId || parsedCount === 0}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
               >
                 {rankLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                 Rank All
@@ -461,7 +461,7 @@ export function ResumeScreeningView() {
             { label: 'Uploaded', value: resumes.length, icon: FileText, color: 'text-purple-600' },
             { label: 'Parsed', value: parsedCount, icon: Brain, color: 'text-blue-600' },
             { label: 'Ranked', value: rankedCount, icon: Star, color: 'text-amber-600' },
-            { label: 'Shortlisted', value: shortlistedCount, icon: CheckCircle2, color: 'text-emerald-600' },
+            { label: 'Shortlisted', value: shortlistedCount, icon: CheckCircle2, color: 'text-blue-600' },
             { label: 'Rejected', value: rejectedCount, icon: XCircle, color: 'text-red-500' },
           ].map((stat) => (
             <Card key={stat.label}>
@@ -498,7 +498,7 @@ export function ResumeScreeningView() {
           const isExpanded = expandedId === resume.id
 
           return (
-            <Card key={resume.id} className={`transition-all ${resume.action === 'shortlist' ? 'border-emerald-300' : resume.action === 'reject' ? 'border-red-300' : ''}`}>
+            <Card key={resume.id} className={`transition-all ${resume.action === 'shortlist' ? 'border-blue-300' : resume.action === 'reject' ? 'border-red-300' : ''}`}>
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
                   {/* File icon */}
@@ -528,12 +528,12 @@ export function ResumeScreeningView() {
                         {resume.status === 'error' && 'Error'}
                       </Badge>
                       {resume.rankScore && (
-                        <Badge className={`text-xs ${resume.rankScore.overallScore >= 80 ? 'bg-emerald-100 text-emerald-700' : resume.rankScore.overallScore >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
+                        <Badge className={`text-xs ${resume.rankScore.overallScore >= 80 ? 'bg-blue-100 text-blue-700' : resume.rankScore.overallScore >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
                           {resume.rankScore.overallScore}% match
                         </Badge>
                       )}
                       {resume.action === 'shortlist' && (
-                        <Badge className="bg-emerald-100 text-emerald-700 text-xs">Shortlisted</Badge>
+                        <Badge className="bg-blue-100 text-blue-700 text-xs">Shortlisted</Badge>
                       )}
                       {resume.action === 'reject' && (
                         <Badge variant="destructive" className="text-xs">Rejected</Badge>
@@ -591,7 +591,7 @@ export function ResumeScreeningView() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="gap-1 text-emerald-600 border-emerald-300 hover:bg-emerald-50 h-8"
+                          className="gap-1 text-blue-600 border-blue-300 hover:bg-blue-50 h-8"
                           onClick={() => setAction(resume.id, 'shortlist')}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />

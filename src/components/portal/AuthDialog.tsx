@@ -227,8 +227,8 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
       'weak': 'bg-red-500',
       'fair': 'bg-orange-500',
       'good': 'bg-yellow-500',
-      'strong': 'bg-[#f0f8f0]0',
-      'very-strong': 'bg-emerald-500',
+      'strong': 'bg-[#eff2fb]0',
+      'very-strong': 'bg-blue-500',
     }
     return colors[strength] || 'bg-gray-300'
   }
@@ -240,20 +240,20 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
-              <div className="w-8 h-8 rounded-lg bg-[#014217]/10 flex items-center justify-center">
-                <Shield className="h-4 w-4 text-[#014217]" />
+              <div className="w-8 h-8 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
+                <Shield className="h-4 w-4 text-[#05264e]" />
               </div>
               Two-Factor Authentication
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 mt-2">
-            <div className="bg-[#f0f8f0] border border-[#d8ecd8] rounded-lg p-3 text-sm text-[#066722]">
+            <div className="bg-[#eff2fb] border border-[#e0e6f7] rounded-lg p-3 text-sm text-[#3c65f5]">
               <div className="flex items-center gap-2 mb-1">
                 <Smartphone className="h-4 w-4" />
                 <span className="font-medium">Enter your authenticator code</span>
               </div>
-              <p className="text-[#014217]">Open your authenticator app (Google Authenticator, Authy, 1Password) and enter the 6-digit verification code.</p>
+              <p className="text-[#05264e]">Open your authenticator app (Google Authenticator, Authy, 1Password) and enter the 6-digit verification code.</p>
             </div>
 
             {/* OTP Input */}
@@ -268,7 +268,7 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
                   value={digit}
                   onChange={(e) => handleOtpChange(index, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                  className="w-10 h-12 text-center text-lg font-bold border-2 focus:border-[#014217] rounded-lg"
+                  className="w-10 h-12 text-center text-lg font-bold border-2 focus:border-[#05264e] rounded-lg"
                   autoFocus={index === 0}
                 />
               ))}
@@ -280,7 +280,7 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
               </div>
             )}
 
-            <Button className="w-full bg-[#014217] hover:bg-[#066722]" onClick={handle2FAVerification} disabled={loading}>
+            <Button className="w-full bg-[#05264e] hover:bg-[#3c65f5]" onClick={handle2FAVerification} disabled={loading}>
               {loading ? 'Verifying...' : 'Verify & Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
 
@@ -301,8 +301,8 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
       <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="w-8 h-8 rounded-lg bg-[#014217]/10 flex items-center justify-center">
-              <Briefcase className="h-4 w-4 text-[#014217]" />
+            <div className="w-8 h-8 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
+              <Briefcase className="h-4 w-4 text-[#05264e]" />
             </div>
             3 Boxes Jobs
           </DialogTitle>
@@ -341,7 +341,7 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
               )}
             </div>
 
-            <Button className="w-full bg-[#014217] hover:bg-[#066722]" onClick={handleLogin} disabled={loading}>
+            <Button className="w-full bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleLogin} disabled={loading}>
               {loading ? 'Signing in...' : 'Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
 
@@ -389,11 +389,11 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {roles.map((role) => (
                   <Card key={role.value}
-                    className={`cursor-pointer transition-all ${selectedRole === role.value ? `border-[#014217] bg-[#014217]/5 ring-1 ring-[#014217]` : 'border-gray-200 hover:border-gray-300'}`}
+                    className={`cursor-pointer transition-all ${selectedRole === role.value ? `border-[#05264e] bg-[#05264e]/5 ring-1 ring-[#05264e]` : 'border-gray-200 hover:border-gray-300'}`}
                     onClick={() => setSelectedRole(role.value)}>
                     <CardContent className="p-3 text-center">
-                      <role.icon className={`h-6 w-6 mx-auto mb-1 ${selectedRole === role.value ? 'text-[#014217]' : 'text-gray-400'}`} />
-                      <div className={`text-xs font-medium ${selectedRole === role.value ? 'text-[#014217]' : 'text-gray-600'}`}>
+                      <role.icon className={`h-6 w-6 mx-auto mb-1 ${selectedRole === role.value ? 'text-[#05264e]' : 'text-gray-400'}`} />
+                      <div className={`text-xs font-medium ${selectedRole === role.value ? 'text-[#05264e]' : 'text-gray-600'}`}>
                         {role.label}
                       </div>
                     </CardContent>
@@ -503,7 +503,7 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
               )}
             </div>
 
-            <Button className="w-full bg-[#014217] hover:bg-[#066722]" onClick={handleRegister} disabled={loading}>
+            <Button className="w-full bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleRegister} disabled={loading}>
               {loading ? 'Creating account...' : 'Create Account'} <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
           </TabsContent>

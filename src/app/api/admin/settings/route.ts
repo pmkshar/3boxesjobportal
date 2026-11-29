@@ -113,11 +113,11 @@ function testEmailHtml(provider: EmailDeliveryConfig['provider'], from: string):
   const sentAt = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'full', timeStyle: 'short' })
   return `<!DOCTYPE html><html><body style="margin:0;padding:24px;font-family:'Segoe UI',Arial,sans-serif;background:#f5f7fc;color:#202124;">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;border:1px solid #ecedf2;">
-    <div style="background:linear-gradient(135deg,#014217,#066722);border-radius:12px;padding:24px;text-align:center;">
+    <div style="background:linear-gradient(135deg,#05264e,#3c65f5);border-radius:12px;padding:24px;text-align:center;">
       <h1 style="color:#ffffff;margin:0;font-size:24px;">3 Boxes Jobs</h1>
       <p style="color:rgba(255,255,255,0.8);margin:6px 0 0;">Email delivery test</p>
     </div>
-    <h2 style="color:#014217;margin:24px 0 8px;">Your email settings are working</h2>
+    <h2 style="color:#05264e;margin:24px 0 8px;">Your email settings are working</h2>
     <p style="line-height:1.6;color:#3c4043;">If you can read this, the portal can send application confirmations, status updates, interview invitations and offer letters from this address.</p>
     <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;">
       <tr><td style="padding:8px 0;color:#5f6368;width:150px;">Sent from</td><td style="padding:8px 0;font-weight:600;">${esc(from)}</td></tr>

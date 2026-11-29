@@ -62,11 +62,11 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-[#E4E8EC] shadow-sm">
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-[130px] flex items-center justify-between gap-3">
+      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-[72px] flex items-center justify-between gap-3">
         {/* Left: Logo (opens the public website) + Role badge */}
         <div className="flex items-center gap-3 flex-shrink-0 min-w-0">
           <Link href="/" aria-label="3 Boxes Jobs — home page" className="flex items-center">
-            <ThreeBoxesLogo size={400} className="h-[130px] w-auto" />
+            <ThreeBoxesLogo size={400} className="h-10 w-auto" />
           </Link>
           {isAuthenticated && user && (
             <Badge className="hidden sm:inline-flex text-[10px] font-semibold border-0 rounded-full px-3 py-0.5"
@@ -102,12 +102,12 @@ export function Navbar() {
 
             {/* Front-end portal (public website) — prominent, as the owner asked for a clear way back */}
             <Link href="/" title="Open the front-end portal (public website)" aria-label="Open the front-end portal (public website)"
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-sm font-semibold border border-[#014217]/30 text-[#014217] hover:bg-[#014217]/10 transition-colors">
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-sm font-semibold border border-[#05264e]/30 text-[#05264e] hover:bg-[#05264e]/10 transition-colors">
               <ExternalLink className="h-4 w-4" />
               Front-end Portal
             </Link>
             <Link href="/" title="Open the front-end portal (public website)" aria-label="Open the front-end portal (public website)"
-              className="sm:hidden flex items-center justify-center h-9 w-9 rounded-lg text-[#014217] border border-[#014217]/30 hover:bg-[#014217]/10 transition-colors">
+              className="sm:hidden flex items-center justify-center h-9 w-9 rounded-lg text-[#05264e] border border-[#05264e]/30 hover:bg-[#05264e]/10 transition-colors">
               <ExternalLink className="h-4 w-4" />
             </Link>
 
@@ -129,7 +129,7 @@ export function Navbar() {
                     </AvatarFallback>
                   </Avatar>
                   <div className="hidden sm:block text-left">
-                    <p className="text-sm font-semibold text-[#0f172a] leading-tight max-w-[160px] truncate">{user.name}</p>
+                    <p className="text-sm font-semibold text-[#05264e] leading-tight max-w-[160px] truncate">{user.name}</p>
                     <p className="text-[10px] text-[#66789C] leading-tight">{roleLabel}</p>
                   </div>
                   <ChevronDown className="h-3 w-3 text-[#66789C] hidden sm:block" />
@@ -137,19 +137,19 @@ export function Navbar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 mt-1 border-[#E4E8EC] shadow-lg rounded-xl">
                 <div className="px-3 py-2 border-b border-[#F0F2F5]">
-                  <p className="text-sm font-semibold text-[#0f172a]">{user.name}</p>
+                  <p className="text-sm font-semibold text-[#05264e]">{user.name}</p>
                   <p className="text-xs text-[#66789C] break-all">{user.email}</p>
                 </div>
-                <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
+                <DropdownMenuItem asChild className="text-sm text-[#05264e] focus:bg-[#F9FAFB] focus:text-[#05264e]">
                   <Link href={portalPath(user.role, 'profile')}><User className="mr-2 h-4 w-4 text-[#66789C]" /> Profile</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
+                <DropdownMenuItem asChild className="text-sm text-[#05264e] focus:bg-[#F9FAFB] focus:text-[#05264e]">
                   <Link href={notificationsPath(user.role)}><Bell className="mr-2 h-4 w-4 text-[#66789C]" /> Notifications</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
+                <DropdownMenuItem asChild className="text-sm text-[#05264e] focus:bg-[#F9FAFB] focus:text-[#05264e]">
                   <Link href={settingsPath(user.role)}><Settings className="mr-2 h-4 w-4 text-[#66789C]" /> Settings</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="text-sm text-[#0f172a] focus:bg-[#F9FAFB] focus:text-[#0f172a]">
+                <DropdownMenuItem asChild className="text-sm text-[#05264e] focus:bg-[#F9FAFB] focus:text-[#05264e]">
                   <Link href="/"><Globe className="mr-2 h-4 w-4 text-[#66789C]" /> Home Page</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-[#F0F2F5]" />
@@ -161,7 +161,7 @@ export function Navbar() {
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="text-[#0f172a] hover:bg-[#014217]/10 font-medium text-sm">
+            <Button asChild variant="ghost" size="sm" className="text-[#05264e] hover:bg-[#05264e]/10 font-medium text-sm">
               <Link href="/login">Login</Link>
             </Button>
             <Button asChild size="sm" className="text-white font-semibold rounded-lg px-5 text-sm"

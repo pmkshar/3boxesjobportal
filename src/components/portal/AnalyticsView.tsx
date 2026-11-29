@@ -14,7 +14,7 @@ import {
   PieChart, Pie, Cell, LineChart, Line, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
 } from 'recharts'
 
-const COLORS = ['#014217', '#0d9488', '#0891b2', '#d97706', '#7c3aed', '#e11d48', '#ea5703']
+const COLORS = ['#05264e', '#0d9488', '#0891b2', '#d97706', '#7c3aed', '#e11d48', '#ea5703']
 
 export function AnalyticsView() {
   const { user } = useAuthStore()
@@ -31,7 +31,7 @@ export function AnalyticsView() {
     } catch {} finally { setLoading(false) }
   }
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin h-8 w-8 border-4 border-emerald-600 border-t-transparent rounded-full" /></div>
+  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full" /></div>
 
   if (!data) return <div className="text-center py-16 text-gray-500">Failed to load analytics</div>
 
@@ -124,7 +124,7 @@ export function AnalyticsView() {
                   <XAxis dataKey="skill" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
                   <Tooltip />
-                  <Bar dataKey="level" fill="#014217" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="level" fill="#05264e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -160,7 +160,7 @@ export function AnalyticsView() {
                   <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="overall" stroke="#014217" strokeWidth={2} name="Overall" />
+                  <Line type="monotone" dataKey="overall" stroke="#05264e" strokeWidth={2} name="Overall" />
                   <Line type="monotone" dataKey="communication" stroke="#0d9488" strokeWidth={1} strokeDasharray="4 4" name="Communication" />
                   <Line type="monotone" dataKey="technical" stroke="#0891b2" strokeWidth={1} strokeDasharray="4 4" name="Technical" />
                 </LineChart>
@@ -179,7 +179,7 @@ export function AnalyticsView() {
                   <PolarGrid />
                   <PolarAngleAxis dataKey="skill" tick={{ fontSize: 10 }} />
                   <PolarRadiusAxis tick={{ fontSize: 8 }} />
-                  <Radar name="Skills" dataKey="level" stroke="#014217" fill="#014217" fillOpacity={0.2} />
+                  <Radar name="Skills" dataKey="level" stroke="#05264e" fill="#05264e" fillOpacity={0.2} />
                 </RadarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -188,28 +188,28 @@ export function AnalyticsView() {
       </div>
 
       {/* AI Insights */}
-      <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+      <Card className="bg-gradient-to-r from-blue-50 to-teal-50 border-blue-200">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-emerald-600" /> AI Career Insights
+            <Sparkles className="h-4 w-4 text-blue-600" /> AI Career Insights
           </CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="space-y-2 text-sm text-gray-700">
             <li className="flex items-start gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <TrendingUp className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
               Your profile strength is {summary?.profileStrength || 0}%. Add more skills to reach 80%+ and increase job match rates.
             </li>
             <li className="flex items-start gap-2">
-              <GraduationCap className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <GraduationCap className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
               Consider taking &quot;System Design for Senior Engineers&quot; to improve your interview scores by up to 25%.
             </li>
             <li className="flex items-start gap-2">
-              <Target className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <Target className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
               Adding AWS skills would match you with 60% more active job postings in your area.
             </li>
             <li className="flex items-start gap-2">
-              <Users className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <Users className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
               You&apos;ve applied to {summary?.totalApplications || 0} jobs. Candidates who apply to 5+ jobs per week have 3x higher success rates.
             </li>
           </ul>

@@ -93,7 +93,7 @@ export function SoftwareFeedbackPopup() {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) dismiss() }}>
       <DialogContent className="max-w-md p-0 overflow-hidden gap-0">
-        <div className="h-28 sm:h-32 w-full relative bg-[#014217]">
+        <div className="h-28 sm:h-32 w-full relative bg-[#05264e]">
           {/* Fallback colour block; the card image loads on top when reachable. */}
           <img
             src="/images/welcome-card.jpg"
@@ -110,8 +110,8 @@ export function SoftwareFeedbackPopup() {
           {step === 'asking' && (
             <>
               <DialogHeader className="space-y-1.5 text-left">
-                <DialogTitle className="flex items-center gap-2 text-lg text-[#0f172a]">
-                  <MessageSquareHeart className="h-5 w-5 text-[#014217]" /> How is your experience using the software?
+                <DialogTitle className="flex items-center gap-2 text-lg text-[#05264e]">
+                  <MessageSquareHeart className="h-5 w-5 text-[#05264e]" /> How is your experience using the software?
                 </DialogTitle>
                 <DialogDescription className="text-sm text-[#66789C]">
                   Your answer helps us make 3 Boxes Jobs better for you.
@@ -121,11 +121,11 @@ export function SoftwareFeedbackPopup() {
                 <button
                   type="button"
                   onClick={() => void submit(true, '')}
-                  className="rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors p-4 text-left space-y-1.5"
+                  className="rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors p-4 text-left space-y-1.5"
                 >
-                  <ThumbsUp className="h-5 w-5 text-emerald-600" />
-                  <p className="text-sm font-semibold text-emerald-900">Yes, it&apos;s good</p>
-                  <p className="text-xs text-emerald-700">I like using it</p>
+                  <ThumbsUp className="h-5 w-5 text-blue-600" />
+                  <p className="text-sm font-semibold text-blue-900">Yes, it&apos;s good</p>
+                  <p className="text-xs text-blue-700">I like using it</p>
                 </button>
                 <button
                   type="button"
@@ -144,7 +144,7 @@ export function SoftwareFeedbackPopup() {
           {step === 'comment' && (
             <>
               <DialogHeader className="space-y-1.5 text-left">
-                <DialogTitle className="text-lg text-[#0f172a]">Sorry to hear that — what should we improve?</DialogTitle>
+                <DialogTitle className="text-lg text-[#05264e]">Sorry to hear that — what should we improve?</DialogTitle>
                 <DialogDescription className="text-sm text-[#66789C]">
                   A sentence or two is plenty. We read every comment.
                 </DialogDescription>
@@ -163,7 +163,7 @@ export function SoftwareFeedbackPopup() {
                 <Button variant="link" className="text-xs text-[#66789C] px-0" onClick={dismiss}>Not now</Button>
                 <Button
                   className="text-white"
-                  style={{ backgroundColor: '#014217' }}
+                  style={{ backgroundColor: '#05264e' }}
                   disabled={comment.trim().length < 3 || submitting}
                   onClick={() => void submit(false, comment.trim())}
                 >
@@ -176,8 +176,8 @@ export function SoftwareFeedbackPopup() {
 
           {step === 'thanks' && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">
-              <CheckCircle2 className="h-10 w-10 text-emerald-600" />
-              <p className="text-base font-semibold text-[#0f172a]">Thank you!</p>
+              <CheckCircle2 className="h-10 w-10 text-blue-600" />
+              <p className="text-base font-semibold text-[#05264e]">Thank you!</p>
               <p className="text-sm text-[#66789C]">Your feedback has been recorded.</p>
             </div>
           )}

@@ -43,7 +43,7 @@ function formatDate(value: string): string {
 
 function ResponseBadge({ liked }: { liked: boolean }) {
   return liked ? (
-    <Badge className="bg-emerald-50 text-emerald-700 border-0 rounded-full gap-1"><ThumbsUp className="h-3 w-3" /> Yes, good</Badge>
+    <Badge className="bg-blue-50 text-blue-700 border-0 rounded-full gap-1"><ThumbsUp className="h-3 w-3" /> Yes, good</Badge>
   ) : (
     <Badge className="bg-amber-50 text-amber-700 border-0 rounded-full gap-1"><ThumbsDown className="h-3 w-3" /> Needs work</Badge>
   )
@@ -56,7 +56,7 @@ function Kpi({ label, value, note, icon: Icon, color }: { label: string; value: 
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-medium text-[#66789C] uppercase tracking-wide">{label}</p>
-            <p className="text-2xl font-bold text-[#0f172a] mt-1">{value.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-[#05264e] mt-1">{value.toLocaleString()}</p>
             <p className="text-xs text-[#66789C] mt-1.5">{note}</p>
           </div>
           <div className="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${color}14`, color }}>
@@ -116,12 +116,12 @@ export function SoftwareFeedbackView() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Software Feedback</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Software Feedback</h2>
           <p className="text-sm text-[#66789C]">
             Answers from the “How is your experience?” popup users see after logging in.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} className="border-[#E4E8EC] text-[#0f172a]">
+        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} className="border-[#E4E8EC] text-[#05264e]">
           {loading ? <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5 mr-1.5" />} Refresh
         </Button>
       </div>
@@ -140,21 +140,21 @@ export function SoftwareFeedbackView() {
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Kpi label="Responses" value={summary.total} note="users who answered" icon={MessageSquareHeart} color="#014217" />
+            <Kpi label="Responses" value={summary.total} note="users who answered" icon={MessageSquareHeart} color="#05264e" />
             <Kpi label="Happy users" value={summary.liked} note={`${likedPercent}% of all answers`} icon={ThumbsUp} color="#0D9488" />
-            <Kpi label="Needs improvement" value={summary.needsImprovement} note="answered “No”" icon={ThumbsDown} color="#f26405" />
+            <Kpi label="Needs improvement" value={summary.needsImprovement} note="answered “No”" icon={ThumbsDown} color="#3c65f5" />
             <Kpi label="With comments" value={summary.withComment} note="written feedback" icon={CheckCircle2} color="#2563EB" />
           </div>
 
           <Card className="border-[#E4E8EC]">
             <CardHeader className="pb-3">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <CardTitle className="text-base font-semibold text-[#0f172a]">All answers ({rows.length})</CardTitle>
+                <CardTitle className="text-base font-semibold text-[#05264e]">All answers ({rows.length})</CardTitle>
                 <div className="flex flex-wrap gap-2">
                   {FILTERS.map((option) => (
                     <button key={option} type="button" onClick={() => setFilter(option)}
                       className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                        filter === option ? 'bg-[#014217] text-white' : 'bg-white text-[#66789C] hover:text-[#0f172a] border border-[#E4E8EC]'
+                        filter === option ? 'bg-[#05264e] text-white' : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
                       }`}>
                       {FILTER_LABELS[option]}
                     </button>
@@ -189,12 +189,12 @@ export function SoftwareFeedbackView() {
                     {rows.map((row) => (
                       <TableRow key={row.id}>
                         <TableCell className="text-sm">
-                          <p className="font-medium text-[#0f172a]">{row.user?.name || 'Deleted user'}</p>
+                          <p className="font-medium text-[#05264e]">{row.user?.name || 'Deleted user'}</p>
                           <p className="text-xs text-[#66789C]">{row.user?.email || '—'}</p>
                         </TableCell>
                         <TableCell className="text-sm text-[#66789C]">{row.user ? getRoleLabel(row.user.role) : '—'}</TableCell>
                         <TableCell><ResponseBadge liked={row.liked} /></TableCell>
-                        <TableCell className="text-sm text-[#0f172a]">
+                        <TableCell className="text-sm text-[#05264e]">
                           {row.comment ? row.comment : <span className="text-[#66789C]">{row.liked ? '—' : 'No comment given'}</span>}
                         </TableCell>
                         <TableCell className="text-sm text-[#66789C] whitespace-nowrap">{formatDate(row.updatedAt)}</TableCell>

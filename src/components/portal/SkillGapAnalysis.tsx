@@ -173,7 +173,7 @@ function getGapLevel(current: number, required: number): GapLevel {
 
 function getGapColor(level: GapLevel, theme: any): string {
   switch (level) {
-    case 'strong': return '#f26405'
+    case 'strong': return '#3c65f5'
     case 'moderate': return '#F59E0B'
     case 'weak': return '#EF4444'
     case 'missing': return '#991B1B'
@@ -182,7 +182,7 @@ function getGapColor(level: GapLevel, theme: any): string {
 
 function getGapBgClass(level: GapLevel): string {
   switch (level) {
-    case 'strong': return 'bg-emerald-100 text-emerald-700 border-emerald-200'
+    case 'strong': return 'bg-blue-100 text-blue-700 border-blue-200'
     case 'moderate': return 'bg-amber-100 text-amber-700 border-amber-200'
     case 'weak': return 'bg-red-100 text-red-700 border-red-200'
     case 'missing': return 'bg-red-200 text-red-900 border-red-300'
@@ -495,9 +495,9 @@ export function SkillGapAnalysis() {
                   Gap Summary
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                  <div className="text-center p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-                    <p className="text-2xl font-bold text-emerald-600">{strongCount}</p>
-                    <p className="text-xs text-emerald-700 font-medium">Strong</p>
+                  <div className="text-center p-3 rounded-lg bg-blue-50 border border-blue-200">
+                    <p className="text-2xl font-bold text-blue-600">{strongCount}</p>
+                    <p className="text-xs text-blue-700 font-medium">Strong</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-amber-50 border border-amber-200">
                     <p className="text-2xl font-bold text-amber-600">{moderateCount}</p>
@@ -671,13 +671,13 @@ export function SkillGapAnalysis() {
           {strongCount > 0 && (
             <Card>
               <CardContent className="p-4">
-                <h3 className="text-sm font-semibold text-emerald-700 flex items-center gap-2 mb-3">
+                <h3 className="text-sm font-semibold text-blue-700 flex items-center gap-2 mb-3">
                   <CheckCircle2 className="h-4 w-4" />
                   Skills You Already Excel At
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {result.skillGaps.filter(sg => sg.gapLevel === 'strong').map(sg => (
-                    <Badge key={sg.skill} className="bg-emerald-100 text-emerald-700 border border-emerald-200">
+                    <Badge key={sg.skill} className="bg-blue-100 text-blue-700 border border-blue-200">
                       <CheckCircle2 className="h-3 w-3 mr-1" /> {sg.skill} ({sg.current}%)
                     </Badge>
                   ))}

@@ -258,12 +258,12 @@ export function RecruiterDashboard() {
               </Link>
               <ChevronRight className="h-3 w-3" />
               {activeView === 'dashboard' ? (
-                <span className="text-[#0f172a] font-medium">Recruiter Dashboard</span>
+                <span className="text-[#05264e] font-medium">Recruiter Dashboard</span>
               ) : (
                 <>
                   <Link href="/recruiter" className="hover:text-[var(--theme-primary)]">Recruiter Portal</Link>
                   <ChevronRight className="h-3 w-3" />
-                  <span className="text-[#0f172a] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
+                  <span className="text-[#05264e] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
                 </>
               )}
             </nav>
@@ -289,9 +289,9 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
   // Pipeline stages — counts fetched from real DB (Application table) if available.
   // Until we wire the API, show empty counts (0) instead of fake "45/32/18/12/5/3" numbers.
   const pipelineStages = [
-    { name: 'Sourced', count: 0, color: '#04a331' },
+    { name: 'Sourced', count: 0, color: '#3c65f5' },
     { name: 'Screening', count: 0, color: '#06B6D4' },
-    { name: 'Shortlisted', count: 0, color: '#f26405' },
+    { name: 'Shortlisted', count: 0, color: '#3c65f5' },
     { name: 'Interview', count: 0, color: '#F59E0B' },
     { name: 'Offer', count: 0, color: '#fdba64' },
     { name: 'Hired', count: 0, color: '#EF4444' },
@@ -337,15 +337,15 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p>
-                <p className="text-2xl font-bold text-[#0f172a] mt-1">{s.value}</p>
+                <p className="text-2xl font-bold text-[#05264e] mt-1">{s.value}</p>
               </div>
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
                 <s.icon className="h-5 w-5" style={{ color: s.color }} />
               </div>
             </div>
             <div className="flex items-center gap-1 mt-2">
-              {s.up ? <ArrowUpRight className="h-3 w-3 text-emerald-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
-              <span className={`text-xs font-medium ${s.up ? 'text-emerald-500' : 'text-red-500'}`}>{s.change}</span>
+              {s.up ? <ArrowUpRight className="h-3 w-3 text-blue-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
+              <span className={`text-xs font-medium ${s.up ? 'text-blue-500' : 'text-red-500'}`}>{s.change}</span>
               <span className="text-xs text-[#66789C]">vs last month</span>
             </div>
           </div>
@@ -360,7 +360,7 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
           {chartValues.length > 0 && (
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#0f172a]">Placement Stats</h3>
+              <h3 className="text-base font-semibold text-[#05264e]">Placement Stats</h3>
               <Badge variant="outline" className="text-[10px] text-[#66789C] border-[#E4E8EC]">Monthly</Badge>
             </div>
             <div className="relative h-56">
@@ -376,7 +376,7 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
                     <div className="relative w-full max-w-[32px]">
                       <div className="w-full rounded-t-md transition-all duration-500 hover:opacity-80 cursor-pointer"
                         style={{ height: `${(v / maxVal) * 100}%`, background: `linear-gradient(180deg, ${theme.primary} 0%, ${theme.primaryRing} 100%)` }} />
-                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#021303] text-white text-[9px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#05264e] text-white text-[9px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                         {v} placed
                       </div>
                     </div>
@@ -393,7 +393,7 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
           {/* Recent Candidates */}
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#0f172a]">Recent Candidates</h3>
+              <h3 className="text-base font-semibold text-[#05264e]">Recent Candidates</h3>
               <Button variant="ghost" size="sm" className="text-[var(--theme-primary)] text-xs font-medium hover:bg-[var(--theme-primary-light)]"
                 onClick={() => onNavigate('search')}>
                 Find More <ChevronRight className="h-3 w-3 ml-1" />
@@ -408,10 +408,10 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
                         style={{ background: `linear-gradient(to bottom right, ${theme.primary}, ${theme.primaryRing})` }}>
                         {c.avatar}
                       </div>
-                      {c.available && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white" />}
+                      {c.available && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-blue-400 rounded-full border-2 border-white" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-semibold text-[#0f172a]">{c.name}</h4>
+                      <h4 className="text-sm font-semibold text-[#05264e]">{c.name}</h4>
                       <p className="text-[10px] text-[#66789C]">{c.role}</p>
                       <div className="flex items-center gap-1 mt-0.5">
                         <Badge variant="outline" className="text-[9px] h-4 px-1 border-[#E4E8EC] text-[#66789C]">{c.skills.split(',')[0]}</Badge>
@@ -438,7 +438,7 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
           {/* Pipeline Overview */}
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#0f172a]">Pipeline Overview</h3>
+              <h3 className="text-base font-semibold text-[#05264e]">Pipeline Overview</h3>
               <Button variant="ghost" size="sm" className="text-[var(--theme-primary)] text-xs"
                 onClick={() => onNavigate('pipeline')}>View</Button>
             </div>
@@ -448,9 +448,9 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full" style={{ backgroundColor: stage.color }} />
-                      <span className="text-xs font-medium text-[#0f172a] group-hover:text-[var(--theme-primary)] transition-colors">{stage.name}</span>
+                      <span className="text-xs font-medium text-[#05264e] group-hover:text-[var(--theme-primary)] transition-colors">{stage.name}</span>
                     </div>
-                    <span className="text-xs font-semibold text-[#0f172a]">{stage.count}</span>
+                    <span className="text-xs font-semibold text-[#05264e]">{stage.count}</span>
                   </div>
                   <div className="w-full bg-[#F0F2F5] rounded-full h-2 ml-4">
                     <div className="h-2 rounded-full transition-all duration-300" style={{ width: `${(stage.count / 45) * 100}%`, backgroundColor: stage.color }} />
@@ -460,23 +460,23 @@ function RecruiterDashboardHome({ onNavigate }: { onNavigate: (v: View) => void 
             </div>
             <div className="mt-4 pt-3 border-t border-[#F0F2F5] flex items-center justify-between">
               <span className="text-xs text-[#66789C]">Total in pipeline</span>
-              <span className="text-sm font-bold text-[#0f172a]">{pipelineStages.reduce((a, s) => a + s.count, 0)}</span>
+              <span className="text-sm font-bold text-[#05264e]">{pipelineStages.reduce((a, s) => a + s.count, 0)}</span>
             </div>
           </div>
 
           {/* Quick Actions */}
           <div className="panel p-5">
-            <h3 className="text-base font-semibold text-[#0f172a] mb-4">Quick Actions</h3>
+            <h3 className="text-base font-semibold text-[#05264e] mb-4">Quick Actions</h3>
             <div className="space-y-2">
               <Button className="w-full justify-start bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs h-9 rounded-lg"
                 onClick={() => onNavigate('search')}>
                 <Search className="h-3.5 w-3.5 mr-2" /> Find Candidates
               </Button>
-              <Button variant="outline" className="w-full justify-start text-xs h-9 rounded-lg border-[#E4E8EC] text-[#0f172a] hover:bg-[#F9FAFB]"
+              <Button variant="outline" className="w-full justify-start text-xs h-9 rounded-lg border-[#E4E8EC] text-[#05264e] hover:bg-[#F9FAFB]"
                 onClick={() => onNavigate('pipeline')}>
                 <Target className="h-3.5 w-3.5 mr-2" /> View Pipeline
               </Button>
-              <Button variant="outline" className="w-full justify-start text-xs h-9 rounded-lg border-[#E4E8EC] text-[#0f172a] hover:bg-[#F9FAFB]"
+              <Button variant="outline" className="w-full justify-start text-xs h-9 rounded-lg border-[#E4E8EC] text-[#05264e] hover:bg-[#F9FAFB]"
                 onClick={() => onNavigate('interviews')}>
                 <Calendar className="h-3.5 w-3.5 mr-2" /> Schedule Interview
               </Button>
@@ -546,7 +546,7 @@ function CandidateSearch() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold text-[#0f172a]">Find Candidates</h2>
+      <h2 className="text-xl font-bold text-[#05264e]">Find Candidates</h2>
 
       {/* Search bar - JobBox style */}
       <div className="panel p-5">
@@ -590,7 +590,7 @@ function CandidateSearch() {
                     {(cand.name || 'C').split(' ').map((n: string) => n[0]).join('')}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[#0f172a]">{cand.name}</h3>
+                    <h3 className="font-semibold text-[#05264e]">{cand.name}</h3>
                     <p className="text-xs text-[#66789C]">{cand.role} &bull; {cand.exp || 'N/A'}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <MapPin className="h-3 w-3 text-[#66789C]" />
@@ -642,7 +642,7 @@ function PipelineView() {
         const stageDefs = [
           { name: 'Sourced', statuses: ['APPLIED'], color: theme.primary, bg: theme.primaryLight },
           { name: 'Screening', statuses: ['SCREENING'], color: '#06B6D4', bg: '#ECFEFF' },
-          { name: 'Shortlisted', statuses: ['SHORTLISTED'], color: '#f26405', bg: '#f0f8f0' },
+          { name: 'Shortlisted', statuses: ['SHORTLISTED'], color: '#3c65f5', bg: '#eff2fb' },
           { name: 'Interview', statuses: ['INTERVIEW_SCHEDULED', 'INTERVIEWED'], color: '#F59E0B', bg: '#FFFBEB' },
           { name: 'Offer', statuses: ['OFFERED'], color: '#fdba64', bg: '#F5F3FF' },
           { name: 'Hired', statuses: ['HIRED'], color: '#EF4444', bg: '#FEF2F2' },
@@ -665,7 +665,7 @@ function PipelineView() {
   if (stages.length === 0) {
     return (
       <div className="space-y-6">
-        <h2 className="text-xl font-bold text-[#0f172a]">Pipeline</h2>
+        <h2 className="text-xl font-bold text-[#05264e]">Pipeline</h2>
         <div className="panel p-8 text-center">
           <Users className="h-12 w-12 mx-auto mb-3 text-gray-300" />
           <p className="text-sm text-[#66789C]">No applications in the pipeline yet</p>
@@ -677,7 +677,7 @@ function PipelineView() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-[#0f172a]">Pipeline</h2>
+        <h2 className="text-xl font-bold text-[#05264e]">Pipeline</h2>
         <Badge variant="outline" className="text-xs border-[#E4E8EC] text-[#66789C]">{stages.reduce((a, s) => a + s.count, 0)} total candidates</Badge>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
@@ -685,16 +685,16 @@ function PipelineView() {
           <div key={stage.name} className="panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: stage.color }} />
-              <h3 className="text-xs font-semibold text-[#0f172a]">{stage.name}</h3>
+              <h3 className="text-xs font-semibold text-[#05264e]">{stage.name}</h3>
             </div>
-            <p className="text-2xl font-bold text-[#0f172a] mb-3">{stage.count}</p>
+            <p className="text-2xl font-bold text-[#05264e] mb-3">{stage.count}</p>
             <div className="space-y-1.5">
               {stage.candidates.map((c) => (
                 <div key={c} className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px]" style={{ backgroundColor: stage.bg }}>
                   <div className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[8px] font-medium" style={{ backgroundColor: stage.color }}>
                     {c.split(' ').map(n => n[0]).join('')}
                   </div>
-                  <span className="text-[#0f172a] font-medium">{c}</span>
+                  <span className="text-[#05264e] font-medium">{c}</span>
                 </div>
               ))}
             </div>
@@ -726,7 +726,7 @@ function InterviewsView() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-[#0f172a]">Interviews</h2>
+        <h2 className="text-xl font-bold text-[#05264e]">Interviews</h2>
         <Button size="sm" className="bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs rounded-lg">
           <Plus className="h-3.5 w-3.5 mr-1" /> Schedule Interview
         </Button>
@@ -750,7 +750,7 @@ function InterviewsView() {
                     <Calendar className="h-5 w-5 text-[var(--theme-primary)]" style={{ color: theme.primary }} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[#0f172a]">{intv.user?.name || 'Candidate'}</h3>
+                    <h3 className="font-semibold text-[#05264e]">{intv.user?.name || 'Candidate'}</h3>
                     <p className="text-[10px] text-[#66789C]">{intv.application?.job?.title || 'Interview'}{intv.application?.job?.corporate?.companyName ? ` • ${intv.application.job.corporate.companyName}` : ''}</p>
                   </div>
                 </div>
@@ -798,13 +798,13 @@ function RecruiterAnalytics() {
 
   const statCards = [
     placements !== null && { label: 'Total Placements', value: String(placements), icon: Target, color: '#06B6D4', bg: '#ECFEFF' },
-    applicationCount !== null && { label: 'Applications In Pipeline', value: String(applicationCount), icon: TrendingUp, color: '#f26405', bg: '#f0f8f0' },
+    applicationCount !== null && { label: 'Applications In Pipeline', value: String(applicationCount), icon: TrendingUp, color: '#3c65f5', bg: '#eff2fb' },
     interviewCount !== null && { label: 'Upcoming Interviews', value: String(interviewCount), icon: Clock, color: '#F59E0B', bg: '#FFFBEB' },
   ].filter(Boolean) as { label: string; value: string; icon: any; color: string; bg: string }[]
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold text-[#0f172a]">Analytics</h2>
+      <h2 className="text-xl font-bold text-[#05264e]">Analytics</h2>
       {statCards.length === 0 ? (
         <div className="panel p-8 text-center text-sm text-[#66789C]">Analytics are unavailable right now</div>
       ) : (
@@ -812,7 +812,7 @@ function RecruiterAnalytics() {
           {statCards.map(s => (
             <div key={s.label} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
               <div className="flex items-center justify-between">
-                <div><p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p><p className="text-2xl font-bold text-[#0f172a] mt-1">{s.value}</p></div>
+                <div><p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p><p className="text-2xl font-bold text-[#05264e] mt-1">{s.value}</p></div>
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
                   <s.icon className="h-5 w-5" style={{ color: s.color }} />
                 </div>
@@ -836,7 +836,7 @@ function RecruiterProfile() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <h2 className="text-xl font-bold text-[#0f172a]">My Profile</h2>
+      <h2 className="text-xl font-bold text-[#05264e]">My Profile</h2>
       <Card className="border-[#E4E8EC]"><CardContent className="p-5 space-y-4">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-xl flex items-center justify-center text-white text-2xl font-bold"
@@ -844,7 +844,7 @@ function RecruiterProfile() {
             {user?.name?.split(' ').map(n => n[0]).join('') || 'R'}
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[#0f172a]">{user?.name}</h3>
+            <h3 className="text-lg font-bold text-[#05264e]">{user?.name}</h3>
             <p className="text-sm text-[#66789C]">Recruiter &bull; {profile.specialization || 'IT & Software'}</p>
           </div>
         </div>
@@ -860,10 +860,10 @@ function RecruiterProfile() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label className="text-[#0f172a] font-medium">Specialization</Label><Input value={profile.specialization || ''} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)]" onChange={(e) => setProfile({...profile, specialization: e.target.value})} /></div>
-          <div><Label className="text-[#0f172a] font-medium">Years Experience</Label><Input value={profile.yearsExperience || ''} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)]" onChange={(e) => setProfile({...profile, yearsExperience: e.target.value})} /></div>
+          <div><Label className="text-[#05264e] font-medium">Specialization</Label><Input value={profile.specialization || ''} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)]" onChange={(e) => setProfile({...profile, specialization: e.target.value})} /></div>
+          <div><Label className="text-[#05264e] font-medium">Years Experience</Label><Input value={profile.yearsExperience || ''} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)]" onChange={(e) => setProfile({...profile, yearsExperience: e.target.value})} /></div>
         </div>
-        <div><Label className="text-[#0f172a] font-medium">Certifications</Label><Input value={profile.certifications || ''} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)]" /></div>
+        <div><Label className="text-[#05264e] font-medium">Certifications</Label><Input value={profile.certifications || ''} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)]" /></div>
         <Button className="bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white font-semibold rounded-lg h-10">Save Profile</Button>
       </CardContent></Card>
     </div>

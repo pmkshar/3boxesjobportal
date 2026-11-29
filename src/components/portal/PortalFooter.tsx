@@ -6,49 +6,49 @@ import Link from 'next/link'
 
 export function PortalFooter() {
   return (
-    <footer className="bg-[#021303] text-gray-400 py-10">
+    <footer className="bg-[#f8faff] border-t border-[#e0e6f7] text-[#4f5e64] py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="lg:col-span-2">
             <div className="mb-4">
-              <ThreeBoxesLogo3D size={500} className="h-[100px] sm:h-[120px] lg:h-[140px] w-auto" />
+              <ThreeBoxesLogo3D size={500} className="h-[70px] sm:h-[80px] w-auto" />
             </div>
             <p className="text-sm leading-relaxed max-w-sm">India&apos;s first AI-powered career platform with smart resume building, AI mock interviews, skill auto-updates, and intelligent job matching. The three boxes represent the complete career journey.</p>
-            <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
+            <div className="mt-4 flex items-center gap-2 text-xs text-[#66789c]">
               <Shield className="h-3.5 w-3.5" /> Your data is secure and private
             </div>
           </div>
           <div>
-            <h4 className="font-semibold text-white mb-3 text-sm">For Job Seekers</h4>
+            <h4 className="font-semibold text-[#05264e] mb-3 text-sm">For Job Seekers</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/find-jobs" className="hover:text-white cursor-pointer transition-colors">Find Jobs</Link></li>
-              <li><Link href="/ai-features" className="hover:text-white cursor-pointer transition-colors">AI Resume Builder</Link></li>
-              <li><Link href="/ai-features" className="hover:text-white cursor-pointer transition-colors">AI Mock Interviews</Link></li>
-              <li><Link href="/training" className="hover:text-white cursor-pointer transition-colors">Training Hub</Link></li>
-              <li><Link href="/ai-features" className="hover:text-white cursor-pointer transition-colors">Skill Auto-Update</Link></li>
+              <li><Link href="/find-jobs" className="hover:text-[#3c65f5] cursor-pointer transition-colors">Find Jobs</Link></li>
+              <li><Link href="/ai-features" className="hover:text-[#3c65f5] cursor-pointer transition-colors">AI Resume Builder</Link></li>
+              <li><Link href="/ai-features" className="hover:text-[#3c65f5] cursor-pointer transition-colors">AI Mock Interviews</Link></li>
+              <li><Link href="/training" className="hover:text-[#3c65f5] cursor-pointer transition-colors">Training Hub</Link></li>
+              <li><Link href="/ai-features" className="hover:text-[#3c65f5] cursor-pointer transition-colors">Skill Auto-Update</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold text-white mb-3 text-sm">For Employers</h4>
+            <h4 className="font-semibold text-[#05264e] mb-3 text-sm">For Employers</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/corporate" className="hover:text-white cursor-pointer transition-colors">Post Jobs</Link></li>
-              <li><Link href="/ai-features" className="hover:text-white cursor-pointer transition-colors">AI Candidate Matching</Link></li>
-              <li><Link href="/corporate" className="hover:text-white cursor-pointer transition-colors">Corporate Benefits</Link></li>
-              <li><Link href="/ai-features" className="hover:text-white cursor-pointer transition-colors">Analytics Dashboard</Link></li>
+              <li><Link href="/corporate" className="hover:text-[#3c65f5] cursor-pointer transition-colors">Post Jobs</Link></li>
+              <li><Link href="/ai-features" className="hover:text-[#3c65f5] cursor-pointer transition-colors">AI Candidate Matching</Link></li>
+              <li><Link href="/corporate" className="hover:text-[#3c65f5] cursor-pointer transition-colors">Corporate Benefits</Link></li>
+              <li><Link href="/ai-features" className="hover:text-[#3c65f5] cursor-pointer transition-colors">Analytics Dashboard</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold text-white mb-3 text-sm">Company</h4>
+            <h4 className="font-semibold text-[#05264e] mb-3 text-sm">Company</h4>
             <ul className="space-y-2 text-sm">
-              <li className="hover:text-white cursor-pointer transition-colors">About Us</li>
-              <li className="hover:text-white cursor-pointer transition-colors">Contact</li>
-              <li className="hover:text-white cursor-pointer transition-colors">Privacy Policy</li>
-              <li className="hover:text-white cursor-pointer transition-colors">Terms of Service</li>
-              <li className="hover:text-white cursor-pointer transition-colors">Blog</li>
+              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">About Us</li>
+              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Contact</li>
+              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Privacy Policy</li>
+              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Terms of Service</li>
+              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Blog</li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-gray-700/50 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+        <div className="border-t border-gray-700/50 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#66789c]">
           <span>&copy; 2025 3 Boxes Jobs. All rights reserved. Powered by AI.</span>
         </div>
       </div>

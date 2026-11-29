@@ -23,13 +23,13 @@ export interface AiScoreData {
 }
 
 function getScoreColor(score: number): string {
-  if (score >= 80) return 'text-emerald-600'
+  if (score >= 80) return 'text-blue-600'
   if (score >= 60) return 'text-amber-600'
   return 'text-red-600'
 }
 
 function getScoreBgColor(score: number): string {
-  if (score >= 80) return 'bg-emerald-500'
+  if (score >= 80) return 'bg-blue-500'
   if (score >= 60) return 'bg-amber-500'
   return 'bg-red-500'
 }
@@ -89,7 +89,7 @@ export function ResumeScoreCard({ score, compact = false }: ResumeScoreCardProps
     <Card className="border-gray-200">
       <CardHeader className="p-4 pb-2">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-emerald-600" />
+          <TrendingUp className="h-5 w-5 text-blue-600" />
           AI Resume Score
         </CardTitle>
       </CardHeader>
@@ -160,13 +160,13 @@ export function ResumeScoreCard({ score, compact = false }: ResumeScoreCardProps
         {score.recommendations && score.recommendations.length > 0 && (
           <div>
             <p className="text-sm font-medium text-gray-900 flex items-center gap-1.5 mb-2">
-              <Lightbulb className="h-4 w-4 text-emerald-500" />
+              <Lightbulb className="h-4 w-4 text-blue-500" />
               Recommendations
             </p>
             <ul className="space-y-1.5">
               {score.recommendations.map((rec, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                   <span>{rec}</span>
                 </li>
               ))}

@@ -250,9 +250,9 @@ function RoleBadge({ role }: { role: UserRole }) {
   const colors: Record<string, string> = {
     SUPER_ADMIN: '#DC2626',
     ADMIN: '#ea5703',
-    CORPORATE: '#014217',
-    RECRUITER: '#014217',
-    JOB_SEEKER: '#f26405',
+    CORPORATE: '#05264e',
+    RECRUITER: '#05264e',
+    JOB_SEEKER: '#3c65f5',
     HR_MANAGER: '#0D9488',
     INTERVIEWER: '#D97706',
   }
@@ -267,7 +267,7 @@ function RoleBadge({ role }: { role: UserRole }) {
 
 function StatusBadge({ status }: { status: string }) {
   const cfg: Record<string, { bg: string; text: string; icon: any }> = {
-    active: { bg: '#f0f8f0', text: '#014217', icon: CheckCircle2 },
+    active: { bg: '#eff2fb', text: '#05264e', icon: CheckCircle2 },
     inactive: { bg: '#F3F4F6', text: '#6B7280', icon: XCircle },
     suspended: { bg: '#FEF2F2', text: '#DC2626', icon: AlertTriangle },
   }
@@ -291,11 +291,11 @@ function StatCard({ title, value, icon: Icon, change, changeDir, color }: {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-medium text-[#66789C] uppercase tracking-wide">{title}</p>
-            <p className="text-2xl font-bold text-[#0f172a] mt-1">{value}</p>
+            <p className="text-2xl font-bold text-[#05264e] mt-1">{value}</p>
             {change && (
               <div className="flex items-center gap-1 mt-1.5">
-                {changeDir === 'up' ? <ArrowUpRight className="h-3 w-3 text-emerald-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
-                <span className={`text-xs font-medium ${changeDir === 'up' ? 'text-emerald-600' : 'text-red-600'}`}>{change}</span>
+                {changeDir === 'up' ? <ArrowUpRight className="h-3 w-3 text-blue-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
+                <span className={`text-xs font-medium ${changeDir === 'up' ? 'text-blue-600' : 'text-red-600'}`}>{change}</span>
                 <span className="text-[10px] text-[#66789C]">vs last month</span>
               </div>
             )}
@@ -331,7 +331,7 @@ function PieChartVisual({ data }: { data: { label: string; value: number; color:
       <div className="relative w-32 h-32 rounded-full flex-shrink-0" style={{ background: conicGradient }}>
         <div className="absolute inset-4 bg-white rounded-full flex items-center justify-center">
           <div className="text-center">
-            <p className="text-lg font-bold text-[#0f172a]">{total}</p>
+            <p className="text-lg font-bold text-[#05264e]">{total}</p>
             <p className="text-[9px] text-[#66789C]">Total</p>
           </div>
         </div>
@@ -340,7 +340,7 @@ function PieChartVisual({ data }: { data: { label: string; value: number; color:
         {data.map((d) => (
           <div key={d.label} className="flex items-center gap-2 text-sm">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: d.color }} />
-            <span className="text-[#0f172a] font-medium">{d.label}</span>
+            <span className="text-[#05264e] font-medium">{d.label}</span>
             <span className="text-[#66789C] text-xs ml-auto">{d.value}</span>
             <span className="text-[10px] text-[#66789C]">({Math.round((d.value / total) * 100)}%)</span>
           </div>
@@ -507,8 +507,8 @@ export function AdminDashboard() {
     const counts: Record<string, number> = {}
     users.forEach(u => { counts[u.role] = (counts[u.role] || 0) + 1 })
     const colors: Record<string, string> = {
-      SUPER_ADMIN: '#DC2626', ADMIN: '#ea5703', CORPORATE: '#014217',
-      RECRUITER: '#014217', JOB_SEEKER: '#f26405', HR_MANAGER: '#0D9488', INTERVIEWER: '#D97706',
+      SUPER_ADMIN: '#DC2626', ADMIN: '#ea5703', CORPORATE: '#05264e',
+      RECRUITER: '#05264e', JOB_SEEKER: '#3c65f5', HR_MANAGER: '#0D9488', INTERVIEWER: '#D97706',
     }
     return Object.entries(counts).map(([role, count]) => ({
       label: role.replace(/_/g, ' '), value: count, color: colors[role] || theme.primary,
@@ -653,26 +653,26 @@ export function AdminDashboard() {
     <div className="space-y-6">
       {/* Stats — pulled from real DB (users.length) + /api/data-refresh for jobs/companies */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <StatCard title="Total Users" value={users.length} icon={Users} change="" changeDir="up" color="#014217" />
+        <StatCard title="Total Users" value={users.length} icon={Users} change="" changeDir="up" color="#05264e" />
         <StatCard title="Jobs Posted" value={realStats?.jobs ?? 0} icon={Briefcase} change="" changeDir="up" color="#ea5703" />
-        <StatCard title="Companies" value={realStats?.companies ?? 0} icon={Building2} change="" changeDir="up" color="#014217" />
-        <StatCard title="Active Jobs" value={realStats?.activeJobs ?? 0} icon={ClipboardList} change="" changeDir="up" color="#f26405" />
+        <StatCard title="Companies" value={realStats?.companies ?? 0} icon={Building2} change="" changeDir="up" color="#05264e" />
+        <StatCard title="Active Jobs" value={realStats?.activeJobs ?? 0} icon={ClipboardList} change="" changeDir="up" color="#3c65f5" />
         <StatCard title="Courses" value={realStats?.courses ?? 0} icon={BookOpen} change="" changeDir="up" color="#0D9488" />
-        <StatCard title="System Health" value={systemHealthLabel} icon={Server} change="Stable" changeDir="up" color="#014217" />
+        <StatCard title="System Health" value={systemHealthLabel} icon={Server} change="Stable" changeDir="up" color="#05264e" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Activity */}
         <Card className="lg:col-span-2 border-[#E4E8EC]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+            <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
               <Activity className="h-4 w-4" style={{ color: theme.primary }} /> Recent Activity
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 max-h-96 overflow-y-auto pr-2">
             {auditLog.slice(0, 8).map((entry) => {
               const typeColors: Record<string, string> = {
-                create: '#014217', update: '#014217', delete: '#DC2626', login: '#f26405', config: '#ea5703',
+                create: '#05264e', update: '#05264e', delete: '#DC2626', login: '#3c65f5', config: '#ea5703',
               }
               return (
                 <div key={entry.id} className="flex items-start gap-3 p-3 rounded-lg bg-[#F9FAFB] hover:bg-[#F3F4F6] transition-colors">
@@ -685,7 +685,7 @@ export function AdminDashboard() {
                      <Settings className="h-4 w-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[#0f172a]">
+                    <p className="text-sm text-[#05264e]">
                       <span className="font-semibold">{entry.user}</span> {entry.action}
                     </p>
                     <p className="text-xs text-[#66789C] truncate">{entry.target}</p>
@@ -702,7 +702,7 @@ export function AdminDashboard() {
         {/* User Distribution */}
         <Card className="border-[#E4E8EC]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+            <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
               <PieChart className="h-4 w-4" style={{ color: theme.primary }} /> Users by Role
             </CardTitle>
           </CardHeader>
@@ -715,9 +715,9 @@ export function AdminDashboard() {
       {/* System Health Quick View — shows real DB availability instead of fake "99.97%" / "12ms" */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#014217' : '#F59E0B' },
-          { label: 'Resend Email', value: 'Configured', icon: Mail, color: '#014217' },
-          { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#014217' },
+          { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#05264e' : '#F59E0B' },
+          { label: 'Resend Email', value: 'Configured', icon: Mail, color: '#05264e' },
+          { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#05264e' },
           { label: 'Portal Status', value: 'Live', icon: Monitor, color: '#0D9488' },
         ].map(item => (
           <Card key={item.label} className="border-[#E4E8EC]">
@@ -728,7 +728,7 @@ export function AdminDashboard() {
               </div>
               <div>
                 <p className="text-xs text-[#66789C]">{item.label}</p>
-                <p className="text-sm font-bold text-[#0f172a]">{item.value}</p>
+                <p className="text-sm font-bold text-[#05264e]">{item.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -743,7 +743,7 @@ export function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">User Management</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">User Management</h2>
           <p className="text-sm text-[#66789C]">{users.length} total users · {users.filter(u => u.status === 'active').length} active</p>
         </div>
         <Button className="text-white text-sm rounded-lg"
@@ -815,7 +815,7 @@ export function AdminDashboard() {
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#0f172a] truncate">{u.name}</p>
+                          <p className="text-sm font-medium text-[#05264e] truncate">{u.name}</p>
                           <p className="text-[11px] text-[#66789C] truncate">{u.email}</p>
                         </div>
                       </div>
@@ -828,17 +828,17 @@ export function AdminDashboard() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#014217]"
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]"
                           onClick={() => setViewingUser(u)} title="View">
                           <Eye className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#014217]"
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]"
                           onClick={() => openEditUser(u)} title="Edit">
                           <Edit className="h-3.5 w-3.5" />
                         </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C]"
                           onClick={() => toggleUserStatus(u.id)} title={u.status === 'active' ? 'Deactivate' : 'Activate'}>
-                          {u.status === 'active' ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
+                          {u.status === 'active' ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />}
                         </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-red-500"
                           onClick={() => deleteUser(u.id)} title="Delete">
@@ -865,7 +865,7 @@ export function AdminDashboard() {
       <Dialog open={userDialogOpen} onOpenChange={(open) => { if (!open) closeUserDialog(); else setUserDialogOpen(true) }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-[#0f172a]">{editingUser ? 'Edit User' : 'Create New User'}</DialogTitle>
+            <DialogTitle className="text-[#05264e]">{editingUser ? 'Edit User' : 'Create New User'}</DialogTitle>
             <DialogDescription className="text-[#66789C]">
               {editingUser
                 ? 'Update user details and role assignment.'
@@ -877,8 +877,8 @@ export function AdminDashboard() {
 
           {createdResult ? (
             <div className="space-y-4 py-2">
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+              <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
                 <div>
                   <p className="font-semibold">{createdResult.name} can now log in</p>
                   <p className="mt-0.5">
@@ -906,18 +906,18 @@ export function AdminDashboard() {
           ) : (
             <div className="space-y-4 py-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Full Name</Label>
+                <Label className="text-sm font-medium text-[#05264e]">Full Name</Label>
                 <Input value={userForm.name} onChange={e => setUserForm(p => ({ ...p, name: e.target.value }))}
                   placeholder="Enter full name" className="h-9 text-sm" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Email</Label>
+                <Label className="text-sm font-medium text-[#05264e]">Email</Label>
                 <Input type="email" value={userForm.email} onChange={e => setUserForm(p => ({ ...p, email: e.target.value }))}
                   placeholder="Enter email address" className="h-9 text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Role</Label>
+                  <Label className="text-sm font-medium text-[#05264e]">Role</Label>
                   <Select value={userForm.role} onValueChange={v => setUserForm(p => ({ ...p, role: v as UserRole }))}>
                     <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -926,7 +926,7 @@ export function AdminDashboard() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Status</Label>
+                  <Label className="text-sm font-medium text-[#05264e]">Status</Label>
                   <Select value={userForm.status} onValueChange={v => setUserForm(p => ({ ...p, status: v as ManagedUser['status'] }))}>
                     <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -938,7 +938,7 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">{userForm.role === 'CORPORATE' ? 'Company Name' : 'Department'}</Label>
+                <Label className="text-sm font-medium text-[#05264e]">{userForm.role === 'CORPORATE' ? 'Company Name' : 'Department'}</Label>
                 <Input value={userForm.department} onChange={e => setUserForm(p => ({ ...p, department: e.target.value }))}
                   placeholder={userForm.role === 'CORPORATE' ? 'Company name (optional)' : 'Enter department (optional)'} className="h-9 text-sm" />
               </div>
@@ -971,7 +971,7 @@ export function AdminDashboard() {
       <Dialog open={!!viewingUser} onOpenChange={() => setViewingUser(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-[#0f172a]">User Details</DialogTitle>
+            <DialogTitle className="text-[#05264e]">User Details</DialogTitle>
           </DialogHeader>
           {viewingUser && (
             <div className="space-y-4 py-2">
@@ -983,7 +983,7 @@ export function AdminDashboard() {
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-lg font-semibold text-[#0f172a]">{viewingUser.name}</p>
+                  <p className="text-lg font-semibold text-[#05264e]">{viewingUser.name}</p>
                   <p className="text-sm text-[#66789C]">{viewingUser.email}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <RoleBadge role={viewingUser.role} />
@@ -993,15 +993,15 @@ export function AdminDashboard() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-4">
-                <div><p className="text-xs text-[#66789C]">Department</p><p className="text-sm font-medium text-[#0f172a]">{viewingUser.department || 'N/A'}</p></div>
-                <div><p className="text-xs text-[#66789C]">Created</p><p className="text-sm font-medium text-[#0f172a]">{new Date(viewingUser.createdAt).toLocaleDateString()}</p></div>
-                <div><p className="text-xs text-[#66789C]">Last Login</p><p className="text-sm font-medium text-[#0f172a]">{viewingUser.lastLogin === '-' ? 'Never' : new Date(viewingUser.lastLogin).toLocaleString()}</p></div>
-                <div><p className="text-xs text-[#66789C]">User ID</p><p className="text-sm font-medium text-[#0f172a] font-mono">#{viewingUser.id}</p></div>
-                {(viewingUser as any).phone && <div><p className="text-xs text-[#66789C]">Phone</p><p className="text-sm font-medium text-[#0f172a]">{(viewingUser as any).phone}</p></div>}
-                {(viewingUser as any).location && <div><p className="text-xs text-[#66789C]">Location</p><p className="text-sm font-medium text-[#0f172a]">{(viewingUser as any).location}</p></div>}
-                {(viewingUser as any).headline && <div className="col-span-2"><p className="text-xs text-[#66789C]">Headline</p><p className="text-sm font-medium text-[#0f172a]">{(viewingUser as any).headline}</p></div>}
-                {(viewingUser as any).experienceYears > 0 && <div><p className="text-xs text-[#66789C]">Experience</p><p className="text-sm font-medium text-[#0f172a]">{(viewingUser as any).experienceYears} years</p></div>}
-                {(viewingUser as any).education && <div><p className="text-xs text-[#66789C]">Education</p><p className="text-sm font-medium text-[#0f172a]">{(viewingUser as any).education}</p></div>}
+                <div><p className="text-xs text-[#66789C]">Department</p><p className="text-sm font-medium text-[#05264e]">{viewingUser.department || 'N/A'}</p></div>
+                <div><p className="text-xs text-[#66789C]">Created</p><p className="text-sm font-medium text-[#05264e]">{new Date(viewingUser.createdAt).toLocaleDateString()}</p></div>
+                <div><p className="text-xs text-[#66789C]">Last Login</p><p className="text-sm font-medium text-[#05264e]">{viewingUser.lastLogin === '-' ? 'Never' : new Date(viewingUser.lastLogin).toLocaleString()}</p></div>
+                <div><p className="text-xs text-[#66789C]">User ID</p><p className="text-sm font-medium text-[#05264e] font-mono">#{viewingUser.id}</p></div>
+                {(viewingUser as any).phone && <div><p className="text-xs text-[#66789C]">Phone</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).phone}</p></div>}
+                {(viewingUser as any).location && <div><p className="text-xs text-[#66789C]">Location</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).location}</p></div>}
+                {(viewingUser as any).headline && <div className="col-span-2"><p className="text-xs text-[#66789C]">Headline</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).headline}</p></div>}
+                {(viewingUser as any).experienceYears > 0 && <div><p className="text-xs text-[#66789C]">Experience</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).experienceYears} years</p></div>}
+                {(viewingUser as any).education && <div><p className="text-xs text-[#66789C]">Education</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).education}</p></div>}
               </div>
               {(viewingUser as any).skills && (
                 <div>
@@ -1034,7 +1034,7 @@ export function AdminDashboard() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Candidates</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Candidates</h2>
           <p className="text-sm text-[#66789C]">{candidateUsers.length} total candidates · {candidateUsers.filter(c => c.status === 'active').length} active</p>
         </div>
         <Button className="text-white text-sm rounded-lg"
@@ -1063,7 +1063,7 @@ export function AdminDashboard() {
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-semibold text-[#0f172a]">{c.name}</p>
+                    <p className="text-sm font-semibold text-[#05264e]">{c.name}</p>
                     <p className="text-[11px] text-[#66789C]">{(c as any).headline || c.email}</p>
                   </div>
                 </div>
@@ -1099,7 +1099,7 @@ export function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Role & Access Management</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Role & Access Management</h2>
           <p className="text-sm text-[#66789C]">{roles.length} roles configured · {roles.filter(r => r.isDefault).length} default · {roles.filter(r => !r.isDefault).length} custom</p>
         </div>
         <Dialog open={roleDialogOpen} onOpenChange={setRoleDialogOpen}>
@@ -1113,22 +1113,22 @@ export function AdminDashboard() {
           </DialogTrigger>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-[#0f172a]">Create Custom Role</DialogTitle>
+              <DialogTitle className="text-[#05264e]">Create Custom Role</DialogTitle>
               <DialogDescription className="text-[#66789C]">Define a new role with custom permissions.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Role Name (internal)</Label>
+                <Label className="text-sm font-medium text-[#05264e]">Role Name (internal)</Label>
                 <Input value={newRoleName} onChange={e => setNewRoleName(e.target.value)}
                   placeholder="e.g., SENIOR_RECRUITER" className="h-9 text-sm" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Display Label</Label>
+                <Label className="text-sm font-medium text-[#05264e]">Display Label</Label>
                 <Input value={newRoleLabel} onChange={e => setNewRoleLabel(e.target.value)}
                   placeholder="e.g., Senior Recruiter" className="h-9 text-sm" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a]">Access Level Preset</Label>
+                <Label className="text-sm font-medium text-[#05264e]">Access Level Preset</Label>
                 <Select value={rolePreset} onValueChange={v => setRolePreset(v as 'full' | 'readonly' | 'none')}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -1202,7 +1202,7 @@ export function AdminDashboard() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base font-semibold text-[#0f172a]">
+                <CardTitle className="text-base font-semibold text-[#05264e]">
                   Permission Matrix — {selectedRole.label}
                 </CardTitle>
                 <CardDescription className="text-xs text-[#66789C] mt-0.5">
@@ -1232,7 +1232,7 @@ export function AdminDashboard() {
                     const rolePerms = selectedRole.permissions[mod.module] || []
                     return (
                       <TableRow key={mod.module} className="hover:bg-[#F9FAFB]">
-                        <TableCell className="text-sm font-medium text-[#0f172a] capitalize sticky left-0 bg-white z-10">
+                        <TableCell className="text-sm font-medium text-[#05264e] capitalize sticky left-0 bg-white z-10">
                           <div className="flex items-center gap-2">
                             {mod.module === 'dashboard' && <LayoutDashboard className="h-3.5 w-3.5 text-[#66789C]" />}
                             {mod.module === 'jobs' && <Briefcase className="h-3.5 w-3.5 text-[#66789C]" />}
@@ -1279,7 +1279,7 @@ export function AdminDashboard() {
       {/* Assign Roles to Users Quick View */}
       <Card className="border-[#E4E8EC]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
             <Key className="h-4 w-4" style={{ color: theme.primary }} /> Role Assignments
           </CardTitle>
           <CardDescription className="text-xs text-[#66789C]">Quick overview of users per role</CardDescription>
@@ -1293,7 +1293,7 @@ export function AdminDashboard() {
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Shield className="h-4 w-4" style={{ color: theme.primary }} />
-                      <span className="text-sm font-medium text-[#0f172a]">{r.label}</span>
+                      <span className="text-sm font-medium text-[#05264e]">{r.label}</span>
                     </div>
                     <Badge className="text-[10px] border-0 bg-[#F3F4F6] text-[#66789C]">{usersInRole.length}</Badge>
                   </div>
@@ -1329,7 +1329,7 @@ export function AdminDashboard() {
   const renderInterviewConfig = () => (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-[#0f172a]">AI Interview Configuration</h2>
+        <h2 className="text-lg font-semibold text-[#05264e]">AI Interview Configuration</h2>
         <p className="text-sm text-[#66789C]">Configure AI interview parameters, scoring, and model settings.</p>
       </div>
 
@@ -1355,7 +1355,7 @@ export function AdminDashboard() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold text-[#0f172a]">Question Categories & Weights</CardTitle>
+                  <CardTitle className="text-base font-semibold text-[#05264e]">Question Categories & Weights</CardTitle>
                   <CardDescription className="text-xs text-[#66789C] mt-0.5">
                     Total weight: {interviewConfig.categories.reduce((s, c) => s + c.weight, 0)}%
                     {interviewConfig.categories.reduce((s, c) => s + c.weight, 0) !== 100 && (
@@ -1421,7 +1421,7 @@ export function AdminDashboard() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold text-[#0f172a]">Scoring Rubrics</CardTitle>
+                  <CardTitle className="text-base font-semibold text-[#05264e]">Scoring Rubrics</CardTitle>
                   <CardDescription className="text-xs text-[#66789C] mt-0.5">
                     Define scoring criteria for each competency (1-{interviewConfig.scoring[0]?.maxScore || 10})
                   </CardDescription>
@@ -1477,13 +1477,13 @@ export function AdminDashboard() {
         <TabsContent value="duration">
           <Card className="border-[#E4E8EC]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#0f172a]">Interview Duration Limits</CardTitle>
+              <CardTitle className="text-base font-semibold text-[#05264e]">Interview Duration Limits</CardTitle>
               <CardDescription className="text-xs text-[#66789C] mt-0.5">Set time boundaries for AI interview sessions.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a] flex items-center gap-1.5">
+                  <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-[#66789C]" /> Minimum (min)
                   </Label>
                   <Input type="number" value={interviewConfig.duration.min}
@@ -1493,7 +1493,7 @@ export function AdminDashboard() {
                     className="h-9 text-sm" min={5} max={120} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a] flex items-center gap-1.5">
+                  <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
                     <Timer className="h-4 w-4 text-[#66789C]" /> Default (min)
                   </Label>
                   <Input type="number" value={interviewConfig.duration.default}
@@ -1503,7 +1503,7 @@ export function AdminDashboard() {
                     className="h-9 text-sm" min={5} max={120} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a] flex items-center gap-1.5">
+                  <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-[#66789C]" /> Maximum (min)
                   </Label>
                   <Input type="number" value={interviewConfig.duration.max}
@@ -1514,7 +1514,7 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div className="p-4 rounded-lg bg-[#F9FAFB] border border-[#E4E8EC]">
-                <p className="text-sm text-[#0f172a] font-medium">Current Configuration</p>
+                <p className="text-sm text-[#05264e] font-medium">Current Configuration</p>
                 <p className="text-xs text-[#66789C] mt-1">
                   Interviews will last between <span className="font-semibold">{interviewConfig.duration.min}</span> and{' '}
                   <span className="font-semibold">{interviewConfig.duration.max}</span> minutes,
@@ -1529,13 +1529,13 @@ export function AdminDashboard() {
         <TabsContent value="model">
           <Card className="border-[#E4E8EC]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#0f172a]">AI Model Settings</CardTitle>
+              <CardTitle className="text-base font-semibold text-[#05264e]">AI Model Settings</CardTitle>
               <CardDescription className="text-xs text-[#66789C] mt-0.5">Configure the AI provider and model parameters.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">AI Provider</Label>
+                  <Label className="text-sm font-medium text-[#05264e]">AI Provider</Label>
                   <Select value={interviewConfig.aiModel.provider}
                     onValueChange={v => setInterviewConfig(prev => ({
                       ...prev, aiModel: { ...prev.aiModel, provider: v },
@@ -1550,7 +1550,7 @@ export function AdminDashboard() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#0f172a]">Model</Label>
+                  <Label className="text-sm font-medium text-[#05264e]">Model</Label>
                   <Select value={interviewConfig.aiModel.model}
                     onValueChange={v => setInterviewConfig(prev => ({
                       ...prev, aiModel: { ...prev.aiModel, model: v },
@@ -1584,7 +1584,7 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#0f172a] flex items-center gap-1.5">
+                <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
                   <Thermometer className="h-4 w-4 text-[#66789C]" />
                   Temperature: {interviewConfig.aiModel.temperature}
                 </Label>
@@ -1614,7 +1614,7 @@ export function AdminDashboard() {
   const renderSettings = () => (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-[#0f172a]">System Settings</h2>
+        <h2 className="text-lg font-semibold text-[#05264e]">System Settings</h2>
         <p className="text-sm text-[#66789C]">Email delivery, Google Analytics and production data.</p>
       </div>
 
@@ -1641,7 +1641,7 @@ export function AdminDashboard() {
               {/* Header */}
               <Card className="border-[#E4E8EC]">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
                     <Database className="h-4 w-4" style={{ color: theme.primary }} /> Production Data Refresh
                   </CardTitle>
                   <CardDescription className="text-xs text-[#66789C]">
@@ -1652,25 +1652,25 @@ export function AdminDashboard() {
                   {/* Current Status */}
                   {refreshData && (
                     <div className="p-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] space-y-3">
-                      <h4 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-[#05264e] flex items-center gap-2">
                         <Server className="h-4 w-4" style={{ color: theme.primary }} />
                         Current Database Status
                         {refreshData.canRefresh && (
-                          <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700">Production</Badge>
+                          <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-blue-50 text-blue-700">Production</Badge>
                         )}
                       </h4>
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         {[
-                          { label: 'Users', value: refreshData.stats?.users || 0, icon: Users, color: '#014217' },
+                          { label: 'Users', value: refreshData.stats?.users || 0, icon: Users, color: '#05264e' },
                           { label: 'Companies', value: refreshData.stats?.companies || 0, icon: Briefcase, color: '#ea5703' },
-                          { label: 'Total Jobs', value: refreshData.stats?.jobs || 0, icon: ClipboardList, color: '#f26405' },
-                          { label: 'Active Jobs', value: refreshData.stats?.activeJobs || 0, icon: CheckCircle2, color: '#014217' },
+                          { label: 'Total Jobs', value: refreshData.stats?.jobs || 0, icon: ClipboardList, color: '#3c65f5' },
+                          { label: 'Active Jobs', value: refreshData.stats?.activeJobs || 0, icon: CheckCircle2, color: '#05264e' },
                           { label: 'Courses', value: refreshData.stats?.trainingCourses || 0, icon: BookOpen, color: '#0D9488' },
-                          { label: 'Stale Jobs', value: refreshData.health?.staleJobs || 0, icon: AlertTriangle, color: refreshData.health?.staleJobs > 0 ? '#DC2626' : '#014217' },
+                          { label: 'Stale Jobs', value: refreshData.health?.staleJobs || 0, icon: AlertTriangle, color: refreshData.health?.staleJobs > 0 ? '#DC2626' : '#05264e' },
                         ].map(stat => (
                           <div key={stat.label} className="text-center p-2 rounded-lg bg-white border border-[#E4E8EC]">
                             <stat.icon className="h-4 w-4 mx-auto mb-1" style={{ color: stat.color }} />
-                            <p className="text-lg font-bold text-[#0f172a]">{stat.value}</p>
+                            <p className="text-lg font-bold text-[#05264e]">{stat.value}</p>
                             <p className="text-[10px] text-[#66789C]">{stat.label}</p>
                           </div>
                         ))}
@@ -1688,9 +1688,9 @@ export function AdminDashboard() {
 
                   {/* Last Refresh Result */}
                   {lastRefreshResult && (
-                    <div className={`p-4 rounded-lg border ${lastRefreshResult.success ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
+                    <div className={`p-4 rounded-lg border ${lastRefreshResult.success ? 'border-blue-200 bg-blue-50' : 'border-red-200 bg-red-50'}`}>
                       <h4 className="text-sm font-semibold flex items-center gap-2 mb-2"
-                        style={{ color: lastRefreshResult.success ? '#014217' : '#DC2626' }}>
+                        style={{ color: lastRefreshResult.success ? '#05264e' : '#DC2626' }}>
                         {lastRefreshResult.success
                           ? <><CheckCircle className="h-4 w-4" /> Refresh Successful</>
                           : <><XCircleIcon className="h-4 w-4" /> Refresh Failed</>
@@ -1698,21 +1698,21 @@ export function AdminDashboard() {
                       </h4>
                       {lastRefreshResult.success ? (
                         <div className="space-y-2">
-                          <p className="text-xs text-[#0f172a]">
+                          <p className="text-xs text-[#05264e]">
                             {lastRefreshResult.message} • Completed at {new Date(lastRefreshResult.completedAt).toLocaleString()}
                           </p>
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
-                            <div className="text-xs p-2 rounded bg-white border border-emerald-200">
-                              <span className="font-medium text-emerald-700">{lastRefreshResult.changes?.newJobs || 0}</span> new jobs added
+                            <div className="text-xs p-2 rounded bg-white border border-blue-200">
+                              <span className="font-medium text-blue-700">{lastRefreshResult.changes?.newJobs || 0}</span> new jobs added
                             </div>
-                            <div className="text-xs p-2 rounded bg-white border border-emerald-200">
-                              <span className="font-medium text-emerald-700">{lastRefreshResult.changes?.newCompanies || 0}</span> new companies
+                            <div className="text-xs p-2 rounded bg-white border border-blue-200">
+                              <span className="font-medium text-blue-700">{lastRefreshResult.changes?.newCompanies || 0}</span> new companies
                             </div>
-                            <div className="text-xs p-2 rounded bg-white border border-emerald-200">
-                              <span className="font-medium text-emerald-700">{lastRefreshResult.changes?.jobsReactivated || 0}</span> jobs re-activated
+                            <div className="text-xs p-2 rounded bg-white border border-blue-200">
+                              <span className="font-medium text-blue-700">{lastRefreshResult.changes?.jobsReactivated || 0}</span> jobs re-activated
                             </div>
-                            <div className="text-xs p-2 rounded bg-white border border-emerald-200">
-                              <span className="font-medium text-emerald-700">{lastRefreshResult.changes?.newCourses || 0}</span> new courses
+                            <div className="text-xs p-2 rounded bg-white border border-blue-200">
+                              <span className="font-medium text-blue-700">{lastRefreshResult.changes?.newCourses || 0}</span> new courses
                             </div>
                           </div>
                           {lastRefreshResult.after && (
@@ -1864,15 +1864,15 @@ export function AdminDashboard() {
 
                   {/* Vercel Token Status */}
                   <div className="p-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] space-y-3">
-                    <h4 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-[#05264e] flex items-center gap-2">
                       <Key className="h-4 w-4" style={{ color: theme.primary }} /> Authentication & Vercel Token
                     </h4>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
                         {refreshData?.vercelTokenConfigured ? (
                           <>
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                            <span className="text-xs font-medium text-emerald-700">VERCEL_TOKEN is configured</span>
+                            <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                            <span className="text-xs font-medium text-blue-700">VERCEL_TOKEN is configured</span>
                           </>
                         ) : (
                           <>
@@ -1906,7 +1906,7 @@ export function AdminDashboard() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Audit Logs</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Audit Logs</h2>
           <p className="text-sm text-[#66789C]">{filteredAudit.length} log entries</p>
         </div>
         <Button variant="outline" className="text-sm rounded-lg" onClick={exportAudit}>
@@ -1965,10 +1965,10 @@ export function AdminDashboard() {
               <TableBody>
                 {filteredAudit.map(entry => {
                   const typeColors: Record<string, { bg: string; text: string }> = {
-                    create: { bg: '#f0f8f0', text: '#014217' },
-                    update: { bg: '#EFF6FF', text: '#014217' },
+                    create: { bg: '#eff2fb', text: '#05264e' },
+                    update: { bg: '#EFF6FF', text: '#05264e' },
                     delete: { bg: '#FEF2F2', text: '#DC2626' },
-                    login: { bg: '#F5F3FF', text: '#f26405' },
+                    login: { bg: '#F5F3FF', text: '#3c65f5' },
                     config: { bg: '#FFF7ED', text: '#ea5703' },
                   }
                   const tc = typeColors[entry.type] || typeColors.update
@@ -1977,8 +1977,8 @@ export function AdminDashboard() {
                       <TableCell className="text-xs text-[#66789C] whitespace-nowrap">
                         {new Date(entry.timestamp).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </TableCell>
-                      <TableCell className="text-sm font-medium text-[#0f172a]">{entry.user}</TableCell>
-                      <TableCell className="text-sm text-[#0f172a]">{entry.action}</TableCell>
+                      <TableCell className="text-sm font-medium text-[#05264e]">{entry.user}</TableCell>
+                      <TableCell className="text-sm text-[#05264e]">{entry.action}</TableCell>
                       <TableCell className="text-sm text-[#66789C] hidden md:table-cell truncate max-w-[200px]">{entry.target}</TableCell>
                       <TableCell>
                         <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 capitalize"
@@ -2184,12 +2184,12 @@ export function AdminDashboard() {
                 </Link>
                 <ChevronRight className="h-3 w-3" />
                 {activeView === 'dashboard' ? (
-                  <span className="text-[#0f172a] font-medium">Admin Dashboard</span>
+                  <span className="text-[#05264e] font-medium">Admin Dashboard</span>
                 ) : (
                   <>
                     <Link href="/admin" className="hover:text-[var(--theme-primary)]">Admin</Link>
                     <ChevronRight className="h-3 w-3" />
-                    <span className="text-[#0f172a] font-medium" aria-current="page">{viewLabels[activeView]}</span>
+                    <span className="text-[#05264e] font-medium" aria-current="page">{viewLabels[activeView]}</span>
                   </>
                 )}
               </nav>

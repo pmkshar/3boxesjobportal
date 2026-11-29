@@ -41,15 +41,15 @@ const TYPES = [
 ]
 
 const TYPE_DOT: Record<string, string> = {
-  info: 'bg-[#014217]',
-  success: 'bg-emerald-500',
+  info: 'bg-[#05264e]',
+  success: 'bg-blue-500',
   warning: 'bg-amber-500',
   error: 'bg-rose-500',
 }
 
 const tabClass = (active: boolean) =>
   `rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-    active ? 'bg-[#014217] text-white' : 'bg-white text-[#66789C] hover:text-[#0f172a] border border-[#E4E8EC]'
+    active ? 'bg-[#05264e] text-white' : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
   }`
 
 /** Only pages of this site may be opened from an alert. */
@@ -154,7 +154,7 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
       ) : visible.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#E4E8EC] bg-white p-10 text-center">
           <Inbox className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-          <p className="font-medium text-[#0f172a]">
+          <p className="font-medium text-[#05264e]">
             {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
           </p>
           <p className="mt-1 text-sm text-[#66789C]">
@@ -173,23 +173,23 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
             const link = safeLink(item.link)
             return (
               <li key={item.id}
-                className={`rounded-xl border ${item.isRead ? 'border-[#E4E8EC] bg-white' : 'border-[#014217]/25 bg-[#014217]/[0.04]'}`}>
+                className={`rounded-xl border ${item.isRead ? 'border-[#E4E8EC] bg-white' : 'border-[#05264e]/25 bg-[#05264e]/[0.04]'}`}>
                 <div className="flex items-start gap-3 p-4">
                   <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.isRead ? 'border border-[#E4E8EC]' : TYPE_DOT[item.type] || TYPE_DOT.info}`}
                     aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button" onClick={() => openItem(item)}
-                        className="text-left text-sm font-semibold text-[#0f172a] hover:underline">
+                        className="text-left text-sm font-semibold text-[#05264e] hover:underline">
                         {item.title}
                       </button>
-                      {!item.isRead && <Badge className="bg-[#014217] text-white text-[10px] hover:bg-[#014217]">New</Badge>}
+                      {!item.isRead && <Badge className="bg-[#05264e] text-white text-[10px] hover:bg-[#05264e]">New</Badge>}
                     </div>
-                    <p className="mt-0.5 text-sm text-[#0f172a] whitespace-pre-line break-words">{item.message}</p>
+                    <p className="mt-0.5 text-sm text-[#05264e] whitespace-pre-line break-words">{item.message}</p>
                     <p className="mt-1 text-xs text-[#66789C]">{formatWhen(item.createdAt)}</p>
                     {link && (
                       <button type="button" onClick={() => openItem(item)}
-                        className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-[#014217] hover:underline">
+                        className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-[#05264e] hover:underline">
                         Open related page <ChevronRight className="h-4 w-4" />
                       </button>
                     )}
@@ -228,7 +228,7 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
     <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#0f172a]">Notifications</h2>
+          <h2 className="text-xl font-bold text-[#05264e]">Notifications</h2>
           <p className="text-sm text-[#66789C]">Alerts about your applications, interviews and offers, and which emails you receive.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -304,8 +304,8 @@ function PreferenceSettings() {
               <div className="flex items-start justify-between gap-4 py-3 border-b border-[#E4E8EC]">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-[#014217]" />
-                    <p className="text-sm font-semibold text-[#0f172a]">Email notifications</p>
+                    <Mail className="h-4 w-4 text-[#05264e]" />
+                    <p className="text-sm font-semibold text-[#05264e]">Email notifications</p>
                   </div>
                   <p className="mt-1 text-xs text-[#66789C]">
                     Master switch for every email from 3 Boxes Jobs. Alerts still appear in the bell and on this page.
@@ -317,7 +317,7 @@ function PreferenceSettings() {
               {PREFERENCE_LABELS.map(({ key, label, description }) => (
                 <div key={key} className="flex items-start justify-between gap-4 py-3 border-b border-[#E4E8EC] last:border-b-0">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0f172a]">{label}</p>
+                    <p className="text-sm font-medium text-[#05264e]">{label}</p>
                     <p className="mt-0.5 text-xs text-[#66789C]">{description}</p>
                   </div>
                   <Switch checked={preferences[key]} disabled={!emailOn || savingKey === key} aria-label={label}
@@ -329,8 +329,8 @@ function PreferenceSettings() {
         </CardContent>
       </Card>
       <Card className="border-[#E4E8EC] bg-[#F9FAFB] lg:col-span-2">
-        <CardContent className="p-5 text-sm text-[#0f172a] space-y-3 h-fit">
-          <p className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-[#014217]" /> How alerts reach you</p>
+        <CardContent className="p-5 text-sm text-[#05264e] space-y-3 h-fit">
+          <p className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-[#05264e]" /> How alerts reach you</p>
           <p>Every event (application received, status changed, interview scheduled, offer extended) creates an alert under the bell icon straight away.</p>
           <p>An email is sent on top when the master switch and the matching category are on, and the outgoing email server is configured by the administrator.</p>
           <p>Unsubscribing from one category here applies to future emails only; alerts you already received stay on this page.</p>
@@ -434,12 +434,12 @@ function AnnouncementComposer() {
           <label className="flex items-start gap-3 rounded-xl border border-[#E4E8EC] bg-[#F9FAFB] p-3 cursor-pointer">
             <Checkbox checked={sendEmail} onCheckedChange={(value) => setSendEmail(value === true)} className="mt-0.5" />
             <span>
-              <span className="block text-sm font-medium text-[#0f172a]">Also send as email</span>
+              <span className="block text-sm font-medium text-[#05264e]">Also send as email</span>
               <span className="block text-xs text-[#66789C]">Only to users who have not switched announcements off.</span>
             </span>
           </label>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={!valid || sending} className="bg-[#014217] hover:bg-[#066722] text-white">
+            <Button type="submit" disabled={!valid || sending} className="bg-[#05264e] hover:bg-[#3c65f5] text-white">
               {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Megaphone className="mr-2 h-4 w-4" />}
               Send announcement
             </Button>
@@ -450,7 +450,7 @@ function AnnouncementComposer() {
 
       <div className="lg:col-span-2 space-y-4">
         {result && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-1">
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 space-y-1">
             <p className="font-semibold">Announcement delivered</p>
             <p>{result.created} of {result.recipients} active {result.recipients === 1 ? 'user' : 'users'} in “{audienceLabel}” received the alert.</p>
             {sendEmail && (
@@ -463,8 +463,8 @@ function AnnouncementComposer() {
           </div>
         )}
         <Card className="border-[#E4E8EC] bg-[#F9FAFB]">
-          <CardContent className="p-5 text-sm text-[#0f172a] space-y-3 h-fit">
-            <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-[#014217]" /> Before you send</p>
+          <CardContent className="p-5 text-sm text-[#05264e] space-y-3 h-fit">
+            <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-[#05264e]" /> Before you send</p>
             <p>Announcements cannot be recalled. Check the title, the group and the page link on a test group of one role first.</p>
             <p>Emails go out after the alert, at most {result?.emailCap ?? 200} per announcement, and only to users whose email notifications are on.</p>
             <p>Signed in as {user?.email}.</p>

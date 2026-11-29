@@ -69,19 +69,19 @@ type FilterLevel = 'all' | 'high' | 'medium' | 'low'
 // ─── Score Color Helper ─────────────────────────────────────────────
 
 function scoreColor(score: number): string {
-  if (score >= 80) return 'text-emerald-600'
+  if (score >= 80) return 'text-blue-600'
   if (score >= 60) return 'text-amber-600'
   return 'text-red-500'
 }
 
 function scoreBg(score: number): string {
-  if (score >= 80) return 'bg-emerald-50 border-emerald-200'
+  if (score >= 80) return 'bg-blue-50 border-blue-200'
   if (score >= 60) return 'bg-amber-50 border-amber-200'
   return 'bg-red-50 border-red-200'
 }
 
 function scoreBarColor(score: number): string {
-  if (score >= 80) return 'bg-emerald-500'
+  if (score >= 80) return 'bg-blue-500'
   if (score >= 60) return 'bg-amber-500'
   return 'bg-red-500'
 }
@@ -418,7 +418,7 @@ export function CandidateRankingView() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="gap-1 text-emerald-600 border-emerald-300 hover:bg-emerald-50"
+                  className="gap-1 text-blue-600 border-blue-300 hover:bg-blue-50"
                   onClick={() => bulkAction('SHORTLISTED')}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" /> Bulk Shortlist
@@ -439,7 +439,7 @@ export function CandidateRankingView() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { label: 'Candidates', value: rankings.length, icon: Users, color: 'text-purple-600' },
-              { label: 'High Match', value: rankings.filter((r) => r.overallScore >= 80).length, icon: Star, color: 'text-emerald-600' },
+              { label: 'High Match', value: rankings.filter((r) => r.overallScore >= 80).length, icon: Star, color: 'text-blue-600' },
               { label: 'Medium Match', value: rankings.filter((r) => r.overallScore >= 60 && r.overallScore < 80).length, icon: TrendingUp, color: 'text-amber-600' },
               { label: 'Low Match', value: rankings.filter((r) => r.overallScore < 60).length, icon: AlertCircle, color: 'text-red-500' },
             ].map((stat) => (
@@ -510,7 +510,7 @@ export function CandidateRankingView() {
                             {rank.overallScore}% match
                           </Badge>
                           {app?.status === 'SHORTLISTED' && (
-                            <Badge className="text-xs bg-emerald-100 text-emerald-700">Shortlisted</Badge>
+                            <Badge className="text-xs bg-blue-100 text-blue-700">Shortlisted</Badge>
                           )}
                           {app?.status === 'REJECTED' && (
                             <Badge variant="destructive" className="text-xs">Rejected</Badge>
@@ -547,7 +547,7 @@ export function CandidateRankingView() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="gap-1 text-emerald-600 border-emerald-300 hover:bg-emerald-50 h-8"
+                            className="gap-1 text-blue-600 border-blue-300 hover:bg-blue-50 h-8"
                             onClick={() => updateApplicationStatus(app.id, 'SHORTLISTED')}
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />

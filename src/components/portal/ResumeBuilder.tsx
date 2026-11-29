@@ -321,7 +321,7 @@ export function ResumeBuilder() {
         <div className="flex items-center gap-3">
           <h2 className="text-xl font-semibold text-gray-900">Resume Builder</h2>
           {activeResume.lastAiUpdate && (
-            <Badge className="bg-emerald-100 text-emerald-700 text-xs">
+            <Badge className="bg-blue-100 text-blue-700 text-xs">
               <Sparkles className="h-3 w-3 mr-1" /> AI Updated {new Date(activeResume.lastAiUpdate).toLocaleDateString()}
             </Badge>
           )}
@@ -332,11 +332,11 @@ export function ResumeBuilder() {
           </Button>
           {aiScore && (
             <Button variant="outline" size="sm" onClick={() => setShowScoreCard(!showScoreCard)}
-              className="text-emerald-600 border-emerald-200 hover:bg-emerald-50">
+              className="text-blue-600 border-blue-200 hover:bg-blue-50">
               <Star className="h-4 w-4 mr-1" /> {showScoreCard ? 'Hide' : 'Show'} Score
             </Button>
           )}
-          <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={handleSave} disabled={saving}>
+          <Button size="sm" className="bg-blue-600 hover:bg-blue-700" onClick={handleSave} disabled={saving}>
             <Save className="h-4 w-4 mr-1" /> {saving ? 'Saving...' : 'Save'}
           </Button>
         </div>
@@ -355,17 +355,17 @@ export function ResumeBuilder() {
           >
             {uploading ? (
               <>
-                <Loader2 className="h-10 w-10 text-emerald-500 animate-spin mb-3" />
+                <Loader2 className="h-10 w-10 text-blue-500 animate-spin mb-3" />
                 <p className="text-sm font-medium text-gray-700">Uploading & parsing your resume...</p>
                 <p className="text-xs text-gray-500 mt-1">AI is analyzing your document — this may take a moment</p>
               </>
             ) : (
               <>
-                <div className="h-12 w-12 rounded-full bg-emerald-50 flex items-center justify-center mb-3">
-                  <FileUp className="h-6 w-6 text-emerald-600" />
+                <div className="h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+                  <FileUp className="h-6 w-6 text-blue-600" />
                 </div>
                 <p className="text-sm font-medium text-gray-900">
-                  Drag & drop your resume here, or <span className="text-emerald-600 underline">browse</span>
+                  Drag & drop your resume here, or <span className="text-blue-600 underline">browse</span>
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
                   Supports PDF, DOC, DOCX • Max 20MB
@@ -385,11 +385,11 @@ export function ResumeBuilder() {
 
       {/* ─── Parsed Data Preview ────────────────────────────────────────── */}
       {parsedPreview && (
-        <Card className="border-emerald-200 bg-emerald-50/30">
+        <Card className="border-blue-200 bg-blue-50/30">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 text-blue-600" />
                 Parsed from: {parsedPreview.fileName}
               </CardTitle>
               <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setParsedPreview(null)}>
@@ -401,19 +401,19 @@ export function ResumeBuilder() {
             {/* Quick summary of parsed data */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="bg-white rounded-lg p-2 border border-gray-100">
-                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.experience?.length || 0}</p>
+                <p className="text-lg font-bold text-blue-700">{parsedPreview.parsed.experience?.length || 0}</p>
                 <p className="text-xs text-gray-500">Experience</p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-gray-100">
-                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.education?.length || 0}</p>
+                <p className="text-lg font-bold text-blue-700">{parsedPreview.parsed.education?.length || 0}</p>
                 <p className="text-xs text-gray-500">Education</p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-gray-100">
-                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.skills?.length || 0}</p>
+                <p className="text-lg font-bold text-blue-700">{parsedPreview.parsed.skills?.length || 0}</p>
                 <p className="text-xs text-gray-500">Skills</p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-gray-100">
-                <p className="text-lg font-bold text-emerald-700">{parsedPreview.parsed.projects?.length || 0}</p>
+                <p className="text-lg font-bold text-blue-700">{parsedPreview.parsed.projects?.length || 0}</p>
                 <p className="text-xs text-gray-500">Projects</p>
               </div>
             </div>
@@ -425,7 +425,7 @@ export function ResumeBuilder() {
             <div className="flex gap-2">
               <Button
                 size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 flex-1"
+                className="bg-blue-600 hover:bg-blue-700 flex-1"
                 onClick={handleAutoFill}
               >
                 <Sparkles className="h-4 w-4 mr-1" /> Auto-fill Profile
@@ -470,7 +470,7 @@ export function ResumeBuilder() {
                 <Textarea value={activeResume.summary} rows={4}
                   onChange={(e) => setActiveResume({ ...activeResume, summary: e.target.value })}
                   placeholder="Write a professional summary..." />
-                <Button variant="ghost" size="sm" className="mt-1 text-emerald-600" onClick={() => handleAiEnhance('summary')} disabled={aiUpdating}>
+                <Button variant="ghost" size="sm" className="mt-1 text-blue-600" onClick={() => handleAiEnhance('summary')} disabled={aiUpdating}>
                   <Sparkles className="h-3 w-3 mr-1" /> {aiUpdating ? 'Enhancing...' : 'Enhance with AI'}
                 </Button>
               </CardContent>
@@ -567,7 +567,7 @@ export function ResumeBuilder() {
                   <Button variant="outline" size="sm" className="flex-1" onClick={() => addEntry('skills')}>
                     <Plus className="h-3 w-3 mr-1" /> Add Skill
                   </Button>
-                  <Button variant="ghost" size="sm" className="text-emerald-600" onClick={() => {
+                  <Button variant="ghost" size="sm" className="text-blue-600" onClick={() => {
                     const suggestions = ['AWS', 'Docker', 'Kubernetes', 'GraphQL', 'System Design']
                     suggestions.forEach(s => {
                       if (!activeResume.skills?.some((sk: any) => sk.name === s)) {
@@ -669,7 +669,7 @@ export function ResumeBuilder() {
               <div className="grid grid-cols-4 gap-2">
                 {['professional', 'modern', 'creative', 'minimal'].map(t => (
                   <Button key={t} variant={activeResume.template === t ? 'default' : 'outline'} size="sm"
-                    className={activeResume.template === t ? 'bg-emerald-600' : ''} onClick={() => setActiveResume({ ...activeResume, template: t })}>
+                    className={activeResume.template === t ? 'bg-blue-600' : ''} onClick={() => setActiveResume({ ...activeResume, template: t })}>
                     {t.charAt(0).toUpperCase() + t.slice(1)}
                   </Button>
                 ))}
@@ -694,7 +694,7 @@ export function ResumeBuilder() {
                     {/* Resume Header */}
                     <div className="text-center mb-4">
                       <h1 className="text-lg font-bold text-gray-900">{user?.name || 'Your Name'}</h1>
-                      <p className="text-emerald-700 font-medium text-xs mt-0.5">{activeResume.summary?.split('.')[0] || 'Professional Summary'}</p>
+                      <p className="text-blue-700 font-medium text-xs mt-0.5">{activeResume.summary?.split('.')[0] || 'Professional Summary'}</p>
                       <div className="flex items-center justify-center gap-2 mt-1 text-gray-500">
                         {user?.email && <span>{user.email}</span>}
                         {user?.phone && <span>• {user.phone}</span>}
@@ -707,7 +707,7 @@ export function ResumeBuilder() {
                     {/* Summary */}
                     {activeResume.summary && (
                       <div className="mb-3">
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Professional Summary</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Professional Summary</h2>
                         <p className="text-gray-700">{activeResume.summary}</p>
                       </div>
                     )}
@@ -715,14 +715,14 @@ export function ResumeBuilder() {
                     {/* Experience */}
                     {activeResume.experience?.length > 0 && (
                       <div className="mb-3">
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Experience</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Experience</h2>
                         {activeResume.experience.map((exp: any, i: number) => (
                           <div key={i} className="mb-2">
                             <div className="flex justify-between items-baseline">
                               <span className="font-semibold text-gray-900">{exp.role}</span>
                               <span className="text-gray-500">{exp.duration}</span>
                             </div>
-                            <span className="text-emerald-700">{exp.company}</span>
+                            <span className="text-blue-700">{exp.company}</span>
                             {exp.description && <p className="text-gray-600 mt-0.5">{exp.description}</p>}
                           </div>
                         ))}
@@ -732,7 +732,7 @@ export function ResumeBuilder() {
                     {/* Education */}
                     {activeResume.education?.length > 0 && (
                       <div className="mb-3">
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Education</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Education</h2>
                         {activeResume.education.map((edu: any, i: number) => (
                           <div key={i} className="mb-1">
                             <div className="flex justify-between">
@@ -748,7 +748,7 @@ export function ResumeBuilder() {
                     {/* Skills */}
                     {activeResume.skills?.length > 0 && (
                       <div className="mb-3">
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Skills</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Skills</h2>
                         <div className="flex flex-wrap gap-1">
                           {activeResume.skills.map((skill: any, i: number) => (
                             <Badge key={i} variant="secondary" className="text-[10px]">{skill.name} ({skill.level})</Badge>
@@ -760,7 +760,7 @@ export function ResumeBuilder() {
                     {/* Projects */}
                     {activeResume.projects?.length > 0 && (
                       <div className="mb-3">
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Projects</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Projects</h2>
                         {activeResume.projects.map((proj: any, i: number) => (
                           <div key={i} className="mb-1">
                             <span className="font-semibold text-gray-900">{proj.name}</span>
@@ -773,7 +773,7 @@ export function ResumeBuilder() {
                     {/* Achievements */}
                     {activeResume.achievements?.filter(Boolean).length > 0 && (
                       <div className="mb-3">
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Achievements</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Achievements</h2>
                         <ul className="list-disc pl-4 text-gray-700">
                           {activeResume.achievements.filter(Boolean).map((ach: string, i: number) => (
                             <li key={i}>{ach}</li>
@@ -785,7 +785,7 @@ export function ResumeBuilder() {
                     {/* Languages */}
                     {activeResume.languages?.length > 0 && (
                       <div>
-                        <h2 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Languages</h2>
+                        <h2 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Languages</h2>
                         <div className="flex flex-wrap gap-2">
                           {activeResume.languages.map((lang: any, i: number) => (
                             <span key={i} className="text-gray-700">{lang.name} ({lang.proficiency})</span>

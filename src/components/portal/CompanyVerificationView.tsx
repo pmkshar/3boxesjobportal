@@ -129,7 +129,7 @@ export function CompanyVerificationView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0f172a]">Company Verification</h2>
+          <h2 className="text-lg font-semibold text-[#05264e]">Company Verification</h2>
           <p className="text-sm text-[#66789C]">{stats.total} companies · {stats.pending} pending · {stats.verified} verified</p>
         </div>
       </div>
@@ -138,7 +138,7 @@ export function CompanyVerificationView() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { label: 'Pending Review', value: stats.pending, color: '#ea5703', icon: Clock },
-          { label: 'Verified', value: stats.verified, color: '#014217', icon: CheckCircle2 },
+          { label: 'Verified', value: stats.verified, color: '#05264e', icon: CheckCircle2 },
           { label: 'Total Companies', value: stats.total, color: theme.primary, icon: Building2 },
         ].map(item => (
           <Card key={item.label} className="border-[#E4E8EC]">
@@ -149,7 +149,7 @@ export function CompanyVerificationView() {
               </div>
               <div>
                 <p className="text-xs text-[#66789C]">{item.label}</p>
-                <p className="text-lg font-bold text-[#0f172a]">{item.value}</p>
+                <p className="text-lg font-bold text-[#05264e]">{item.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -219,10 +219,10 @@ export function CompanyVerificationView() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-[#05264e] flex items-center gap-2">
                           {company.companyName}
                           {company.isVerified ? (
-                            <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700">
+                            <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-blue-50 text-blue-700">
                               <CheckCircle2 className="h-3 w-3 mr-0.5" /> Verified
                             </Badge>
                           ) : isRejected(company) ? (
@@ -248,7 +248,7 @@ export function CompanyVerificationView() {
                         {!company.isVerified && !isRejected(company) && (
                           <>
                             <Button size="sm" className="h-7 text-xs text-white rounded-md"
-                              style={{ backgroundColor: '#014217' }}
+                              style={{ backgroundColor: '#05264e' }}
                               onClick={() => openAction(company, 'approve')}>
                               <CheckCircle2 className="h-3 w-3 mr-1" /> Approve
                             </Button>
@@ -275,7 +275,7 @@ export function CompanyVerificationView() {
                     <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div className="space-y-1">
                         <p className="text-[10px] font-semibold text-[#66789C] uppercase">Contact</p>
-                        <div className="flex items-center gap-1.5 text-[#0f172a]">
+                        <div className="flex items-center gap-1.5 text-[#05264e]">
                           <span className="font-medium">{company.user.name}</span>
                           <span className="text-[#66789C]">({company.user.email})</span>
                         </div>
@@ -290,12 +290,12 @@ export function CompanyVerificationView() {
                         <p className="text-[10px] font-semibold text-[#66789C] uppercase">Online</p>
                         <div className="flex items-center gap-3 text-[#66789C]">
                           {company.website && (
-                            <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#014217]">
+                            <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#05264e]">
                               <Globe className="h-3 w-3" />Website <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
                           {company.linkedInUrl && (
-                            <a href={company.linkedInUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#014217]">
+                            <a href={company.linkedInUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#05264e]">
                               LinkedIn <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
@@ -334,7 +334,7 @@ export function CompanyVerificationView() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              {actionType === 'approve' && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
+              {actionType === 'approve' && <CheckCircle2 className="h-5 w-5 text-blue-500" />}
               {actionType === 'reject' && <XCircle className="h-5 w-5 text-red-500" />}
               {actionType === 'request_info' && <MessageSquare className="h-5 w-5" style={{ color: theme.primary }} />}
               {actionType === 'approve' ? 'Approve Company' : actionType === 'reject' ? 'Reject Company' : 'Request More Info'}
@@ -342,13 +342,13 @@ export function CompanyVerificationView() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="p-3 rounded-lg bg-[#F9FAFB] border border-[#E4E8EC]">
-              <p className="text-sm font-medium text-[#0f172a]">{selectedCompany?.companyName}</p>
+              <p className="text-sm font-medium text-[#05264e]">{selectedCompany?.companyName}</p>
               <p className="text-xs text-[#66789C]">{selectedCompany?.industry} · {selectedCompany?.location}</p>
             </div>
 
             {actionType === 'reject' && (
               <div>
-                <Label className="text-xs font-medium text-[#0f172a]">Rejection Reason *</Label>
+                <Label className="text-xs font-medium text-[#05264e]">Rejection Reason *</Label>
                 <Textarea value={actionReason} onChange={e => setActionReason(e.target.value)}
                   placeholder="Provide a reason for rejection..."
                   className="mt-1.5 min-h-[80px] text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
@@ -356,7 +356,7 @@ export function CompanyVerificationView() {
             )}
 
             <div>
-              <Label className="text-xs font-medium text-[#0f172a]">
+              <Label className="text-xs font-medium text-[#05264e]">
                 {actionType === 'request_info' ? 'What information is needed?' : 'Admin Notes (optional)'}
               </Label>
               <Textarea value={actionNotes} onChange={e => setActionNotes(e.target.value)}
@@ -367,7 +367,7 @@ export function CompanyVerificationView() {
           <DialogFooter className="gap-2">
             <Button variant="outline" className="text-sm rounded-lg" onClick={() => setActionDialogOpen(false)}>Cancel</Button>
             <Button className="text-white text-sm rounded-lg" disabled={submitting || (actionType === 'reject' && !actionReason)}
-              style={{ backgroundColor: actionType === 'reject' ? '#DC2626' : actionType === 'approve' ? '#014217' : theme.primary }}
+              style={{ backgroundColor: actionType === 'reject' ? '#DC2626' : actionType === 'approve' ? '#05264e' : theme.primary }}
               onClick={handleAction}>
               {submitting && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
               {actionType === 'approve' ? 'Approve' : actionType === 'reject' ? 'Reject' : 'Send Request'}
