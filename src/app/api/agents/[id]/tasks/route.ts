@@ -106,3 +106,34 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Failed to queue task. Please try again.' }, { status: 503 })
   }
 }
+
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  let body: { ids?: unknown }
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Request body must be JSON: { ids: string[] }' }, { status: 400 })
+  }
+
+  const ids = Array.isArray(body.ids) ? body.ids.filter((v): v is string => typeof v === 'string' && v.length > 0) : []
+  if (ids.length === 0) return NextResponse.json({ error: 'Provide { ids: string[] } with at least one task id' }, { status: 400 })
+
+  try {
+    const { id } = await params
+    const agent = await db.aIAgent.findUnique({ where: { id }, select: { id: true, totalTasks: true } })
+    if (!agent) return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
+
+    // Scoped to this agent's own tasks — ids belonging to another agent are ignored.
+    const result = await db.aIAgentTask.deleteMany({ where: { id: { in: ids }, agentId: id } })
+    const remaining = await db.aIAgentTask.count({ where: { agentId: id } })
+    await db.aIAgent.update({ where: { id }, data: { totalTasks: remaining } }).catch(() => { /* counter only */ })
+
+    return NextResponse.json({ deleted: result.count, requested: ids.length, remaining }, { headers: NO_STORE })
+  } catch (error) {
+    console.error('[agents/tasks/delete] Error:', error)
+    return NextResponse.json({ error: 'Failed to delete tasks. Please try again.' }, { status: 503 })
+  }
+}
