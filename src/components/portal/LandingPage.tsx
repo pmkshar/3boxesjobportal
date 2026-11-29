@@ -769,7 +769,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-sm text-gray-900 truncate">{cat.label}</p>
-                        <p className="text-xs text-gray-500">{count > 0 ? count : 'Many'} jobs</p>
+                        <p className="text-xs text-gray-500">{count > 0 ? `${count} job${count > 1 ? 's' : ''}` : 'No open roles yet'}</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -878,10 +878,12 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             </Button>
           </div>
           {jobs.length === 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <Card key={i} className="animate-pulse border-0 shadow-sm"><CardContent className="p-0"><div className="h-[120px] bg-gray-200 rounded-t-xl" /><div className="p-5 space-y-3"><div className="h-4 bg-gray-200 rounded w-3/4" /><div className="h-3 bg-gray-100 rounded w-1/2" /></div></CardContent></Card>
-              ))}
+            <div className="col-span-full text-center py-10">
+              <Briefcase className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+              <p className="text-lg font-semibold text-gray-900">No live openings right now</p>
+              <p className="text-sm text-gray-500 mt-1">
+                New positions appear here as soon as companies post them. Employers can publish a role from the corporate portal.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

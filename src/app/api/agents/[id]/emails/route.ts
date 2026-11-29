@@ -131,3 +131,31 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Failed to send e-mail. Please try again.' }, { status: 503 })
   }
 }
+
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  let body: { ids?: unknown }
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Request body must be JSON: { ids: string[] }' }, { status: 400 })
+  }
+
+  const ids = Array.isArray(body.ids) ? body.ids.filter((v): v is string => typeof v === 'string' && v.length > 0) : []
+  if (ids.length === 0) return NextResponse.json({ error: 'Provide { ids: string[] } with at least one e-mail id' }, { status: 400 })
+
+  try {
+    const { id } = await params
+    const agent = await db.aIAgent.findUnique({ where: { id }, select: { id: true } })
+    if (!agent) return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
+
+    // Scoped to this agent's own e-mails — ids belonging to another agent are ignored.
+    const result = await db.aIAgentEmail.deleteMany({ where: { id: { in: ids }, agentId: id } })
+    return NextResponse.json({ deleted: result.count, requested: ids.length }, { headers: NO_STORE })
+  } catch (error) {
+    console.error('[agents/emails/delete] Error:', error)
+    return NextResponse.json({ error: 'Failed to delete e-mails. Please try again.' }, { status: 503 })
+  }
+}

@@ -153,6 +153,20 @@ export function TrainingView() {
             <Card key={i} className="animate-pulse"><CardContent className="p-4"><div className="h-48 bg-gray-200 rounded" /></CardContent></Card>
           ))}
         </div>
+      ) : courses.length === 0 ? (
+        <Card>
+          <CardContent className="p-10 text-center">
+            <GraduationCap className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+            <p className="text-base font-semibold text-gray-900">No courses published yet</p>
+            <p className="text-sm text-gray-500 mt-1">
+              In-portal courses are being curated. Meanwhile, explore career-track courses on{' '}
+              <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="text-[#014217] font-semibold hover:underline">
+                marqaicourses.com
+              </a>
+              .
+            </p>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {courses.map((course: any, i: number) => {
