@@ -219,7 +219,7 @@ export function HomePage() {
                 initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}
                 className="mt-8 bg-white rounded-lg border border-[#e0e6f7] shadow-[0_12px_30px_-12px_rgba(10,42,105,0.18)] p-2 flex flex-col sm:flex-row items-stretch gap-2"
               >
-                <div className="relative flex-1 sm:flex-none sm:w-[120px]">
+                <div className="relative flex-1 sm:flex-none sm:w-[150px]">
                   <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a0abb8] pointer-events-none" />
                   <select
                     value={searchExp}
@@ -235,7 +235,7 @@ export function HomePage() {
                   </select>
                   <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a0abb8] pointer-events-none" />
                 </div>
-                <div className="relative flex-1 sm:flex-none sm:w-[150px]">
+                <div className="relative flex-1 sm:flex-none sm:w-[165px]">
                   <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a0abb8] pointer-events-none" />
                   <select
                     value={searchLocation}
@@ -255,7 +255,7 @@ export function HomePage() {
                   </select>
                   <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a0abb8] pointer-events-none" />
                 </div>
-                <div className="relative flex-[1.5]">
+                <div className="relative flex-[1.6] min-w-[150px]">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a0abb8] pointer-events-none" />
                   <input
                     value={searchSkill}
