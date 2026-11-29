@@ -16,23 +16,12 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuthStore } from '@/lib/store'
 import { postLoginPath, readQueryParam } from '@/lib/auth-redirect'
 import { trackEvent } from '@/lib/analytics-tracking'
-import { getDemoCredentials, getEnvironmentLabel, isDemoEnvironment, type DemoRole } from '@/lib/demo-credentials'
 import { ThreeBoxesLogo } from './LandingPage'
 import { RegisterForm } from './RegisterForm'
 
 export type AuthMode = 'login' | 'register'
 
 const AUTH_MODES: readonly AuthMode[] = ['login', 'register']
-
-const demoIconMap: Record<string, typeof Users> = {
-  JOB_SEEKER: Users,
-  CORPORATE: Building2,
-  RECRUITER: UserCheck,
-  SUPER_ADMIN: Briefcase,
-  ADMIN: Briefcase,
-  HR_MANAGER: Users,
-  INTERVIEWER: UserCheck,
-}
 
 const brandPoints = [
   'AI-powered job matching based on your real skills',
@@ -85,9 +74,6 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
-
-  const credentials = useMemo(() => getDemoCredentials(), [])
-  const showDemo = isDemoEnvironment() && !!credentials
 
   useEffect(() => {
     if (initialEmail) setEmail(initialEmail)
@@ -185,15 +171,6 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
     } finally {
       setLoading(false)
     }
-  }
-
-  const fillDemo = (role: DemoRole) => {
-    const demo = credentials?.[role]
-    if (!demo) return
-    setEmail(demo.email)
-    setPassword(demo.password)
-    setError(null)
-    toast.info(`Credentials filled for ${demo.label}`)
   }
 
   if (requires2FA) {
@@ -308,23 +285,6 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
           <MicrosoftIcon /> <span className="hidden sm:inline">Microsoft</span>
         </Button>
       </div>
-
-      {showDemo && (
-        <div className="bg-[#014217]/5 rounded-lg p-3 text-sm">
-          <p className="font-medium text-[#014217] mb-2">Quick {getEnvironmentLabel()} Access:</p>
-          <div className="space-y-1.5">
-            {Object.entries(credentials!).map(([role, cred]) => {
-              const Icon = demoIconMap[role] || Users
-              return (
-                <button key={role} onClick={() => fillDemo(role as DemoRole)} className="flex items-center gap-2 text-[#014217] hover:text-[#066722] w-full text-left">
-                  <Icon className="h-3.5 w-3.5" /> {cred.label}: {cred.email}
-                </button>
-              )
-            })}
-          </div>
-          <p className="text-[#014217]/70 mt-1">Password: demo123</p>
-        </div>
-      )}
     </div>
   )
 }

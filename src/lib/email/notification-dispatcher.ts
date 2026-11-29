@@ -31,6 +31,8 @@ function getPreferenceCategory(templateName?: TemplateName): keyof NotificationP
   if (!templateName) return null
 
   const mapping: Record<TemplateName, keyof NotificationPreferences> = {
+    welcomeCard: 'applicationUpdates',
+    onboardingInvite: 'applicationUpdates',
     applicationReceived: 'applicationUpdates',
     applicationStatusUpdate: 'applicationUpdates',
     interviewScheduled: 'interviewReminders',

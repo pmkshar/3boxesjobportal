@@ -58,7 +58,7 @@ export function describeSmtpError(error: unknown): string {
       return `Could not open a secure connection to the SMTP server${err.command ? ` (step: ${err.command})` : ''} — check the host, port and that the server supports encryption.${server}`
     case 'ENOTFOUND':
     case 'EAI_AGAIN':
-      return `SMTP host "${err.address || ''}" could not be found — check the host name.`
+      return `SMTP host "${(err as { address?: string }).address || ''}" could not be found — check the host name.`
     case 'ESELF':
       return 'The SMTP server certificate is not trusted for this host — check the host name (e.g. use smtp.example.com, not an IP address).'
     case 'EMESSAGE':

@@ -42,8 +42,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Verify current password
-    const isValid = await verifyPasswordSmart(currentPassword, user.password)
-    if (!isValid) {
+    if (!user.password || !(await verifyPasswordSmart(currentPassword, user.password))) {
       return NextResponse.json({ error: 'Current password is incorrect' }, { status: 401 })
     }
 

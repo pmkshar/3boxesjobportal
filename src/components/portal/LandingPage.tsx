@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactElement } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { HeroIllustration, JobMatchIllustration, ResumeIllustration, InterviewIllustration, SkillsIllustration, GrowthIllustration, CollabIllustration } from './Illustrations'
 import { useAuthStore } from '@/lib/store'
-import { getDemoCredentials, getEnvironmentLabel, isDemoEnvironment, type DemoRole } from '@/lib/demo-credentials'
 import { toast } from 'sonner'
 import {
   Briefcase, Brain, FileText, Users, BarChart3, GraduationCap,
@@ -62,19 +61,6 @@ const jobCategoriesConfig = [
   { icon: TrendingUp, label: 'Sales', keywords: ['Sales', 'Business Development'], color: 'bg-lime-50 text-lime-700 border-lime-200' },
 ]
 
-const topCompanies = [
-  { name: 'TCS', logo: 'TCS' },
-  { name: 'Infosys', logo: 'INFY' },
-  { name: 'Wipro', logo: 'WIP' },
-  { name: 'HCL Tech', logo: 'HCL' },
-  { name: 'Amazon', logo: 'AMZ' },
-  { name: 'Google', logo: 'GOO' },
-  { name: 'Microsoft', logo: 'MSF' },
-  { name: 'Flipkart', logo: 'FLP' },
-  { name: 'Reliance', logo: 'REL' },
-  { name: 'HDFC Bank', logo: 'HDF' },
-]
-
 const featuredJobs: any[] = [] // Will be populated from API
 
 const aiFeatures = [
@@ -84,12 +70,6 @@ const aiFeatures = [
   { icon: Zap, title: 'Skill Auto-Update', desc: 'Complete training and your skills are automatically updated across your profile and all resumes.' },
   { icon: BarChart3, title: 'AI Analytics', desc: 'Comprehensive analytics dashboard with AI-driven career insights and recommendations.' },
   { icon: GraduationCap, title: 'Training Hub', desc: 'Curated courses to upskill. AI recommends courses based on your career goals and market trends.' },
-]
-
-const testimonials = [
-  { name: 'Priya M.', role: 'Software Engineer at Google', text: 'The AI mock interviews helped me land my dream job at a top tech company. The feedback was incredibly detailed!', rating: 5 },
-  { name: 'Rahul K.', role: 'Data Scientist at Amazon', text: 'Skill auto-update is a game changer. Every course I complete automatically enhances my resume and profile.', rating: 5 },
-  { name: 'Sneha R.', role: 'HR Director at TCS', text: 'As a corporate user, the AI matching saves us hours. We find better candidates faster than any other platform.', rating: 5 },
 ]
 
 export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void }) {
@@ -103,6 +83,12 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
   const [searching, setSearching] = useState(false)
   const [selectedJob, setSelectedJob] = useState<any>(null)
   const [courses, setCourses] = useState<any[]>([])
+  // Live platform counters (from /api/data-refresh); the bar is hidden until they load.
+  const [stats, setStats] = useState<{ activeJobs: number; companies: number; candidates: number; aiInterviews: number } | null>(null)
+  // Companies in the marquee are the real employers behind the featured listings.
+  const liveCompanies = Array.from(new Set(
+    jobs.map((j: any) => j?.corporate?.companyName).filter((n: unknown): n is string => typeof n === 'string' && n.length > 0)
+  ))
   const { user, isAuthenticated, login: authLogin } = useAuthStore()
 
   // Login form state
@@ -140,6 +126,18 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
         if (coursesRes.ok) {
           const data = await coursesRes.json()
           setCourses(data.courses || [])
+        }
+        const statsRes = await fetch('/api/data-refresh')
+        if (statsRes.ok) {
+          const data = await statsRes.json()
+          if (data?.stats) {
+            setStats({
+              activeJobs: data.stats.activeJobs ?? 0,
+              companies: data.stats.companies ?? 0,
+              candidates: data.stats.candidates ?? 0,
+              aiInterviews: data.stats.aiInterviews ?? 0,
+            })
+          }
         }
       } catch (e) {
         console.error('Fetch error:', e)
@@ -190,6 +188,13 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
     const days = Math.floor(hours / 24)
     if (days < 7) return `${days}d ago`
     return new Date(dateStr).toLocaleDateString()
+  }
+
+  const daysUntil = (dateStr: string) => {
+    const days = Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000)
+    if (days <= 0) return 'Closed'
+    if (days === 1) return '1 day left'
+    return `${days} days left`
   }
 
   const getCompanyInitial = (name?: string) => name ? name.charAt(0).toUpperCase() : 'C'
@@ -269,20 +274,6 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
       toast.error('Network error. Please try again.')
     } finally {
       setRegLoading(false)
-    }
-  }
-
-  // Fill demo credentials (environment-aware) — only on demo site
-  const credentials = getDemoCredentials()
-  const envLabel = getEnvironmentLabel()
-  const showDemo = isDemoEnvironment()
-  const fillDemo = (role: DemoRole) => {
-    if (!credentials) return
-    const demo = credentials[role]
-    if (demo) {
-      setLoginEmail(demo.email)
-      setLoginPassword(demo.password)
-      toast.info(`Credentials filled for ${demo.label}`)
     }
   }
 
@@ -394,32 +385,6 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         <span className="flex items-center gap-2">Sign In <ArrowRight className="h-4 w-4" /></span>
                       )}
                     </Button>
-
-                    {/* Demo quick-fill — only on demo site */}
-                    {showDemo && credentials && (
-                    <>
-                    <div className="relative my-4">
-                      <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>
-                      <div className="relative flex justify-center text-xs"><span className="bg-white px-3 text-gray-400">Quick Demo Access</span></div>
-                    </div>
-
-                    <div className="rounded-xl border border-gray-100 bg-gray-50/50 p-4 space-y-2">
-                      <p className="text-xs font-semibold text-gray-600 mb-3 flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-[#014217]" /> Try any role instantly:
-                      </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        {Object.entries(credentials).map(([role, cred]) => (
-                          <button key={role} onClick={() => fillDemo(role as DemoRole)}
-                            className="flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-all hover:shadow-sm border border-transparent hover:border-gray-200 bg-white">
-                            <Lock className="h-3.5 w-3.5 shrink-0 text-[#014217]" />
-                            <span className="text-xs font-medium text-gray-700 truncate">{cred.label}: {cred.email}</span>
-                          </button>
-                        ))}
-                      </div>
-                      <p className="text-[10px] text-gray-400 mt-1 flex items-center gap-1"><Lock className="h-3 w-3" /> Password: demo123</p>
-                    </div>
-                    </>
-                    )}
 
                     <div className="text-center text-sm text-gray-500 mt-4">
                       Don&apos;t have an account?{' '}
@@ -668,24 +633,26 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                 </div>
               </motion.div>
 
-              {/* Stats bar */}
+              {/* Stats bar — real counts from the database; hidden until they load */}
+              {stats && (
               <motion.div
                 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }}
                 className="mt-10 flex flex-wrap gap-4 sm:gap-6"
               >
                 {[
-                  { label: 'Active Jobs', value: '10,000+', icon: Briefcase },
-                  { label: 'Companies', value: '5,000+', icon: Building2 },
-                  { label: 'Candidates', value: '50,000+', icon: Users },
-                  { label: 'AI Interviews', value: '1,000+', icon: Brain },
+                  { label: 'Active Jobs', value: stats.activeJobs, icon: Briefcase },
+                  { label: 'Companies', value: stats.companies, icon: Building2 },
+                  { label: 'Candidates', value: stats.candidates, icon: Users },
+                  { label: 'AI Interviews', value: stats.aiInterviews, icon: Brain },
                 ].map(stat => (
                   <div key={stat.label} className="text-center flex flex-col items-center bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-5 py-3 min-w-[120px]">
                     <stat.icon className="h-5 w-5 text-[#04a331] mb-1" />
-                    <div className="text-xl sm:text-2xl font-extrabold text-white">{stat.value}</div>
+                    <div className="text-xl sm:text-2xl font-extrabold text-white">{stat.value.toLocaleString()}</div>
                     <div className="text-xs sm:text-sm text-[#b0d9b5]/70">{stat.label}</div>
                   </div>
                 ))}
               </motion.div>
+              )}
             </div>
 
             {/* Right: HR Professional Image */}
@@ -1108,7 +1075,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       <div className="space-y-4">
                         {[
                           { icon: CalendarDays, label: 'Date Posted', value: selectedJob.postedDate ? timeAgo(selectedJob.postedDate) : 'Recently', color: 'text-[#014217]' },
-                          { icon: Clock, label: 'Expiration', value: '30 days left', color: 'text-[#d93025]' },
+                          { icon: Clock, label: 'Expiration', value: selectedJob.closingDate ? daysUntil(selectedJob.closingDate) : 'Rolling', color: 'text-[#d93025]' },
                           { icon: MapPin, label: 'Location', value: selectedJob.location || 'Remote', color: 'text-[#04a331]' },
                           { icon: Briefcase, label: 'Job Title', value: selectedJob.title, color: 'text-[#014217]' },
                           { icon: Clock, label: 'Hours', value: selectedJob.jobType === 'part-time' ? 'Part Time' : 'Full Time', color: 'text-[#f26405]' },
@@ -1157,11 +1124,10 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       </div>
                       <div className="space-y-3">
                         {[
-                          { icon: Building2, label: 'Industry', value: 'Technology' },
-                          { icon: Users, label: 'Company Size', value: '1,000 - 5,000' },
-                          { icon: CalendarDays, label: 'Founded', value: '2010' },
-                          { icon: Phone, label: 'Phone', value: '+91 123 456 7890' },
-                          { icon: Mail, label: 'Email', value: 'hr@company.com' },
+                          { icon: Building2, label: 'Industry', value: selectedJob.corporate?.industry || '—' },
+                          { icon: Users, label: 'Company Size', value: selectedJob.corporate?.companySize || '—' },
+                          { icon: MapPin, label: 'Location', value: selectedJob.corporate?.location || selectedJob.location || '—' },
+                          { icon: Globe, label: 'Website', value: selectedJob.corporate?.website || '—' },
                         ].map((item, i) => (
                           <div key={i} className="flex items-center gap-2.5 text-sm">
                             <item.icon className="h-4 w-4 text-[#5f6368] flex-shrink-0" />
@@ -1200,14 +1166,15 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           </section>
         </div>
       )}
-      {/* ===== CORPORATE PARTNERS — Scrolling Companies + Advantages Workflow ===== */}
+      {/* ===== CORPORATE PARTNERS — real employers from live listings ===== */}
+      {liveCompanies.length > 0 && (
       <section id="companies" className="py-16 bg-[#013b0b] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Trusted By Top Employers</Badge>
+              <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Hiring On 3 Boxes</Badge>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="text-[#014217]">Hire Through Us</span></h2>
-              <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">From startups to Fortune 500s — corporates trust 3 Boxes for AI-powered hiring that delivers better candidates faster.</p>
+              <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Every company below is hiring on 3 Boxes right now — with AI-powered screening that delivers better candidates faster.</p>
             </motion.div>
           </div>
 
@@ -1218,11 +1185,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-marquee whitespace-nowrap">
-                {[...topCompanies, ...topCompanies, ...topCompanies].map((c, i) => (
-                  <div key={`${c.name}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-gray-50 hover:border-[#014217]/30 hover:bg-[#f0f8f0] transition-all group">
+                {[...liveCompanies, ...liveCompanies, ...liveCompanies].map((c, i) => (
+                  <div key={`${c}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-gray-50 hover:border-[#014217]/30 hover:bg-[#f0f8f0] transition-all group">
                     <div className="flex items-center gap-2">
-                      <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c.name)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
-                        {c.logo}
+                      <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
+                        {getCompanyInitial(c)}
                       </div>
                     </div>
                   </div>
@@ -1309,6 +1276,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== AI FEATURES — Portal Features + Infographic Workflow ===== */}
       <section id="ai-features" className="py-16 bg-[#014217]">
@@ -1598,8 +1566,6 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           </div>
           <div className="border-t border-gray-700/50 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
             <span>&copy; 2025 3 Boxes Jobs. All rights reserved. Powered by AI.</span>
-            {/* Demo credentials in footer — only on demo site */}
-            {showDemo && credentials && <span>{envLabel}: {credentials.ADMIN.email} / demo123</span>}
           </div>
         </div>
       </footer>
@@ -1625,7 +1591,7 @@ export function ThreeBoxesLogo3D({ size = 300, className = '' }: { size?: number
 
 // ===== FLOATING INFOGRAPHIC SHAPES =====
 function FloatingShape({ className, icon, delay }: { className: string; icon: string; delay: number }) {
-  const icons: Record<string, JSX.Element> = {
+  const icons: Record<string, ReactElement> = {
     resume: (
       <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
         <rect x="8" y="4" width="32" height="40" rx="3" stroke="white" strokeWidth="1.5" opacity="0.2" />

@@ -64,7 +64,7 @@ export function GoogleAnalytics() {
     }
     fetch('/api/settings/public', { cache: 'no-store' })
       .then(res => (res.ok ? res.json() : {}))
-      .then(data => apply(data?.gaGoogleTagId || data?.gaMeasurementId))
+      .then((data: { gaGoogleTagId?: string; gaMeasurementId?: string }) => apply(data?.gaGoogleTagId || data?.gaMeasurementId))
       .catch(() => apply(null))
     return () => { cancelled = true }
   }, [])

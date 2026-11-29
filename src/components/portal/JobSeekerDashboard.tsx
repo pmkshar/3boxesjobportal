@@ -28,8 +28,8 @@ import { Button } from '@/components/ui/button'
 import {
   LayoutDashboard, Search, FileText, Brain, GraduationCap, BarChart3,
   User, Briefcase, FileCheck, Target, TrendingUp, Award, ChevronRight,
-  Users, Calendar, Clock, MapPin, DollarSign, Star, MessageSquare,
-  Eye, CheckCircle2, ArrowUpRight, ArrowDownRight, LogOut, Settings,
+  Users, Calendar, Clock, MapPin, DollarSign,
+  Eye, CheckCircle2, LogOut, Settings,
   Monitor, Banknote, Lightbulb, Headphones, BookOpen, FilePlus2,
   BarChart2, UserCheck, Home, X, Menu, ChevronLeft, Bot, Bell, Globe, CalendarClock,
 } from 'lucide-react'
@@ -363,16 +363,6 @@ function LampIcon() {
     </svg>
   )
 }
-function HeadphoneIcon() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" className="flex-shrink-0">
-      <rect x="4" y="4" width="32" height="32" rx="8" fill="#F5F3FF"/>
-      <path d="M12 22v-4a8 8 0 1 1 16 0v4" stroke="#fdba64" strokeWidth="2" fill="none"/>
-      <rect x="10" y="22" width="4" height="8" rx="2" fill="#fdba64"/>
-      <rect x="26" y="22" width="4" height="8" rx="2" fill="#fdba64"/>
-    </svg>
-  )
-}
 function LookIcon() {
   return (
     <svg width="40" height="40" viewBox="0 0 40 40" fill="none" className="flex-shrink-0">
@@ -409,15 +399,14 @@ function ManIcon() {
 function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJobs: any[]; onNavigate: (v: View) => void }) {
   const { user } = useAuthStore()
 
+  // Every card is a real count from /api/analytics — no fabricated trends or placeholders.
   const statCards = [
-    { label: 'Interview Schedules', value: stats?.interviewsCompleted || 0, change: '+25%', up: true, icon: ComputerIcon, color: 'var(--theme-primary)', bg: 'var(--theme-primary-light)' },
-    { label: 'Applied Jobs', value: stats?.totalApplications || 0, change: '+5%', up: true, icon: BankIcon, color: '#f26405', bg: '#f0f8f0' },
-    { label: 'Task Bids Won', value: stats?.trainingsCompleted || 0, change: '+12%', up: true, icon: LampIcon, color: '#F59E0B', bg: '#FFFBEB' },
-    { label: 'Application Sent', value: stats?.totalApplications || 0, change: '+5%', up: true, icon: HeadphoneIcon, color: '#fdba64', bg: '#F5F3FF' },
-    { label: 'Profile Viewed', value: 165, change: '+15%', up: true, icon: LookIcon, color: '#06B6D4', bg: '#ECFEFF' },
-    { label: 'New Messages', value: 23, change: '-2%', up: false, icon: MessageSquare, color: '#EF4444', bg: '#FEF2F2' },
-    { label: 'Articles Added', value: 8, change: '+2%', up: true, icon: DocIcon, color: '#F97316', bg: '#FFF7ED' },
-    { label: 'CV Added', value: 2, change: '+48%', up: true, icon: ManIcon, color: 'var(--theme-primary)', bg: 'var(--theme-primary-light)' },
+    { label: 'Applied Jobs', value: stats?.totalApplications || 0, icon: BankIcon, color: '#f26405', bg: '#f0f8f0' },
+    { label: 'Interview Sessions', value: stats?.interviewsCompleted || 0, icon: ComputerIcon, color: 'var(--theme-primary)', bg: 'var(--theme-primary-light)' },
+    { label: 'Trainings Completed', value: stats?.trainingsCompleted || 0, icon: LampIcon, color: '#F59E0B', bg: '#FFFBEB' },
+    { label: 'Saved Jobs', value: stats?.savedJobCount || 0, icon: LookIcon, color: '#06B6D4', bg: '#ECFEFF' },
+    { label: 'CVs Added', value: stats?.resumeCount || 0, icon: ManIcon, color: 'var(--theme-primary)', bg: 'var(--theme-primary-light)' },
+    { label: 'Skills Assessed', value: stats?.skillsCount || 0, icon: DocIcon, color: '#F97316', bg: '#FFF7ED' },
   ]
 
   const formatSalary = (min?: number, max?: number) => {
@@ -426,12 +415,6 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
     if (min && max) return `₹${fmt(min)} - ₹${fmt(max)} PA`
     return min ? `₹${fmt(min)}+ PA` : `Up to ₹${fmt(max!)} PA`
   }
-
-  const searchQueries: { label: string; count: number }[] = []
-
-  const topCandidates: { name: string; role: string; location: string; avatar: string }[] = []
-
-  const companyLogos: string[] = []
 
   // Chart data for vacancy stats
   const chartMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -486,7 +469,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
         ))}
       </div>
 
-      {/* Stat cards - JobBox 4-col grid with 8 cards */}
+      {/* Stat cards - real counts, 4-col grid */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {statCards.slice(0, 8).map((s) => {
           const IconComp = 'icon' in s && typeof s.icon === 'function' ? s.icon : null
@@ -494,29 +477,20 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
             <div key={s.label} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC] cursor-pointer"
               onClick={() => {
                 if (s.label === 'Applied Jobs' || s.label === 'Application Sent') onNavigate('applications')
-                else if (s.label === 'Interview Schedules') onNavigate('interview')
-                else if (s.label.includes('Task') || s.label.includes('Article') || s.label.includes('Training')) onNavigate('training')
-                else if (s.label === 'Profile Viewed' || s.label === 'CV Added') onNavigate('profile')
+                else if (s.label === 'Interview Sessions') onNavigate('interview')
+                else if (s.label.includes('Training')) onNavigate('training')
+                else if (s.label === 'CVs Added') onNavigate('resume')
+                else if (s.label === 'Saved Jobs') onNavigate('jobs')
               }}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p>
                   <p className="text-2xl font-bold text-[#0f172a] mt-1">{typeof s.value === 'number' ? s.value.toLocaleString() : s.value}</p>
                 </div>
-                {IconComp ? <IconComp /> : (
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
-                    <s.icon className="h-5 w-5" style={{ color: s.color }} />
-                  </div>
-                )}
+                {IconComp ? <IconComp /> : null}
               </div>
               <div className="flex items-center gap-1 mt-2">
-                {s.up ? (
-                  <ArrowUpRight className="h-3 w-3 text-emerald-500" />
-                ) : (
-                  <ArrowDownRight className="h-3 w-3 text-red-500" />
-                )}
-                <span className={`text-xs font-medium ${s.up ? 'text-emerald-500' : 'text-red-500'}`}>{s.change}</span>
-                <span className="text-xs text-[#66789C]">vs last month</span>
+                <span className="text-xs text-[#66789C]">live count from your account</span>
               </div>
             </div>
           )
@@ -633,62 +607,6 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
 
         {/* Right column (1/3) */}
         <div className="space-y-6">
-          {/* Top Candidates - JobBox style */}
-          <div className="panel p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#0f172a]">Top Candidates</h3>
-              <Button variant="ghost" size="sm" className="text-[var(--theme-primary)] text-xs">View All</Button>
-            </div>
-            <div className="space-y-0">
-              {topCandidates.map((c, idx) => (
-                <div key={c.name} className={`flex items-center gap-3 py-3 ${idx < topCandidates.length - 1 ? 'border-b border-[#F0F2F5]' : ''} hover:bg-[#F9FAFB] -mx-2 px-2 rounded-lg transition-colors cursor-pointer`}>
-                  <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--theme-primary)] to-[var(--theme-sidebar-active)] flex items-center justify-center text-white text-xs font-semibold">
-                      {c.name.split(' ').map(n => n[0]).join('')}
-                    </div>
-                    {c.online && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white" />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-semibold text-[#0f172a]">{c.name}</h4>
-                    <p className="text-[10px] text-[#66789C]">{c.role}</p>
-                    <div className="flex items-center gap-1 mt-0.5">
-                      <MapPin className="h-2.5 w-2.5 text-[#66789C]" />
-                      <span className="text-[10px] text-[#66789C]">{c.location}</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-0.5">
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(c.rating)].map((_, i) => (
-                        <Star key={i} className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
-                      ))}
-                    </div>
-                    <span className="text-[9px] text-[#66789C]">({c.reviews})</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Search Queries - JobBox style */}
-          <div className="panel p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#0f172a]">Queries by Search</h3>
-            </div>
-            <div className="space-y-3">
-              {searchQueries.map((q) => (
-                <div key={q.term} className="group cursor-pointer">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-medium text-[#0f172a] group-hover:text-[var(--theme-primary)] transition-colors">{q.term}</span>
-                    <span className="text-xs text-[#66789C]">{q.count.toLocaleString()}</span>
-                  </div>
-                  <div className="w-full bg-[#F0F2F5] rounded-full h-2">
-                    <div className="bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-primary-ring)] h-2 rounded-full transition-all duration-300" style={{ width: `${q.pct}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* AI Career Insights - JobBox hiring-style card */}
           <div className="bg-gradient-to-br from-[var(--theme-sidebar)] to-[var(--theme-sidebar-hover)] rounded-xl p-5 text-white relative overflow-hidden">
             <div className="absolute right-0 bottom-0 w-24 h-24 bg-[var(--theme-primary-light)] rounded-full -mr-8 -mb-8" />

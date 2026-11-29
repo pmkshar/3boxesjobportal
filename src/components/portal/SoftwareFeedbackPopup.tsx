@@ -26,6 +26,7 @@ export function SoftwareFeedbackPopup() {
   const user = useAuthStore((state) => state.user)
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<Step>('asking')
+  const [submitting, setSubmitting] = useState(false)
   const [comment, setComment] = useState('')
   const [error, setError] = useState('')
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -65,7 +66,7 @@ export function SoftwareFeedbackPopup() {
   }, [isAuthenticated, user?.id, ask])
 
   const submit = useCallback(async (liked: boolean, text: string) => {
-    setStep('saving')
+    setSubmitting(true)
     setError('')
     try {
       await apiJson('/api/feedback', {
@@ -77,6 +78,8 @@ export function SoftwareFeedbackPopup() {
     } catch (err) {
       setStep(liked ? 'asking' : 'comment')
       setError(apiErrorMessage(err, 'Could not save your feedback. Please try again.'))
+    } finally {
+      setSubmitting(false)
     }
   }, [])
 
@@ -161,10 +164,10 @@ export function SoftwareFeedbackPopup() {
                 <Button
                   className="text-white"
                   style={{ backgroundColor: '#014217' }}
-                  disabled={comment.trim().length < 3 || step === 'saving'}
+                  disabled={comment.trim().length < 3 || submitting}
                   onClick={() => void submit(false, comment.trim())}
                 >
-                  {step === 'saving' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                  {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
                   Send feedback
                 </Button>
               </div>

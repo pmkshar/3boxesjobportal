@@ -53,7 +53,7 @@ export function ThemeSwitcher() {
                   className="w-5 h-5 rounded-full flex-shrink-0 ring-2 ring-offset-1"
                   style={{
                     backgroundColor: t.swatch,
-                    ringColor: isActive ? t.primary : 'transparent',
+                    borderColor: isActive ? t.primary : 'transparent',
                   }}
                 />
                 <span

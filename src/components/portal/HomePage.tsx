@@ -40,19 +40,6 @@ const companyColors = [
   'bg-[#7c66ff]', 'bg-[#a55fff]', 'bg-[#00cc9a]', 'bg-[#2869fe]',
 ]
 
-const topCompanies = [
-  { name: 'TCS', logo: 'TCS' },
-  { name: 'Infosys', logo: 'INFY' },
-  { name: 'Wipro', logo: 'WIP' },
-  { name: 'HCL Tech', logo: 'HCL' },
-  { name: 'Amazon', logo: 'AMZ' },
-  { name: 'Google', logo: 'GOO' },
-  { name: 'Microsoft', logo: 'MSF' },
-  { name: 'Flipkart', logo: 'FLP' },
-  { name: 'Reliance', logo: 'REL' },
-  { name: 'HDFC Bank', logo: 'HDF' },
-]
-
 const getCompanyInitial = (name?: string) => name ? name.charAt(0).toUpperCase() : 'C'
 const getCompanyColor = (name?: string) => {
   if (!name) return companyColors[0]
@@ -110,6 +97,11 @@ export function HomePage() {
   const [realStats, setRealStats] = useState<{ activeJobs: number; companies: number; candidates: number; interviews: number } | null>(null)
   const { user, isAuthenticated } = useAuthStore()
   const { isInstallable, install } = usePWAInstall()
+
+  // Companies shown in the marquee are the real employers behind the featured listings.
+  const liveCompanies = Array.from(new Set(
+    jobs.map((j: any) => j?.corporate?.companyName).filter((n: unknown): n is string => typeof n === 'string' && n.length > 0)
+  ))
 
   useEffect(() => {
     loadFeaturedJobs()
@@ -565,7 +557,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ===== TOP COMPANIES HIRING ===== */}
+      {/* ===== COMPANIES HIRING (real employers from live listings) ===== */}
+      {liveCompanies.length > 0 && (
       <section className="py-16 bg-gradient-to-b from-white to-amber-50/20 overflow-hidden relative">
         {/* Decorative pattern */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -575,9 +568,9 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
-            <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Trusted By Top Employers</Badge>
+            <Badge className="bg-[#f0f8f0] text-[#014217] border-[#d8ecd8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Hiring On 3 Boxes</Badge>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="relative inline-block">Hire Through Us<span className="absolute -bottom-1 left-0 right-0 h-1 bg-gradient-to-r from-[#014217] to-[#f26405] rounded-full"></span></span></h2>
-            <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">From startups to Fortune 500s — corporates trust 3 Boxes for AI-powered hiring that delivers better candidates faster.</p>
+            <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Every company below is hiring on 3 Boxes right now — with AI-powered screening that delivers better candidates faster.</p>
           </motion.div>
 
           {/* Scrolling Company Logos - Infinite Marquee */}
@@ -586,19 +579,20 @@ export function HomePage() {
             <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-marquee whitespace-nowrap">
-                {[...topCompanies, ...topCompanies, ...topCompanies].map((c, i) => (
-                  <div key={`${c.name}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white/80 backdrop-blur-sm hover:border-[#014217]/30 hover:bg-[#f0f8f0] hover:shadow-md transition-all group">
+                {[...liveCompanies, ...liveCompanies, ...liveCompanies].map((c, i) => (
+                  <div key={`${c}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white/80 backdrop-blur-sm hover:border-[#014217]/30 hover:bg-[#f0f8f0] hover:shadow-md transition-all group">
                     <div className="flex items-center gap-2">
-                      <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c.name)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
-                        {c.logo}
+                      <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
+                        {getCompanyInitial(c)}
                       </div>
+                      <span className="text-xs font-semibold text-gray-700">{c}</span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-
+     
           {/* Corporate Advantages */}
           <div className="mt-4">
             <h3 className="text-xl font-bold text-gray-900 text-center mb-8">Why Corporates Choose <span className="relative inline-block"><span className="bg-gradient-to-r from-[#014217] to-[#04a331] bg-clip-text text-transparent">3 Boxes</span><span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#014217] to-[#04a331] rounded-full"></span></span></h3>
@@ -649,6 +643,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== AI-POWERED FEATURES ===== */}
       <section className="py-16 bg-gradient-to-b from-[#f5f7fc] to-[#eef0fa] relative overflow-hidden">
@@ -1251,13 +1246,13 @@ export function HomePage() {
                         </div>
                         <span className="text-white font-bold text-sm">3 Boxes Jobs</span>
                       </div>
-                      <h3 className="text-white text-lg font-bold mb-1">Hello, Priya!</h3>
-                      <p className="text-[#d8ecd8]/70 text-xs mb-3">3 new job matches today</p>
-                      {/* Mini job cards */}
+                      <h3 className="text-white text-lg font-bold mb-1">Your career, one tap away</h3>
+                      <p className="text-[#d8ecd8]/70 text-xs mb-3">Job matches update as employers post</p>
+                      {/* Mini job cards — illustrative placeholders, filled from live listings when rendered with real data */}
                       <div className="space-y-2">
                         {[
-                          { title: 'Senior React Dev', company: 'Google', salary: '₹25L-40L' },
-                          { title: 'Data Scientist', company: 'Amazon', salary: '₹20L-35L' },
+                          { title: 'Your next role', company: 'Matched to your skills', salary: '' },
+                          { title: 'New postings daily', company: 'From verified employers', salary: '' },
                         ].map((job, i) => (
                           <div key={i} className="bg-white/15 backdrop-blur-sm rounded-xl p-3">
                             <div className="flex items-center justify-between">
@@ -1265,7 +1260,6 @@ export function HomePage() {
                                 <p className="text-white text-xs font-semibold">{job.title}</p>
                                 <p className="text-[#d8ecd8]/60 text-[10px]">{job.company}</p>
                               </div>
-                              <span className="text-[#04a331] text-[10px] font-bold">{job.salary}</span>
                             </div>
                           </div>
                         ))}

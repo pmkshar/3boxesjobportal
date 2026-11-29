@@ -46,59 +46,6 @@ interface Application {
   contactPerson: string
 }
 
-// Demo applications
-const initialApplications: Application[] = [
-  {
-    id: '1', jobTitle: 'Senior Frontend Engineer', company: 'Google', location: 'Mountain View, CA',
-    salary: '$180K - $250K', appliedDate: '2025-02-15', status: 'interview',
-    nextAction: 'Technical round on Mar 5', notes: 'Prep for system design', url: '', contactPerson: 'Sarah Chen',
-  },
-  {
-    id: '2', jobTitle: 'Full-Stack Developer', company: 'Stripe', location: 'Remote',
-    salary: '$160K - $200K', appliedDate: '2025-02-20', status: 'phone_screen',
-    nextAction: 'HR call scheduled for Feb 28', notes: '', url: '', contactPerson: '',
-  },
-  {
-    id: '3', jobTitle: 'React Developer', company: 'Meta', location: 'Menlo Park, CA',
-    salary: '$170K - $230K', appliedDate: '2025-01-10', status: 'rejected',
-    nextAction: 'Follow up for feedback', notes: 'Interview went well, uncertain about rejection reason', url: '', contactPerson: 'John Smith',
-  },
-  {
-    id: '4', jobTitle: 'Frontend Lead', company: 'Airbnb', location: 'San Francisco, CA',
-    salary: '$190K - $260K', appliedDate: '2025-02-25', status: 'applied',
-    nextAction: 'Awaiting screening', notes: 'Referral from Jake', url: '', contactPerson: 'Jake P.',
-  },
-  {
-    id: '5', jobTitle: 'Principal Engineer', company: 'Netflix', location: 'Los Gatos, CA',
-    salary: '$220K - $320K', appliedDate: '2025-02-18', status: 'offer',
-    nextAction: 'Review offer details by Mar 1', notes: 'Great compensation package, good team', url: '', contactPerson: 'Lisa Wang',
-  },
-  {
-    id: '6', jobTitle: 'Software Engineer III', company: 'Amazon', location: 'Seattle, WA',
-    salary: '$160K - $220K', appliedDate: '2025-02-28', status: 'saved',
-    nextAction: 'Prepare and apply', notes: 'Interesting team, leadership principles prep needed', url: '', contactPerson: '',
-  },
-  {
-    id: '7', jobTitle: 'Staff Engineer', company: 'Shopify', location: 'Remote',
-    salary: '$175K - $240K', appliedDate: '2025-02-22', status: 'applied',
-    nextAction: 'Follow up after 1 week', notes: 'Remote-first culture', url: '', contactPerson: '',
-  },
-  {
-    id: '8', jobTitle: 'Tech Lead', company: 'Spotify', location: 'Stockholm, SE',
-    salary: '€80K - €110K', appliedDate: '2025-02-12', status: 'phone_screen',
-    nextAction: 'Technical phone screen on Mar 3', notes: 'Relocation needed', url: '', contactPerson: 'Anna K.',
-  },
-  {
-    id: '9', jobTitle: 'Senior DevOps Engineer', company: 'Datadog', location: 'New York, NY',
-    salary: '$170K - $230K', appliedDate: '2025-02-10', status: 'interview',
-    nextAction: 'On-site interview Mar 7', notes: 'Strong infrastructure team', url: '', contactPerson: 'Mike R.',
-  },
-  {
-    id: '10', jobTitle: 'Platform Engineer', company: 'Vercel', location: 'Remote',
-    salary: '$150K - $210K', appliedDate: '2025-02-26', status: 'saved',
-    nextAction: 'Tailor resume and apply', notes: 'Great product, fan of Next.js', url: '', contactPerson: '',
-  },
-]
 
 function Bookmark(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -125,7 +72,7 @@ function statusLabel(status: AppStatus): string {
 
 export function ApplicationTracker() {
   const { theme } = useTheme()
-  const [applications, setApplications] = useState<Application[]>(initialApplications)
+  const [applications, setApplications] = useState<Application[]>([])
   const [viewMode, setViewMode] = useState<'kanban' | 'timeline'>('kanban')
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [filterCompany, setFilterCompany] = useState<string>('all')

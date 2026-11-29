@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAvailableProviders } from '@/lib/ai/provider'
+import { db } from '@/lib/db'
+
+const UNAVAILABLE = 'Service temporarily unavailable. Please try again in a moment.'
+
+function fail(operation: string, cause: unknown): NextResponse {
+  console.error(`[ai-interview] ${operation} failed:`, String(cause))
+  return NextResponse.json({ error: UNAVAILABLE }, { status: 503 })
+}
 
 // ─── Types ──────────────────────────────────────────────────────
 
@@ -100,80 +108,55 @@ export async function PUT(request: NextRequest) {
     const transcript = generateTranscript(responses || [])
     const feedback = generateOverallFeedback(calculatedScores)
 
-    // Try Prisma first
+    let session
     try {
-      const { memoryStore } = await import('@/lib/memory-store')
-      if (await memoryStore.isDbAvailable()) {
-        const { db } = await import('@/lib/db')
-        const session = await db.aiInterviewSession.update({
-          where: { id: sessionId },
-          data: {
-            responses: JSON.stringify(responses),
-            overallScore: calculatedScores.overall,
-            communicationScore: calculatedScores.communication,
-            technicalScore: calculatedScores.technical,
-            problemSolvingScore: calculatedScores.problemSolving,
-            leadershipScore: calculatedScores.leadership,
-            cultureFitScore: calculatedScores.cultureFit,
-            confidenceScore: calculatedScores.confidence,
-            transcript: JSON.stringify(transcript),
-            strengths: JSON.stringify(strengths),
-            improvements: JSON.stringify(improvements),
-            recommendation,
-            aiFeedback: feedback,
-            status: 'completed',
-            completedAt: new Date(),
-          },
-        })
-        // Update skill assessment (best effort)
-        try {
-          if (session.overallScore && session.overallScore > 60) {
-            await db.skillAssessment.create({
-              data: {
-                userId: session.userId,
-                skillName: session.jobRole,
-                level: session.overallScore,
-                source: 'ai_assessment',
-                evidence: JSON.stringify({ sessionId, scores: calculatedScores }),
-              },
-            })
-          }
-          await db.analyticsEvent.create({
-            data: {
-              userId: session.userId,
-              eventType: 'interview_completed',
-              category: 'ai_interview',
-              metadata: JSON.stringify({ sessionId, overallScore: session.overallScore, jobRole: session.jobRole }),
-            },
-          })
-        } catch { /* non-critical */ }
-        return NextResponse.json({ session, scores: calculatedScores, transcript, strengths, improvements, recommendation, feedback, message: 'Interview session completed' })
-      }
-    } catch {
-      // Fall through
+      session = await db.aiInterviewSession.update({
+        where: { id: sessionId },
+        data: {
+          responses: JSON.stringify(responses),
+          overallScore: calculatedScores.overall,
+          communicationScore: calculatedScores.communication,
+          technicalScore: calculatedScores.technical,
+          problemSolvingScore: calculatedScores.problemSolving,
+          leadershipScore: calculatedScores.leadership,
+          cultureFitScore: calculatedScores.cultureFit,
+          confidenceScore: calculatedScores.confidence,
+          transcript: JSON.stringify(transcript),
+          strengths: JSON.stringify(strengths),
+          improvements: JSON.stringify(improvements),
+          recommendation,
+          aiFeedback: feedback,
+          status: 'completed',
+          completedAt: new Date(),
+        },
+      })
+    } catch (error) {
+      return fail('update session', error)
     }
 
-    // Demo mode
-    return NextResponse.json({
-      session: {
-        id: sessionId,
-        overallScore: calculatedScores.overall,
-        communicationScore: calculatedScores.communication,
-        technicalScore: calculatedScores.technical,
-        problemSolvingScore: calculatedScores.problemSolving,
-        leadershipScore: calculatedScores.leadership,
-        cultureFitScore: calculatedScores.cultureFit,
-        confidenceScore: calculatedScores.confidence,
-        completedAt: new Date().toISOString(),
-      },
-      scores: calculatedScores,
-      transcript,
-      strengths,
-      improvements,
-      recommendation,
-      feedback,
-      message: 'Interview session completed (demo mode)',
-    })
+    // Update skill assessment (best effort)
+    try {
+      if (session.overallScore && session.overallScore > 60) {
+        await db.skillAssessment.create({
+          data: {
+            userId: session.userId,
+            skillName: session.jobRole,
+            level: session.overallScore,
+            source: 'ai_assessment',
+            evidence: JSON.stringify({ sessionId, scores: calculatedScores }),
+          },
+        })
+      }
+      await db.analyticsEvent.create({
+        data: {
+          userId: session.userId,
+          eventType: 'interview_completed',
+          category: 'ai_interview',
+          metadata: JSON.stringify({ sessionId, overallScore: session.overallScore, jobRole: session.jobRole }),
+        },
+      })
+    } catch { /* non-critical */ }
+    return NextResponse.json({ session, scores: calculatedScores, transcript, strengths, improvements, recommendation, feedback, message: 'Interview session completed' })
   } catch (error) {
     console.error('AI Interview update error:', error)
     return NextResponse.json({ error: 'Failed to update interview session.' }, { status: 500 })
@@ -188,30 +171,23 @@ async function handleCreateSession(body: any) {
 
   const questions = generateInterviewQuestions(jobRole, industry, difficulty || 'intermediate')
 
+  let session
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db, ensureSeedData } = await import('@/lib/db')
-      await ensureSeedData()
-      const session = await db.aiInterviewSession.create({
-        data: {
-          userId, jobRole,
-          industry: industry || null,
-          difficulty: difficulty || 'intermediate',
-          questions: JSON.stringify(questions),
-          responses: JSON.stringify([]),
-          scores: JSON.stringify({}),
-          status: 'created',
-        },
-      })
-      return NextResponse.json({ session, questions }, { status: 201 })
-    }
-  } catch { /* fall through */ }
-
-  return NextResponse.json({
-    session: { id: `demo-${Date.now()}`, userId, jobRole, difficulty: difficulty || 'intermediate', createdAt: new Date().toISOString(), status: 'created' },
-    questions,
-  }, { status: 201 })
+    session = await db.aiInterviewSession.create({
+      data: {
+        userId, jobRole,
+        industry: industry || null,
+        difficulty: difficulty || 'intermediate',
+        questions: JSON.stringify(questions),
+        responses: JSON.stringify([]),
+        scores: JSON.stringify({}),
+        status: 'created',
+      },
+    })
+  } catch (error) {
+    return fail('create session', error)
+  }
+  return NextResponse.json({ session, questions }, { status: 201 })
 }
 
 async function handleStartInterview(body: any) {
@@ -220,41 +196,25 @@ async function handleStartInterview(body: any) {
 
   const questions = generateInterviewQuestions(jobRole, industry, difficulty || 'intermediate')
 
+  let session
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db, ensureSeedData } = await import('@/lib/db')
-      await ensureSeedData()
-      const session = await db.aiInterviewSession.create({
-        data: {
-          userId, jobRole,
-          industry: industry || null,
-          difficulty: difficulty || 'intermediate',
-          questions: JSON.stringify(questions),
-          responses: JSON.stringify([]),
-          scores: JSON.stringify({}),
-          status: 'in_progress',
-          startedAt: new Date(),
-        },
-      })
-      return NextResponse.json({ session, questions, message: 'Interview started' }, { status: 201 })
-    }
-  } catch { /* fall through */ }
+    session = await db.aiInterviewSession.create({
+      data: {
+        userId, jobRole,
+        industry: industry || null,
+        difficulty: difficulty || 'intermediate',
+        questions: JSON.stringify(questions),
+        responses: JSON.stringify([]),
+        scores: JSON.stringify({}),
+        status: 'in_progress',
+        startedAt: new Date(),
+      },
+    })
+  } catch (error) {
+    return fail('start interview', error)
+  }
 
-  const sessionId = `demo-${Date.now()}`
-  return NextResponse.json({
-    session: {
-      id: sessionId,
-      userId, jobRole,
-      difficulty: difficulty || 'intermediate',
-      industry: industry || null,
-      createdAt: new Date().toISOString(),
-      startedAt: new Date().toISOString(),
-      status: 'in_progress',
-    },
-    questions,
-    message: 'Interview started (demo mode)',
-  }, { status: 201 })
+  return NextResponse.json({ session, questions, message: 'Interview started' }, { status: 201 })
 }
 
 async function handleSubmitAnswer(body: any) {
@@ -307,19 +267,15 @@ async function handleSubmitAnswer(body: any) {
   const generatedHints = generateRealTimeHints(answer, answerScore)
   const hints = aiHints.length > 0 ? [...aiHints, ...generatedHints.slice(0, 1)] : generatedHints
 
-  // Try updating in DB
+  // Persist the running transcript (best effort — scoring must not fail on a DB hiccup)
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db } = await import('@/lib/db')
-      await db.aiInterviewSession.update({
-        where: { id: sessionId },
-        data: {
-          responses: JSON.stringify(allAnswers),
-          scores: JSON.stringify(runningScores),
-        },
-      })
-    }
+    await db.aiInterviewSession.update({
+      where: { id: sessionId },
+      data: {
+        responses: JSON.stringify(allAnswers),
+        scores: JSON.stringify(runningScores),
+      },
+    })
   } catch { /* non-critical for real-time scoring */ }
 
   return NextResponse.json({
@@ -344,153 +300,119 @@ async function handleFinishInterview(body: any) {
   const feedback = generateOverallFeedback(calculatedScores)
   const perQuestion = generatePerQuestionBreakdown(allResponses)
 
+  let session
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db } = await import('@/lib/db')
-      const session = await db.aiInterviewSession.update({
-        where: { id: sessionId },
-        data: {
-          responses: JSON.stringify(allResponses),
-          overallScore: calculatedScores.overall,
-          communicationScore: calculatedScores.communication,
-          technicalScore: calculatedScores.technical,
-          problemSolvingScore: calculatedScores.problemSolving,
-          leadershipScore: calculatedScores.leadership,
-          cultureFitScore: calculatedScores.cultureFit,
-          confidenceScore: calculatedScores.confidence,
-          transcript: JSON.stringify(transcript),
-          strengths: JSON.stringify(strengths),
-          improvements: JSON.stringify(improvements),
-          recommendation,
-          aiFeedback: feedback,
-          duration: duration || null,
-          status: 'completed',
-          completedAt: new Date(),
-        },
-      })
-      try {
-        await db.analyticsEvent.create({
-          data: {
-            userId: session.userId,
-            eventType: 'interview_completed',
-            category: 'ai_interview',
-            metadata: JSON.stringify({ sessionId, overallScore: calculatedScores.overall, jobRole: session.jobRole, recommendation }),
-          },
-        })
-      } catch { /* non-critical */ }
-      return NextResponse.json({ session, scores: calculatedScores, transcript, strengths, improvements, recommendation, feedback, perQuestion, message: 'Interview completed successfully' })
-    }
-  } catch { /* fall through */ }
+    session = await db.aiInterviewSession.update({
+      where: { id: sessionId },
+      data: {
+        responses: JSON.stringify(allResponses),
+        overallScore: calculatedScores.overall,
+        communicationScore: calculatedScores.communication,
+        technicalScore: calculatedScores.technical,
+        problemSolvingScore: calculatedScores.problemSolving,
+        leadershipScore: calculatedScores.leadership,
+        cultureFitScore: calculatedScores.cultureFit,
+        confidenceScore: calculatedScores.confidence,
+        transcript: JSON.stringify(transcript),
+        strengths: JSON.stringify(strengths),
+        improvements: JSON.stringify(improvements),
+        recommendation,
+        aiFeedback: feedback,
+        duration: duration || null,
+        status: 'completed',
+        completedAt: new Date(),
+      },
+    })
+  } catch (error) {
+    return fail('finish interview', error)
+  }
 
-  return NextResponse.json({
-    session: {
-      id: sessionId,
-      overallScore: calculatedScores.overall,
-      communicationScore: calculatedScores.communication,
-      technicalScore: calculatedScores.technical,
-      problemSolvingScore: calculatedScores.problemSolving,
-      leadershipScore: calculatedScores.leadership,
-      cultureFitScore: calculatedScores.cultureFit,
-      confidenceScore: calculatedScores.confidence,
-      duration: duration || null,
-      completedAt: new Date().toISOString(),
-      recommendation,
-    },
-    scores: calculatedScores,
-    transcript,
-    strengths,
-    improvements,
-    recommendation,
-    feedback,
-    perQuestion,
-    message: 'Interview completed (demo mode)',
-  })
+  try {
+    await db.analyticsEvent.create({
+      data: {
+        userId: session.userId,
+        eventType: 'interview_completed',
+        category: 'ai_interview',
+        metadata: JSON.stringify({ sessionId, overallScore: calculatedScores.overall, jobRole: session.jobRole, recommendation }),
+      },
+    })
+  } catch { /* non-critical */ }
+  return NextResponse.json({ session, scores: calculatedScores, transcript, strengths, improvements, recommendation, feedback, perQuestion, message: 'Interview completed successfully' })
 }
 
 async function handleGetTranscript(sessionId: string) {
+  let session
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db } = await import('@/lib/db')
-      const session = await db.aiInterviewSession.findUnique({ where: { id: sessionId } })
-      if (!session) return NextResponse.json({ error: 'Session not found' }, { status: 404 })
-      return NextResponse.json({
-        session,
-        transcript: session.transcript ? JSON.parse(session.transcript) : [],
-      })
-    }
-  } catch { /* fall through */ }
-
-  return NextResponse.json({ error: 'Session not found' }, { status: 404 })
+    session = await db.aiInterviewSession.findUnique({ where: { id: sessionId } })
+  } catch (error) {
+    return fail('get transcript', error)
+  }
+  if (!session) return NextResponse.json({ error: 'Session not found' }, { status: 404 })
+  return NextResponse.json({
+    session,
+    transcript: session.transcript ? JSON.parse(session.transcript) : [],
+  })
 }
 
 async function handleGetReport(sessionId: string) {
+  let session
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db } = await import('@/lib/db')
-      const session = await db.aiInterviewSession.findUnique({ where: { id: sessionId } })
-      if (!session) return NextResponse.json({ error: 'Session not found' }, { status: 404 })
+    session = await db.aiInterviewSession.findUnique({ where: { id: sessionId } })
+  } catch (error) {
+    return fail('get report', error)
+  }
+  if (!session) return NextResponse.json({ error: 'Session not found' }, { status: 404 })
 
-      const questions = session.questions ? JSON.parse(session.questions) : []
-      const responses = session.responses ? JSON.parse(session.responses) : []
-      const transcript = session.transcript ? JSON.parse(session.transcript) : []
-      const strengths = session.strengths ? JSON.parse(session.strengths) : []
-      const improvements = session.improvements ? JSON.parse(session.improvements) : []
+  const questions = session.questions ? JSON.parse(session.questions) : []
+  const responses = session.responses ? JSON.parse(session.responses) : []
+  const transcript = session.transcript ? JSON.parse(session.transcript) : []
+  const strengths = session.strengths ? JSON.parse(session.strengths) : []
+  const improvements = session.improvements ? JSON.parse(session.improvements) : []
 
-      const scores: CompetencyScores = {
-        communication: session.communicationScore || 0,
-        technical: session.technicalScore || 0,
-        problemSolving: session.problemSolvingScore || 0,
-        leadership: session.leadershipScore || 0,
-        cultureFit: session.cultureFitScore || 0,
-        confidence: session.confidenceScore || 0,
-        overall: session.overallScore || 0,
-      }
+  const scores: CompetencyScores = {
+    communication: session.communicationScore || 0,
+    technical: session.technicalScore || 0,
+    problemSolving: session.problemSolvingScore || 0,
+    leadership: session.leadershipScore || 0,
+    cultureFit: session.cultureFitScore || 0,
+    confidence: session.confidenceScore || 0,
+    overall: session.overallScore || 0,
+  }
 
-      const perQuestion = generatePerQuestionBreakdown(responses)
+  const perQuestion = generatePerQuestionBreakdown(responses)
 
-      return NextResponse.json({
-        session,
-        scores,
-        transcript,
-        strengths,
-        improvements,
-        perQuestion,
-        recommendation: session.recommendation || 'Pending',
-        feedback: session.aiFeedback || '',
-        questions,
-        metadata: {
-          date: session.createdAt,
-          duration: session.duration,
-          role: session.jobRole,
-          industry: session.industry,
-          difficulty: session.difficulty,
-        },
-      })
-    }
-  } catch { /* fall through */ }
-
-  return NextResponse.json({ error: 'Session not found' }, { status: 404 })
+  return NextResponse.json({
+    session,
+    scores,
+    transcript,
+    strengths,
+    improvements,
+    perQuestion,
+    recommendation: session.recommendation || 'Pending',
+    feedback: session.aiFeedback || '',
+    questions,
+    metadata: {
+      date: session.createdAt,
+      duration: session.duration,
+      role: session.jobRole,
+      industry: session.industry,
+      difficulty: session.difficulty,
+    },
+  })
 }
 
 async function handleListSessions(userId: string) {
+  let sessions
   try {
-    const { memoryStore } = await import('@/lib/memory-store')
-    if (await memoryStore.isDbAvailable()) {
-      const { db, ensureSeedData } = await import('@/lib/db')
-      await ensureSeedData()
-      const sessions = await db.aiInterviewSession.findMany({
-        where: { userId },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      })
-      return NextResponse.json({ sessions })
-    }
-  } catch { /* fall through */ }
-
-  return NextResponse.json({ sessions: [] })
+    sessions = await db.aiInterviewSession.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    })
+  } catch (error) {
+    return fail('list sessions', error)
+  }
+  return NextResponse.json({ sessions })
 }
 
 // ─── Question Generation Engine ───────────────────────────────

@@ -60,3 +60,7 @@ mobile-app/ios/Pods/
 mobile-app/ios/.symlinks/
 *.deb
 .env*
+
+# Agent working data — not part of the app
+prod-inventory/
+tsc-out/

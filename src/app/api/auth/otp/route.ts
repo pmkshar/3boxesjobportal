@@ -171,7 +171,7 @@ export async function PUT(request: NextRequest) {
     const stored = otpStore.get(normalizedPhone)
 
     // Also check database VerificationToken table
-    let dbToken = null
+    let dbToken: { token: string; expires: Date; identifier: string } | null = null
     try {
       dbToken = await db.verificationToken.findUnique({
         where: {

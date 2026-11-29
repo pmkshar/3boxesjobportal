@@ -1335,7 +1335,6 @@ export function AiInterviewView() {
                         }`}
                         style={isCurrent ? {
                           backgroundColor: theme.primaryLight,
-                          ringColor: theme.primary,
                         } : isCompleted ? {
                           backgroundColor: '#F0FDF4',
                         } : {}}
@@ -1851,8 +1850,8 @@ export function AiInterviewView() {
                               </Badge>
                             </div>
                             {pq.scores && (
-                              <span className="text-sm font-bold" style={{ color: getScoreColor(pq.scores.overall || Object.values(pq.scores).reduce((a: number, b: number) => a + b, 0) / Object.values(pq.scores).length) }}>
-                                {Math.round(Object.values(pq.scores).reduce((a: number, b: number) => a + b, 0) / Object.values(pq.scores).length)}%
+                              <span className="text-sm font-bold" style={{ color: getScoreColor(Object.values(pq.scores as Record<string, number>).reduce((a: number, b: number) => a + b, 0) / Object.values(pq.scores as Record<string, number>).length) }}>
+                                {Math.round(Object.values(pq.scores as Record<string, number>).reduce((a: number, b: number) => a + b, 0) / Object.values(pq.scores as Record<string, number>).length)}%
                               </span>
                             )}
                           </div>
@@ -2067,7 +2066,7 @@ export function AiInterviewView() {
                         {s.recommendation && (
                           <Badge
                             className="text-xs"
-                            style={getRecommendationStyle(s.recommendation)}
+                            style={{ backgroundColor: getRecommendationStyle(s.recommendation).bg, color: getRecommendationStyle(s.recommendation).text }}
                           >
                             {s.recommendation}
                           </Badge>

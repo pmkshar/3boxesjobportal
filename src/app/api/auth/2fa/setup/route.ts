@@ -1,53 +1,31 @@
 /**
- * 2FA Setup Endpoint — Generate TOTP secret + QR code for the user
+ * 2FA Setup — generate a TOTP secret + QR code for the signed-in user
  *
- * POST /api/auth/2fa/setup
- * Headers: Authorization: Bearer <access_token>
+ *   POST /api/auth/2fa/setup
+ *   Headers: Authorization: Bearer <access_token>
  *
  * Returns: { secret, qrCodeDataURL, uri }
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAuth } from '@/lib/auth-helpers'
 import { generateTwoFactorSecret, generateTwoFactorQRCodeURI, generateTwoFactorQRCodeDataURL } from '@/lib/auth'
+import { db } from '@/lib/db'
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth(request)
+  if (auth instanceof NextResponse) return auth
+
   try {
-    const authHeader = request.headers.get('authorization')
-    const token = authHeader?.replace('Bearer ', '')
-
-    if (!token) {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
-    }
-
-    const { verifyToken } = await import('@/lib/auth')
-    const payload = await verifyToken(token)
-    if (!payload || payload.type !== 'access') {
-      return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 })
-    }
-
-    const userId = payload.userId
-    const email = payload.email
-
-    // Generate TOTP secret
     const secret = generateTwoFactorSecret()
-    const uri = generateTwoFactorQRCodeURI(email, secret)
+    const uri = generateTwoFactorQRCodeURI(auth.email, secret)
     const qrCodeDataURL = await generateTwoFactorQRCodeDataURL(uri)
 
-    // Store secret temporarily (not yet verified/enabled)
-    try {
-      const { memoryStore } = await import('@/lib/memory-store')
-      await memoryStore.updateUser(userId, { twoFactorSecret: secret, twoFactorVerified: false })
-    } catch {
-      try {
-        const { db } = await import('@/lib/db')
-        await db.user.update({
-          where: { id: userId },
-          data: { twoFactorSecret: secret, twoFactorVerified: false },
-        })
-      } catch (dbError) {
-        console.error('Failed to store 2FA secret:', dbError)
-      }
-    }
+    // Stored but not yet enabled — it only becomes active after the first OTP is verified.
+    await db.user.update({
+      where: { id: auth.userId },
+      data: { twoFactorSecret: secret, twoFactorVerified: false },
+    })
 
     return NextResponse.json({
       secret,

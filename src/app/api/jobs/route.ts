@@ -1,7 +1,11 @@
 /**
  * Jobs API
  *
- *   GET  /api/jobs?search=&jobType=&location=&page=&limit=   public job search
+ *   GET  /api/jobs?search=&jobType=&location=&experienceMin=&isRemote=&skills=&page=&limit=
+ *        Public job search. Only ACTIVE jobs are returned.
+ *        &corporateId=   jobs of one company (public company page)
+ *        &scope=mine     the signed-in employer's own listings, in every status
+ *        &status=        one status or `all` — hiring roles and administrators only
  *   POST /api/jobs { title, description, … }                 publish a job (HIRING_ROLES)
  *
  * Posting needs a signed-in hiring user. An employer can only post for its own company
@@ -10,14 +14,39 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { dbAdapter } from '@/lib/db-adapter'
-import { HIRING_ROLES, requireAuth } from '@/lib/auth-helpers'
-import { readJobFields, resolveCompanyForNewJob } from '@/lib/job-input'
+import { HIRING_ROLES, forbidden, getAuthUser, requireAuth } from '@/lib/auth-helpers'
+import { JOB_STATUSES, readJobFields, resolveCompanyForNewJob } from '@/lib/job-input'
 
 export const dynamic = 'force-dynamic'
+
+const NO_STORE = { 'Cache-Control': 'no-store, max-age=0' }
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
+    const viewer = await getAuthUser(request)
+    const isHiring = viewer ? (HIRING_ROLES as readonly string[]).includes(viewer.role) : false
+
+    // `status` is honoured for hiring roles only; the public search always shows open jobs.
+    let status: string | undefined
+    const requestedStatus = (searchParams.get('status') || '').trim().toUpperCase()
+    if (requestedStatus && requestedStatus !== 'ACTIVE') {
+      if (!isHiring) return forbidden('Job status filters are available to hiring users only')
+      if (requestedStatus !== 'ALL' && !(JOB_STATUSES as readonly string[]).includes(requestedStatus)) {
+        return NextResponse.json({ error: `status must be one of: all, ${JOB_STATUSES.join(', ')}` }, { status: 400 })
+      }
+      status = requestedStatus === 'ALL' ? 'all' : requestedStatus
+    }
+
+    // `scope=mine` is the employer's own listing page: the company comes from the token.
+    let employerUserId: string | undefined
+    if (searchParams.get('scope') === 'mine') {
+      if (!viewer) return forbidden('Please sign in to see your own job listings')
+      if (viewer.role !== 'CORPORATE') return forbidden('Only a company account owns job listings')
+      employerUserId = viewer.userId
+      if (!status) status = 'all'
+    }
+
     const result = await dbAdapter.getJobs({
       search: searchParams.get('search') || '',
       jobType: searchParams.get('jobType') || '',
@@ -25,6 +54,9 @@ export async function GET(request: NextRequest) {
       experienceMin: searchParams.get('experienceMin') || undefined,
       isRemote: searchParams.get('isRemote') || '',
       skills: searchParams.get('skills') || '',
+      corporateId: searchParams.get('corporateId')?.trim() || undefined,
+      employerUserId,
+      status,
       page: parseInt(searchParams.get('page') || '1'),
       limit: parseInt(searchParams.get('limit') || '10'),
     })
@@ -33,7 +65,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: result.status || 500 })
     }
 
-    return NextResponse.json(result)
+    return NextResponse.json(result, { headers: NO_STORE })
   } catch (error) {
     console.error('Jobs fetch error:', error)
     return NextResponse.json({ error: 'Failed to fetch jobs. Please try again.' }, { status: 500 })

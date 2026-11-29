@@ -36,9 +36,17 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * Revenue comes from real Subscription rows only (plan price for every subscription whose
+ * billing period overlapped the month). Nothing is estimated — if no one has paid, revenue is 0.
+ */
 async function getRevenueReport(months: number) {
   const now = new Date()
-  const data: { label: string; applications: number; offers: number; revenue: number }[] = []
+  const data: { label: string; applications: number; offers: number; subscriptionRevenue: number }[] = []
+
+  const subscriptions = await db.subscription.findMany({
+    include: { plan: { select: { price: true } } },
+  })
 
   for (let i = months - 1; i >= 0; i--) {
     const monthStart = startOfMonth(subMonths(now, i))
@@ -53,12 +61,14 @@ async function getRevenueReport(months: number) {
       where: { createdAt: { gte: monthStart, lte: monthEnd } },
     })
 
-    const revenue = offers * 2500 + applications * 50
+    const subscriptionRevenue = subscriptions
+      .filter(s => s.currentPeriodStart <= monthEnd && s.currentPeriodEnd >= monthStart && s.status !== 'canceled')
+      .reduce((sum, s) => sum + (s.plan?.price || 0), 0)
 
-    data.push({ label, applications, offers, revenue })
+    data.push({ label, applications, offers, subscriptionRevenue })
   }
 
-  const totalRevenue = data.reduce((sum, d) => sum + d.revenue, 0)
+  const totalSubscriptionRevenue = data.reduce((sum, d) => sum + d.subscriptionRevenue, 0)
   const totalApplications = data.reduce((sum, d) => sum + d.applications, 0)
   const totalOffers = data.reduce((sum, d) => sum + d.offers, 0)
 
@@ -66,7 +76,12 @@ async function getRevenueReport(months: number) {
     type: 'revenue',
     title: 'Revenue Report',
     data,
-    summary: { totalRevenue, totalApplications, totalOffers, avgMonthlyRevenue: Math.round(totalRevenue / months) },
+    summary: {
+      totalSubscriptionRevenue,
+      totalApplications,
+      totalOffers,
+      avgMonthlySubscriptionRevenue: Math.round(totalSubscriptionRevenue / months),
+    },
   }
 }
 

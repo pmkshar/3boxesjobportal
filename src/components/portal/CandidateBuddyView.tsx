@@ -287,58 +287,6 @@ export function CandidateBuddyView() {
     fetchAgent()
   }, [fetchAgent])
 
-  // ─── Simulated Jobs Generator ─────────────────────────────────────────
-
-  const generateSimulatedJobs = (skillStr: string, location: string, portalList: string[]): ExternalJob[] => {
-    const skillList = skillStr.split(',').map(s => s.trim()).filter(Boolean)
-    if (skillList.length === 0) return []
-
-    const titles = [
-      `Senior ${skillList[0]} Developer`,
-      `${skillList[0]} Engineer`,
-      `Full Stack ${skillList[0]} Developer`,
-      `${skillList[Math.min(1, skillList.length - 1)]} Specialist`,
-      `Lead ${skillList[0]} Architect`,
-      `${skillList[0]} Consultant`,
-      `Junior ${skillList[0]} Developer`,
-      `${skillList[0]} Tech Lead`,
-    ]
-    const companies = ['TCS', 'Infosys', 'Wipro', 'HCL Technologies', 'Tech Mahindra', 'Google India', 'Microsoft India', 'Amazon India', 'Flipkart', 'Razorpay', 'Swiggy', 'Zomato', 'Paytm', 'Freshworks', 'Zoho', 'Dream11', 'PhonePe', 'Meesho', 'CRED', 'UpGrad']
-    const jobTypes = ['Full Time', 'Remote', 'Hybrid', 'Contract']
-    const experiences = ['0-2 Years', '2-4 Years', '3-5 Years', '5-8 Years', '8-12 Years']
-    const salaries = ['₹6L - ₹10L/yr', '₹10L - ₹18L/yr', '₹15L - ₹25L/yr', '₹20L - ₹35L/yr', '₹30L - ₹50L/yr', '₹40L - ₹70L/yr']
-    const locations = location ? [location, `${location} (Remote)`, `${location} (Hybrid)`] : ['Bangalore', 'Mumbai', 'Hyderabad', 'Pune', 'Chennai', 'Remote']
-
-    const jobs: ExternalJob[] = []
-    const usedTitles = new Set<string>()
-
-    for (let i = 0; i < 15; i++) {
-      const title = titles[i % titles.length]
-      const company = companies[Math.floor(Math.random() * companies.length)]
-      const portal = portalList[i % portalList.length]
-      const matchScore = 60 + Math.floor(Math.random() * 35)
-      const id = `ext-job-${i}-${Date.now()}`
-
-      jobs.push({
-        id,
-        title,
-        company,
-        location: locations[i % locations.length],
-        salary: salaries[Math.floor(Math.random() * salaries.length)],
-        source: portal,
-        sourceUrl: `https://${portal.toLowerCase().replace(/\s/g, '')}.com/job/${id}`,
-        matchScore,
-        jobType: jobTypes[Math.floor(Math.random() * jobTypes.length)],
-        experience: experiences[Math.floor(Math.random() * experiences.length)],
-        skills: skillList.slice(0, 3 + Math.floor(Math.random() * 3)),
-        postedDate: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-        applied: false,
-      })
-    }
-
-    return jobs.sort((a, b) => b.matchScore - a.matchScore)
-  }
-
   // ─── Render ──────────────────────────────────────────────────────────────
 
   if (loading) {

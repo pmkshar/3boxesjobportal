@@ -72,8 +72,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         // Verify password (supports both bcrypt and legacy SHA-256)
-        const isValid = await verifyPasswordSmart(credentials.password, user.password)
-        if (!isValid) {
+        if (!user.password || !(await verifyPasswordSmart(credentials.password, user.password))) {
           // Increment failed login attempts
           const newFailedAttempts = user.failedLoginAttempts + 1
           const updateData: Record<string, unknown> = {
@@ -147,9 +146,9 @@ export const authOptions: NextAuthOptions = {
       // On initial sign-in, `user` is provided
       if (user) {
         token.id = user.id
-        token.role = (user as Record<string, unknown>).role ?? 'JOB_SEEKER'
-        token.isActive = (user as Record<string, unknown>).isActive ?? true
-        token.emailVerified = (user as Record<string, unknown>).emailVerified ?? false
+        token.role = (user as unknown as { role?: string }).role ?? 'JOB_SEEKER'
+        token.isActive = (user as unknown as { isActive?: boolean }).isActive ?? true
+        token.emailVerified = (user as unknown as { emailVerified?: boolean | null }).emailVerified ?? false
       }
 
       // For OAuth providers, ensure role is set from the database

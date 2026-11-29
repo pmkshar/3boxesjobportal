@@ -11,7 +11,6 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAuthStore } from '@/lib/store'
 import { toast } from 'sonner'
-import { getDemoCredentials, getEnvironmentLabel, isDemoEnvironment, type DemoRole } from '@/lib/demo-credentials'
 import { validatePasswordStrength } from '@/lib/auth'
 import { Briefcase, Users, UserCheck, Mail, Lock, User, Building2, ChevronRight, Shield, Smartphone } from 'lucide-react'
 
@@ -30,24 +29,11 @@ const roles = [
   { value: 'INTERVIEWER', label: 'Interviewer', icon: UserCheck, desc: 'Conduct and review interviews', color: 'blue' },
 ] as const
 
-const demoIconMap: Record<string, any> = {
-  JOB_SEEKER: Users,
-  CORPORATE: Building2,
-  RECRUITER: UserCheck,
-  SUPER_ADMIN: Briefcase,
-  ADMIN: Briefcase,
-  HR_MANAGER: Users,
-  INTERVIEWER: UserCheck,
-}
-
 export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: AuthDialogProps) {
   const [tab, setTab] = useState(defaultTab)
   const [loading, setLoading] = useState(false)
   const [selectedRole, setSelectedRole] = useState<string>('JOB_SEEKER')
   const { login, setRequires2FA, clear2FAState, requires2FA, tempToken } = useAuthStore()
-  const credentials = useMemo(() => getDemoCredentials(), [])
-  const envLabel = useMemo(() => getEnvironmentLabel(), [])
-  const showDemo = isDemoEnvironment()
 
   // Login form
   const [loginEmail, setLoginEmail] = useState('')
@@ -235,17 +221,6 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
     }
   }
 
-  const fillDemo = (role: DemoRole) => {
-    if (!credentials) return
-    const demo = credentials[role]
-    if (demo) {
-      setLoginEmail(demo.email)
-      setLoginPassword(demo.password)
-      setLoginError(null)
-      toast.info(`Credentials filled for ${demo.label}`)
-    }
-  }
-
   // Password strength color
   const getStrengthColor = (strength: string) => {
     const colors: Record<string, string> = {
@@ -360,7 +335,7 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
               </div>
               {loginError && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600 flex items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/><line x1="8" y2="4.5" x2="8" y2="9" stroke="currentColor" strokeWidth="1.5"/><circle cx="8" cy="11.5" r="0.75" fill="currentColor"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/><line x1="8" y1="4.5" x2="8" y2="9" stroke="currentColor" strokeWidth="1.5"/><circle cx="8" cy="11.5" r="0.75" fill="currentColor"/></svg>
                   {loginError}
                 </div>
               )}
@@ -406,24 +381,6 @@ export function AuthDialog({ open, onClose, defaultTab = 'login', onSuccess }: A
                 <span className="hidden sm:inline">Microsoft</span>
               </Button>
             </div>
-
-            {/* Demo quick-fill — only shown on demo site, NOT on production */}
-            {showDemo && credentials && (
-            <div className="bg-[#014217]/5 rounded-lg p-3 text-sm">
-              <p className="font-medium text-[#014217] mb-2">Quick {envLabel} Access:</p>
-              <div className="space-y-1.5">
-                {Object.entries(credentials).map(([role, cred]) => {
-                  const Icon = demoIconMap[role] || Users
-                  return (
-                    <button key={role} onClick={() => fillDemo(role as DemoRole)} className="flex items-center gap-2 text-[#014217] hover:text-[#066722] w-full text-left">
-                      <Icon className="h-3.5 w-3.5" /> {cred.label}: {cred.email}
-                    </button>
-                  )
-                })}
-              </div>
-              <p className="text-[#014217]/70 mt-1">Password: demo123</p>
-            </div>
-            )}
           </TabsContent>
 
           <TabsContent value="register" className="space-y-4 mt-4">

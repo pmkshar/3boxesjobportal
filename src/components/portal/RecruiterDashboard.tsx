@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
+import { apiFetch } from '@/lib/api-client'
 import { RECRUITER_VIEWS } from '@/lib/routes'
 import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
@@ -628,14 +629,50 @@ function CandidateSearch() {
 
 function PipelineView() {
   const { theme } = useTheme()
-  const stages = [
-    { name: 'Sourced', count: 45, color: theme.primary, bg: theme.primaryLight, candidates: ['Rahul S.', 'Priya M.', 'Karthik I.'] },
-    { name: 'Screening', count: 32, color: '#06B6D4', bg: '#ECFEFF', candidates: ['Sneha R.', 'Arun K.'] },
-    { name: 'Shortlisted', count: 18, color: '#f26405', bg: '#f0f8f0', candidates: ['Deepa N.', 'Vijay S.'] },
-    { name: 'Interview', count: 12, color: '#F59E0B', bg: '#FFFBEB', candidates: ['Meera K.'] },
-    { name: 'Offer', count: 5, color: '#fdba64', bg: '#F5F3FF', candidates: ['Sanjay P.'] },
-    { name: 'Hired', count: 3, color: '#EF4444', bg: '#FEF2F2', candidates: ['Amit J.'] },
-  ]
+  // Stages are counted from real applications; the list stays empty until they load.
+  const [stages, setStages] = useState<{ name: string; count: number; color: string; bg: string; candidates: string[] }[]>([])
+
+  useEffect(() => {
+    let active = true
+    apiFetch('/api/applications')
+      .then(res => res.json())
+      .then((data: { applications?: any[] }) => {
+        if (!active) return
+        const apps = data.applications || []
+        const stageDefs = [
+          { name: 'Sourced', statuses: ['APPLIED'], color: theme.primary, bg: theme.primaryLight },
+          { name: 'Screening', statuses: ['SCREENING'], color: '#06B6D4', bg: '#ECFEFF' },
+          { name: 'Shortlisted', statuses: ['SHORTLISTED'], color: '#f26405', bg: '#f0f8f0' },
+          { name: 'Interview', statuses: ['INTERVIEW_SCHEDULED', 'INTERVIEWED'], color: '#F59E0B', bg: '#FFFBEB' },
+          { name: 'Offer', statuses: ['OFFERED'], color: '#fdba64', bg: '#F5F3FF' },
+          { name: 'Hired', statuses: ['HIRED'], color: '#EF4444', bg: '#FEF2F2' },
+        ]
+        setStages(stageDefs.map(def => {
+          const inStage = apps.filter((a: any) => def.statuses.includes(a.status))
+          return {
+            name: def.name,
+            count: inStage.length,
+            color: def.color,
+            bg: def.bg,
+            candidates: inStage.slice(0, 3).map((a: any) => a.user?.name || 'Candidate'),
+          }
+        }))
+      })
+      .catch(() => { /* the view keeps its empty state on failure */ })
+    return () => { active = false }
+  }, [theme.primary, theme.primaryLight])
+
+  if (stages.length === 0) {
+    return (
+      <div className="space-y-6">
+        <h2 className="text-xl font-bold text-[#0f172a]">Pipeline</h2>
+        <div className="panel p-8 text-center">
+          <Users className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <p className="text-sm text-[#66789C]">No applications in the pipeline yet</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -670,11 +707,21 @@ function PipelineView() {
 
 function InterviewsView() {
   const { theme } = useTheme()
-  const interviews = [
-    { candidate: 'Sanjay Patel', role: 'Senior Developer', company: 'TechCorp', date: 'Today, 2:00 PM', type: 'Technical', status: 'upcoming' },
-    { candidate: 'Meera Krishnan', role: 'Data Scientist', company: 'DataFlow Inc', date: 'Tomorrow, 10:00 AM', type: 'HR Round', status: 'upcoming' },
-    { candidate: 'Amit Joshi', role: 'DevOps Lead', company: 'CloudFirst', date: 'Jul 15, 3:00 PM', type: 'Final', status: 'scheduled' },
-  ]
+  // Real interviews from /api/interviews; the list stays empty until they load.
+  const [interviews, setInterviews] = useState<any[]>([])
+
+  useEffect(() => {
+    let active = true
+    apiFetch('/api/interviews')
+      .then(res => res.json())
+      .then((data: { interviews?: any[] }) => {
+        if (active) setInterviews(data.interviews || [])
+      })
+      .catch(() => { /* the view keeps its empty state on failure */ })
+    return () => { active = false }
+  }, [])
+
+  const upcoming = interviews.filter(i => i.status !== 'completed' && i.status !== 'cancelled')
 
   return (
     <div className="space-y-6">
@@ -685,15 +732,17 @@ function InterviewsView() {
         </Button>
       </div>
 
-      {interviews.length === 0 ? (
+      {upcoming.length === 0 ? (
         <div className="panel p-8 text-center">
           <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-300" />
           <p className="text-sm text-[#66789C]">No interviews scheduled</p>
         </div>
       ) : (
         <div className="space-y-3">
-          {interviews.map((intv, idx) => (
-            <div key={idx} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
+          {upcoming.map((intv, idx) => {
+            const when = intv.scheduledAt ? new Date(intv.scheduledAt) : null
+            return (
+            <div key={intv.id || idx} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-[#E4E8EC]"
@@ -701,22 +750,23 @@ function InterviewsView() {
                     <Calendar className="h-5 w-5 text-[var(--theme-primary)]" style={{ color: theme.primary }} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[#0f172a]">{intv.candidate}</h3>
-                    <p className="text-[10px] text-[#66789C]">{intv.role} &bull; {intv.company}</p>
+                    <h3 className="font-semibold text-[#0f172a]">{intv.user?.name || 'Candidate'}</h3>
+                    <p className="text-[10px] text-[#66789C]">{intv.application?.job?.title || 'Interview'}{intv.application?.job?.corporate?.companyName ? ` • ${intv.application.job.corporate.companyName}` : ''}</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <Badge variant="outline" className={`text-[10px] h-5 px-2 border-0 font-medium ${
-                    intv.status === 'upcoming' ? 'bg-[var(--theme-primary-light)] text-[var(--theme-primary)]' : 'bg-[#ECFEFF] text-[#06B6D4]'
-                  }`}
-                    style={intv.status === 'upcoming' ? { backgroundColor: theme.primaryLight, color: theme.primary } : undefined}>
-                    {intv.type}
+                  <Badge variant="outline" className="text-[10px] h-5 px-2 border-0 font-medium bg-[var(--theme-primary-light)] text-[var(--theme-primary)]"
+                    style={{ backgroundColor: theme.primaryLight, color: theme.primary }}>
+                    {intv.status || 'scheduled'}
                   </Badge>
-                  <span className="text-[10px] text-[#66789C] flex items-center gap-1"><Clock className="h-2.5 w-2.5" />{intv.date}</span>
+                  <span className="text-[10px] text-[#66789C] flex items-center gap-1">
+                    <Clock className="h-2.5 w-2.5" />{when ? when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
+                  </span>
                 </div>
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>
@@ -724,28 +774,53 @@ function InterviewsView() {
 }
 
 function RecruiterAnalytics() {
+  const { user } = useAuthStore()
+  // All figures come from real records; cards are hidden until their data arrives.
+  const [placements, setPlacements] = useState<number | null>(null)
+  const [applicationCount, setApplicationCount] = useState<number | null>(null)
+  const [interviewCount, setInterviewCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    let active = true
+    if (user) {
+      fetch(`/api/auth/me?userId=${user.id}`).then(r => r.json()).then(d => {
+        if (active) setPlacements(d.recruiterProfile?.placementCount ?? 0)
+      }).catch(() => { })
+    }
+    apiFetch('/api/applications').then(res => res.json()).then((data: { applications?: any[] }) => {
+      if (active) setApplicationCount((data.applications || []).length)
+    }).catch(() => { })
+    apiFetch('/api/interviews').then(res => res.json()).then((data: { interviews?: any[] }) => {
+      if (active) setInterviewCount((data.interviews || []).filter(i => i.status !== 'completed' && i.status !== 'cancelled').length)
+    }).catch(() => { })
+    return () => { active = false }
+  }, [user])
+
   const statCards = [
-    { label: 'Total Placements', value: '150', icon: Target, color: '#06B6D4', bg: '#ECFEFF' },
-    { label: 'This Month', value: '12', icon: TrendingUp, color: '#f26405', bg: '#f0f8f0' },
-    { label: 'Avg Time to Hire', value: '14 days', icon: Clock, color: '#F59E0B', bg: '#FFFBEB' },
-    { label: 'Offer Accept Rate', value: '85%', icon: Award, color: '#fdba64', bg: '#F5F3FF' },
-  ]
+    placements !== null && { label: 'Total Placements', value: String(placements), icon: Target, color: '#06B6D4', bg: '#ECFEFF' },
+    applicationCount !== null && { label: 'Applications In Pipeline', value: String(applicationCount), icon: TrendingUp, color: '#f26405', bg: '#f0f8f0' },
+    interviewCount !== null && { label: 'Upcoming Interviews', value: String(interviewCount), icon: Clock, color: '#F59E0B', bg: '#FFFBEB' },
+  ].filter(Boolean) as { label: string; value: string; icon: any; color: string; bg: string }[]
 
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-bold text-[#0f172a]">Analytics</h2>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {statCards.map(s => (
-          <div key={s.label} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
-            <div className="flex items-center justify-between">
-              <div><p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p><p className="text-2xl font-bold text-[#0f172a] mt-1">{s.value}</p></div>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
-                <s.icon className="h-5 w-5" style={{ color: s.color }} />
+      {statCards.length === 0 ? (
+        <div className="panel p-8 text-center text-sm text-[#66789C]">Analytics are unavailable right now</div>
+      ) : (
+        <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
+          {statCards.map(s => (
+            <div key={s.label} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
+              <div className="flex items-center justify-between">
+                <div><p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p><p className="text-2xl font-bold text-[#0f172a] mt-1">{s.value}</p></div>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
+                  <s.icon className="h-5 w-5" style={{ color: s.color }} />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

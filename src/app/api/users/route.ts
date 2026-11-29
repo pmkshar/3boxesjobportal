@@ -82,27 +82,34 @@ export async function POST(request: NextRequest) {
       companyName: body.companyName,
       phone: body.phone,
       location: body.location,
+      // The user must set their own password on first login.
+      mustChangePassword: true,
     })
     if (result.error) {
       return NextResponse.json({ error: result.error }, { status: result.status || 400 })
     }
-
-    // The user must set their own password on first login.
-    try {
-      await dbAdapter.updateUser(result.user.id, { mustChangePassword: true, invitedAt: new Date().toISOString(), invitationSent: true })
-    } catch { /* flag only — creation itself already succeeded */ }
 
     const welcome = await sendWelcomeEmail(
       { id: result.user.id, name, email, role },
       { tempPassword, loginUrl: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://3boxesjobs.com'}/login` },
     )
 
+    // The invitation is only marked as sent when the mail server really took it.
+    try {
+      await dbAdapter.updateUser(result.user.id, {
+        invitedAt: new Date().toISOString(),
+        invitationSent: welcome.success,
+      })
+    } catch { /* flag only — creation itself already succeeded */ }
+
     return NextResponse.json(
       {
         user: result.user,
         tempPassword,
         welcomeEmail: { sent: welcome.success, error: welcome.error },
-        message: `User created${welcome.success ? ' — welcome email sent with their login details' : ''}`,
+        message: welcome.success
+          ? 'User created — welcome email sent with their login details'
+          : 'User created, but the welcome email could not be sent. Share the temporary password with them directly.',
       },
       { status: 201, headers: NO_STORE },
     )

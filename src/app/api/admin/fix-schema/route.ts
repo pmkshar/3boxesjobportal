@@ -20,7 +20,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { hashPassword, verifyToken } from '@/lib/auth'
+import { verifyToken } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -114,8 +114,6 @@ export async function GET(request: NextRequest) {
       steps: [],
       columnsAdded: [],
       tablesCreated: [],
-      usersCreated: [],
-      usersUpdated: [],
     }
 
     // ─── STEP 1: Add missing columns to User table ─────────────────
@@ -527,130 +525,6 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // ─── STEP 5: UPSERT Admin + Super Admin users ─────────
-    const bcryptPassword = await hashPassword('demo123')
-
-    const requiredUsers = [
-      {
-        email: 'superadmin@3boxesjobs.com',
-        name: '3 Boxes Super Admin',
-        role: 'SUPER_ADMIN',
-        phone: '+91-9000000001',
-        location: 'India',
-        bio: 'Super administrator with full platform access.',
-      },
-      {
-        email: 'admin@3boxesjobs.com',
-        name: '3 Boxes Admin',
-        role: 'ADMIN',
-        phone: '+91-9000000000',
-        location: 'India',
-        bio: 'Platform administrator.',
-      },
-      {
-        email: 'hr@3boxesjobs.com',
-        name: '3 Boxes Technologies',
-        role: 'CORPORATE',
-        phone: '+91-8000000000',
-        location: 'India',
-        bio: 'AI-powered recruitment platform.',
-      },
-      {
-        email: 'seeker@3boxesjobs.com',
-        name: 'Rahul Sharma',
-        role: 'JOB_SEEKER',
-        phone: '+91-9876543210',
-        location: 'Mumbai, India',
-        bio: 'Experienced developer seeking new opportunities.',
-      },
-      {
-        email: 'recruiter@3boxesjobs.com',
-        name: 'Amit Patel',
-        role: 'RECRUITER',
-        phone: '+91-9988776655',
-        location: 'Delhi, India',
-        bio: 'Senior IT recruiter.',
-      },
-      {
-        email: 'hrmanager@3boxesjobs.com',
-        name: 'Sneha Reddy',
-        role: 'HR_MANAGER',
-        phone: '+91-9222222222',
-        location: 'Hyderabad, India',
-        bio: 'HR manager managing recruitment pipeline.',
-      },
-      {
-        email: 'interviewer@3boxesjobs.com',
-        name: 'Vikram Singh',
-        role: 'INTERVIEWER',
-        phone: '+91-9333333333',
-        location: 'Delhi, India',
-        bio: 'Technical interviewer specializing in coding interviews.',
-      },
-    ]
-
-    for (const u of requiredUsers) {
-      try {
-        // Check if user exists by email
-        const existing = await db.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "User" WHERE email = ${u.email} LIMIT 1
-        `
-        if (existing.length === 0) {
-          // Create new user
-          await db.$executeRaw`
-            INSERT INTO "User" (
-              id, email, name, password, role, phone, location, bio,
-              "isActive", "emailVerified", "mustChangePassword",
-              "failedLoginAttempts", "invitationSent",
-              "createdAt", "updatedAt"
-            ) VALUES (
-              gen_random_uuid()::text,
-              ${u.email},
-              ${u.name},
-              ${bcryptPassword},
-              ${u.role}::"UserRole",
-              ${u.phone},
-              ${u.location},
-              ${u.bio},
-              true,
-              true,
-              false,
-              0,
-              false,
-              NOW(),
-              NOW()
-            )
-          `
-          report.usersCreated.push(u.email)
-        } else {
-          // Update existing user — fix password + role
-          await db.$executeRaw`
-            UPDATE "User"
-            SET
-              password = ${bcryptPassword},
-              role = ${u.role}::"UserRole",
-              name = ${u.name},
-              "isActive" = true,
-              "emailVerified" = true,
-              "failedLoginAttempts" = 0,
-              "lockedUntil" = NULL,
-              "updatedAt" = NOW()
-            WHERE email = ${u.email}
-          `
-          report.usersUpdated.push(u.email)
-        }
-      } catch (e: any) {
-        report.steps.push({ step: `upsert-${u.email}`, status: 'error', message: e.message })
-      }
-    }
-
-    report.steps.push({
-      step: 'upsert-users',
-      status: 'success',
-      created: report.usersCreated.length,
-      updated: report.usersUpdated.length,
-    })
-
     // ─── STEP 6: Final stats ─────────
     const finalStatsRaw = await db.$queryRaw<any[]>`
       SELECT
@@ -669,7 +543,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Schema fix complete. Admin login should now work.',
+      message: "Schema fix complete. No users were created or modified.",
       report,
     })
   } catch (error: any) {

@@ -124,6 +124,7 @@ interface Agent {
 interface Task {
   id: string
   agentId: string
+  maxRetries?: number
   type: string
   status: string
   priority: number

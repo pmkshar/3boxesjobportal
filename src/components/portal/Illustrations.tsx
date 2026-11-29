@@ -300,19 +300,19 @@ export function SkillsIllustration({ className = '' }: IllustrationProps) {
           strokeDasharray="330 440" strokeLinecap="round" />
         <motion.circle cx="130" cy="110" r="70" fill="none" stroke="#014217" strokeWidth="8"
           strokeDasharray="280 440" strokeLinecap="round"
-          animate={{ strokeDashoffset: [440, 0] }} transition={{ duration: 2, repeat: false, delay: 0.5 }} />
+          animate={{ strokeDashoffset: [440, 0] }} transition={{ duration: 2, repeat: 0, delay: 0.5 }} />
 
         <motion.circle cx="130" cy="110" r="55" fill="none" stroke="#dcfce7" strokeWidth="6"
           strokeDasharray="260 346" strokeLinecap="round" />
         <motion.circle cx="130" cy="110" r="55" fill="none" stroke="#22c55e" strokeWidth="6"
           strokeDasharray="200 346" strokeLinecap="round"
-          animate={{ strokeDashoffset: [346, 0] }} transition={{ duration: 2, repeat: false, delay: 0.8 }} />
+          animate={{ strokeDashoffset: [346, 0] }} transition={{ duration: 2, repeat: 0, delay: 0.8 }} />
 
         <motion.circle cx="130" cy="110" r="40" fill="none" stroke="#dcfce7" strokeWidth="5"
           strokeDasharray="190 251" strokeLinecap="round" />
         <motion.circle cx="130" cy="110" r="40" fill="none" stroke="#86efac" strokeWidth="5"
           strokeDasharray="150 251" strokeLinecap="round"
-          animate={{ strokeDashoffset: [251, 0] }} transition={{ duration: 2, repeat: false, delay: 1.1 }} />
+          animate={{ strokeDashoffset: [251, 0] }} transition={{ duration: 2, repeat: 0, delay: 1.1 }} />
 
         {/* Center score */}
         <circle cx="130" cy="110" r="25" fill="white" />

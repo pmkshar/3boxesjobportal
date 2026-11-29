@@ -103,14 +103,14 @@ export function generateTwoFactorSecret(): string {
 
 export function verifyTwoFactorToken(secret: string, token: string): boolean {
   try {
-    return verifySync({ secret, token, step: TOTP_STEP })
+    return verifySync({ secret, token, period: TOTP_STEP }).valid
   } catch {
     return false
   }
 }
 
 export function generateTwoFactorQRCodeURI(email: string, secret: string): string {
-  return generateURI({ type: 'totp', secret, label: email, issuer: '3 Boxes Jobs', step: TOTP_STEP })
+  return generateURI({ secret, label: email, issuer: '3 Boxes Jobs', period: TOTP_STEP })
 }
 
 export async function generateTwoFactorQRCodeDataURL(uri: string): Promise<string> {
@@ -198,12 +198,4 @@ export function shouldLockAccount(failedAttempts: number): boolean {
 
 export function getLockoutExpiry(): Date {
   return new Date(Date.now() + LOCKOUT_DURATION_MINUTES * 60 * 1000)
-}
-
-// ─── Legacy token generation for backward compatibility ─────────────
-
-// Keep the old generateToken for memory-store fallback
-export function generateTokenLegacy(): string {
-  const crypto = require('crypto')
-  return crypto.randomBytes(32).toString('hex')
 }

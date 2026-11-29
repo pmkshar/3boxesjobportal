@@ -339,10 +339,10 @@ function CorpDashboardHome({ stats, jobs, onNavigate }: { stats: any; jobs: any[
   const { theme } = useTheme()
 
   const statCards = [
-    { label: 'Total Jobs', value: stats.totalJobs, change: '+12%', up: true, icon: Briefcase, color: '#04a331', bg: '#EFF6FF' },
-    { label: 'Active Jobs', value: stats.activeJobs, change: '+8%', up: true, icon: Target, color: '#f26405', bg: '#f0f8f0' },
-    { label: 'Applications', value: stats.totalApplications, change: '+25%', up: true, icon: FileCheck, color: '#F59E0B', bg: '#FFFBEB' },
-    { label: 'Shortlisted', value: stats.shortlisted, change: '-3%', up: false, icon: Users, color: '#fdba64', bg: '#F5F3FF' },
+    { label: 'Total Jobs', value: stats.totalJobs, icon: Briefcase, color: '#04a331', bg: '#EFF6FF' },
+    { label: 'Active Jobs', value: stats.activeJobs, icon: Target, color: '#f26405', bg: '#f0f8f0' },
+    { label: 'Applications', value: stats.totalApplications, icon: FileCheck, color: '#F59E0B', bg: '#FFFBEB' },
+    { label: 'Shortlisted', value: stats.shortlisted, icon: Users, color: '#fdba64', bg: '#F5F3FF' },
   ]
 
   const recentApplicants: { name: string; role: string; match: number; status: string; avatar: string }[] = []
@@ -391,9 +391,7 @@ function CorpDashboardHome({ stats, jobs, onNavigate }: { stats: any; jobs: any[
               </div>
             </div>
             <div className="flex items-center gap-1 mt-2">
-              {s.up ? <ArrowUpRight className="h-3 w-3 text-emerald-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
-              <span className={`text-xs font-medium ${s.up ? 'text-emerald-500' : 'text-red-500'}`}>{s.change}</span>
-              <span className="text-xs text-[#66789C]">vs last month</span>
+              <span className="text-xs text-[#66789C]">live count from your company account</span>
             </div>
           </div>
         ))}

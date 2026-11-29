@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
 
       const users = await db.user.findMany({
         where: {
-          role: { in: roles },
+          role: { in: roles as any },
           isActive: true,
           emailVerified: true,
         },

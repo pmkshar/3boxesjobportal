@@ -76,14 +76,6 @@ const durationOptions: { value: DurationOption; label: string }[] = [
   { value: 90, label: '90 min' },
 ]
 
-// ─── Helper: Generate Google Meet Link ──────────────────────────
-
-function generateGoogleMeetLink(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz'
-  const seg = (len: number) => Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
-  return `https://meet.google.com/${seg(3)}-${seg(4)}-${seg(3)}`
-}
-
 // ─── Main Component ─────────────────────────────────────────────
 
 export function InterviewScheduler() {
@@ -154,22 +146,18 @@ export function InterviewScheduler() {
     }
   }
 
-  // Generate meeting link when meeting type changes
+  // Never prefill a fabricated link — the scheduler pastes the real meeting URL.
   useEffect(() => {
-    if (meetingType === 'google-meet') {
-      setMeetingLink(generateGoogleMeetLink())
-    } else if (meetingType === 'zoom') {
-      setMeetingLink('https://zoom.us/j/placeholder_needs_zoom_api')
-    } else if (meetingType === 'teams') {
-      setMeetingLink('https://teams.microsoft.com/l/meetup-join/placeholder')
-    } else {
-      setMeetingLink('')
-    }
+    setMeetingLink('')
   }, [meetingType])
 
   const handleSchedule = async () => {
     if (!selectedAppId || !scheduledDate || !scheduledTime) {
       toast.error('Please fill in all required fields')
+      return
+    }
+    if (meetingType !== 'in-person' && !meetingLink.trim()) {
+      toast.error('Please paste the actual meeting link — it is shared with the candidate as-is')
       return
     }
 
@@ -441,9 +429,10 @@ export function InterviewScheduler() {
                 <div>
                   <Label className="text-[#0f172a] font-medium text-sm">Meeting Link</Label>
                   <Input value={meetingLink} onChange={e => setMeetingLink(e.target.value)}
+                    placeholder="https://meet.google.com/abc-defg-hij"
                     className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
                   <p className="text-[10px] text-[#66789C] mt-1">
-                    {meetingType === 'google-meet' ? 'Auto-generated Google Meet link' : 'Link will need to be updated with actual meeting URL'}
+                    Paste the real meeting URL — it is shared with the candidate exactly as entered.
                   </p>
                 </div>
               )}

@@ -1,95 +1,96 @@
+/**
+ * AI agents
+ *
+ *   GET  /api/agents?type=            list agents
+ *   POST /api/agents { name, type, description?, strategy?, dailyLimit? }   create an agent
+ *
+ * Auth: Bearer access token of an administrator (SUPER_ADMIN or ADMIN). The creator is taken
+ * from the token; `createdBy` in the body is ignored.
+ */
+
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { ADMIN_ROLES, requireAuth } from '@/lib/auth-helpers'
+import { AGENT_TYPES, NO_STORE } from '@/lib/agents'
 
 export const dynamic = 'force-dynamic'
 
-// GET /api/agents - List all agents from real DB
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const typeFilter = searchParams.get('type') || undefined
+function readStrategy(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return null
+  if (typeof value === 'string') {
+    try {
+      JSON.parse(value)
+      return value
+    } catch {
+      return JSON.stringify({ note: value.slice(0, 2000) })
+    }
+  }
+  return JSON.stringify(value)
+}
 
-    const where = typeFilter ? { type: typeFilter as any } : {}
+export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  try {
+    const requestedType = request.nextUrl.searchParams.get('type') || ''
+    const typeFilter = (AGENT_TYPES as readonly string[]).includes(requestedType) ? requestedType : undefined
+
     const agents = await db.aIAgent.findMany({
-      where,
+      where: typeFilter ? { type: typeFilter as any } : {},
       orderBy: { createdAt: 'asc' },
     })
 
-    const formatted = agents.map(a => ({
-      ...a,
-      lastRunAt: a.lastRunAt?.toISOString() || null,
-      dailyResetAt: a.dailyResetAt.toISOString(),
-      createdAt: a.createdAt.toISOString(),
-      updatedAt: a.updatedAt.toISOString(),
-    }))
-
-    return NextResponse.json({ agents: formatted, total: formatted.length })
-  } catch (error: any) {
+    return NextResponse.json({ agents, total: agents.length }, { headers: NO_STORE })
+  } catch (error) {
     console.error('[agents/list] Error:', error)
-    return NextResponse.json({ agents: [], total: 0, error: error.message })
+    return NextResponse.json({ error: 'Failed to load agents. Please try again.' }, { status: 503 })
   }
 }
 
-// POST /api/agents - Create a new agent in real DB
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  let body: Record<string, unknown> = {}
   try {
-    const body = await request.json()
-    const { name, type, description, strategy, dailyLimit, createdBy } = body
+    body = await request.json()
+  } catch { /* handled below */ }
 
-    if (!name || !type || !createdBy) {
-      return NextResponse.json(
-        { error: 'Name, type, and createdBy are required' },
-        { status: 400 }
-      )
-    }
+  const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : ''
+  const type = typeof body.type === 'string' ? body.type.trim() : ''
+  if (!name || !type) {
+    return NextResponse.json({ error: 'Name and type are required' }, { status: 400 })
+  }
+  if (!(AGENT_TYPES as readonly string[]).includes(type)) {
+    return NextResponse.json({ error: `Invalid agent type. Must be one of: ${AGENT_TYPES.join(', ')}` }, { status: 400 })
+  }
+  const dailyLimit = Number(body.dailyLimit)
+  if (body.dailyLimit !== undefined && (!Number.isFinite(dailyLimit) || dailyLimit < 1 || dailyLimit > 500)) {
+    return NextResponse.json({ error: 'dailyLimit must be between 1 and 500' }, { status: 400 })
+  }
 
-    const validTypes = [
-      'CANDIDATE_BUDDY',
-      'ADMIN_OUTREACH_COMPANY',
-      'ADMIN_OUTREACH_CANDIDATE',
-      'ADMIN_OUTREACH_HR',
-      'ADMIN_DATA_ENTRY',
-    ]
-    if (!validTypes.includes(type)) {
-      return NextResponse.json(
-        { error: `Invalid agent type. Must be one of: ${validTypes.join(', ')}` },
-        { status: 400 }
-      )
-    }
-
+  try {
     const agent = await db.aIAgent.create({
       data: {
         name,
         type: type as any,
-        description: description || null,
-        strategy: strategy || null,
-        dailyLimit: dailyLimit || 50,
+        description: typeof body.description === 'string' ? body.description.trim().slice(0, 1000) || null : null,
+        strategy: readStrategy(body.strategy),
+        dailyLimit: Number.isFinite(dailyLimit) && body.dailyLimit !== undefined ? Math.round(dailyLimit) : 50,
         dailySent: 0,
         dailyResetAt: new Date(),
-        status: 'ACTIVE' as any,
-        totalTasks: 0,
-        totalSuccess: 0,
-        totalFailed: 0,
-        totalEmailsSent: 0,
-        totalResponses: 0,
-        totalConversions: 0,
-        avgResponseRate: 0,
-        createdBy,
+        status: 'ACTIVE',
+        createdBy: auth.userId,
       },
     })
 
-    return NextResponse.json({
-      agent: {
-        ...agent,
-        lastRunAt: agent.lastRunAt?.toISOString() || null,
-        dailyResetAt: agent.dailyResetAt.toISOString(),
-        createdAt: agent.createdAt.toISOString(),
-        updatedAt: agent.updatedAt.toISOString(),
-      },
-      message: 'Agent created successfully. Run the agent to send real emails via Resend.',
-    }, { status: 201 })
-  } catch (error: any) {
+    return NextResponse.json(
+      { agent, message: 'Agent created. Queue recipients before running it — it sends only the e-mails you queued.' },
+      { status: 201 }
+    )
+  } catch (error) {
     console.error('[agents/create] Error:', error)
-    return NextResponse.json({ error: 'Failed to create agent', details: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to create agent. Please try again.' }, { status: 503 })
   }
 }

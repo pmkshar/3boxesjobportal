@@ -78,7 +78,7 @@ export function TrainingView() {
     } catch { toast.error('Network error') }
   }
 
-  const handleComplete = async (enrollmentId: string, courseId: string, skills: string) => {
+  const handleComplete = async (enrollmentId: string, _courseId: string, _skills: string) => {
     if (!user) return
     try {
       const res = await fetch('/api/training', {
@@ -88,13 +88,13 @@ export function TrainingView() {
           enrollmentId,
           progress: 100,
           status: 'completed',
-          score: 85,
-          skillsAcquired: skills ? skills.split(',').map((s: string) => s.trim()) : [],
         }),
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success('Course completed! Your skills and resume have been auto-updated!', { duration: 5000 })
+        toast.success(data.skillsAdded
+          ? 'Course completed! The course skills were added to your profile.'
+          : 'Course completed!', { duration: 5000 })
         loadData()
       }
     } catch { toast.error('Network error') }
