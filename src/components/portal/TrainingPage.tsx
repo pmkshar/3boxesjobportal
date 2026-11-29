@@ -77,7 +77,7 @@ const courses = [
     description: 'Comprehensive Python course from fundamentals to advanced concepts. Covers data structures, OOP, web development with Django/Flask, automation, and data science basics.',
     skills: ['Python', 'Django', 'Flask', 'Automation'],
     icon: Trophy,
-    gradient: 'from-[#eff2fb]0 to-blue-600',
+    gradient: 'from-blue-400 to-blue-600',
   },
   {
     id: 'soft-skills-communication',
@@ -122,11 +122,11 @@ export function TrainingPage() {
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer">
-                <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+                <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                   <GraduationCap className="h-5 w-5 mr-2" /> Explore MarqAI Courses
                 </Button>
               </a>
-              <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12 text-base rounded-xl">
+              <Button variant="outline" className="bg-transparent border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12 text-base rounded-xl">
                 <Rocket className="h-5 w-5 mr-2" /> Sign Up Free
               </Button>
             </div>
@@ -314,7 +314,7 @@ export function TrainingPage() {
           <p className="text-[#e0e6f7]/80 mt-3 text-base max-w-xl mx-auto">Every course you complete makes your profile stronger, your match scores higher, and your career opportunities broader. Start now — it&apos;s free.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer">
-              <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+              <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                 <GraduationCap className="h-5 w-5 mr-2" /> Open MarqAI Courses
               </Button>
             </a>

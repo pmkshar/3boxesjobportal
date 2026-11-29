@@ -952,7 +952,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
               }}>
                 Apply Now
               </Button>
-              <Button variant="outline" className="h-9 px-3 bg-white/10 border-white/20 text-white hover:bg-white/20">
+              <Button variant="outline" className="h-9 px-3 bg-transparent border-white/20 text-white hover:bg-white/20">
                 <Bookmark className="h-4 w-4" />
               </Button>
             </div>
@@ -1134,7 +1134,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       }}>
                         Apply For This Job
                       </Button>
-                      <Button variant="outline" className="w-full mt-2 bg-white/10 border-white/20 text-white hover:bg-white/20 h-10">
+                      <Button variant="outline" className="w-full mt-2 bg-transparent border-white/20 text-white hover:bg-white/20 h-10">
                         <Bookmark className="h-4 w-4 mr-2" /> Save Job
                       </Button>
                     </CardContent>

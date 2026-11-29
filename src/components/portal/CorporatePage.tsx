@@ -94,7 +94,7 @@ export function CorporatePage() {
               <Button className="bg-[#3c65f5] hover:bg-[#3c65f5] text-[#05264e] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                 <Building2 className="h-5 w-5 mr-2" /> Post a Job Free
               </Button>
-              <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12 text-base rounded-xl">
+              <Button variant="outline" className="bg-transparent border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12 text-base rounded-xl">
                 <ArrowRight className="h-5 w-5 mr-2" /> See How It Works
               </Button>
             </div>

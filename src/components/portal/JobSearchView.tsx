@@ -201,7 +201,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
             <Button className="bg-[#3c65f5] hover:bg-[#e85a05] text-[#202124] font-semibold h-9 px-5 shadow-md" disabled={applying} onClick={() => handleApply(selectedJob.id)}>
               {applying ? 'Applying...' : 'Apply Now'}
             </Button>
-            <Button variant="outline" className="h-9 px-3 bg-white/10 border-white/20 text-white hover:bg-white/20" onClick={(e) => toggleSave(selectedJob.id, e)}>
+            <Button variant="outline" className="h-9 px-3 bg-transparent border-white/20 text-white hover:bg-white/20" onClick={(e) => toggleSave(selectedJob.id, e)}>
               <Bookmark className={`h-4 w-4 ${savedJobs.has(selectedJob.id) ? 'fill-white' : ''}`} />
             </Button>
           </div>
@@ -426,7 +426,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   <Button className="w-full bg-[#3c65f5] hover:bg-[#e85a05] text-[#202124] font-semibold h-11 shadow-md" disabled={applying} onClick={() => handleApply(selectedJob.id)}>
                     {applying ? 'Applying...' : 'Apply For This Job'}
                   </Button>
-                  <Button variant="outline" className="w-full mt-2 bg-white/10 border-white/20 text-white hover:bg-white/20 h-10" onClick={(e) => toggleSave(selectedJob.id, e)}>
+                  <Button variant="outline" className="w-full mt-2 bg-transparent border-white/20 text-white hover:bg-white/20 h-10" onClick={(e) => toggleSave(selectedJob.id, e)}>
                     <Bookmark className={`h-4 w-4 mr-2 ${savedJobs.has(selectedJob.id) ? 'fill-white' : ''}`} />
                     {savedJobs.has(selectedJob.id) ? 'Saved' : 'Save Job'}
                   </Button>
