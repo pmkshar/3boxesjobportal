@@ -345,3 +345,27 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
 - Verified live on Vercel (commits 6661e0a, 549aaff, fafad33, c191a47): desktop hero
   matches the reference screenshot, Latest Jobs Post pills + honest empty state,
   mobile 375px clean.
+
+## 2026-11-30 — Find Jobs page transformed to JobBox jobs-grid template
+
+- Reference: JobBox index-4 /jobs-grid + user screenshot. /find-jobs fully restyled:
+  * Hero: rounded light banner "N Jobs Available Now" (live API total, blue count) with
+    Industry/Location selects + keyword + blue Search bar, flanked by two new flat
+    illustrations (public/illustrations/hero-left.png, hero-right.png, multiply-blended).
+  * Sidebar: "Advance Filter" + Reset, location input, Industry checkboxes with REAL
+    counts (new per-industry count queries), Job Type radios (no invented counts —
+    the old fake percentages were removed), Experience radios, Popular Tags.
+  * Results bar: "Showing 1–3 of N jobs", Show 12/24/36 (server limit), Sort by
+    (client-side newest/oldest/salary), JobBox square list/grid view toggles.
+  * Cards: company logo square + name + location, green Zap + bookmark, title,
+    bordered job-type chip + timeAgo, 3-line description, skill chips, blue salary
+    + Apply Now button (apply/login flow preserved). List view = horizontal variant.
+  * URL ?search= from homepage category tiles now prefills and fetches on load.
+- API: /api/jobs + db-adapter getJobs now accept `category` (comma keywords OR-matched
+  against title/description/skills) — keeps server pagination honest.
+- Removed dead filters (salaryRange/jobLevel UI + state) that never reached the API.
+- Verified live: hero/search/sidebar/toggles match the template; card layout verified
+  by mocking /api/jobs in-browser with 3 sample jobs (no fake data in production DB).
+- Local `next build` killed twice (sandbox OOM, exit 137) — Vercel builds unaffected;
+  one Vercel deploy (95a067c salary-row fix) was slow/stuck and retriggered via the
+  worklog push.
