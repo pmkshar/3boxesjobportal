@@ -884,13 +884,13 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                         )}
 
                         {/* Salary + Apply */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xl font-bold text-[#3c65f5] whitespace-nowrap">
-                            {sal.big}{sal.suffix && <span className="text-xs text-[#66789c] font-medium"> {sal.suffix}</span>}
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5">
+                          <span className="text-lg font-bold text-[#3c65f5] whitespace-nowrap">
+                            {sal.big}{sal.suffix && <span className="text-[10px] text-[#66789c] font-medium"> {sal.suffix}</span>}
                           </span>
                           <button
                             onClick={(e) => applyToJob(job, e)}
-                            className="bg-[#3c65f5]/10 text-[#3c65f5] hover:bg-[#3c65f5] hover:text-white text-sm font-semibold rounded-md px-5 py-2.5 transition-colors flex-shrink-0"
+                            className="bg-[#3c65f5]/10 text-[#3c65f5] hover:bg-[#3c65f5] hover:text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors flex-shrink-0"
                           >
                             Apply Now
                           </button>
@@ -955,7 +955,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
                           {/* Salary + Apply */}
                           <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 flex-shrink-0 sm:w-[150px]">
-                            <span className="text-xl font-bold text-[#3c65f5] whitespace-nowrap">
+                            <span className="text-lg font-bold text-[#3c65f5] whitespace-nowrap">
                               {sal.big}{sal.suffix && <span className="text-xs text-[#66789c] font-medium"> {sal.suffix}</span>}
                             </span>
                             <button
