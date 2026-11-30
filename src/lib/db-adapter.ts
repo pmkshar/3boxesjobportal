@@ -47,6 +47,7 @@ function fail(operation: string, cause: unknown): { error: string; status: 503 }
 export interface JobFilters {
   search?: string
   jobType?: string
+  categories?: string[]
   location?: string
   experienceMin?: string
   isRemote?: string
@@ -327,7 +328,7 @@ export const dbAdapter = {
   // ─── Jobs ──────────────────────────────────────────
 
   async getJobs(filters: JobFilters): Promise<any> {
-    const { search = '', jobType, location, experienceMin, isRemote, skills, page = 1, limit = 10, corporateId, employerUserId, status = 'ACTIVE' } = filters
+    const { search = '', jobType, location, experienceMin, isRemote, skills, categories, page = 1, limit = 10, corporateId, employerUserId, status = 'ACTIVE' } = filters
     const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100)
     const safePage = Math.max(Number(page) || 1, 1)
 
@@ -336,16 +337,27 @@ export const dbAdapter = {
       if (status && status !== 'all') where.status = status
       if (corporateId) where.corporateId = corporateId
       if (employerUserId) where.corporate = { userId: employerUserId }
+      const andBlocks: any[] = []
       if (search) {
-        where.AND = [{
+        andBlocks.push({
           OR: [
             { title: { contains: search } },
             { description: { contains: search } },
             { skills: { contains: search } },
             { location: { contains: search } },
           ],
-        }]
+        })
       }
+      if (categories && categories.length > 0) {
+        andBlocks.push({
+          OR: categories.flatMap((k) => [
+            { title: { contains: k } },
+            { description: { contains: k } },
+            { skills: { contains: k } },
+          ]),
+        })
+      }
+      if (andBlocks.length > 0) where.AND = andBlocks
       if (jobType && jobType !== 'all') where.jobType = jobType
       if (location) where.location = { contains: location }
       if (isRemote === 'true') where.isRemote = true

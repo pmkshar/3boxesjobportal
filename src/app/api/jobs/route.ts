@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
       experienceMin: searchParams.get('experienceMin') || undefined,
       isRemote: searchParams.get('isRemote') || '',
       skills: searchParams.get('skills') || '',
+      categories: (searchParams.get('category') || '').split(',').map((c) => c.trim()).filter(Boolean),
       corporateId: searchParams.get('corporateId')?.trim() || undefined,
       employerUserId,
       status,
