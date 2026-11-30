@@ -529,12 +529,12 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 value={category || 'all'}
                 onValueChange={(v) => setCategory(v === 'all' ? '' : v)}
               >
-                <SelectTrigger className="w-full sm:w-[150px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
+                <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
                   <Briefcase className="h-4 w-4 mr-1.5 text-[#a0abb8]" />
                   <SelectValue placeholder="Industry" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Industries</SelectItem>
+                  <SelectItem value="all">Industry</SelectItem>
                   {industryOptions.map(ind => <SelectItem key={ind.label} value={ind.label}>{ind.label}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -543,12 +543,12 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 value={location || 'all'}
                 onValueChange={(v) => { setLocation(v === 'all' ? '' : v); setPage(1); loadJobs({ location: v === 'all' ? '' : v, page: 1 }) }}
               >
-                <SelectTrigger className="w-full sm:w-[150px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
+                <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
                   <MapPin className="h-4 w-4 mr-1.5 text-[#a0abb8]" />
                   <SelectValue placeholder="Location" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Locations</SelectItem>
+                  <SelectItem value="all">Location</SelectItem>
                   <SelectItem value="Bangalore">Bangalore</SelectItem>
                   <SelectItem value="Mumbai">Mumbai</SelectItem>
                   <SelectItem value="Delhi">Delhi NCR</SelectItem>
