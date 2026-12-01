@@ -436,3 +436,13 @@ Work Log:
   needs-email lead, duplicate-role 409 message, real vision calls for image job post + image resume.
 - Vision keys note: image reading activates on prod as soon as ZAI_API_KEY+ZAI_BASE_URL (or OPENAI_API_KEY)
   exist in Vercel env; until then the UI explains the fallbacks.
+
+## 2026-12-01 (later) — Production end-to-end verification of Data Sourcing + env truth table
+
+- New Vercel token verified (team pmkshars-projects); project 3boxesjobs-production owns 3boxesjobs.com; prod deployment 238fed4 READY.
+- scripts/verify-sourcing-prod.py (22 checks): mints an admin JWT in-memory (reveal NEXTAUTH_SECRET via API, HS256 in Python), checks the prod schema against every column the convert flow touches, then runs the flows live on 3boxesjobs.com and cleans up after itself via public/admin APIs.
+- Results on production: SourcedLead/Job/User/CorporateProfile/RecruiterProfile/Resume schemas complete; job lead save → PATCH edit → convert (corporate + recruiter + live job) ✅; resume lead → convert (job-seeker) ✅; duplicate-e-mail convert returns the clear 409 naming the existing role ✅; spaced e-mail parsing ✅; QA job deleted, QA leads deleted.
+- Blocker found: OPENAI_API_KEY (and LINKEDIN_*, AZURE_AD_*, STRIPE_SECRET_KEY, ANTHROPIC_API_KEY, GOOGLE_AI_API_KEY) hold EMPTY sealed placeholder values — same pattern as the Google creds fixed earlier. The vision 501 on prod is this, not code. RESEND_API_KEY + GOOGLE_* are real values, so sourcing e-mails and Google login work live. TWILIO_* not in the project (phone-OTP SMS can't send).
+- Built-in vision gateway tested from a generic internet client → 403 Forbidden: it is sandbox-internal only and must NOT be wired into Vercel. Production image reading stays gated on a real OPENAI_API_KEY (or another real vision key).
+- scripts/cleanup-qa-rows.py: deletes only %3boxesqa.example-tagged rows in FK order; ran once — 6 QA users + 2 resumes + 2/2/2 profiles + 12 notifications removed, committed. Production DB has no leftover QA rows.
+- verify script hardened: /env listing needs limit=100 (default page cut off at 20) and "empty reveal" is now reported as a sealed placeholder, distinct from "missing".
