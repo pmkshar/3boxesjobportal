@@ -800,3 +800,45 @@ model Subscription {
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 }
+
+// ─── Admin Data Sourcing ─────────────────────────────────────────
+
+/// A lead captured by the admin Data Sourcing module: either a scraped job post
+/// (Instagram / Facebook / LinkedIn / any page, or pasted text) that becomes a
+/// company + recruiter account and a live job, or a parsed resume that becomes
+/// a job-seeker account. Rows are created as "pending" and converted by an admin.
+model SourcedLead {
+  id              String    @id @default(cuid())
+  kind            String    @default("job") // "job" | "resume"
+  sourcePlatform  String    @default("web") // instagram | facebook | linkedin | web | manual | resume
+  sourceUrl       String?
+  rawText         String?
+  scrapeData      String? // JSON: everything the extractor saw
+  // Job-lead fields (kind = "job")
+  companyName     String?
+  jobRoles        String? // comma-separated designations
+  experienceMin   Int?
+  experienceMax   Int?
+  contactPerson   String?
+  contactEmail    String?
+  contactPhone    String?
+  // Resume-lead fields (kind = "resume")
+  candidateName   String?
+  // Shared
+  location        String?
+  jobDescription  String?
+  salary          String?
+  status          String    @default("pending") // pending | converted | rejected
+  statusNote      String?
+  corporateUserId String?
+  recruiterUserId String?
+  candidateUserId String?
+  jobId           String?
+  emailSent       Boolean   @default(false)
+  emailSentAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([contactEmail])
+}

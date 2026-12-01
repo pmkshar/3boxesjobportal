@@ -710,6 +710,106 @@ export function onboardingInvite(data: OnboardingInviteData): { subject: string;
   return { subject, html }
 }
 
+// ─── Admin Data Sourcing ──────────────────────────────────────────
+
+export interface SourcingCompanyInviteData {
+  contactName: string
+  companyName: string
+  corporateEmail: string
+  corporatePassword: string
+  recruiterEmail?: string
+  recruiterPassword?: string
+  jobTitle?: string
+  jobLink?: string
+  customMessage?: string
+}
+
+/**
+ * Sent when a sourced job post becomes company + recruiter accounts. One mail
+ * carries both logins so the contact person can sign in immediately, check the
+ * requirement and start sourcing profiles.
+ */
+export function sourcingCompanyInvite(data: SourcingCompanyInviteData): { subject: string; html: string } {
+  const loginUrl = `${BRAND.website}/login`
+  const jobLine = data.jobTitle
+    ? `<p style="color: ${BRAND.textDark}; line-height: 1.6;">We have posted your requirement <strong>${esc(data.jobTitle)}</strong> on the portal${data.jobLink ? ` &mdash; <a href="${esc(data.jobLink)}" style="color: ${BRAND.primary}; text-decoration: underline;">view the job</a>` : ''}. Sign in to review it, edit the details and start sourcing candidate profiles.</p>`
+    : `<p style="color: ${BRAND.textDark}; line-height: 1.6;">Sign in to check the requirement and source candidate profiles.</p>`
+  const credentialBlock = (label: string, email: string, password: string) => `
+    <div style="background: #eff2fb; border-radius: 8px; padding: 16px; margin: 12px 0;">
+      <h3 style="color: ${BRAND.primary}; margin: 0 0 8px; font-size: 15px;">${esc(label)}</h3>
+      <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+        <tr><td style="padding: 4px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(email)}</td></tr>
+        <tr><td style="padding: 4px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(password)}</td></tr>
+      </table>
+    </div>`
+  const recruiterBlock = data.recruiterEmail && data.recruiterPassword
+    ? credentialBlock('Recruiter Login', data.recruiterEmail, data.recruiterPassword)
+    : ''
+  const customHtml = data.customMessage
+    ? `<div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;"><p style="color: ${BRAND.textDark}; line-height: 1.6;">${escParagraphs(data.customMessage)}</p></div>`
+    : ''
+  const html = wrapper(`
+    ${header('Your Corporate Account is Ready')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${esc(data.contactName || data.companyName)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;"><strong>${esc(data.companyName)}</strong> has been added to <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. Your corporate and recruiter accounts are ready.</p>
+      ${credentialBlock('Corporate Login', data.corporateEmail, data.corporatePassword)}
+      ${recruiterBlock}
+      ${jobLine}
+      ${customHtml}
+      <p style="color: #d32f2f; font-weight: 600; font-size: 13px;">&#9888; Please change your password after first login for security.</p>
+      ${ctaButton('Sign In & Check the Requirement', loginUrl)}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink('employer'))}
+  `)
+  return { subject: `${data.companyName} — Your Corporate & Recruiter Access to 3 Boxes Jobs`, html }
+}
+
+export interface SourcingCandidateWelcomeData {
+  name: string
+  email: string
+  tempPassword: string
+  loginUrl?: string
+  customMessage?: string
+}
+
+/** Sent when a parsed resume becomes a job-seeker account. */
+export function sourcingCandidateWelcome(data: SourcingCandidateWelcomeData): { subject: string; html: string } {
+  const loginUrl = data.loginUrl || `${BRAND.website}/login`
+  const customHtml = data.customMessage
+    ? `<div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;"><p style="color: ${BRAND.textDark}; line-height: 1.6;">${escParagraphs(data.customMessage)}</p></div>`
+    : ''
+  const html = wrapper(`
+    ${header('Welcome to 3 Boxes Jobs!')}
+    ${contentCard(`
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${esc(data.name)},</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">Welcome to <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. We received your resume and created your job-seeker account so you never miss an opportunity.</p>
+      ${customHtml}
+      <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
+        <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
+        <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(data.tempPassword)}</td></tr>
+          <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${esc(loginUrl)}" style="color: ${BRAND.primary};">${esc(loginUrl).replace('https://', '')}</a></td></tr>
+        </table>
+        <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">&#9888; Please change your password after first login for security.</p>
+      </div>
+      <h3 style="color: ${BRAND.primary};">What you can do next:</h3>
+      <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
+        <li><strong>More Job Options</strong> &mdash; Log in for personalised job recommendations matching your skills</li>
+        <li><strong>AI Resume Builder</strong> &mdash; Polish your resume into an ATS-optimised profile</li>
+        <li><strong>Job Alerts</strong> &mdash; Get notified the moment a matching job is posted</li>
+        <li><strong>AI Mock Interviews</strong> &mdash; Practise before the real interview</li>
+      </ul>
+      ${ctaButton('Log In for More Job Options', loginUrl)}
+      ${supportLine()}
+    `)}
+    ${footer(preferencesLink('candidate'))}
+  `)
+  return { subject: 'Welcome to 3 Boxes Jobs — Log In for More Job Options', html }
+}
+
 // ─── Activity & Administrative Templates ─────────────────────────
 
 export interface NewApplicationData {
@@ -891,6 +991,8 @@ export type TemplateName =
   | 'emailVerification'
   | 'referralInvite'
   | 'onboardingInvite'
+  | 'sourcingCompanyInvite'
+  | 'sourcingCandidateWelcome'
   | 'newApplication'
   | 'announcement'
   | 'newRegistration'
@@ -917,6 +1019,8 @@ export const templateRegistry: Record<TemplateName, (data: any) => { subject: st
   emailVerification,
   referralInvite,
   onboardingInvite,
+  sourcingCompanyInvite,
+  sourcingCandidateWelcome,
   newApplication,
   announcement,
   newRegistration,

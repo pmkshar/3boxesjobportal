@@ -400,3 +400,18 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
   (8.212.10.159 → Hong Kong, HK · Desktop · API client), register 201 (gate inactive —
   email delivery not configured yet), forgot-password generic 200, reset-password
   invalid-token 400, /reset-password guard state, forgot-password panel UI.
+
+---
+Task ID: 8
+Agent: Main Agent
+Task: Admin Data Sourcing module + Google OAuth credentials activated
+
+Work Log:
+- Diagnosed why Google login failed live (error=OAuthSignin): GOOGLE_CLIENT_ID/SECRET existed in Vercel but held unusable sealed values that never reached the runtime; reproduced locally (redirect works with any valid-shaped value, fails when the var is absent)
+- Overwrote GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET in Vercel (project 3boxesjobs-production, PATCH /v9/projects/.../env?upsert=true, all three targets) with the client the user created in Google Cloud Console
+- New Prisma model SourcedLead (kind job|resume) + SQLite db push + Postgres self-heal DDL (withSourcedLeadTable in db-selfheal.ts) + fix-schema tablesToCreate entry
+- New src/lib/sourcing: extract.ts (company/roles/experience/contact person/email/phone/location/salary heuristics), scraper.ts (fetch with browser headers, schema.org JobPosting JSON-LD, meta tags, visible text), resume.ts (JSZip docx, txt/csv/pdf/legacy-doc text + candidate parsing), service.ts (job lead -> corporate + recruiter + ACTIVE job; resume lead -> job-seeker; invite e-mails from no-reply@3boxeshrms.com with password rotation)
+- 7 API routes under /api/admin/sourcing (fetch, extract, leads list/create, lead patch/delete, convert, send-email, resume upload) guarded by requireAuth(ADMIN_ROLES)
+- Email templates sourcingCompanyInvite (corporate + recruiter logins, "check the requirement and source the profiles") and sourcingCandidateWelcome ("log in for more job options"), wired into templateRegistry + notification-dispatcher
+- Admin nav "Data Sourcing" view (routes.ts ADMIN_VIEWS/ADMIN_ROOT_SECTIONS + AdminDashboard titles/nav/case) with Job Posts and Resumes tabs: paste link or text, review auto-extracted fields, save lead, convert (credentials dialog), send e-mail, delete
+- 53-check local test suite (scripts/test-sourcing-local.py) all passing: auth guard, text extraction, lead lifecycle, account creation with mustChangePassword, derived recruiter address, ACTIVE job with contact details, recruiter->corporate profile link, txt+docx resume parsing, JSON-LD scrape served from a local HTTP server, email notConfigured path

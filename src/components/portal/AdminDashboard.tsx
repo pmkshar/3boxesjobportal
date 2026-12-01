@@ -48,6 +48,7 @@ import { CmsView } from '@/components/portal/CmsView'
 import { AdManagerView } from '@/components/portal/AdManagerView'
 import { AdminReportsView } from '@/components/portal/AdminReportsView'
 import { InviteView } from '@/components/portal/InviteView'
+import { DataSourcingView } from '@/components/portal/DataSourcingView'
 import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
 import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
 import { SoftwareFeedbackView } from '@/components/portal/SoftwareFeedbackView'
@@ -73,6 +74,7 @@ const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
   ads: 'Ad Manager',
   reports: 'Reports & Analytics',
   invite: 'Invite & Onboard',
+  sourcing: 'Data Sourcing',
   analytics: 'Analytics',
   email: 'Email & SMTP',
   settings: 'System Settings',
@@ -232,6 +234,7 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'analytics', label: 'Analytics', icon: Activity },
   { id: 'invite', label: 'Invite & Onboard', icon: Mail },
+  { id: 'sourcing', label: 'Data Sourcing', icon: Download },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'feedback', label: 'Software Feedback', icon: MessageSquareHeart },
   { id: 'email', label: 'Email & SMTP', icon: MailCheck },
@@ -2018,6 +2021,7 @@ export function AdminDashboard() {
       case 'ads': return <AdManagerView />
       case 'reports': return <AdminReportsView />
       case 'invite': return <InviteView />
+      case 'sourcing': return <DataSourcingView />
       case 'analytics': return <AdminAnalyticsView />
       case 'notifications': return <NotificationsView allowAnnounce />
       case 'settings': return renderSettings()

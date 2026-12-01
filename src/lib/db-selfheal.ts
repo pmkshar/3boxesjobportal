@@ -177,6 +177,47 @@ export async function withNotificationTable<T>(fn: () => Promise<T>): Promise<T>
   return withTable('Notification', NOTIFICATION_DDL, NOTIFICATION_INDEXES, guarded)
 }
 
+export const SOURCED_LEAD_DDL = `
+  "id" TEXT NOT NULL,
+  "kind" TEXT NOT NULL DEFAULT 'job',
+  "sourcePlatform" TEXT NOT NULL DEFAULT 'web',
+  "sourceUrl" TEXT,
+  "rawText" TEXT,
+  "scrapeData" TEXT,
+  "companyName" TEXT,
+  "jobRoles" TEXT,
+  "experienceMin" INTEGER,
+  "experienceMax" INTEGER,
+  "contactPerson" TEXT,
+  "contactEmail" TEXT,
+  "contactPhone" TEXT,
+  "candidateName" TEXT,
+  "location" TEXT,
+  "jobDescription" TEXT,
+  "salary" TEXT,
+  "status" TEXT NOT NULL DEFAULT 'pending',
+  "statusNote" TEXT,
+  "corporateUserId" TEXT,
+  "recruiterUserId" TEXT,
+  "candidateUserId" TEXT,
+  "jobId" TEXT,
+  "emailSent" BOOLEAN NOT NULL DEFAULT false,
+  "emailSentAt" TIMESTAMP(3),
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "SourcedLead_pkey" PRIMARY KEY ("id")
+`
+
+export const SOURCED_LEAD_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS "SourcedLead_status_createdAt_idx" ON "SourcedLead" ("status", "createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "SourcedLead_contactEmail_idx" ON "SourcedLead" ("contactEmail")`,
+]
+
+/** Run a SourcedLead Prisma call, creating the table first if the model is new in this environment. */
+export async function withSourcedLeadTable<T>(fn: () => Promise<T>): Promise<T> {
+  return withTable('SourcedLead', SOURCED_LEAD_DDL, SOURCED_LEAD_INDEXES, fn)
+}
+
 /** Runs a "SoftwareFeedback" query, creating the table on production before trying again. */
 export async function withSoftwareFeedbackTable<T>(fn: () => Promise<T>): Promise<T> {
   return withTable('SoftwareFeedback', SOFTWARE_FEEDBACK_DDL, SOFTWARE_FEEDBACK_INDEXES, fn)

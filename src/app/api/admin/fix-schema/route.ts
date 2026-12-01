@@ -505,6 +505,47 @@ export async function GET(request: NextRequest) {
           CONSTRAINT "SoftwareFeedback_pkey" PRIMARY KEY ("id")
         )`,
       },
+      {
+        name: 'SourcedLead',
+        sql: `CREATE TABLE IF NOT EXISTS "SourcedLead" (
+          "id" TEXT NOT NULL,
+          "kind" TEXT NOT NULL DEFAULT 'job',
+          "sourcePlatform" TEXT NOT NULL DEFAULT 'web',
+          "sourceUrl" TEXT,
+          "rawText" TEXT,
+          "scrapeData" TEXT,
+          "companyName" TEXT,
+          "jobRoles" TEXT,
+          "experienceMin" INTEGER,
+          "experienceMax" INTEGER,
+          "contactPerson" TEXT,
+          "contactEmail" TEXT,
+          "contactPhone" TEXT,
+          "candidateName" TEXT,
+          "location" TEXT,
+          "jobDescription" TEXT,
+          "salary" TEXT,
+          "status" TEXT NOT NULL DEFAULT 'pending',
+          "statusNote" TEXT,
+          "corporateUserId" TEXT,
+          "recruiterUserId" TEXT,
+          "candidateUserId" TEXT,
+          "jobId" TEXT,
+          "emailSent" BOOLEAN NOT NULL DEFAULT false,
+          "emailSentAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "SourcedLead_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'SourcedLead_status_createdAt_idx',
+        sql: `CREATE INDEX IF NOT EXISTS "SourcedLead_status_createdAt_idx" ON "SourcedLead" ("status", "createdAt")`,
+      },
+      {
+        name: 'SourcedLead_contactEmail_idx',
+        sql: `CREATE INDEX IF NOT EXISTS "SourcedLead_contactEmail_idx" ON "SourcedLead" ("contactEmail")`,
+      },
     ]
 
     for (const t of tablesToCreate) {
