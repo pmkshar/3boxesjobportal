@@ -369,3 +369,34 @@ See `download/release-notes-2026-11-27.md` for the full list of changes and the 
 - Local `next build` killed twice (sandbox OOM, exit 137) — Vercel builds unaffected;
   one Vercel deploy (95a067c salary-row fix) was slow/stuck and retriggered via the
   worklog push.
+
+## 2026-12-01 — Login standards + login-location awareness deployed
+
+- Forgot/reset password: /api/auth/forgot-password emails a single-use 60-minute link
+  (token stored SHA-256-hashed, no account enumeration), /reset-password page consumes it
+  via /api/auth/reset-password with live password-policy hints.
+- Email confirmation with OTP: self-registered accounts now get a 6-digit code (hashed,
+  10-min TTL, 60 s resend throttle) and must confirm before first login (login returns
+  requiresEmailVerification → inline OTP screen on /login and right after signup on
+  /register). Gate auto-disables when no email provider is configured, so nobody is
+  locked out of an account whose code could never be delivered.
+- Login with Google: NextAuth GoogleProvider + account linking was already wired; the
+  login page buttons (Google/LinkedIn/Microsoft) work as soon as GOOGLE_CLIENT_ID /
+  GOOGLE_CLIENT_SECRET exist in Vercel env.
+- Mobile confirmation with OTP: /api/auth/verify-phone (Bearer-auth) sends an SMS OTP via
+  Twilio (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM_NUMBER), marks
+  phoneVerified. Phone-OTP login route now actually sends through Twilio in production
+  (dev keeps the code in the response). Authenticator-app OTP = the existing TOTP 2FA.
+- Login geo: every successful login records a LoginActivity row (IP, city/region/country
+  from Vercel geo headers with ipwho.is fallback, device/browser/os parsed from the UA),
+  updates lastLogin* columns, and emails a new-location alert when the city changes.
+  New "Devices & Login Activity" + mobile-confirmation panel at the bottom of ProfileView.
+- Production incident during deploy: the new schema columns turned every User query into
+  P2022 (Neon is not migrated by the build; fix-schema endpoint has no VERCEL_TOKEN in
+  the sandbox). Fixed in db.ts — a one-time idempotent ALTER TABLE / CREATE TABLE
+  self-heal now runs before the first model operation of each server process (via a
+  $extends query middleware). Verified recovered live.
+- Verified on production: wrong-password 401, real login 200 with an activity row
+  (8.212.10.159 → Hong Kong, HK · Desktop · API client), register 201 (gate inactive —
+  email delivery not configured yet), forgot-password generic 200, reset-password
+  invalid-token 400, /reset-password guard state, forgot-password panel UI.
