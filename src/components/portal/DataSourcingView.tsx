@@ -14,7 +14,7 @@
  */
 
 import { apiJson, getAuthToken } from '@/lib/api-client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,8 +29,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import {
-  AlertTriangle, Building2, CheckCircle2, Download, Globe, GraduationCap, Loader2,
-  Mail, RefreshCw, Send, Trash2, Upload, Wand2,
+  AlertTriangle, Building2, CheckCircle2, Download, Globe, GraduationCap, ImagePlus, Loader2,
+  Mail, Pencil, RefreshCw, Send, Trash2, Upload, Wand2,
 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────────
@@ -72,6 +72,8 @@ interface Lead {
   contactPhone: string | null
   candidateName: string | null
   location: string | null
+  jobDescription: string | null
+  salary: string | null
   status: string
   statusNote: string | null
   emailSent: boolean
@@ -138,7 +140,8 @@ export function DataSourcingView() {
         <h1 className="text-2xl font-bold text-[#05264e]">Data Sourcing</h1>
         <p className="text-sm text-[#66789C] mt-1">
           Turn job posts shared on Instagram, Facebook, LinkedIn or any site into company &amp; recruiter
-          accounts with a live job — and resumes into job-seeker accounts. Invite e-mails go out from
+          accounts with a live job — and resumes into job-seeker accounts. Posts whose details live inside
+          the picture can be uploaded as an image — a vision model reads them. Invite e-mails go out from
           no-reply@3boxeshrms.com.
         </p>
       </div>
@@ -173,6 +176,11 @@ function JobPostsTab() {
   const [mailingId, setMailingId] = useState<string | null>(null)
   const [credentials, setCredentials] = useState<{ title: string; items: Credential[]; note?: string } | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [extractingImage, setExtractingImage] = useState(false)
+  const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
+  const [editing, setEditing] = useState<Lead | null>(null)
+  const imageInput = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLDivElement>(null)
 
   const loadLeads = useCallback(async () => {
     setLoadingLeads(true)
@@ -186,29 +194,61 @@ function JobPostsTab() {
 
   useEffect(() => { loadLeads() }, [loadLeads])
 
+  /** Errors show in the banner at the top (scrolled into view) and right under the failing lead. */
+  function showError(text: string, leadId?: string) {
+    setMessage({ tone: 'error', text })
+    setRowError(leadId ? { id: leadId, text } : null)
+    setTimeout(() => messageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
+
+  async function extractFromImage(files: FileList | null) {
+    const file = files && files[0]
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) return showError('Image is larger than 5 MB — crop it or take a smaller screenshot')
+    setExtractingImage(true); setMessage(null); setWarnings([]); setRowError(null)
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      if (url.trim()) form.append('sourceUrl', url.trim())
+      const res = await fetch('/api/admin/sourcing/extract-image', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${await bearerToken()}` },
+        body: form,
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Could not read the image')
+      applyExtract(data as ExtractResponse, url.trim())
+    } catch (err: unknown) {
+      showError(err instanceof Error ? err.message : 'Could not read the image')
+    } finally {
+      setExtractingImage(false)
+      if (imageInput.current) imageInput.current.value = ''
+    }
+  }
+
   async function extractFromUrl() {
-    if (!url.trim()) return setMessage({ tone: 'error', text: 'Enter the post URL first' })
-    setExtracting(true); setMessage(null); setWarnings([])
+    if (!url.trim()) return showError('Enter the post URL first')
+    setExtracting(true); setMessage(null); setWarnings([]); setRowError(null)
     try {
       const data = await apiJson<ExtractResponse>('/api/admin/sourcing/fetch', {
         method: 'POST', body: JSON.stringify({ url: url.trim() }),
       })
       applyExtract(data, url.trim())
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not scrape that URL' })
+      showError(err instanceof Error ? err.message : 'Could not scrape that URL')
     } finally { setExtracting(false) }
   }
 
   async function extractFromText() {
-    if (pasteText.trim().length < 10) return setMessage({ tone: 'error', text: 'Paste the post text first' })
-    setExtracting(true); setMessage(null); setWarnings([])
+    if (pasteText.trim().length < 10) return showError('Paste the post text first')
+    setExtracting(true); setMessage(null); setWarnings([]); setRowError(null)
     try {
       const data = await apiJson<ExtractResponse>('/api/admin/sourcing/extract', {
         method: 'POST', body: JSON.stringify({ text: pasteText, sourceUrl: url.trim() }),
       })
       applyExtract(data, url.trim())
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not read that text' })
+      showError(err instanceof Error ? err.message : 'Could not read that text')
     } finally { setExtracting(false) }
   }
 
@@ -223,7 +263,7 @@ function JobPostsTab() {
 
   async function saveLead() {
     if (!extracted) return
-    setSaving(true); setMessage(null)
+    setSaving(true); setMessage(null); setRowError(null)
     try {
       await apiJson('/api/admin/sourcing/leads', {
         method: 'POST',
@@ -236,12 +276,12 @@ function JobPostsTab() {
       setExtracted(null); setPasteText(''); setUrl(''); setSourceUrl(''); setPlatform('')
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not save the lead' })
+      showError(err instanceof Error ? err.message : 'Could not save the lead')
     } finally { setSaving(false) }
   }
 
   async function convertLead(lead: Lead) {
-    setConvertingId(lead.id); setMessage(null)
+    setConvertingId(lead.id); setMessage(null); setRowError(null)
     try {
       const data = await apiJson<{ corporate: Credential; recruiter: Credential | null; jobTitle: string; jobId: string; recruiterEmailNote?: string }>(
         `/api/admin/sourcing/leads/${lead.id}/convert`, { method: 'POST' }
@@ -255,12 +295,12 @@ function JobPostsTab() {
       })
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Conversion failed' })
+      showError(err instanceof Error ? err.message : 'Conversion failed — the details above explain what to fix', lead.id)
     } finally { setConvertingId(null) }
   }
 
   async function sendEmail(lead: Lead, kind: 'company' | 'candidate') {
-    setMailingId(lead.id); setMessage(null)
+    setMailingId(lead.id); setMessage(null); setRowError(null)
     try {
       const data = await apiJson<{ message: string; credentials: Credential[] }>(
         `/api/admin/sourcing/leads/${lead.id}/send-email`,
@@ -269,7 +309,7 @@ function JobPostsTab() {
       setCredentials({ title: 'E-mail sent', items: data.credentials || [], note: data.message })
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not send the e-mail' })
+      showError(err instanceof Error ? err.message : 'Could not send the e-mail', lead.id)
     } finally { setMailingId(null) }
   }
 
@@ -277,9 +317,10 @@ function JobPostsTab() {
     if (!window.confirm(`Delete the ${lead.kind === 'resume' ? 'resume lead' : 'lead for ' + (lead.companyName || 'this post')}? This cannot be undone.`)) return
     try {
       await apiJson(`/api/admin/sourcing/leads/${lead.id}`, { method: 'DELETE' })
+      setRowError(null)
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not delete the lead' })
+      showError(err instanceof Error ? err.message : 'Could not delete the lead', lead.id)
     }
   }
 
@@ -311,7 +352,7 @@ function JobPostsTab() {
   return (
     <div className="space-y-6">
       {message && (
-        <div className={`rounded-lg border px-4 py-3 text-sm ${message.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+        <div ref={messageRef} className={`rounded-lg border px-4 py-3 text-sm ${message.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
           {message.text}
         </div>
       )}
@@ -347,6 +388,21 @@ function JobPostsTab() {
               {extracting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Wand2 className="h-4 w-4 mr-2" />}
               Extract from Text
             </Button>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-[#05264e]">…or upload the post image — Instagram posts often carry the details inside the picture</Label>
+            <input
+              ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={e => extractFromImage(e.target.files)} className="hidden"
+            />
+            <button
+              type="button" onClick={() => imageInput.current?.click()} disabled={extracting || extractingImage}
+              className="w-full rounded-xl border-2 border-dashed border-[#C7D2E5] bg-[#F5F7FC] hover:border-[#3c65f5] hover:bg-[#eef2fb] transition-colors py-6 flex flex-col items-center justify-center gap-2 text-[#05264e]"
+            >
+              {extractingImage ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImagePlus className="h-6 w-6" />}
+              <span className="text-sm font-medium">{extractingImage ? 'Reading the image…' : 'Click to choose the post image'}</span>
+              <span className="text-xs text-[#66789C]">A vision model reads the details from the screenshot — review them below, then save the lead</span>
+            </button>
           </div>
           {warnings.length > 0 && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 space-y-1">
@@ -415,40 +471,66 @@ function JobPostsTab() {
                 </TableHeader>
                 <TableBody>
                   {leads.map(lead => (
-                    <TableRow key={lead.id}>
-                      <TableCell className="text-sm font-medium text-[#05264e]">
-                        {lead.companyName || '—'}
-                        {lead.sourceUrl && (
-                          <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#3c65f5] underline truncate max-w-[180px]">{lead.sourceUrl}</a>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm">{lead.jobRoles || '—'}</TableCell>
-                      <TableCell className="text-sm">
-                        <div>{lead.contactPerson || '—'}</div>
-                        <div className="text-xs text-[#66789C]">{lead.contactEmail || 'no e-mail'}</div>
-                        <div className="text-xs text-[#66789C]">{lead.contactPhone || ''}</div>
-                      </TableCell>
-                      <TableCell className="text-sm">{lead.experienceMin ?? '—'}{lead.experienceMax != null ? `–${lead.experienceMax}` : ''}</TableCell>
-                      <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
-                      <TableCell className="text-right space-x-2">
-                        {lead.status === 'pending' ? (
-                          <Button size="sm" onClick={() => convertLead(lead)} disabled={convertingId === lead.id}
-                            className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
-                            {convertingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
-                            Convert
+                    <Fragment key={lead.id}>
+                      <TableRow>
+                        <TableCell className="text-sm font-medium text-[#05264e]">
+                          {lead.companyName || '—'}
+                          {lead.sourceUrl && (
+                            <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#3c65f5] underline truncate max-w-[180px]">{lead.sourceUrl}</a>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm">{lead.jobRoles || '—'}</TableCell>
+                        <TableCell className="text-sm">
+                          <div>{lead.contactPerson || '—'}</div>
+                          <div className="text-xs text-[#66789C]">{lead.contactEmail || 'no e-mail'}</div>
+                          <div className="text-xs text-[#66789C]">{lead.contactPhone || ''}</div>
+                        </TableCell>
+                        <TableCell className="text-sm">{lead.experienceMin ?? '—'}{lead.experienceMax != null ? `–${lead.experienceMax}` : ''}</TableCell>
+                        <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
+                        <TableCell className="text-right space-x-2">
+                          {lead.status === 'pending' && (
+                            <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
+                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              <Pencil className="h-3 w-3 mr-1" />Edit
+                            </Button>
+                          )}
+                          {lead.status === 'pending' ? (
+                            <Button size="sm" onClick={() => convertLead(lead)} disabled={convertingId === lead.id}
+                              className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                              {convertingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
+                              Convert
+                            </Button>
+                          ) : lead.status === 'converted' ? (
+                            <Button size="sm" onClick={() => sendEmail(lead, 'company')} disabled={mailingId === lead.id}
+                              variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                              {mailingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
+                              Send Email
+                            </Button>
+                          ) : null}
+                          <Button size="sm" variant="ghost" onClick={() => deleteLead(lead)} className="text-red-600 hover:text-red-700 hover:bg-red-50">
+                            <Trash2 className="h-3 w-3" />
                           </Button>
-                        ) : lead.status === 'converted' ? (
-                          <Button size="sm" onClick={() => sendEmail(lead, 'company')} disabled={mailingId === lead.id}
-                            variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
-                            {mailingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
-                            Send Email
-                          </Button>
-                        ) : null}
-                        <Button size="sm" variant="ghost" onClick={() => deleteLead(lead)} className="text-red-600 hover:text-red-700 hover:bg-red-50">
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                        </TableCell>
+                      </TableRow>
+                      {rowError?.id === lead.id && (
+                        <TableRow className="hover:bg-red-50/50">
+                          <TableCell colSpan={6} className="bg-red-50/60 border-red-100">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-1">
+                              <p className="text-xs text-red-700 flex items-start gap-2">
+                                <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
+                                {rowError.text}
+                              </p>
+                              {lead.status === 'pending' && (
+                                <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
+                                  className="border-red-300 text-red-700 hover:bg-red-100 flex-shrink-0">
+                                  <Pencil className="h-3 w-3 mr-1" />Edit &amp; fix
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
@@ -458,6 +540,13 @@ function JobPostsTab() {
       </Card>
 
       <CredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
+      {editing && (
+        <EditLeadDialog
+          lead={editing}
+          onClose={() => setEditing(null)}
+          onSaved={msg => { setEditing(null); setMessage({ tone: 'ok', text: msg }); setRowError(null); loadLeads() }}
+        />
+      )}
     </div>
   )
 }
@@ -474,6 +563,9 @@ function ResumesTab() {
   const [mailingId, setMailingId] = useState<string | null>(null)
   const [credentials, setCredentials] = useState<{ title: string; items: Credential[]; note?: string } | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
+  const [editing, setEditing] = useState<Lead | null>(null)
+  const messageRef = useRef<HTMLDivElement>(null)
 
   const loadLeads = useCallback(async () => {
     setLoadingLeads(true)
@@ -487,9 +579,16 @@ function ResumesTab() {
 
   useEffect(() => { loadLeads() }, [loadLeads])
 
+  /** Errors show in the banner at the top (scrolled into view) and right under the failing lead. */
+  function showError(text: string, leadId?: string) {
+    setMessage({ tone: 'error', text })
+    setRowError(leadId ? { id: leadId, text } : null)
+    setTimeout(() => messageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
+
   async function uploadFiles(files: FileList | null) {
     if (!files || files.length === 0) return
-    setUploading(true); setMessage(null); setResults([])
+    setUploading(true); setMessage(null); setResults([]); setRowError(null)
     try {
       const form = new FormData()
       for (const file of Array.from(files).slice(0, 50)) form.append('files', file)
@@ -504,7 +603,7 @@ function ResumesTab() {
       setMessage({ tone: 'ok', text: data.message })
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Upload failed' })
+      showError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
       setUploading(false)
       if (fileInput.current) fileInput.current.value = ''
@@ -512,7 +611,7 @@ function ResumesTab() {
   }
 
   async function convertLead(lead: Lead) {
-    setConvertingId(lead.id); setMessage(null)
+    setConvertingId(lead.id); setMessage(null); setRowError(null)
     try {
       const data = await apiJson<{ candidate: Credential; resumeStored: boolean }>(
         `/api/admin/sourcing/leads/${lead.id}/convert`, { method: 'POST' }
@@ -524,12 +623,12 @@ function ResumesTab() {
       })
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not create the account' })
+      showError(err instanceof Error ? err.message : 'Could not create the account — fix the details and try again', lead.id)
     } finally { setConvertingId(null) }
   }
 
   async function sendEmail(lead: Lead) {
-    setMailingId(lead.id); setMessage(null)
+    setMailingId(lead.id); setMessage(null); setRowError(null)
     try {
       const data = await apiJson<{ message: string; credentials: Credential[] }>(
         `/api/admin/sourcing/leads/${lead.id}/send-email`,
@@ -538,7 +637,7 @@ function ResumesTab() {
       setCredentials({ title: 'Welcome e-mail sent', items: data.credentials || [], note: data.message })
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not send the e-mail' })
+      showError(err instanceof Error ? err.message : 'Could not send the e-mail', lead.id)
     } finally { setMailingId(null) }
   }
 
@@ -546,16 +645,17 @@ function ResumesTab() {
     if (!window.confirm(`Delete the resume lead for ${lead.candidateName || lead.contactEmail || 'this candidate'}?`)) return
     try {
       await apiJson(`/api/admin/sourcing/leads/${lead.id}`, { method: 'DELETE' })
+      setRowError(null)
       loadLeads()
     } catch (err: unknown) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not delete the lead' })
+      showError(err instanceof Error ? err.message : 'Could not delete the lead', lead.id)
     }
   }
 
   return (
     <div className="space-y-6">
       {message && (
-        <div className={`rounded-lg border px-4 py-3 text-sm ${message.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+        <div ref={messageRef} className={`rounded-lg border px-4 py-3 text-sm ${message.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
           {message.text}
         </div>
       )}
@@ -564,13 +664,14 @@ function ResumesTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-[#05264e]"><Upload className="h-5 w-5" />Upload resumes</CardTitle>
           <CardDescription>
-            .docx, .txt, .csv, text-layer .pdf, legacy .doc — or a .zip of those (up to 50 files, 4 MB each).
-            Each resume is parsed for the candidate&apos;s name, e-mail and phone and saved as a lead.
+            .docx, .txt, .csv, text-layer .pdf, legacy .doc, resume images (.png/.jpg — Instagram posts, photos of CVs)
+            — or a .zip of those (up to 50 files, 4 MB each). Each resume is parsed for the candidate&apos;s name,
+            e-mail and phone and saved as a lead.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <input
-            ref={fileInput} type="file" multiple accept=".docx,.doc,.txt,.csv,.pdf,.zip"
+            ref={fileInput} type="file" multiple accept=".docx,.doc,.txt,.csv,.pdf,.zip,.png,.jpg,.jpeg,.webp"
             onChange={e => uploadFiles(e.target.files)} className="hidden"
           />
           <button
@@ -579,7 +680,7 @@ function ResumesTab() {
           >
             {uploading ? <Loader2 className="h-8 w-8 animate-spin" /> : <Upload className="h-8 w-8" />}
             <span className="text-sm font-medium">{uploading ? 'Parsing resumes…' : 'Click to choose resume files'}</span>
-            <span className="text-xs text-[#66789C]">Parsed candidates appear below — review, then create their accounts</span>
+            <span className="text-xs text-[#66789C]">Parsed candidates appear below — review, add anything that is missing with Edit, then create their accounts</span>
           </button>
           {results.length > 0 && (
             <div className="mt-4 space-y-2">
@@ -624,30 +725,56 @@ function ResumesTab() {
                 </TableHeader>
                 <TableBody>
                   {leads.map(lead => (
-                    <TableRow key={lead.id}>
-                      <TableCell className="text-sm font-medium text-[#05264e]">{lead.candidateName || '—'}</TableCell>
-                      <TableCell className="text-sm">{lead.contactEmail || <span className="text-red-600 text-xs">no e-mail — delete and fix the file</span>}</TableCell>
-                      <TableCell className="text-sm">{lead.contactPhone || '—'}</TableCell>
-                      <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
-                      <TableCell className="text-right space-x-2">
-                        {lead.status === 'pending' ? (
-                          <Button size="sm" onClick={() => convertLead(lead)} disabled={convertingId === lead.id}
-                            className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
-                            {convertingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
-                            Create Account
+                    <Fragment key={lead.id}>
+                      <TableRow>
+                        <TableCell className="text-sm font-medium text-[#05264e]">{lead.candidateName || '—'}</TableCell>
+                        <TableCell className="text-sm">{lead.contactEmail || <span className="text-red-600 text-xs">no e-mail — click Edit to add it</span>}</TableCell>
+                        <TableCell className="text-sm">{lead.contactPhone || '—'}</TableCell>
+                        <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
+                        <TableCell className="text-right space-x-2">
+                          {lead.status === 'pending' && (
+                            <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
+                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              <Pencil className="h-3 w-3 mr-1" />Edit
+                            </Button>
+                          )}
+                          {lead.status === 'pending' ? (
+                            <Button size="sm" onClick={() => convertLead(lead)} disabled={convertingId === lead.id}
+                              className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                              {convertingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
+                              Create Account
+                            </Button>
+                          ) : lead.status === 'converted' ? (
+                            <Button size="sm" onClick={() => sendEmail(lead)} disabled={mailingId === lead.id}
+                              variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                              {mailingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
+                              Send Welcome
+                            </Button>
+                          ) : null}
+                          <Button size="sm" variant="ghost" onClick={() => deleteLead(lead)} className="text-red-600 hover:text-red-700 hover:bg-red-50">
+                            <Trash2 className="h-3 w-3" />
                           </Button>
-                        ) : lead.status === 'converted' ? (
-                          <Button size="sm" onClick={() => sendEmail(lead)} disabled={mailingId === lead.id}
-                            variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
-                            {mailingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
-                            Send Welcome
-                          </Button>
-                        ) : null}
-                        <Button size="sm" variant="ghost" onClick={() => deleteLead(lead)} className="text-red-600 hover:text-red-700 hover:bg-red-50">
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                        </TableCell>
+                      </TableRow>
+                      {rowError?.id === lead.id && (
+                        <TableRow className="hover:bg-red-50/50">
+                          <TableCell colSpan={5} className="bg-red-50/60 border-red-100">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-1">
+                              <p className="text-xs text-red-700 flex items-start gap-2">
+                                <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
+                                {rowError.text}
+                              </p>
+                              {lead.status === 'pending' && (
+                                <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
+                                  className="border-red-300 text-red-700 hover:bg-red-100 flex-shrink-0">
+                                  <Pencil className="h-3 w-3 mr-1" />Edit &amp; fix
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
@@ -657,7 +784,160 @@ function ResumesTab() {
       </Card>
 
       <CredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
+      {editing && (
+        <EditLeadDialog
+          lead={editing}
+          onClose={() => setEditing(null)}
+          onSaved={msg => { setEditing(null); setMessage({ tone: 'ok', text: msg }); setRowError(null); loadLeads() }}
+        />
+      )}
     </div>
+  )
+}
+
+// ─── Edit lead dialog ─────────────────────────────────────────────
+
+const VALID_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+function EditLeadDialog({ lead, onClose, onSaved }: { lead: Lead; onClose: () => void; onSaved: (message: string) => void }) {
+  const isJob = lead.kind === 'job'
+  const [form, setForm] = useState({
+    companyName: lead.companyName || '',
+    jobRoles: lead.jobRoles || '',
+    contactPerson: lead.contactPerson || '',
+    contactEmail: lead.contactEmail || '',
+    contactPhone: lead.contactPhone || '',
+    candidateName: lead.candidateName || '',
+    location: lead.location || '',
+    salary: lead.salary || '',
+    jobDescription: lead.jobDescription || '',
+    experienceMin: lead.experienceMin != null ? String(lead.experienceMin) : '',
+    experienceMax: lead.experienceMax != null ? String(lead.experienceMax) : '',
+  })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const set = (key: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm(prev => ({ ...prev, [key]: e.target.value }))
+
+  async function save() {
+    const email = form.contactEmail.trim()
+    if (email && !VALID_EMAIL_RE.test(email)) {
+      setError('That e-mail address does not look valid — check it and try again'); return
+    }
+    if (isJob) {
+      if (!form.companyName.trim()) { setError('The company name is required before the lead can be converted'); return }
+      if (!form.jobRoles.trim()) { setError('The role/designation is required before the lead can be converted'); return }
+    } else if (!email) {
+      setError('A candidate e-mail is required before the account can be created'); return
+    }
+
+    setSaving(true); setError('')
+    try {
+      const body: Record<string, unknown> = {
+        contactEmail: email,
+        contactPhone: form.contactPhone,
+        location: form.location,
+      }
+      if (isJob) {
+        Object.assign(body, {
+          companyName: form.companyName,
+          jobRoles: form.jobRoles,
+          contactPerson: form.contactPerson,
+          salary: form.salary,
+          jobDescription: form.jobDescription,
+          experienceMin: form.experienceMin,
+          experienceMax: form.experienceMax,
+        })
+      } else {
+        body.candidateName = form.candidateName
+      }
+      await apiJson(`/api/admin/sourcing/leads/${lead.id}`, { method: 'PATCH', body: JSON.stringify(body) })
+      onSaved(isJob
+        ? 'Lead updated — you can convert it now.'
+        : 'Candidate details updated — you can create the account now.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not save the changes')
+    } finally { setSaving(false) }
+  }
+
+  return (
+    <Dialog open onOpenChange={open => { if (!open) onClose() }}>
+      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-[#05264e]">
+            {isJob ? `Edit job lead — ${lead.companyName || 'details'}` : `Edit candidate — ${lead.candidateName || 'unnamed'}`}
+          </DialogTitle>
+          <DialogDescription>
+            Fix or complete the details, then convert. Conversion tells you exactly what is still missing.
+          </DialogDescription>
+        </DialogHeader>
+        {error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {isJob && (
+            <>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#05264e]">Company name *</Label>
+                <Input value={form.companyName} onChange={set('companyName')} className="text-sm" placeholder="Acme Technologies" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#05264e]">Role(s) / designation(s) *</Label>
+                <Input value={form.jobRoles} onChange={set('jobRoles')} className="text-sm" placeholder="React Developer" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#05264e]">Contact person</Label>
+                <Input value={form.contactPerson} onChange={set('contactPerson')} className="text-sm" placeholder="Ramesh Kumar" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#05264e]">Salary (as posted)</Label>
+                <Input value={form.salary} onChange={set('salary')} className="text-sm" placeholder="4-6 LPA" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#05264e]">Min experience (years)</Label>
+                <Input type="number" min={0} max={60} value={form.experienceMin} onChange={set('experienceMin')} className="text-sm" placeholder="2" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#05264e]">Max experience (years)</Label>
+                <Input type="number" min={0} max={60} value={form.experienceMax} onChange={set('experienceMax')} className="text-sm" placeholder="4" />
+              </div>
+            </>
+          )}
+          {!isJob && (
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Candidate name</Label>
+              <Input value={form.candidateName} onChange={set('candidateName')} className="text-sm" placeholder="Priya Sharma" />
+            </div>
+          )}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-[#05264e]">E-mail {isJob ? '' : '*'}</Label>
+            <Input type="email" value={form.contactEmail} onChange={set('contactEmail')} className="text-sm" placeholder={isJob ? 'hr@acme.com' : 'candidate@gmail.com'} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-[#05264e]">Phone</Label>
+            <Input value={form.contactPhone} onChange={set('contactPhone')} className="text-sm" placeholder="+91 98765 43210" />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label className="text-xs font-medium text-[#05264e]">Location</Label>
+            <Input value={form.location} onChange={set('location')} className="text-sm" placeholder="Pune" />
+          </div>
+          {isJob && (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label className="text-xs font-medium text-[#05264e]">Requirement description</Label>
+              <Textarea value={form.jobDescription} onChange={set('jobDescription')} className="min-h-[80px] text-sm" placeholder="The full requirement text…" />
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={saving} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+            Save changes
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

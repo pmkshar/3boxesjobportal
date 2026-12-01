@@ -7,7 +7,7 @@ import time
 import urllib.request
 import urllib.error
 
-BASE = 'http://localhost:3001'
+BASE = 'http://localhost:3000'
 PASS, FAIL = [], []
 RUN = str(int(time.time()) % 100000)
 CONTACT_EMAIL = f'ramesh{RUN}@acmetechnologies.in'
@@ -284,6 +284,157 @@ try:
     check('JSON-LD salary', '800000' in ex2.get('salary', ''), ex2.get('salary'))
 finally:
     srv.shutdown()
+
+# ─── [9] Robust e-mail parsing (spacing + obfuscation) ──────────────
+print('\n[9] Robust e-mail parsing on tricky resume texts')
+SPACED_EMAIL = f'kiran.rao{RUN}@gmail.com'
+OBF_EMAIL = f'meena.iyer{RUN}@yahoo.co.in'
+NOEMAIL_NAME = f'Sunita Noemail {RUN}'
+boundary2 = '----boxy3boxes2'
+parts2 = []
+
+def add_file2(name, filename, content, ctype):
+    parts2.append(f'--{boundary2}\r\nContent-Disposition: form-data; name="{name}"; filename="{filename}"\r\nContent-Type: {ctype}\r\n\r\n'.encode() + (content if isinstance(content, bytes) else content.encode()) + b'\r\n')
+
+resume_spaced = f"""Kiran Rao
+Phone: 9988776655
+Location: Mumbai
+E-mail: kiran.rao{RUN} @ gmail . com
+Skills: Python, SQL, Power BI
+Experience: 2 years experience as Data Analyst"""
+resume_obf = f"""Meena Iyer
+Phone: 9900112233
+Location: Chennai
+Email: meena.iyer{RUN}[at]yahoo[dot]co[dot]in
+Skills: Java, Spring Boot
+Experience: 5 years experience as Backend Developer"""
+resume_noemail = f"""{NOEMAIL_NAME}
+Phone: 9876500011
+Location: Pune
+Skills: Manual testing, JIRA
+Experience: 1 year experience as QA tester"""
+
+add_file2('files', 'resume_kiran.txt', resume_spaced, 'text/plain')
+add_file2('files', 'resume_meena.txt', resume_obf, 'text/plain')
+add_file2('files', 'resume_sunita.txt', resume_noemail, 'text/plain')
+parts2.append(f'--{boundary2}--\r\n'.encode())
+body2 = b''.join(parts2)
+
+s, b = call('POST', '/api/admin/sourcing/resume', raw=body2, token=token,
+            headers={'Content-Type': f'multipart/form-data; boundary={boundary2}'})
+check('tricky resumes upload 201', s == 201, (s, b))
+results2 = b.get('results', [])
+check('spaced email recovered', any(r.get('email') == SPACED_EMAIL for r in results2), results2)
+check('obfuscated [at][dot] email recovered', any(r.get('email') == OBF_EMAIL for r in results2), results2)
+noemail_result = next((r for r in results2 if r.get('status') == 'needs-email'), None)
+check('missing email flagged as needs-email', noemail_result is not None and bool(noemail_result.get('leadId')), results2)
+
+# ─── [10] Edit & fix a needs-email lead, then convert ───────────────
+print('\n[10] Edit (PATCH) then convert a needs-email resume lead')
+if noemail_result:
+    fix_email = f'sunita.fixed{RUN}@gmail.com'
+    s, b = call('PATCH', f"/api/admin/sourcing/leads/{noemail_result['leadId']}", {'contactEmail': fix_email, 'location': 'Pune'}, token=token)
+    check('email added via PATCH', s == 200 and b.get('lead', {}).get('contactEmail') == fix_email, (s, b))
+    s, b = call('POST', f"/api/admin/sourcing/leads/{noemail_result['leadId']}/convert", token=token)
+    check('needs-email lead converts after edit', s == 200 and b.get('candidate', {}).get('role') == 'JOB_SEEKER', (s, b))
+else:
+    check('needs-email lead converts after edit', False, 'no needs-email result from [9]')
+
+# ─── [11] Duplicate-role conversion returns a clear error ───────────
+print('\n[11] Converting a lead whose contact e-mail is already a JOB_SEEKER')
+dup_email = RESUME_EMAIL  # already registered as JOB_SEEKER in [5]
+s, b = call('POST', '/api/admin/sourcing/leads', {
+    'kind': 'job', 'sourcePlatform': 'manual', 'companyName': 'Dup Test Co',
+    'jobRoles': 'Support Engineer', 'contactEmail': dup_email,
+    'scrapeData': '{}', 'rawText': 'duplicate test lead',
+}, token=token)
+check('duplicate-test lead saved', s == 201, (s, b))
+dup_lead = b.get('lead', {}).get('id')
+s, b = call('POST', f'/api/admin/sourcing/leads/{dup_lead}/convert', token=token)
+check('conversion rejected with 409', s == 409, (s, b))
+check('error names the existing role', 'JOB_SEEKER' in (b.get('error') or ''), b.get('error'))
+
+# ─── [12] Image job-post extraction through the vision model ────────
+print('\n[12] Image job-post extraction (vision)')
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
+    img = Image.new('RGB', (760, 560), 'white')
+    dr = ImageDraw.Draw(img)
+    lines = [
+        'URGENT HIRING - Vision Technologies',
+        'Role: React Developer (Frontend)',
+        'Experience: 2-4 years',
+        'Salary: 6-10 LPA',
+        'Location: Hyderabad',
+        f'Contact: Vikram Mehta - 9701122334',
+        f'Email: vikram{RUN}@visiontech.in',
+        'Walk-in drives every Saturday.',
+    ]
+    y = 30
+    for line in lines:
+        dr.text((30, y), line, fill='black', font=font)
+        y += 62
+    img.save('/tmp/job_post.png')
+    buf = open('/tmp/job_post.png', 'rb').read()
+    boundary3 = '----boxy3boxes3'
+    body3 = (f'--{boundary3}\r\nContent-Disposition: form-data; name="file"; filename="job_post.png"\r\n'
+             f'Content-Type: image/png\r\n\r\n').encode() + buf + f'\r\n--{boundary3}--\r\n'.encode()
+    s, b = call('POST', '/api/admin/sourcing/extract-image', raw=body3, token=token,
+                headers={'Content-Type': f'multipart/form-data; boundary={boundary3}'})
+    if s == 501:
+        print('  (vision not configured — skipping image checks)')
+        check('image route explains missing vision setup', 'vision' in (b.get('error') or '').lower() or bool(b.get('hint')), b)
+    else:
+        check('image extract returns 200', s == 200, (s, b))
+        exi = b.get('extracted', {})
+        check('image method reported', b.get('method') == 'image-vision', b.get('method'))
+        check('image email read', exi.get('contactEmail') == f'vikram{RUN}@visiontech.in', exi.get('contactEmail'))
+        check('image phone read', '9701122334' in exi.get('contactPhone', ''), exi.get('contactPhone'))
+        check('image company read', 'Vision' in exi.get('companyName', ''), exi.get('companyName'))
+        check('image location read', 'Hyderabad' in exi.get('location', ''), exi.get('location'))
+        check('image experience read', exi.get('experienceMin') == 2 and exi.get('experienceMax') == 4, (exi.get('experienceMin'), exi.get('experienceMax')))
+except Exception as e:
+    check('image job-post extraction', False, f'PIL/vision test error: {e}')
+
+# ─── [13] Image resume upload through the vision model ──────────────
+print('\n[13] Image resume upload (vision)')
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
+    img = Image.new('RGB', (760, 480), 'white')
+    dr = ImageDraw.Draw(img)
+    lines = [
+        'RAVI KUMAR',
+        f'Email: ravi.kumar{RUN}@gmail.com',
+        'Phone: 9812345670',
+        'Location: Bengaluru',
+        'Role: DevOps Engineer',
+        'Experience: 4 years experience',
+        'Skills: AWS, Docker, Kubernetes, Terraform',
+    ]
+    y = 30
+    for line in lines:
+        dr.text((30, y), line, fill='black', font=font)
+        y += 62
+    img.save('/tmp/resume_ravi.png')
+    buf = open('/tmp/resume_ravi.png', 'rb').read()
+    boundary4 = '----boxy3boxes4'
+    body4 = (f'--{boundary4}\r\nContent-Disposition: form-data; name="files"; filename="resume_ravi.png"\r\n'
+             f'Content-Type: image/png\r\n\r\n').encode() + buf + f'\r\n--{boundary4}--\r\n'.encode()
+    s, b = call('POST', '/api/admin/sourcing/resume', raw=body4, token=token,
+                headers={'Content-Type': f'multipart/form-data; boundary={boundary4}'})
+    if s == 201:
+        results4 = b.get('results', [])
+        check('image resume parsed with e-mail', any(r.get('email') == f'ravi.kumar{RUN}@gmail.com' for r in results4), results4)
+    else:
+        first_err = (b.get('results') or [{}])[0].get('error', '')
+        if 'vision' in first_err.lower():
+            print('  (vision not configured — skipping image resume check)')
+        else:
+            check('image resume upload', False, (s, b))
+except Exception as e:
+    check('image resume upload', False, f'PIL/vision test error: {e}')
 
 print(f"\n════ RESULT: {len(PASS)} passed, {len(FAIL)} failed ════")
 if FAIL:

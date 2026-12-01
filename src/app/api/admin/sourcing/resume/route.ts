@@ -17,6 +17,7 @@ import { ADMIN_ROLES, requireAuth } from '@/lib/auth-helpers'
 import { db } from '@/lib/db'
 import { withSourcedLeadTable } from '@/lib/db-selfheal'
 import { extractTextFromFile, parseResumeText } from '@/lib/sourcing/resume'
+import { visionReadText, visionConfigured, visionSetupHint } from '@/lib/ai/vision'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -24,6 +25,7 @@ export const maxDuration = 60
 const MAX_FILE_BYTES = 4 * 1024 * 1024
 const MAX_FILES = 50
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const IMAGE_RE = /\.(png|jpe?g|webp|gif)$/i
 
 export async function POST(request: NextRequest) {
   const auth = await requireAuth(request, ADMIN_ROLES)
@@ -46,6 +48,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Attach at most ${MAX_FILES} files at a time` }, { status: 413 })
   }
 
+  const visionReady = visionConfigured()
+
   type Item = { fileName: string; size: number; text: string; parsed: ReturnType<typeof parseResumeText> | null; error?: string }
   const items: Item[] = []
 
@@ -58,7 +62,7 @@ export async function POST(request: NextRequest) {
       } else {
         items.push({
           fileName, size, text: '', parsed: null,
-          error: 'No readable text found — scanned PDFs cannot be parsed; save it as .docx or .txt',
+          error: 'No readable text found — scanned PDFs cannot be parsed; save it as .docx/.txt or upload it as an image (screenshot)',
         })
       }
     } catch (err: unknown) {
@@ -69,12 +73,39 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  /** Reads a resume that is an image (Instagram posts, photo of a CV) via the vision model. */
+  async function readImage(buffer: ArrayBuffer, fileName: string, size: number, mime: string): Promise<void> {
+    if (!visionReady) {
+      items.push({
+        fileName, size, text: '', parsed: null,
+        error: 'Image resumes need a vision model — ' + visionSetupHint(),
+      })
+      return
+    }
+    try {
+      const dataUrl = `data:${mime || 'image/jpeg'};base64,${Buffer.from(buffer).toString('base64')}`
+      const result = await visionReadText(dataUrl)
+      const text = result.text
+      if (text && text.trim().length > 10) {
+        items.push({ fileName, size, text, parsed: parseResumeText(text, fileName) })
+      } else {
+        items.push({ fileName, size, text: '', parsed: null, error: 'The model could not read any text from this image — try a clearer screenshot' })
+      }
+    } catch (err: unknown) {
+      items.push({
+        fileName, size, text: '', parsed: null,
+        error: err instanceof Error ? err.message : 'Could not read the image',
+      })
+    }
+  }
+
   for (const file of files) {
     if (file.size > MAX_FILE_BYTES) {
       items.push({ fileName: file.name, size: file.size, text: '', parsed: null, error: 'File is larger than 4 MB' })
       continue
     }
     const buffer = Buffer.from(await file.arrayBuffer())
+    const asArrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength)
     if (file.name.toLowerCase().endsWith('.zip')) {
       try {
         const zip = await JSZip.loadAsync(buffer)
@@ -82,13 +113,15 @@ export async function POST(request: NextRequest) {
           if (entry.dir || !/\.(docx?|txt|csv|pdf)$/i.test(entryName) || entryName.startsWith('__MACOSX')) continue
           await readInner(await entry.async('arraybuffer'), entryName.split('/').pop() || entryName, file.size)
         }
-      } catch (err: unknown) {
+      } catch {
         items.push({ fileName: file.name, size: file.size, text: '', parsed: null, error: 'Not a valid ZIP archive' })
       }
+    } else if (IMAGE_RE.test(file.name) || file.type.startsWith('image/')) {
+      await readImage(asArrayBuffer, file.name, file.size, file.type)
     } else if (/\.(docx|doc|txt|csv|pdf)$/i.test(file.name)) {
-      await readInner(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength), file.name, file.size)
+      await readInner(asArrayBuffer, file.name, file.size)
     } else {
-      items.push({ fileName: file.name, size: file.size, text: '', parsed: null, error: 'Unsupported format — use .docx, .txt, .csv, .pdf or a .zip of those' })
+      items.push({ fileName: file.name, size: file.size, text: '', parsed: null, error: 'Unsupported format — use .docx, .txt, .csv, .pdf, an image (.png/.jpg/.webp) or a .zip of those' })
     }
   }
 

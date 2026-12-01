@@ -415,3 +415,24 @@ Work Log:
 - Email templates sourcingCompanyInvite (corporate + recruiter logins, "check the requirement and source the profiles") and sourcingCandidateWelcome ("log in for more job options"), wired into templateRegistry + notification-dispatcher
 - Admin nav "Data Sourcing" view (routes.ts ADMIN_VIEWS/ADMIN_ROOT_SECTIONS + AdminDashboard titles/nav/case) with Job Posts and Resumes tabs: paste link or text, review auto-extracted fields, save lead, convert (credentials dialog), send e-mail, delete
 - 53-check local test suite (scripts/test-sourcing-local.py) all passing: auth guard, text extraction, lead lifecycle, account creation with mustChangePassword, derived recruiter address, ACTIVE job with contact details, recruiter->corporate profile link, txt+docx resume parsing, JSON-LD scrape served from a local HTTP server, email notConfigured path
+
+## 2026-12-01 — Data Sourcing fixes: image sourcing (vision), lead edit, visible convert errors, e-mail parse hardening
+
+- Image sourcing: new /api/admin/sourcing/extract-image reads Instagram/Facebook post screenshots through a
+  vision model (glm-4.6v via z-ai-web-dev-sdk; ZAI_API_KEY+ZAI_BASE_URL env vars on Vercel, .z-ai-config file
+  in dev; OPENAI_API_KEY gpt-4o-mini fallback) and returns the same review-form payload as text extraction,
+  with regex fallback over the transcribed text. Job Posts tab gets an image dropzone; Resumes tab now accepts
+  .png/.jpg/.webp resume images (vision OCR → existing parser).
+- Convert "does nothing" fixed at the UX root: failures (duplicate e-mail 409, missing e-mail 400, …) now
+  render an inline red row under the failing lead with an "Edit & fix" button, plus the top banner auto-scrolls
+  into view.
+- New Edit dialog on pending leads in both tabs (company, roles, contact person, e-mail, phone, location,
+  salary, experience, description / candidate name + e-mail + phone) → PATCH /leads/[id]; needs-email resume
+  leads can now be completed and converted without re-uploading.
+- E-mail parsing hardened in resume.ts (findEmail): tolerates spaces inside addresses (PDF line wraps),
+  [at]/[dot]/(at)/(dot)/{.}/[.] obfuscation, zero-width characters; parseWarning when no e-mail is found;
+  clearer no-readable-text guidance (suggest image upload for scans).
+- scripts/test-sourcing-local.py extended to 70 checks (all passing): tricky e-mails, PATCH→convert of a
+  needs-email lead, duplicate-role 409 message, real vision calls for image job post + image resume.
+- Vision keys note: image reading activates on prod as soon as ZAI_API_KEY+ZAI_BASE_URL (or OPENAI_API_KEY)
+  exist in Vercel env; until then the UI explains the fallbacks.

@@ -4,7 +4,9 @@
  * Reads .docx (JSZip — mammoth fails on Vercel's serverless runtime), .txt,
  * legacy .doc and text-layer .pdf files and pulls out the candidate facts:
  * name, e-mail, phone, location, current role, company, skills, education and
- * years of experience. The same approach is proven in the Data Entry agent's
+ * years of experience. Image resumes (Instagram posts, photos of CVs) are
+ * transcribed by the vision model in src/lib/ai/vision.ts before this parser
+ * runs on the result. The same approach is proven in the Data Entry agent's
  * upload-resumes route; this copy keeps the two flows independent.
  */
 
@@ -148,6 +150,34 @@ export interface ParsedResume {
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
 const PHONE_RE = /(?:\+91[-.\s]?)?(?:\d{5}[-.\s]?\d{5}|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}|\d{10})/
 
+/**
+ * Finds the candidate's e-mail, tolerating the shapes that fool a plain
+ * regex: spaces inside the address (`name @ gmail . com` — introduced by PDF
+ * text layers that insert a space at every line wrap), obfuscation
+ * (`name[at]gmail[dot]com`, `name(at)gmail(dot)com`) and invisible
+ * zero-width characters copied out of styled documents.
+ */
+export function findEmail(raw: string): string {
+  const text = raw.replace(/[\u200b\u200c\u200d\u2060\ufeff]/g, '')
+  const direct = text.match(EMAIL_RE)
+  if (direct) return direct[0]
+
+  const spaced = text.match(/[a-zA-Z0-9._%+-]+\s*@\s*[a-zA-Z0-9-]+(?:\s*\.\s*[a-zA-Z0-9-]+)*\s*\.\s*[a-zA-Z]{2,}/)
+  if (spaced) return spaced[0].replace(/\s+/g, '')
+
+  const obfuscated = text.match(
+    /[a-zA-Z0-9._%+-]+\s*(?:\[\s*at\s*\]|\(\s*at\s*\)|\{\s*at\s*\}|\[\s*@\s*\])\s*[a-zA-Z0-9._%-]+(?:\s*(?:\[\s*(?:dot|\.)\s*\]|\(\s*(?:dot|\.)\s*\)|\{\s*(?:dot|\.)\s*\})\s*[a-zA-Z0-9]{2,})+/i
+  )
+  if (obfuscated) {
+    return obfuscated[0]
+      .replace(/\[\s*at\s*\]|\(\s*at\s*\)|\{\s*at\s*\}|\[\s*@\s*\]/gi, '@')
+      .replace(/\[\s*(?:dot|\.)\s*\]|\(\s*(?:dot|\.)\s*\)|\{\s*(?:dot|\.)\s*\}/gi, '.')
+      .replace(/\s+/g, '')
+      .toLowerCase()
+  }
+  return ''
+}
+
 export function parseResumeText(text: string, fileName: string): ParsedResume {
   try {
     return parseResumeTextInner(text, fileName)
@@ -178,8 +208,8 @@ function parseResumeTextInner(text: string, fileName: string): ParsedResume {
     source: fileName,
   }
 
-  const emailMatch = text.match(EMAIL_RE)
-  if (emailMatch) candidate.email = emailMatch[0]
+  const email = findEmail(text)
+  if (email) candidate.email = email
 
   const phoneMatch = text.match(PHONE_RE)
   if (phoneMatch) candidate.phone = phoneMatch[0].trim()
@@ -291,6 +321,10 @@ function parseResumeTextInner(text: string, fileName: string): ParsedResume {
     l => l.length > 30 && l.length < 300 && !l.match(EMAIL_RE) && !l.match(PHONE_RE)
   )
   if (summaryLines.length > 0) candidate.summary = summaryLines.join(' ').substring(0, 300)
+
+  if (!candidate.email) {
+    candidate.parseWarning = 'No e-mail found in the file — open the lead, add the e-mail (Edit), then create the account'
+  }
 
   return candidate
 }
