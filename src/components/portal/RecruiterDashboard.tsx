@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Separator } from '@/components/ui/separator'
 import { Navbar } from './Navbar'
+import { MyJobsList } from './MyJobsList'
 import { InterviewScheduler } from './InterviewScheduler'
 import { OfferManager } from './OfferManager'
 import { CandidateRankingView } from './CandidateRankingView'
@@ -38,6 +39,7 @@ type View = (typeof RECRUITER_VIEWS)[number]
 /** Browser-tab title per section. */
 const VIEW_TITLES: Record<View, string> = {
   dashboard: 'Dashboard',
+  'my-jobs': 'My Jobs',
   search: 'Find Candidates',
   'candidate-ranking': 'AI Candidate Ranking',
   pipeline: 'Pipeline',
@@ -51,6 +53,7 @@ const VIEW_TITLES: Record<View, string> = {
 
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'my-jobs', label: 'My Jobs', icon: Briefcase },
   { id: 'search', label: 'Find Candidates', icon: Search },
   { id: 'candidate-ranking', label: 'AI Ranking', icon: Brain },
   { id: 'pipeline', label: 'Pipeline', icon: Target },
@@ -79,10 +82,24 @@ export function RecruiterDashboard() {
   }
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [myJobs, setMyJobs] = useState<any[]>([])
+
+  // My Jobs — the listings this recruiter posted (API scopes by the token).
+  const loadMyJobs = async () => {
+    try {
+      const res = await apiFetch('/api/jobs?scope=mine&limit=50')
+      if (res.ok) {
+        const data = await res.json()
+        setMyJobs(data.jobs || [])
+      }
+    } catch {}
+  }
+  useEffect(() => { if (user) loadMyJobs() }, [user])
 
   const renderContent = () => {
     switch (activeView) {
       case 'dashboard': return <RecruiterDashboardHome onNavigate={navigate} />
+      case 'my-jobs': return <MyJobsList jobs={myJobs} onRefresh={loadMyJobs} title="My Jobs" emptyText="You have not posted any jobs yet" />
       case 'search': return <CandidateSearch />
       case 'candidate-ranking': return <CandidateRankingView />
       case 'pipeline': return <PipelineView />

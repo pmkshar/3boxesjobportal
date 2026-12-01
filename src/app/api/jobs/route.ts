@@ -38,12 +38,20 @@ export async function GET(request: NextRequest) {
       status = requestedStatus === 'ALL' ? 'all' : requestedStatus
     }
 
-    // `scope=mine` is the employer's own listing page: the company comes from the token.
+    // `scope=mine` is the employer's own listing page, scoped from the token:
+    //  - CORPORATE sees every listing of the company ("Company Jobs");
+    //  - RECRUITER sees only the listings they posted ("My Jobs").
     let employerUserId: string | undefined
+    let posterUserId: string | undefined
     if (searchParams.get('scope') === 'mine') {
       if (!viewer) return forbidden('Please sign in to see your own job listings')
-      if (viewer.role !== 'CORPORATE') return forbidden('Only a company account owns job listings')
-      employerUserId = viewer.userId
+      if (viewer.role === 'CORPORATE') {
+        employerUserId = viewer.userId
+      } else if (viewer.role === 'RECRUITER') {
+        posterUserId = viewer.userId
+      } else {
+        return forbidden('Only company or recruiter accounts own job listings')
+      }
       if (!status) status = 'all'
     }
 
@@ -57,6 +65,7 @@ export async function GET(request: NextRequest) {
       categories: (searchParams.get('category') || '').split(',').map((c) => c.trim()).filter(Boolean),
       corporateId: searchParams.get('corporateId')?.trim() || undefined,
       employerUserId,
+      posterUserId,
       status,
       page: parseInt(searchParams.get('page') || '1'),
       limit: parseInt(searchParams.get('limit') || '10'),
@@ -116,6 +125,7 @@ export async function POST(request: NextRequest) {
       benefits: text('benefits'),
       openings: number('openings'),
       closingDate: data.closingDate instanceof Date ? data.closingDate.toISOString() : undefined,
+      postedById: auth.userId,
     })
 
     if (result.error) {

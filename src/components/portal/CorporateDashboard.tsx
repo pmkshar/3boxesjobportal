@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Navbar } from './Navbar'
+import { MyJobsList } from './MyJobsList'
 import { OfferManager } from './OfferManager'
 import { InterviewScheduler } from './InterviewScheduler'
 import { CandidateRankingView } from './CandidateRankingView'
@@ -42,7 +43,7 @@ type View = (typeof EMPLOYER_VIEWS)[number]
 const VIEW_TITLES: Record<View, string> = {
   dashboard: 'Dashboard',
   'post-job': 'Post a Job',
-  'my-jobs': 'My Jobs',
+  'my-jobs': 'Company Jobs',
   applications: 'Applications',
   'find-candidates': 'Find Candidates',
   'candidate-ranking': 'AI Candidate Ranking',
@@ -58,7 +59,7 @@ const VIEW_TITLES: Record<View, string> = {
 const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'post-job', label: 'Post Job', icon: Plus },
-  { id: 'my-jobs', label: 'My Jobs', icon: Briefcase },
+  { id: 'my-jobs', label: 'Company Jobs', icon: Briefcase },
   { id: 'applications', label: 'Applications', icon: FileCheck },
   { id: 'find-candidates', label: 'Find Candidates', icon: Search },
   { id: 'candidate-ranking', label: 'AI Ranking', icon: Brain },
@@ -93,55 +94,34 @@ export function CorporateDashboard() {
 
   const loadJobs = async () => {
     try {
-      const profile = await fetch(`/api/auth/me?userId=${user?.id}`).then(r => r.json())
-      if (profile.corporateProfile) {
-        const res = await fetch(`/api/jobs?search=&limit=50`)
-        if (res.ok) {
-          const data = await res.json()
-          const myJobs = (data.jobs || []).filter((j: any) => j.corporateId === profile.corporateProfile.id)
-          setJobs(myJobs)
-          setStats({
-            totalJobs: myJobs.length,
-            activeJobs: myJobs.filter((j: any) => j.status === 'ACTIVE').length,
-            totalApplications: myJobs.reduce((acc: number, j: any) => acc + (j.applications?.length || 0), 0),
-            shortlisted: 0,
-          })
-        }
+      // scope=mine: the API scopes to the signed-in company from the token —
+      // every listing in every status (the public search only returns ACTIVE
+      // jobs of all companies, capped at 50, which hid converted jobs).
+      const res = await apiFetch('/api/jobs?scope=mine&limit=50')
+      if (res.ok) {
+        const data = await res.json()
+        const myJobs = data.jobs || []
+        setJobs(myJobs)
+        setStats({
+          totalJobs: myJobs.length,
+          activeJobs: myJobs.filter((j: any) => j.status === 'ACTIVE').length,
+          totalApplications: myJobs.reduce((acc: number, j: any) => acc + (j.applications?.length || j.applicationCount || 0), 0),
+          shortlisted: 0,
+        })
       }
     } catch {}
   }
 
   useEffect(() => {
     if (!user) return
-    let cancelled = false
-    const init = async () => {
-      try {
-        const profile = await fetch(`/api/auth/me?userId=${user.id}`).then(r => r.json())
-        if (profile.corporateProfile && !cancelled) {
-          const res = await fetch(`/api/jobs?search=&limit=50`)
-          if (res.ok) {
-            const data = await res.json()
-            const myJobs = (data.jobs || []).filter((j: any) => j.corporateId === profile.corporateProfile.id)
-            setJobs(myJobs)
-            setStats({
-              totalJobs: myJobs.length,
-              activeJobs: myJobs.filter((j: any) => j.status === 'ACTIVE').length,
-              totalApplications: myJobs.reduce((acc: number, j: any) => acc + (j.applications?.length || 0), 0),
-              shortlisted: 0,
-            })
-          }
-        }
-      } catch {}
-    }
-    init()
-    return () => { cancelled = true }
+    loadJobs()
   }, [user])
 
   const renderContent = () => {
     switch (activeView) {
       case 'dashboard': return <CorpDashboardHome stats={stats} jobs={jobs} onNavigate={navigate} />
       case 'post-job': return <PostJobForm onPosted={loadJobs} />
-      case 'my-jobs': return <MyJobsList jobs={jobs} onRefresh={loadJobs} />
+      case 'my-jobs': return <MyJobsList jobs={jobs} onRefresh={loadJobs} title="Company Jobs" emptyText="No jobs for your company yet" />
       case 'applications': return <CorpApplications />
       case 'find-candidates': return <FindCandidates />
       case 'candidate-ranking': return <CandidateRankingView />
@@ -436,7 +416,7 @@ function CorpDashboardHome({ stats, jobs, onNavigate }: { stats: any; jobs: any[
           {/* Recent Jobs */}
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#05264e]">My Jobs</h3>
+              <h3 className="text-base font-semibold text-[#05264e]">Company Jobs</h3>
               <Button variant="ghost" size="sm" className="text-[var(--theme-primary)] text-xs font-medium hover:bg-[var(--theme-primary-light)]"
                 onClick={() => onNavigate('my-jobs')}>
                 View All <ChevronRight className="h-3 w-3 ml-1" />
@@ -640,52 +620,6 @@ function PostJobForm({ onPosted }: { onPosted: () => void }) {
           {loading ? 'Posting...' : 'Post Job'} <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
       </CardContent></Card>
-    </div>
-  )
-}
-
-function MyJobsList({ jobs, onRefresh }: { jobs: any[]; onRefresh: () => void }) {
-  const { theme } = useTheme()
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-[#05264e]">My Jobs ({jobs.length})</h2>
-        <Button size="sm" className="bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs rounded-lg" onClick={onRefresh}>
-          Refresh
-        </Button>
-      </div>
-      {jobs.length === 0 ? (
-        <div className="text-center py-16 text-[#66789C]">
-          <Briefcase className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-          <p className="text-sm">No jobs posted yet</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {jobs.map((job) => (
-            <div key={job.id} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-[#E4E8EC]" style={{ background: `linear-gradient(135deg, ${theme.primary}1A 0%, ${theme.primaryRing}1A 100%)` }}>
-                    <Briefcase className="h-5 w-5 text-[var(--theme-primary)]" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[#05264e]">{job.title}</h3>
-                    <div className="flex gap-3 mt-1 text-xs text-[#66789C]">
-                      <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location || 'Remote'}</span>
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(job.postedDate).toLocaleDateString()}</span>
-                      <span className="flex items-center gap-1"><Users className="h-3 w-3" />{job.applications?.length || 0} apps</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" className={`text-[10px] h-5 px-2 border-0 font-medium ${
-                  job.status === 'ACTIVE' ? 'bg-[var(--theme-primary-light)] text-[var(--theme-primary)]' : 'bg-[#F0F2F5] text-[#66789C]'
-                }`}>{job.status}</Badge>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

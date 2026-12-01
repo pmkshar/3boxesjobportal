@@ -58,6 +58,8 @@ export interface JobFilters {
   corporateId?: string
   /** Limit to the company owned by this user (token-derived, never from the query). */
   employerUserId?: string
+  /** Limit to the listings published by this user (recruiter "My Jobs"). */
+  posterUserId?: string
   /** A JobStatus, or `all` to include drafts and closed jobs. Defaults to ACTIVE. */
   status?: string
 }
@@ -328,7 +330,7 @@ export const dbAdapter = {
   // ─── Jobs ──────────────────────────────────────────
 
   async getJobs(filters: JobFilters): Promise<any> {
-    const { search = '', jobType, location, experienceMin, isRemote, skills, categories, page = 1, limit = 10, corporateId, employerUserId, status = 'ACTIVE' } = filters
+    const { search = '', jobType, location, experienceMin, isRemote, skills, categories, page = 1, limit = 10, corporateId, employerUserId, posterUserId, status = 'ACTIVE' } = filters
     const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100)
     const safePage = Math.max(Number(page) || 1, 1)
 
@@ -337,6 +339,7 @@ export const dbAdapter = {
       if (status && status !== 'all') where.status = status
       if (corporateId) where.corporateId = corporateId
       if (employerUserId) where.corporate = { userId: employerUserId }
+      if (posterUserId) where.postedById = posterUserId
       const andBlocks: any[] = []
       if (search) {
         andBlocks.push({
@@ -371,6 +374,7 @@ export const dbAdapter = {
           corporate: {
             select: { id: true, companyName: true, companyLogo: true, industry: true, location: true, isVerified: true },
           },
+          postedBy: { select: { id: true, name: true, email: true, role: true } },
           _count: { select: { applications: true } },
         },
         orderBy: [{ postedDate: 'desc' }, { createdAt: 'desc' }],
@@ -429,6 +433,8 @@ export const dbAdapter = {
     benefits?: string
     openings?: number
     closingDate?: string
+    /** Publishing user (recruiter or corporate) — kept on the job for "Posted by". */
+    postedById?: string
   }): Promise<any> {
     try {
       const job = await db.job.create({
@@ -449,6 +455,7 @@ export const dbAdapter = {
           benefits: data.benefits || null,
           openings: data.openings || 1,
           status: 'ACTIVE',
+          postedById: data.postedById || null,
           closingDate: data.closingDate ? new Date(data.closingDate) : null,
         },
         include: { corporate: { select: { id: true, companyName: true, userId: true } } },

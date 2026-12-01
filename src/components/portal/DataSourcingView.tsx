@@ -8,7 +8,7 @@
  *     (or paste the post text when the platform hides it behind a login wall),
  *     review the extracted facts, save the lead, convert it into a corporate
  *     account + recruiter account + a live job, and send the invite e-mail
- *     from no-reply@3boxeshrms.com.
+ *     from the configured sender (Admin → Email & SMTP).
  *  2. Resumes — upload resume files, review the parsed candidate facts,
  *     create the job-seeker account and send the welcome e-mail.
  */
@@ -142,7 +142,7 @@ export function DataSourcingView() {
           Turn job posts shared on Instagram, Facebook, LinkedIn or any site into company &amp; recruiter
           accounts with a live job — and resumes into job-seeker accounts. Posts whose details live inside
           the picture can be uploaded as an image — a vision model reads them. Invite e-mails go out from
-          no-reply@3boxeshrms.com.
+          the sender configured under Admin → Email &amp; SMTP.
         </p>
       </div>
 

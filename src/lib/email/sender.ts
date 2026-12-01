@@ -100,6 +100,8 @@ export interface SendTemplateEmailOptions {
   data: Record<string, unknown>
   from?: string
   replyTo?: string
+  /** Pre-resolved provider — used to send with settings that are not saved yet. */
+  delivery?: EmailDeliveryConfig
 }
 
 export interface SendEmailResult {
@@ -205,6 +207,7 @@ export async function sendTemplateEmail(options: SendTemplateEmailOptions): Prom
       html,
       from: options.from,
       replyTo: options.replyTo,
+      delivery: options.delivery,
     })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err)

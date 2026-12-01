@@ -75,6 +75,7 @@ model User {
   notifications       Notification[]
   loginActivities     LoginActivity[]
   savedJobs           SavedJob[]
+  postedJobs          Job[] @relation("JobPostedBy")
   skillAssessments    SkillAssessment[]
   cmsPages            CMSPage[]
   subscription        Subscription?
@@ -237,12 +238,14 @@ model Job {
   contactEmail     String? // HR/recruitment contact email for this job
   contactPhone     String? // HR/recruitment contact phone for this job
   applyUrl         String? // Direct apply link (career page URL)
+  postedById       String? // recruiter/corporate user who published this listing
   postedDate       DateTime  @default(now())
   closingDate      DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
   corporate    CorporateProfile @relation(fields: [corporateId], references: [id], onDelete: Cascade)
+  postedBy     User?            @relation("JobPostedBy", fields: [postedById], references: [id], onDelete: SetNull)
   applications Application[]
   savedJobs    SavedJob[]
 }

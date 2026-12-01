@@ -61,7 +61,7 @@ export const EMPLOYER_VIEWS = [
 ] as const
 
 export const RECRUITER_VIEWS = [
-  'dashboard', 'search', 'candidate-ranking', 'pipeline', 'interviews', 'offers', 'pricing',
+  'dashboard', 'my-jobs', 'search', 'candidate-ranking', 'pipeline', 'interviews', 'offers', 'pricing',
   'analytics', 'profile', 'notifications',
 ] as const
 

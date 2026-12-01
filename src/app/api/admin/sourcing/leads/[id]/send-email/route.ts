@@ -3,7 +3,10 @@
  *
  *   POST /api/admin/sourcing/leads/[id]/send-email   { kind: 'company'|'candidate', customMessage? }
  *
- * E-mails go out from no-reply@3boxeshrms.com. Every send rotates the
+ * E-mails go out from the configured sender: the SMTP account's own From
+ * address (SMTP servers reject other senders with "550 Sender verification
+ * failed"), or the branded no-reply@3boxeshrms.com when Resend delivers.
+ * Every send rotates the
  * temporary passwords (the response carries the fresh ones). Nothing is sent
  * while delivery is not configured — configure SMTP or a Resend key first.
  * Auth: SUPER_ADMIN or ADMIN bearer token.
@@ -44,8 +47,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       provider: outcome.provider,
       credentials: outcome.credentials,
       message: kind === 'company'
-        ? 'Invite e-mail sent from no-reply@3boxeshrms.com — temporary passwords were rotated; the fresh ones are in the response.'
-        : 'Welcome e-mail sent from no-reply@3boxeshrms.com — the temporary password was rotated; the fresh one is in the response.',
+        ? 'Invite e-mail sent — temporary passwords were rotated; the fresh ones are in the response.'
+        : 'Welcome e-mail sent — the temporary password was rotated; the fresh one is in the response.',
     })
   } catch (error: unknown) {
     console.error('[sourcing] Sending the invite failed:', error)

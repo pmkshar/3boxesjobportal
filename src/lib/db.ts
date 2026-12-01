@@ -45,6 +45,7 @@ export function ensureAuthSchema(): Promise<void> {
         `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "lastLoginIp" TEXT`,
         `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "lastLoginCity" TEXT`,
         `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "lastLoginCountry" TEXT`,
+        `ALTER TABLE "Job" ADD COLUMN IF NOT EXISTS "postedById" TEXT`,
         `CREATE TABLE IF NOT EXISTS "LoginActivity" (
            "id" TEXT NOT NULL,
            "userId" TEXT NOT NULL,

@@ -18,10 +18,10 @@ import { db } from '@/lib/db'
 import { withSourcedLeadTable } from '@/lib/db-selfheal'
 import { dbAdapter } from '@/lib/db-adapter'
 import { hashPassword } from '@/lib/auth'
-import { sendTemplateEmail, isEmailConfigured, type SendEmailResult } from '@/lib/email/sender'
+import { sendTemplateEmail, isEmailConfigured, getDeliveryConfig, type SendEmailResult } from '@/lib/email/sender'
 import type { SourcingCompanyInviteData, SourcingCandidateWelcomeData } from '@/lib/email/templates'
 
-/** The sender identity the user asked for on all sourcing e-mails. */
+/** Branded sender for the Resend path only (SMTP sends from its own mailbox — see sendSourcingEmail). */
 export const SOURCING_FROM = '3 Boxes HRMS <no-reply@3boxeshrms.com>'
 
 export const LOGIN_URL = 'https://3boxesjobs.com/login'
@@ -57,9 +57,11 @@ const clean = (value: unknown, max = 500): string =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
 
 /**
- * Sends a sourcing e-mail from no-reply@3boxeshrms.com. Resend only delivers
- * from verified domains, so on a resend-provider failure the send is retried
- * with the platform's default sender instead of failing outright.
+ * Sends a sourcing e-mail. The branded no-reply@3boxeshrms.com identity is only
+ * used with Resend (domains must be verified there). When the site's own SMTP
+ * account delivers the mail, it must send from its own mailbox — SMTP servers
+ * reject other senders with "550 Sender verification failed" — so the configured
+ * SMTP From address is used instead.
  */
 export async function sendSourcingEmail(
   to: string,
@@ -67,9 +69,13 @@ export async function sendSourcingEmail(
   data: SourcingCompanyInviteData | SourcingCandidateWelcomeData
 ): Promise<SendEmailResult> {
   const payload = data as unknown as Record<string, unknown>
-  const first = await sendTemplateEmail({ to, templateName, data: payload, from: SOURCING_FROM })
+  const delivery = await getDeliveryConfig()
+  if (delivery.provider === 'smtp') {
+    return sendTemplateEmail({ to, templateName, data: payload, from: delivery.from, delivery })
+  }
+  const first = await sendTemplateEmail({ to, templateName, data: payload, from: SOURCING_FROM, delivery })
   if (first.success || first.notConfigured || first.provider !== 'resend') return first
-  return sendTemplateEmail({ to, templateName, data: payload })
+  return sendTemplateEmail({ to, templateName, data: payload, delivery })
 }
 
 // ─── Job-lead conversion ──────────────────────────────────────────
@@ -192,6 +198,9 @@ export async function convertJobLead(leadId: string): Promise<{ ok: true; result
   const jobResult = corporateUser.corporateProfileId
     ? await dbAdapter.createJob({
         corporateId: corporateUser.corporateProfileId,
+        // The recruiter account created for the contact is the poster, so it
+        // shows up under their "My Jobs" and on the company's "Company Jobs".
+        postedById: recruiterAccount?.userId,
         title: jobTitle.slice(0, 200),
         description: clean(lead.jobDescription, 8000) || clean(lead.rawText, 8000) || `Requirement sourced for ${companyName}.`,
         experienceMin: lead.experienceMin ?? undefined,
