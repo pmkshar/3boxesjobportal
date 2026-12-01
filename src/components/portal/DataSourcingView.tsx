@@ -141,8 +141,8 @@ export function DataSourcingView() {
         <p className="text-sm text-[#66789C] mt-1">
           Turn job posts shared on Instagram, Facebook, LinkedIn or any site into company &amp; recruiter
           accounts with a live job — and resumes into job-seeker accounts. Posts whose details live inside
-          the picture can be uploaded as an image — a vision model reads them. Invite e-mails go out from
-          the sender configured under Admin → Email &amp; SMTP.
+          the picture can be uploaded as an image — a vision model reads them. No post or file at hand? Type
+          the details manually. Invite e-mails go out from the sender configured under Admin → Email &amp; SMTP.
         </p>
       </div>
 
@@ -404,6 +404,16 @@ function JobPostsTab() {
               <span className="text-xs text-[#66789C]">A vision model reads the details from the screenshot — review them below, then save the lead</span>
             </button>
           </div>
+          <div className="flex justify-center border-t border-[#E4E8EC] pt-3">
+            <Button
+              variant="outline" size="sm" disabled={extracting || extractingImage}
+              onClick={() => { setExtracted({ ...emptyExtracted }); setPlatform('manual'); setSourceUrl(''); setRawText(''); setWarnings([]); setMessage(null); setRowError(null) }}
+              className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5"
+            >
+              <Pencil className="h-4 w-4 mr-2" />
+              Or type the details manually — no post needed
+            </Button>
+          </div>
           {warnings.length > 0 && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 space-y-1">
               {warnings.map((w, i) => (
@@ -417,8 +427,12 @@ function JobPostsTab() {
       {extracted && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#05264e]"><Building2 className="h-5 w-5" />Extracted details — review &amp; correct</CardTitle>
-            <CardDescription>Fields marked <span className="text-emerald-600 font-semibold">auto</span> were read from the post; everything else is waiting for you.</CardDescription>
+            <CardTitle className="flex items-center gap-2 text-[#05264e]"><Building2 className="h-5 w-5" />{platform === 'manual' ? 'Manual entry — type the details' : 'Extracted details — review & correct'}</CardTitle>
+            <CardDescription>
+              {platform === 'manual'
+                ? 'Type the company, contact e-mail, number and requirement yourself, then save it as a lead — conversion works the same way.'
+                : <>Fields marked <span className="text-emerald-600 font-semibold">auto</span> were read from the post; everything else is waiting for you.</>}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -566,6 +580,43 @@ function ResumesTab() {
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
   const [editing, setEditing] = useState<Lead | null>(null)
   const messageRef = useRef<HTMLDivElement>(null)
+  const emptyManualResume = {
+    candidateName: '', contactEmail: '', contactPhone: '', location: '',
+    title: '', currentCompany: '', skills: '', education: '', experienceYears: '', summary: '',
+  }
+  const [manualResume, setManualResume] = useState(emptyManualResume)
+  const [savingManual, setSavingManual] = useState(false)
+
+  async function saveManualResume() {
+    setSavingManual(true); setMessage(null); setRowError(null)
+    try {
+      const rawText = [
+        manualResume.summary,
+        manualResume.currentCompany ? `Current company: ${manualResume.currentCompany}` : '',
+        manualResume.skills ? `Skills: ${manualResume.skills}` : '',
+        manualResume.education ? `Education: ${manualResume.education}` : '',
+        manualResume.experienceYears ? `Experience: ${manualResume.experienceYears} years` : '',
+      ].filter(Boolean).join('\n')
+      await apiJson('/api/admin/sourcing/leads', {
+        method: 'POST',
+        body: JSON.stringify({
+          kind: 'resume', sourcePlatform: 'manual', sourceUrl: null, rawText,
+          candidateName: manualResume.candidateName, contactEmail: manualResume.contactEmail,
+          contactPhone: manualResume.contactPhone, location: manualResume.location,
+          scrapeData: JSON.stringify({
+            name: manualResume.candidateName, title: manualResume.title, company: manualResume.currentCompany,
+            summary: manualResume.summary, education: manualResume.education, skills: manualResume.skills,
+            experienceYears: Number(manualResume.experienceYears) || 0, source: 'Manual entry',
+          }),
+        }),
+      })
+      setMessage({ tone: 'ok', text: 'Candidate saved as a lead — convert it below to create the job-seeker account.' })
+      setManualResume(emptyManualResume)
+      loadLeads()
+    } catch (err: unknown) {
+      showError(err instanceof Error ? err.message : 'Could not save the candidate')
+    } finally { setSavingManual(false) }
+  }
 
   const loadLeads = useCallback(async () => {
     setLoadingLeads(true)
@@ -699,6 +750,69 @@ function ResumesTab() {
       </Card>
 
       <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-[#05264e]"><Pencil className="h-5 w-5" />Or type the candidate manually</CardTitle>
+          <CardDescription>
+            No file? Type the name, e-mail and number yourself — the skills and experience are optional and
+            land on the candidate&apos;s profile when you convert the lead.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Candidate name</Label>
+              <Input value={manualResume.candidateName} onChange={e => setManualResume(p => ({ ...p, candidateName: e.target.value }))} placeholder="Priya Sharma" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">E-mail <span className="text-red-500">*</span></Label>
+              <Input type="email" value={manualResume.contactEmail} onChange={e => setManualResume(p => ({ ...p, contactEmail: e.target.value }))} placeholder="priya@example.com" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Contact number</Label>
+              <Input value={manualResume.contactPhone} onChange={e => setManualResume(p => ({ ...p, contactPhone: e.target.value }))} placeholder="+91 98765 43210" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Location</Label>
+              <Input value={manualResume.location} onChange={e => setManualResume(p => ({ ...p, location: e.target.value }))} placeholder="Hyderabad" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Current role / headline</Label>
+              <Input value={manualResume.title} onChange={e => setManualResume(p => ({ ...p, title: e.target.value }))} placeholder="React Developer" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Current company</Label>
+              <Input value={manualResume.currentCompany} onChange={e => setManualResume(p => ({ ...p, currentCompany: e.target.value }))} placeholder="Acme Technologies" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Skills (comma-separated)</Label>
+              <Input value={manualResume.skills} onChange={e => setManualResume(p => ({ ...p, skills: e.target.value }))} placeholder="React, TypeScript, Node.js" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Education</Label>
+              <Input value={manualResume.education} onChange={e => setManualResume(p => ({ ...p, education: e.target.value }))} placeholder="B.Tech CSE, JNTU 2021" className="text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-[#05264e]">Experience (years)</Label>
+              <Input type="number" min="0" max="60" value={manualResume.experienceYears} onChange={e => setManualResume(p => ({ ...p, experienceYears: e.target.value }))} placeholder="3" className="text-sm" />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-[#05264e]">Summary (optional)</Label>
+            <Textarea value={manualResume.summary} onChange={e => setManualResume(p => ({ ...p, summary: e.target.value }))} placeholder="Frontend developer with 3 years of experience in e-commerce products…" className="min-h-[70px] text-sm" />
+          </div>
+          <div className="flex justify-end">
+            <Button
+              onClick={saveManualResume} disabled={savingManual || !manualResume.contactEmail.trim()}
+              className="bg-[#05264e] hover:bg-[#05264e]/90 text-white"
+            >
+              {savingManual ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+              Save as Lead
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-[#05264e]"><GraduationCap className="h-5 w-5" />Resume leads</CardTitle>
@@ -710,7 +824,7 @@ function ResumesTab() {
         </CardHeader>
         <CardContent>
           {leads.length === 0 && !loadingLeads ? (
-            <p className="text-sm text-[#66789C] py-6 text-center">No resume leads yet — upload the first resumes above.</p>
+            <p className="text-sm text-[#66789C] py-6 text-center">No resume leads yet — upload the first resumes above or type a candidate manually.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
