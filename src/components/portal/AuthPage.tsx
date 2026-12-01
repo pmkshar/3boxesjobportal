@@ -18,6 +18,7 @@ import { postLoginPath, readQueryParam } from '@/lib/auth-redirect'
 import { trackEvent } from '@/lib/analytics-tracking'
 import { ThreeBoxesLogo } from './LandingPage'
 import { RegisterForm } from './RegisterForm'
+import { EmailVerificationPanel, ForgotPasswordPanel } from './EmailVerification'
 
 export type AuthMode = 'login' | 'register'
 
@@ -74,6 +75,8 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
+  const [view, setView] = useState<'login' | 'forgot' | 'verify-email'>('login')
+  const [verifyEmail, setVerifyEmail] = useState('')
 
   useEffect(() => {
     if (initialEmail) setEmail(initialEmail)
@@ -130,6 +133,10 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
           return
         }
         completeLogin(data)
+      } else if (data.requiresEmailVerification) {
+        setVerifyEmail(data.email || email)
+        setView('verify-email')
+        toast.info('Please confirm your email to finish signing in')
       } else {
         if (data.warning) toast.warning(data.warning)
         setError(data.error || 'Login failed')
@@ -160,6 +167,11 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
       const data = await res.json()
       if (res.ok) {
         completeLogin(data)
+      } else if (data.requiresEmailVerification) {
+        clear2FAState()
+        setVerifyEmail(data.email || email)
+        setView('verify-email')
+        toast.info('Please confirm your email to finish signing in')
       } else {
         setError(data.error || 'Invalid OTP code')
         toast.error(data.error || 'Invalid OTP code')
@@ -171,6 +183,22 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (view === 'forgot') {
+    return <ForgotPasswordPanel initialEmail={email} onBack={() => { setView('login'); setError(null) }} />
+  }
+
+  if (view === 'verify-email') {
+    return (
+      <EmailVerificationPanel
+        email={verifyEmail}
+        onVerified={() => {
+          setView('login')
+          toast.success('Email confirmed — please sign in')
+        }}
+      />
+    )
   }
 
   if (requires2FA) {
@@ -268,6 +296,13 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
       <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleLogin} disabled={loading}>
         {loading ? 'Signing in...' : 'Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
+
+      <button
+        onClick={() => { setView('forgot'); setError(null) }}
+        className="text-sm font-medium text-[#3c65f5] hover:text-[#05264e] w-full text-center"
+      >
+        Forgot password?
+      </button>
 
       <div className="relative my-3">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>

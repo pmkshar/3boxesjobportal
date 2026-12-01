@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { validatePasswordStrength } from '@/lib/auth'
 import { readQueryParam } from '@/lib/auth-redirect'
 import { trackEvent } from '@/lib/analytics-tracking'
+import { EmailVerificationPanel } from './EmailVerification'
 
 const roles = [
   { value: 'JOB_SEEKER', label: 'Job Seeker', icon: Users },
@@ -61,6 +62,7 @@ export function RegisterForm() {
   const [companySize, setCompanySize] = useState('')
   const [specialization, setSpecialization] = useState('')
   const [strength, setStrength] = useState<{ score: number; strength: string; errors: string[] } | null>(null)
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null)
 
   const onPasswordChange = (value: string) => {
     setPassword(value)
@@ -102,6 +104,12 @@ export function RegisterForm() {
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
         trackEvent('sign_up', { method: 'email', role: selectedRole.toLowerCase() })
+        if (data.requiresEmailVerification) {
+          // Confirm the email right here with the 6-digit code we just sent.
+          setVerifyEmail(email)
+          toast.success('Account created! Enter the 6-digit code we emailed you.')
+          return
+        }
         toast.success('Registration successful! Please sign in.')
         const next = readQueryParam('next')
         const params = new URLSearchParams({ email })
@@ -116,6 +124,10 @@ export function RegisterForm() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (verifyEmail) {
+    return <EmailVerificationPanel email={verifyEmail} />
   }
 
   return (

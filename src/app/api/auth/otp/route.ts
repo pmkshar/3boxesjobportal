@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { generateAccessToken, generateRefreshToken } from '@/lib/auth'
+import { isSmsConfigured, sendSms } from '@/lib/sms'
 
 // In-memory OTP store for development (when SMS is not configured)
 // In production, replace with actual SMS sending via Twilio, AWS SNS, etc.
@@ -121,17 +122,24 @@ export async function POST(request: NextRequest) {
       console.log(`[OTP] Code for ${normalizedPhone}: ${code}`)
     }
 
-    // TODO: Replace with actual SMS sending
-    // await sendSMS({
-    //   to: normalizedPhone,
-    //   message: `Your 3 Boxes Jobs verification code is ${code}. Valid for 5 minutes. Do not share this code.`,
-    // })
+    // Deliver by SMS when Twilio is configured; otherwise the code stays server-side
+    // (dev responses include it for testing, production does not).
+    let smsSent = false
+    if (isSmsConfigured()) {
+      const sms = await sendSms(
+        normalizedPhone.startsWith('+') ? normalizedPhone : `+${normalizedPhone}`,
+        `3 Boxes Jobs: your login code is ${code}. Valid for 5 minutes. Do not share it with anyone.`
+      )
+      smsSent = sms.sent
+      if (!sms.sent) {
+        return NextResponse.json({ error: sms.error || 'Could not send the SMS. Please try again.' }, { status: 502 })
+      }
+    }
 
     return NextResponse.json(
       {
-        message: 'OTP sent to your phone number',
-        // In development only, include the code for testing
-        ...(process.env.NODE_ENV === 'development' && { _devCode: code }),
+        message: smsSent ? `OTP sent to ${normalizedPhone}` : 'OTP generated. SMS delivery is not configured yet — set the Twilio environment variables.',
+        ...(process.env.NODE_ENV === 'development' && !smsSent && { _devCode: code }),
       },
       { status: 200 }
     )

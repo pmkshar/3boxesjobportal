@@ -136,6 +136,11 @@ export async function GET(request: NextRequest) {
       { name: 'invitedAt', type: 'TIMESTAMP(3)' },
       { name: 'invitationSent', type: 'BOOLEAN DEFAULT false' },
       { name: 'notificationPreferences', type: 'TEXT' },
+      { name: 'phoneVerified', type: 'BOOLEAN DEFAULT false' },
+      { name: 'emailOtpRequired', type: 'BOOLEAN DEFAULT false' },
+      { name: 'lastLoginIp', type: 'TEXT' },
+      { name: 'lastLoginCity', type: 'TEXT' },
+      { name: 'lastLoginCountry', type: 'TEXT' },
     ]
 
     for (const col of userColumns) {
@@ -229,6 +234,23 @@ export async function GET(request: NextRequest) {
           "identifier" TEXT NOT NULL,
           "token" TEXT NOT NULL,
           "expires" TIMESTAMP(3) NOT NULL
+        )`,
+      },
+      {
+        name: 'LoginActivity',
+        sql: `CREATE TABLE IF NOT EXISTS "LoginActivity" (
+          "id" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "ip" TEXT,
+          "city" TEXT,
+          "region" TEXT,
+          "country" TEXT,
+          "device" TEXT,
+          "browser" TEXT,
+          "os" TEXT,
+          "userAgent" TEXT,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "LoginActivity_pkey" PRIMARY KEY ("id")
         )`,
       },
       {
@@ -497,6 +519,22 @@ export async function GET(request: NextRequest) {
     }
 
     report.steps.push({ step: 'create-tables', status: 'success', created: report.tablesCreated.length })
+
+    // ─── STEP 3b: Performance index for LoginActivity (latest-first listing) ───────
+    try {
+      const idxExists = await db.$queryRaw<{ exists: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_indexes
+          WHERE indexname = 'LoginActivity_userId_createdAt_idx'
+        ) as exists
+      `
+      if (!idxExists[0]?.exists) {
+        await db.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "LoginActivity_userId_createdAt_idx" ON "LoginActivity" ("userId", "createdAt")`)
+        report.steps.push({ step: 'index-LoginActivity', status: 'success' })
+      }
+    } catch (e: any) {
+      report.steps.push({ step: 'index-LoginActivity', status: 'error', message: e.message })
+    }
 
     // ─── STEP 4: Create unique indexes on unique fields ───────
     const uniqueIndexes = [

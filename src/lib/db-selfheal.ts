@@ -92,6 +92,48 @@ export async function ensureTable(table: string, columns: string, indexes: reado
 /**
  * Runs `fn`; if it fails only because the table is missing, creates the table and runs it again.
  */
+export const LOGIN_ACTIVITY_DDL = `
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "ip" TEXT,
+  "city" TEXT,
+  "region" TEXT,
+  "country" TEXT,
+  "device" TEXT,
+  "browser" TEXT,
+  "os" TEXT,
+  "userAgent" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "LoginActivity_pkey" PRIMARY KEY ("id")
+`
+
+export const LOGIN_ACTIVITY_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS "LoginActivity_userId_createdAt_idx" ON "LoginActivity" ("userId", "createdAt")`,
+]
+
+/** Run a LoginActivity Prisma call, creating the table first if the model is new in this environment. */
+export async function withLoginActivityTable<T>(fn: () => Promise<T>): Promise<T> {
+  return withTable('LoginActivity', LOGIN_ACTIVITY_DDL, LOGIN_ACTIVITY_INDEXES, fn)
+}
+
+/** Columns added to "User" for phone verification, the signup email-OTP gate and login awareness. */
+export const USER_VERIFICATION_COLUMNS: ReadonlyArray<[column: string, typeDef: string]> = [
+  ['phoneVerified', 'BOOLEAN NOT NULL DEFAULT false'],
+  ['emailOtpRequired', 'BOOLEAN NOT NULL DEFAULT false'],
+  ['lastLoginIp', 'TEXT'],
+  ['lastLoginCity', 'TEXT'],
+  ['lastLoginCountry', 'TEXT'],
+]
+
+/** Run a User Prisma call that touches the verification/login-awareness columns, self-healing them first. */
+export async function withUserVerificationColumns<T>(fn: () => Promise<T>): Promise<T> {
+  const run = USER_VERIFICATION_COLUMNS.reduce<() => Promise<T>>(
+    (next, [column, typeDef]) => () => withColumn('User', column, typeDef, next),
+    fn,
+  )
+  return run()
+}
+
 export async function withTable<T>(table: string, columns: string, indexes: readonly string[], fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()

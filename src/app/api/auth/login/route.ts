@@ -22,6 +22,73 @@ import {
   checkLockoutStatus, shouldLockAccount, getLockoutExpiry,
 } from '@/lib/auth'
 import { checkRateLimit, getClientIP } from '@/lib/rate-limiter'
+import { db } from '@/lib/db'
+import { resolveLoginGeo, formatGeoLabel } from '@/lib/ip-geo'
+import { withLoginActivityTable, withUserVerificationColumns } from '@/lib/db-selfheal'
+import { isEmailConfigured, sendEmail } from '@/lib/email/sender'
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://3boxesjobs.com'
+
+/**
+ * Record where this login came from: one LoginActivity row (IP, city/country resolved
+ * automatically from the connection, device parsed from the user agent) plus the
+ * last-login columns on the user. When the city differs from the previous login an
+ * alert email is queued. Best effort — never blocks or fails the login.
+ */
+async function recordLoginActivity(user: { id: string; email: string; name: string; lastLoginCity?: string | null; lastLoginCountry?: string | null }, request: NextRequest) {
+  try {
+    const geo = await resolveLoginGeo(request)
+    await withLoginActivityTable(async () => {
+      await db.loginActivity.create({
+        data: {
+          userId: user.id,
+          ip: geo.ip,
+          city: geo.city,
+          region: geo.region,
+          country: geo.country,
+          device: geo.device,
+          browser: geo.browser,
+          os: geo.os,
+          userAgent: geo.userAgent,
+        },
+      })
+    })
+    await withUserVerificationColumns(async () => {
+      await db.user.update({
+        where: { id: user.id },
+        data: { lastLoginIp: geo.ip, lastLoginCity: geo.city, lastLoginCountry: geo.country },
+      })
+    })
+
+    // New-location alert: only when a previous login location is known and changed.
+    const previousLabel = [user.lastLoginCity, user.lastLoginCountry].filter(Boolean).join(', ')
+    const currentLabel = formatGeoLabel(geo)
+    if (previousLabel && previousLabel !== currentLabel && (await isEmailConfigured())) {
+      const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      await sendEmail({
+        to: user.email,
+        subject: 'New login location detected — 3 Boxes Jobs',
+        html: `
+          <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e0e6f7;border-radius:12px;overflow:hidden">
+            <div style="background:#05264e;padding:24px 32px"><h1 style="color:#fff;font-size:20px;margin:0">New login location detected</h1></div>
+            <div style="padding:28px 32px;color:#334155;font-size:14px;line-height:1.6">
+              <p>Hi ${user.name},</p>
+              <p>Your 3 Boxes Jobs account was just accessed from a location we have not seen before:</p>
+              <ul style="line-height:1.9">
+                <li><strong>Location:</strong> ${currentLabel}</li>
+                <li><strong>Device:</strong> ${geo.device || 'Unknown'} — ${geo.browser || 'Unknown browser'} on ${geo.os || 'Unknown OS'}</li>
+                <li><strong>Time (IST):</strong> ${when}</li>
+              </ul>
+              <p>If this was you, no action is needed. If you do not recognise this login, please reset your password immediately from the login page and enable two-factor authentication in your profile.</p>
+            </div>
+            <div style="background:#eff2fb;padding:16px 32px;color:#66789C;font-size:12px">3 Boxes Jobs — Find Opportunity. Build Tomorrow.</div>
+          </div>`,
+      })
+    }
+  } catch (error) {
+    console.error('Login activity recording failed (non-blocking):', error)
+  }
+}
 
 const NO_STORE = { 'Cache-Control': 'no-store, max-age=0' }
 
@@ -80,12 +147,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid OTP code. Please enter a fresh 6-digit code from your authenticator app.' }, { status: 400 })
     }
 
+    // Email confirmation gate (self-registered accounts).
+    if (user.emailOtpRequired && !user.emailVerified) {
+      return NextResponse.json(
+        { requiresEmailVerification: true, email: user.email, error: 'Please confirm your email address before signing in. Enter the 6-digit code we emailed you.' },
+        { status: 403, headers: NO_STORE }
+      )
+    }
+
     const accessToken = await generateAccessToken({ id: user.id, email: user.email, role: user.role })
     const refreshToken = await generateRefreshToken({ id: user.id, email: user.email, role: user.role })
 
     try {
       await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString(), failedLoginAttempts: 0, lockedUntil: null })
     } catch { /* non-critical */ }
+    void recordLoginActivity({ id: user.id, email: user.email, name: user.name, lastLoginCity: user.lastLoginCity, lastLoginCountry: user.lastLoginCountry }, request)
 
     return sessionResponse({ ...user, twoFactorEnabled: true }, accessToken, refreshToken)
   }
@@ -157,6 +233,18 @@ export async function POST(request: NextRequest) {
     await dbAdapter.updateUser(user.id, { failedLoginAttempts: 0, lockedUntil: null })
   } catch { /* non-critical */ }
 
+  // Email confirmation gate: self-registered accounts must verify by OTP first.
+  // authenticateUser returns a subset of columns, so read the verification flags directly.
+  try {
+    const full = await dbAdapter.getUserByEmail(user.email, true)
+    if (full && full.emailOtpRequired && !full.emailVerified) {
+      return NextResponse.json(
+        { requiresEmailVerification: true, email: user.email, error: 'Please confirm your email address before signing in. Enter the 6-digit code we emailed you.' },
+        { status: 403, headers: NO_STORE }
+      )
+    }
+  } catch { /* gate is best effort — if the lookup fails, proceed with login */ }
+
   if (user.twoFactorEnabled && user.twoFactorVerified) {
     const tempToken = await generateAccessToken({ id: user.id, email: user.email, role: user.role })
 
@@ -179,6 +267,7 @@ export async function POST(request: NextRequest) {
   try {
     await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString() })
   } catch { /* non-critical */ }
+  void recordLoginActivity({ id: user.id, email: user.email, name: user.name, lastLoginCity: user.lastLoginCity, lastLoginCountry: user.lastLoginCountry }, request)
 
   return sessionResponse(user, accessToken, refreshToken)
 }

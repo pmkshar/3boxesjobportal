@@ -15,6 +15,7 @@ import {
   User, Mail, Phone, MapPin, Briefcase, GraduationCap, Link2,
   Save, CheckCircle2, Plus, X, Star,
 } from 'lucide-react'
+import { SecurityPanel } from './SecurityPanel'
 
 export function ProfileView() {
   const { user } = useAuthStore()
@@ -212,6 +213,9 @@ export function ProfileView() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Security: mobile confirmation + devices & login activity */}
+      <SecurityPanel />
     </div>
   )
 }
