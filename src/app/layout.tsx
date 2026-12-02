@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme";
 import { AuthHydrator } from "@/components/portal/RoleGuard";
+import { OAuthSessionBridge } from "@/components/portal/OAuthSessionBridge";
 import { GoogleAnalytics } from "@/components/portal/GoogleAnalytics";
 import { SoftwareFeedbackPopup } from "@/components/portal/SoftwareFeedbackPopup";
 import { OG_IMAGE, organizationJsonLd } from "@/lib/seo";
@@ -112,6 +113,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <AuthHydrator />
+          <OAuthSessionBridge />
           {children}
           <GoogleAnalytics />
           <SoftwareFeedbackPopup />

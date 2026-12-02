@@ -201,7 +201,7 @@ export function IntegratedLoginPage() {
   const handleSocialLogin = async (provider: 'google' | 'linkedin' | 'azure-ad') => {
     setSocialLoading(provider)
     try {
-      const result = await signIn(provider, { callbackUrl: '/' })
+      const result = await signIn(provider, { callbackUrl: '/login' })
       if (result?.error) {
         toast.error(`Login with ${provider === 'azure-ad' ? 'Microsoft' : provider.charAt(0).toUpperCase() + provider.slice(1)} failed. Please try again.`)
       }
