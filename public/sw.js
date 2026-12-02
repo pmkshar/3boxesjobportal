@@ -4,7 +4,9 @@
 // broke Next.js client-side navigation (router.push fetched the target route's
 // data and got a stale cached HTML document back, so the URL never changed).
 // v2 never responds to navigations — Next.js owns page routing and prefetching.
-const CACHE_NAME = '3boxes-jobs-v2';
+// Bumped v2 → v3: v2 had precached the pre-rebrand favicon and manifest icons;
+// the bump makes installed clients drop that cache and re-fetch the new brand.
+const CACHE_NAME = '3boxes-jobs-v3';
 
 const STATIC_ASSETS = [
   '/manifest.json',
