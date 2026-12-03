@@ -65,3 +65,4 @@ mobile-app/ios/.symlinks/
 prod-inventory/
 tsc-out/
 build-tools/
+tools/
