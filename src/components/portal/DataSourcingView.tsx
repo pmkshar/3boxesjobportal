@@ -29,7 +29,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import {
-  AlertTriangle, Building2, CheckCircle2, Download, Globe, GraduationCap, ImagePlus, Loader2,
+  AlertTriangle, Building2, CheckCircle2, Download, Eye, Globe, GraduationCap, ImagePlus, Loader2,
   Mail, Pencil, RefreshCw, Send, Trash2, Upload, Wand2,
 } from 'lucide-react'
 
@@ -179,6 +179,7 @@ function JobPostsTab() {
   const [extractingImage, setExtractingImage] = useState(false)
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
   const [editing, setEditing] = useState<Lead | null>(null)
+  const [viewing, setViewing] = useState<Lead | null>(null)
   const imageInput = useRef<HTMLInputElement>(null)
   const messageRef = useRef<HTMLDivElement>(null)
 
@@ -502,10 +503,16 @@ function JobPostsTab() {
                         <TableCell className="text-sm">{lead.experienceMin ?? '—'}{lead.experienceMax != null ? `–${lead.experienceMax}` : ''}</TableCell>
                         <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
                         <TableCell className="text-right space-x-2">
-                          {lead.status === 'pending' && (
+                          {(lead.status === 'pending' || lead.status === 'converted') && (
                             <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
                               className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
                               <Pencil className="h-3 w-3 mr-1" />Edit
+                            </Button>
+                          )}
+                          {lead.status === 'converted' && (
+                            <Button size="sm" variant="outline" onClick={() => setViewing(lead)}
+                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              <Eye className="h-3 w-3 mr-1" />View
                             </Button>
                           )}
                           {lead.status === 'pending' ? (
@@ -561,6 +568,7 @@ function JobPostsTab() {
           onSaved={msg => { setEditing(null); setMessage({ tone: 'ok', text: msg }); setRowError(null); loadLeads() }}
         />
       )}
+      {viewing && <ViewLeadDialog lead={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }
@@ -579,6 +587,7 @@ function ResumesTab() {
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
   const [editing, setEditing] = useState<Lead | null>(null)
+  const [viewing, setViewing] = useState<Lead | null>(null)
   const messageRef = useRef<HTMLDivElement>(null)
   const emptyManualResume = {
     candidateName: '', contactEmail: '', contactPhone: '', location: '',
@@ -846,10 +855,16 @@ function ResumesTab() {
                         <TableCell className="text-sm">{lead.contactPhone || '—'}</TableCell>
                         <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
                         <TableCell className="text-right space-x-2">
-                          {lead.status === 'pending' && (
+                          {(lead.status === 'pending' || lead.status === 'converted') && (
                             <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
                               className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
                               <Pencil className="h-3 w-3 mr-1" />Edit
+                            </Button>
+                          )}
+                          {lead.status === 'converted' && (
+                            <Button size="sm" variant="outline" onClick={() => setViewing(lead)}
+                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              <Eye className="h-3 w-3 mr-1" />View
                             </Button>
                           )}
                           {lead.status === 'pending' ? (
@@ -905,6 +920,7 @@ function ResumesTab() {
           onSaved={msg => { setEditing(null); setMessage({ tone: 'ok', text: msg }); setRowError(null); loadLeads() }}
         />
       )}
+      {viewing && <ViewLeadDialog lead={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }
@@ -967,9 +983,10 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: Lead; onClose: () =>
         body.candidateName = form.candidateName
       }
       await apiJson(`/api/admin/sourcing/leads/${lead.id}`, { method: 'PATCH', body: JSON.stringify(body) })
+      const converted = lead.status === 'converted'
       onSaved(isJob
-        ? 'Lead updated — you can convert it now.'
-        : 'Candidate details updated — you can create the account now.')
+        ? (converted ? 'Lead updated.' : 'Lead updated — you can convert it now.')
+        : (converted ? 'Candidate details updated.' : 'Candidate details updated — you can create the account now.'))
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Could not save the changes')
     } finally { setSaving(false) }
@@ -983,7 +1000,9 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: Lead; onClose: () =>
             {isJob ? `Edit job lead — ${lead.companyName || 'details'}` : `Edit candidate — ${lead.candidateName || 'unnamed'}`}
           </DialogTitle>
           <DialogDescription>
-            Fix or complete the details, then convert. Conversion tells you exactly what is still missing.
+            {lead.status === 'converted'
+              ? 'Update the saved details of this converted lead.'
+              : 'Fix or complete the details, then convert. Conversion tells you exactly what is still missing.'}
           </DialogDescription>
         </DialogHeader>
         {error && (
@@ -1049,6 +1068,91 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: Lead; onClose: () =>
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
             Save changes
           </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// ─── View lead dialog (read-only, mainly for converted leads) ─────
+
+function ViewLeadDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
+  const isJob = lead.kind === 'job'
+  const text = (v: string | null) => v?.trim() || '—'
+  const rows: { label: string; value: string }[] = isJob ? [
+    { label: 'Company name', value: text(lead.companyName) },
+    { label: 'Role(s) / designation(s)', value: text(lead.jobRoles) },
+    {
+      label: 'Experience',
+      value: lead.experienceMin != null || lead.experienceMax != null
+        ? `${lead.experienceMin ?? '?'}–${lead.experienceMax ?? '?'} yrs`
+        : '—',
+    },
+    { label: 'Salary (as posted)', value: text(lead.salary) },
+    { label: 'Contact person', value: text(lead.contactPerson) },
+    { label: 'E-mail', value: text(lead.contactEmail) },
+    { label: 'Phone', value: text(lead.contactPhone) },
+    { label: 'Location', value: text(lead.location) },
+  ] : [
+    { label: 'Candidate name', value: text(lead.candidateName) },
+    { label: 'E-mail', value: text(lead.contactEmail) },
+    { label: 'Phone', value: text(lead.contactPhone) },
+    { label: 'Location', value: text(lead.location) },
+  ]
+  return (
+    <Dialog open onOpenChange={open => { if (!open) onClose() }}>
+      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-[#05264e]">
+            {isJob ? `Job lead — ${lead.companyName || 'details'}` : `Candidate — ${lead.candidateName || 'unnamed'}`}
+          </DialogTitle>
+          <DialogDescription>
+            {isJob
+              ? 'The corporate account, recruiter and live job were created from these details.'
+              : 'The job-seeker account was created from these details.'}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {rows.map(r => (
+            <div key={r.label} className="space-y-0.5">
+              <p className="text-xs font-medium text-[#05264e]">{r.label}</p>
+              <p className="text-sm text-[#33475E] break-words">{r.value}</p>
+            </div>
+          ))}
+          {isJob && lead.jobDescription && (
+            <div className="space-y-0.5 sm:col-span-2">
+              <p className="text-xs font-medium text-[#05264e]">Requirement description</p>
+              <p className="text-sm text-[#33475E] whitespace-pre-wrap break-words">{lead.jobDescription}</p>
+            </div>
+          )}
+          <div className="space-y-0.5">
+            <p className="text-xs font-medium text-[#05264e]">Source</p>
+            <p className="text-sm text-[#33475E] break-words">
+              {text(lead.sourcePlatform)}
+              {lead.sourceUrl && (
+                <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#3c65f5] underline break-all">{lead.sourceUrl}</a>
+              )}
+            </p>
+          </div>
+          {lead.statusNote && (
+            <div className="space-y-0.5">
+              <p className="text-xs font-medium text-[#05264e]">Status note</p>
+              <p className="text-sm text-[#33475E] break-words">{lead.statusNote}</p>
+            </div>
+          )}
+          <div className="space-y-0.5">
+            <p className="text-xs font-medium text-[#05264e]">Saved on</p>
+            <p className="text-sm text-[#33475E]">{new Date(lead.createdAt).toLocaleString()}</p>
+          </div>
+          {lead.emailSent && (
+            <div className="space-y-0.5">
+              <p className="text-xs font-medium text-[#05264e]">Invite e-mail</p>
+              <p className="text-sm text-[#33475E]">{lead.emailSentAt ? `Sent ${new Date(lead.emailSentAt).toLocaleString()}` : 'Sent'}</p>
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
