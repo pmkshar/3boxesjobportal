@@ -60,7 +60,17 @@ class _AuthGateState extends State<AuthGate> {
 
   Future<void> _checkAuth() async {
     await ApiService.init();
+    // Remember-me session restore: validate the stored token against the
+    // API; when it is valid the user lands straight in the app instead of
+    // the login screen.
+    final user = await ApiService.restoreSession();
+    if (!mounted) return;
     setState(() => _checking = false);
+    if (user != null && ApiService.hasToken) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainNavigation()),
+      );
+    }
   }
 
   @override
@@ -72,8 +82,8 @@ class _AuthGateState extends State<AuthGate> {
         ),
       );
     }
-    // If token exists, go to main navigation; otherwise show login
-    // For now always show login - token check happens in ApiService
+    // Restore succeeded → _checkAuth already pushed MainNavigation; a missing
+    // or rejected token falls through to the login screen.
     return const LoginScreen();
   }
 }

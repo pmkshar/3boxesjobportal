@@ -193,7 +193,8 @@ export async function convertJobLead(leadId: string): Promise<{ ok: true; result
     }
   }
 
-  // The job itself — live immediately so recruiters can source against it.
+  // The job itself — live immediately: the super admin converts the lead, so it
+  // bypasses the approval queue that employer-posted jobs go through.
   const jobTitle = jobRoles.split(',')[0]?.trim() || 'Sourced Requirement'
   const jobResult = corporateUser.corporateProfileId
     ? await dbAdapter.createJob({
@@ -206,6 +207,7 @@ export async function convertJobLead(leadId: string): Promise<{ ok: true; result
         experienceMin: lead.experienceMin ?? undefined,
         experienceMax: lead.experienceMax ?? undefined,
         location: clean(lead.location, 200) || undefined,
+        autoApprove: true,
       })
     : null
   const jobId = jobResult?.job?.id ?? ''

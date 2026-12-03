@@ -14,9 +14,9 @@ import {
   Search, MapPin, Briefcase, Building2, Clock, ChevronRight,
   Filter, ChevronLeft, Wifi, X, ArrowLeft, Bookmark, Share2,
   CalendarDays, Users, IndianRupee, Star, TrendingUp, Award,
-  CheckCircle2, Globe, Phone, Mail, Linkedin, Facebook, Twitter,
+  CheckCircle2, Phone, Mail, Linkedin, Facebook, Twitter,
   LayoutGrid, List, MapPinned, SlidersHorizontal, ChevronDown,
-  Home, ShieldCheck, Heart, Zap,
+  Home, ShieldCheck, Heart,
 } from 'lucide-react'
 
 // Green color palette (3 Boxes brand)
@@ -122,6 +122,10 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
   const [totalPages, setTotalPages] = useState(1)
   const [totalJobs, setTotalJobs] = useState(0)
   const [selectedJob, setSelectedJob] = useState<any>(null)
+  // Public permalink of the job currently open in the detail overlay (used by the share buttons).
+  const shareUrl = typeof window !== 'undefined' && selectedJob
+    ? `${window.location.origin}/jobs/${selectedJob.id}`
+    : 'https://3boxesjobs.com/find-jobs'
   const [applying, setApplying] = useState(false)
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set())
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
@@ -333,15 +337,18 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 <CardContent className="p-6">
                   <h3 className="font-semibold text-[#202124] text-lg mb-4">Share This Job</h3>
                   <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#05264e] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#05264e] text-white text-sm font-medium hover:opacity-90 transition-opacity">
                       <Facebook className="h-4 w-4" /> Facebook
-                    </button>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                    </a>
+                    <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(selectedJob.title + ' — ' + (selectedJob.corporate?.companyName || ''))}`} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity">
                       <Twitter className="h-4 w-4" /> Twitter
-                    </button>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                    </a>
+                    <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity">
                       <Linkedin className="h-4 w-4" /> LinkedIn
-                    </button>
+                    </a>
                   </div>
                 </CardContent>
               </Card>
@@ -391,7 +398,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   <div className="space-y-4">
                     {[
                       { icon: CalendarDays, label: 'Date Posted', value: selectedJob.postedDate ? timeAgo(selectedJob.postedDate) : 'Recently', color: 'text-[#05264e]' },
-                      { icon: Clock, label: 'Expiration', value: selectedJob.closingDate ? timeAgo(selectedJob.closingDate) : '30 days left', color: 'text-[#d93025]' },
+                      { icon: Clock, label: 'Expiration', value: selectedJob.closingDate ? timeAgo(selectedJob.closingDate) : 'Not specified', color: 'text-[#5f6368]' },
                       { icon: MapPin, label: 'Location', value: selectedJob.location || 'Remote', color: 'text-[#3c65f5]' },
                       { icon: Briefcase, label: 'Job Title', value: selectedJob.title, color: 'text-[#05264e]' },
                       { icon: Clock, label: 'Hours', value: selectedJob.jobType === 'part-time' ? 'Part Time' : 'Full Time', color: 'text-[#3c65f5]' },
@@ -431,35 +438,42 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 <CardContent className="p-5">
                   <h4 className="font-semibold text-[#202124] mb-4">Company Info</h4>
                   <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-14 h-14 rounded-xl ${getCompanyColor(selectedJob.corporate?.companyName)} flex items-center justify-center text-white font-bold text-xl`}>
-                      {getCompanyInitial(selectedJob.corporate?.companyName)}
-                    </div>
+                    {selectedJob.corporate?.companyLogo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={selectedJob.corporate.companyLogo} alt={selectedJob.corporate?.companyName || 'Company logo'} className="w-14 h-14 rounded-xl object-cover" />
+                    ) : (
+                      <div className={`w-14 h-14 rounded-xl ${getCompanyColor(selectedJob.corporate?.companyName)} flex items-center justify-center text-white font-bold text-xl`}>
+                        {getCompanyInitial(selectedJob.corporate?.companyName)}
+                      </div>
+                    )}
                     <div>
                       <p className="font-semibold text-[#202124]">{selectedJob.corporate?.companyName}</p>
-                      <button className="text-sm text-[#05264e] hover:underline">View company profile</button>
+                      {selectedJob.corporate?.website && (
+                        <a href={selectedJob.corporate.website} target="_blank" rel="noreferrer" className="text-sm text-[#05264e] hover:underline">Visit company website</a>
+                      )}
                     </div>
                   </div>
+                  {selectedJob.corporate?.description && (
+                    <p className="text-sm text-[#5f6368] mb-4 line-clamp-4">{selectedJob.corporate.description}</p>
+                  )}
                   <div className="space-y-3">
                     {[
-                      { icon: Building2, label: 'Primary Industry', value: selectedJob.corporate?.industry || 'Technology' },
-                      { icon: Users, label: 'Company Size', value: selectedJob.corporate?.companySize || '1,000+' },
-                      { icon: CalendarDays, label: 'Founded In', value: selectedJob.corporate?.foundedYear?.toString() || 'N/A' },
-                      { icon: Phone, label: 'Phone', value: selectedJob.contactPhone || selectedJob.corporate?.contactPhone || '+91-000-000-0000' },
-                      { icon: Mail, label: 'Email', value: selectedJob.contactEmail || selectedJob.corporate?.contactEmail || 'careers@company.com' },
-                      { icon: MapPin, label: 'Location', value: selectedJob.location || 'India' },
-                    ].map((item, i) => (
+                      { icon: Building2, label: 'Primary Industry', value: selectedJob.corporate?.industry || '' },
+                      { icon: Users, label: 'Company Size', value: selectedJob.corporate?.companySize ? `${selectedJob.corporate.companySize} employees` : '' },
+                      { icon: CalendarDays, label: 'Founded In', value: selectedJob.corporate?.foundedYear?.toString() || '' },
+                      { icon: Phone, label: 'Phone', value: selectedJob.contactPhone || selectedJob.corporate?.contactPhone || '' },
+                      { icon: Mail, label: 'Email', value: selectedJob.contactEmail || selectedJob.corporate?.contactEmail || '' },
+                      { icon: MapPin, label: 'Company Location', value: selectedJob.corporate?.location || '' },
+                    ].filter(item => item.value).map((item, i) => (
                       <div key={i} className="flex items-center gap-2.5 text-sm">
                         <item.icon className="h-4 w-4 text-[#5f6368] flex-shrink-0" />
                         <span className="text-[#5f6368] min-w-[110px]">{item.label}:</span>
-                        <span className="font-medium text-[#202124]">{item.value}</span>
+                        <span className="font-medium text-[#202124] truncate">{item.value}</span>
                       </div>
                     ))}
-                    <div className="flex items-center gap-2 pt-2">
-                      <button className="w-8 h-8 rounded-full bg-[#05264e] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Facebook className="h-3.5 w-3.5" /></button>
-                      <button className="w-8 h-8 rounded-full bg-[#3c65f5] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Twitter className="h-3.5 w-3.5" /></button>
-                      <button className="w-8 h-8 rounded-full bg-[#3c65f5] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Linkedin className="h-3.5 w-3.5" /></button>
-                      <button className="w-8 h-8 rounded-full bg-[#05264e] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Globe className="h-3.5 w-3.5" /></button>
-                    </div>
+                    {!selectedJob.corporate?.industry && !selectedJob.corporate?.companySize && !selectedJob.corporate?.description && !selectedJob.corporate?.location && (
+                      <p className="text-sm text-[#5f6368]">The company profile has not been completed yet.</p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -841,7 +855,6 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 flex-shrink-0">
-                            {i < 3 && <Zap className="h-4 w-4 text-[#00c9a7] fill-[#00c9a7]" aria-hidden />}
                             <button
                               onClick={(e) => toggleSave(job.id, e)}
                               aria-label="Save job"
@@ -929,7 +942,6 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                             <div className="flex items-start justify-between gap-2">
                               <h3 className="font-bold text-[#05264e] text-lg group-hover:text-[#3c65f5] transition-colors truncate">{job.title}</h3>
                               <div className="flex items-center gap-1 flex-shrink-0">
-                                {i < 3 && <Zap className="h-4 w-4 text-[#00c9a7] fill-[#00c9a7]" aria-hidden />}
                                 <button onClick={(e) => toggleSave(job.id, e)} aria-label="Save job" className="p-1 rounded-md hover:bg-[#eff2fb] transition-colors">
                                   <Bookmark className={`h-4 w-4 ${savedJobs.has(job.id) ? 'fill-[#3c65f5] text-[#3c65f5]' : 'text-[#a0abb8]'}`} />
                                 </button>

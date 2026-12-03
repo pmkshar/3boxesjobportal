@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import 'main_navigation.dart';
@@ -152,8 +154,16 @@ class _LoginScreenState extends State<LoginScreen>
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const MainNavigation()),
         );
+      } else if (result['requires2FA'] == true && result['tempToken'] != null) {
+        setState(() => _isLoading = false);
+        await _showOtpDialog(result['tempToken'] as String);
+      } else if (result['requiresEmailVerification'] == true) {
+        _showError('Your e-mail address is not verified yet — open the verification link we e-mailed you, then log in again.');
       } else {
-        _showError(result['message'] ?? 'Login failed. Please try again.');
+        // The API reports the real reason under "error" — surface it instead
+        // of a generic message so lockouts / wrong passwords are distinguishable.
+        final reason = (result['error'] ?? result['message'])?.toString();
+        _showError(reason ?? 'Login failed. Please try again.');
       }
     } catch (e) {
       _showError('Network error. Please check your connection.');
@@ -451,6 +461,26 @@ class _LoginScreenState extends State<LoginScreen>
             onPressed: _isLoading ? null : _handleLogin,
           ),
           const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleGoogleLogin,
+                  icon: const Icon(Icons.language, size: 18),
+                  label: const Text('Google', style: TextStyle(fontSize: 13)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleBiometricLogin,
+                  icon: const Icon(Icons.fingerprint, size: 18),
+                  label: const Text('Biometric', style: TextStyle(fontSize: 13)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           _buildForgotPassword(),
         ],
       ),
@@ -671,13 +701,118 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
+  // ── Google sign-in ─────────────────────────────────────────────────
+  Future<void> _handleGoogleLogin() async {
+    setState(() => _isLoading = true);
+    try {
+      final google = GoogleSignIn();
+      final account = await google.signIn();
+      if (account == null) return; // cancelled by the user
+      final auth = await account.authentication;
+      final idToken = auth.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        _showError('Google did not return an identity token — try again.');
+        return;
+      }
+      final result = await ApiService.googleLogin(idToken);
+      if (!mounted) return;
+      if (result['token'] != null) {
+        _showSuccess('Welcome!');
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainNavigation()),
+        );
+      } else {
+        final reason = (result['error'] ?? result['message'])?.toString();
+        _showError(reason ?? 'Google sign-in failed.');
+      }
+    } catch (e) {
+      _showError('Google sign-in failed. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  // ── Biometric unlock (for devices with a saved session) ───────────
+  Future<void> _handleBiometricLogin() async {
+    try {
+      if (!ApiService.hasToken) {
+        _showError('Log in with your password once — biometric unlock becomes available afterwards.');
+        return;
+      }
+      final localAuth = LocalAuthentication();
+      final supported = await localAuth.isDeviceSupported();
+      if (!supported) {
+        _showError('This device does not support biometric authentication.');
+        return;
+      }
+      final ok = await localAuth.authenticate(
+        localizedReason: 'Unlock 3 Boxes Jobs',
+        options: const AuthenticationOptions(biometricOnly: false, stickyAuth: true),
+      );
+      if (!ok || !mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainNavigation()),
+      );
+    } catch (e) {
+      _showError('Biometric authentication is not available right now.');
+    }
+  }
+
+  // ── Two-factor authentication second step ─────────────────────────
+  Future<void> _showOtpDialog(String tempToken) async {
+    final otpCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Two-factor authentication'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Enter the 6-digit code from your authenticator app.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: otpCtrl,
+              keyboardType: TextInputType.number,
+              autofocus: true,
+              maxLength: 6,
+              obscureText: true,
+              decoration: const InputDecoration(hintText: '••••••', counterText: ''),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Verify')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      final result = await ApiService.loginWithOtp(tempToken, otpCtrl.text.trim());
+      if (!mounted) return;
+      if (result['token'] != null) {
+        await _saveCredentials();
+        _showSuccess('Welcome back!');
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainNavigation()),
+        );
+      } else {
+        final reason = (result['error'] ?? result['message'])?.toString();
+        _showError(reason ?? 'The code was not accepted.');
+      }
+    } catch (e) {
+      if (mounted) _showError('Network error. Please check your connection.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Widget _buildForgotPassword() {
     return Center(
       child: TextButton(
-        onPressed: () {
-          // TODO: Implement forgot-password flow
-          _showError('Forgot password is not yet implemented.');
-        },
+        onPressed: _showForgotPasswordDialog,
         child: Text(
           'Forgot Password?',
           style: TextStyle(
@@ -685,6 +820,58 @@ class _LoginScreenState extends State<LoginScreen>
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
+        ),
+      ),
+    );
+  }
+
+  // ── Forgot password: real reset-link flow ─────────────────────────
+  Future<void> _showForgotPasswordDialog() async {
+    final emailCtrl = TextEditingController(text: _loginEmailCtrl.text.trim());
+    bool sending = false;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Reset your password'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Enter your account e-mail and we will send you a reset link.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(hintText: 'you@example.com'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: sending
+                  ? null
+                  : () async {
+                      final email = emailCtrl.text.trim();
+                      if (email.isEmpty || !email.contains('@')) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          const SnackBar(content: Text('Enter a valid e-mail address')),
+                        );
+                        return;
+                      }
+                      setDialogState(() => sending = true);
+                      try {
+                        await ApiService.forgotPassword(email);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        _showSuccess('If the account exists, a reset link is on its way — check your inbox.');
+                      } catch (_) {
+                        setDialogState(() => sending = false);
+                        _showError('Could not send the reset e-mail. Please try again.');
+                      }
+                    },
+              child: Text(sending ? 'Sending…' : 'Send reset link'),
+            ),
+          ],
         ),
       ),
     );

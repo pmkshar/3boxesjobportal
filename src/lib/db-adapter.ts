@@ -372,7 +372,11 @@ export const dbAdapter = {
         where,
         include: {
           corporate: {
-            select: { id: true, companyName: true, companyLogo: true, industry: true, location: true, isVerified: true },
+            select: {
+              id: true, companyName: true, companyLogo: true, industry: true,
+              location: true, isVerified: true, website: true, description: true,
+              companySize: true, foundedYear: true, contactEmail: true, contactPhone: true,
+            },
           },
           postedBy: { select: { id: true, name: true, email: true, role: true } },
           _count: { select: { applications: true } },
@@ -435,6 +439,11 @@ export const dbAdapter = {
     closingDate?: string
     /** Publishing user (recruiter or corporate) — kept on the job for "Posted by". */
     postedById?: string
+    /**
+     * true → publish straight away (admin lead conversions bypass moderation).
+     * false (default) → the job lands in DRAFT = pending super-admin approval.
+     */
+    autoApprove?: boolean
   }): Promise<any> {
     try {
       const job = await db.job.create({
@@ -454,7 +463,9 @@ export const dbAdapter = {
           skills: data.skills || null,
           benefits: data.benefits || null,
           openings: data.openings || 1,
-          status: 'ACTIVE',
+          // DRAFT = "pending super-admin approval" — the public listing only
+          // surfaces ACTIVE jobs, so nothing goes live without sign-off.
+          status: data.autoApprove ? 'ACTIVE' : 'DRAFT',
           postedById: data.postedById || null,
           closingDate: data.closingDate ? new Date(data.closingDate) : null,
         },

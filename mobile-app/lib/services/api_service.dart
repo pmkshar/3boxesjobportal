@@ -3,7 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  static const String _defaultBaseUrl = 'https://3boxesjobportal.vercel.app';
+  // The production API. (The compiled APK in the repo was additionally
+  // binary-patched from the old broken 3boxesjobportal.vercel.app host —
+  // see scripts/patch-apk-api-host.py — future builds use this directly.)
+  static const String _defaultBaseUrl = 'https://3boxesjobs.com';
   static String baseUrl = const String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: _defaultBaseUrl,
@@ -14,6 +17,33 @@ class ApiService {
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString('auth_token');
+  }
+
+  static bool get hasToken => _token != null && _token!.isNotEmpty;
+
+  /// Validates the stored token against /api/auth/me — used by the auth gate
+  /// to restore a session ("remember me") instead of always showing the login.
+  static Future<Map<String, dynamic>?> restoreSession() async {
+    if (!hasToken) return null;
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/auth/me'),
+        headers: _headers,
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final user = (data['user'] ?? data) as Map<String, dynamic>;
+        await saveUserData(user);
+        return user;
+      }
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        await clearToken();
+      }
+    } catch (_) {
+      // Offline / timeout: keep the token, the gate can enter the app offline.
+      return await getUserData();
+    }
+    return null;
   }
 
   static Future<void> saveToken(String token) async {
@@ -54,6 +84,42 @@ class ApiService {
       Uri.parse('$baseUrl/api/auth/login'),
       headers: _headers,
       body: jsonEncode({'email': email, 'password': password, 'role': role}),
+    );
+    final data = jsonDecode(response.body);
+    if (response.statusCode == 200 && data['token'] != null) {
+      await saveToken(data['token']);
+      await saveUserData(data['user'] ?? {});
+    }
+    return data;
+  }
+
+  /// Second step of a 2FA login: exchange the tempToken + OTP for a real token.
+  static Future<Map<String, dynamic>> loginWithOtp(String tempToken, String otp) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/api/auth/login'),
+      headers: _headers,
+      body: jsonEncode({'tempToken': tempToken, 'otp': otp}),
+    );
+    final data = jsonDecode(response.body);
+    if (response.statusCode == 200 && data['token'] != null) {
+      await saveToken(data['token']);
+      await saveUserData(data['user'] ?? {});
+    }
+    return data;
+  }
+
+  /// Sends the reset link for the given account e-mail (forgot password).
+  static Future<Map<String, dynamic>> forgotPassword(String email) async {
+    return await _post('/api/auth/forgot-password', {'email': email});
+  }
+
+  /// Exchanges a Google Sign-In ID token for an app session token. The
+  /// backend verifies the token with Google and finds or creates the account.
+  static Future<Map<String, dynamic>> googleLogin(String idToken) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/api/auth/google-mobile'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'idToken': idToken}),
     );
     final data = jsonDecode(response.body);
     if (response.statusCode == 200 && data['token'] != null) {

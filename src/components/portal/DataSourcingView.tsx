@@ -180,6 +180,9 @@ function JobPostsTab() {
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
   const [editing, setEditing] = useState<Lead | null>(null)
   const [viewing, setViewing] = useState<Lead | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [scraping, setScraping] = useState(false)
   const imageInput = useRef<HTMLInputElement>(null)
   const messageRef = useRef<HTMLDivElement>(null)
 
@@ -298,6 +301,49 @@ function JobPostsTab() {
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Conversion failed — the details above explain what to fix', lead.id)
     } finally { setConvertingId(null) }
+  }
+
+  // ── bulk actions + job-board fetch ────────────────────────────────
+  function toggleSelect(id: string) {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
+  const allSelected = leads.length > 0 && leads.every(l => selectedIds.includes(l.id))
+  function selectAll() {
+    setSelectedIds(allSelected ? [] : leads.map(l => l.id))
+  }
+  async function runBulk(endpoint: 'bulk-convert' | 'bulk-email') {
+    if (selectedIds.length === 0) return
+    setBulkBusy(true); setMessage(null)
+    try {
+      const data = await apiJson<{ ok: boolean; message: string; error?: string; notConfigured?: boolean; results?: { id: string; ok: boolean; message: string }[]; items?: { id: string; ok: boolean; message: string }[] }>(
+        `/api/admin/sourcing/leads/${endpoint}`, { method: 'POST', body: JSON.stringify({ ids: selectedIds }) })
+      if (!data.ok && data.error) throw new Error(data.error)
+      const fails = [...(data.results || []), ...(data.items || [])].filter(r => !r.ok)
+      setMessage({
+        tone: 'ok',
+        text: data.message + (fails.length ? ` Issues: ${fails.slice(0, 3).map(f => f.message).join('; ')}${fails.length > 3 ? '…' : ''}` : ''),
+      })
+      setSelectedIds([])
+      loadLeads()
+    } catch (err) {
+      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'The bulk action failed' })
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+  async function scrapeBoards() {
+    setScraping(true); setMessage(null)
+    try {
+      const data = await apiJson<{ ok: boolean; message: string; error?: string }>(
+        '/api/admin/sourcing/scrape', { method: 'POST', body: JSON.stringify({}) })
+      if (!data.ok && data.error) throw new Error(data.error)
+      setMessage({ tone: 'ok', text: data.message })
+      loadLeads()
+    } catch (err) {
+      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'The job-board fetch failed' })
+    } finally {
+      setScraping(false)
+    }
   }
 
   async function sendEmail(lead: Lead, kind: 'company' | 'candidate') {
@@ -464,18 +510,45 @@ function JobPostsTab() {
             <CardTitle className="flex items-center gap-2 text-[#05264e]"><Building2 className="h-5 w-5" />Saved job leads</CardTitle>
             <CardDescription>Convert a lead to create the corporate + recruiter accounts and the live job.</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={loadLeads} className="border-[#E4E8EC]">
-            <RefreshCw className={`h-4 w-4 ${loadingLeads ? 'animate-spin' : ''}`} />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={scrapeBoards} disabled={scraping}
+              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]"
+              title="Fetch live postings from the free job boards (Arbeitnow + Remotive) into the leads table">
+              {scraping ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Globe className="h-4 w-4 mr-1" />}
+              Fetch from job boards
+            </Button>
+            <Button variant="outline" size="sm" onClick={loadLeads} className="border-[#E4E8EC]">
+              <RefreshCw className={`h-4 w-4 ${loadingLeads ? 'animate-spin' : ''}`} />
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
+          {selectedIds.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E8EC] bg-[#F5F7FC] px-3 py-2">
+              <span className="text-sm font-medium text-[#05264e]">{selectedIds.length} selected</span>
+              <Button size="sm" onClick={() => runBulk('bulk-convert')} disabled={bulkBusy}
+                className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
+                Convert selected
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => runBulk('bulk-email')} disabled={bulkBusy}
+                className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
+                Send emails selected
+              </Button>
+              <button onClick={() => setSelectedIds([])} className="text-xs text-[#66789C] underline">Clear selection</button>
+            </div>
+          )}
           {leads.length === 0 && !loadingLeads ? (
-            <p className="text-sm text-[#66789C] py-6 text-center">No job leads yet — source the first post above.</p>
+            <p className="text-sm text-[#66789C] py-6 text-center">No job leads yet — source the first post above or fetch from the job boards.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-8">
+                      <input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all job leads" className="h-3.5 w-3.5 accent-[#05264e]" />
+                    </TableHead>
                     <TableHead>Company</TableHead>
                     <TableHead>Role(s)</TableHead>
                     <TableHead>Contact</TableHead>
@@ -488,6 +561,10 @@ function JobPostsTab() {
                   {leads.map(lead => (
                     <Fragment key={lead.id}>
                       <TableRow>
+                      <TableCell>
+                        <input type="checkbox" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelect(lead.id)}
+                          aria-label={`Select the lead from ${lead.companyName || lead.contactEmail || 'unknown'}`} className="h-3.5 w-3.5 accent-[#05264e]" />
+                      </TableCell>
                         <TableCell className="text-sm font-medium text-[#05264e]">
                           {lead.companyName || '—'}
                           {lead.sourceUrl && (
@@ -535,7 +612,7 @@ function JobPostsTab() {
                       </TableRow>
                       {rowError?.id === lead.id && (
                         <TableRow className="hover:bg-red-50/50">
-                          <TableCell colSpan={6} className="bg-red-50/60 border-red-100">
+                          <TableCell colSpan={7} className="bg-red-50/60 border-red-100">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-1">
                               <p className="text-xs text-red-700 flex items-start gap-2">
                                 <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
@@ -588,6 +665,8 @@ function ResumesTab() {
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null)
   const [editing, setEditing] = useState<Lead | null>(null)
   const [viewing, setViewing] = useState<Lead | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [bulkBusy, setBulkBusy] = useState(false)
   const messageRef = useRef<HTMLDivElement>(null)
   const emptyManualResume = {
     candidateName: '', contactEmail: '', contactPhone: '', location: '',
@@ -685,6 +764,35 @@ function ResumesTab() {
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Could not create the account — fix the details and try again', lead.id)
     } finally { setConvertingId(null) }
+  }
+
+  // ── bulk actions ──────────────────────────────────────────────────
+  function toggleSelect(id: string) {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
+  const allSelected = leads.length > 0 && leads.every(l => selectedIds.includes(l.id))
+  function selectAll() {
+    setSelectedIds(allSelected ? [] : leads.map(l => l.id))
+  }
+  async function runBulk(endpoint: 'bulk-convert' | 'bulk-email') {
+    if (selectedIds.length === 0) return
+    setBulkBusy(true); setMessage(null)
+    try {
+      const data = await apiJson<{ ok: boolean; message: string; error?: string; notConfigured?: boolean; results?: { id: string; ok: boolean; message: string }[]; items?: { id: string; ok: boolean; message: string }[] }>(
+        `/api/admin/sourcing/leads/${endpoint}`, { method: 'POST', body: JSON.stringify({ ids: selectedIds }) })
+      if (!data.ok && data.error) throw new Error(data.error)
+      const fails = [...(data.results || []), ...(data.items || [])].filter(r => !r.ok)
+      setMessage({
+        tone: 'ok',
+        text: data.message + (fails.length ? ` Issues: ${fails.slice(0, 3).map(f => f.message).join('; ')}${fails.length > 3 ? '…' : ''}` : ''),
+      })
+      setSelectedIds([])
+      loadLeads()
+    } catch (err) {
+      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'The bulk action failed' })
+    } finally {
+      setBulkBusy(false)
+    }
   }
 
   async function sendEmail(lead: Lead) {
@@ -832,6 +940,22 @@ function ResumesTab() {
           </Button>
         </CardHeader>
         <CardContent>
+          {selectedIds.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E8EC] bg-[#F5F7FC] px-3 py-2">
+              <span className="text-sm font-medium text-[#05264e]">{selectedIds.length} selected</span>
+              <Button size="sm" onClick={() => runBulk('bulk-convert')} disabled={bulkBusy}
+                className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
+                Convert selected
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => runBulk('bulk-email')} disabled={bulkBusy}
+                className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
+                Send emails selected
+              </Button>
+              <button onClick={() => setSelectedIds([])} className="text-xs text-[#66789C] underline">Clear selection</button>
+            </div>
+          )}
           {leads.length === 0 && !loadingLeads ? (
             <p className="text-sm text-[#66789C] py-6 text-center">No resume leads yet — upload the first resumes above or type a candidate manually.</p>
           ) : (
@@ -839,6 +963,9 @@ function ResumesTab() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-8">
+                      <input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all resume leads" className="h-3.5 w-3.5 accent-[#05264e]" />
+                    </TableHead>
                     <TableHead>Candidate</TableHead>
                     <TableHead>E-mail</TableHead>
                     <TableHead>Phone</TableHead>
@@ -850,6 +977,10 @@ function ResumesTab() {
                   {leads.map(lead => (
                     <Fragment key={lead.id}>
                       <TableRow>
+                      <TableCell>
+                        <input type="checkbox" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelect(lead.id)}
+                          aria-label={`Select the candidate ${lead.candidateName || lead.contactEmail || 'unknown'}`} className="h-3.5 w-3.5 accent-[#05264e]" />
+                      </TableCell>
                         <TableCell className="text-sm font-medium text-[#05264e]">{lead.candidateName || '—'}</TableCell>
                         <TableCell className="text-sm">{lead.contactEmail || <span className="text-red-600 text-xs">no e-mail — click Edit to add it</span>}</TableCell>
                         <TableCell className="text-sm">{lead.contactPhone || '—'}</TableCell>
@@ -887,7 +1018,7 @@ function ResumesTab() {
                       </TableRow>
                       {rowError?.id === lead.id && (
                         <TableRow className="hover:bg-red-50/50">
-                          <TableCell colSpan={5} className="bg-red-50/60 border-red-100">
+                          <TableCell colSpan={6} className="bg-red-50/60 border-red-100">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-1">
                               <p className="text-xs text-red-700 flex items-start gap-2">
                                 <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
