@@ -484,3 +484,10 @@ Work Log:
 - IMPORTANT: signature changed → existing installs must uninstall the old app before installing the new one.
 - Flutter source rebranded for the next real build: assets/icon.png/logo.png/ic_launcher_* replaced, old palette swept from 20 Dart files (#014217→#05264E, #04A331→#3A63F1), adaptive_icon_background→#FFFFFF, both pubspecs bumped 2.0.0+2→2.3.0+4. The APK still contains the old compiled Dart UI — colors/fonts refresh only on a real flutter build.
 - Verified live: https://3boxesjobs.com/3boxes-jobs-app.apk hash == local (a6d9b5574cab4806…), content-length 28768843, icon contact sheet checked visually.
+
+## 2026-12-03 (later) — APK "App not installed" fixed: resources.arsc compression
+
+- The previous rebrand (7abcd0d) rewrote every ZIP entry with deflate — including resources.arsc. Android 11+ (targetSdk 30+, this app targets 34) refuses APKs whose resources.arsc is compressed → "App not installed" / "There was a problem parsing the package" on every device.
+- Fix (650acbc): scripts/patch-apk-branding-v2.py rebuilds from the pristine APK (recovered from git 71dbaa1) preserving each entry's original compress_type/external_attr/date_time — final profile 367 STORED + 247 DEFLATED matches the original build (the +1 deflated is the added flutter_assets logo.png); zipalign -p 4 verified; re-signed v1/v2/v3 with the regenerated upload keystore; aapt badging + apksigner verify + compression audit all pass.
+- Root cause of the lost keystore: Flutter's android/.gitignore excludes key.properties/**/*.jks — the first keystore was never committed and died with the sandbox. .gitignore now negates exactly our two files and they are tracked, so future builds sign identically and the key survives recycles.
+- Verified live: https://3boxesjobs.com/3boxes-jobs-app.apk hash == 4212b7b2eeb6d19e…, content-length 29039179. Users who still have the OLD (July) app installed must uninstall first — signature changed in the rebrand.
