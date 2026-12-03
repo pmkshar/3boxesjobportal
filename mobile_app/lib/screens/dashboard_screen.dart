@@ -16,9 +16,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _stats;
 
   // Brand colors from logo
-  static const _primaryGreen = Color(0xFF014217);
+  static const _primaryGreen = Color(0xFF05264E);
   static const _mediumGreen = Color(0xFF066722);
-  static const _accentGreen = Color(0xFF04A331);
+  static const _accentGreen = Color(0xFF3A63F1);
   static const _orangeAccent = Color(0xFFF26405);
 
   static const String baseUrl = String.fromEnvironment(
@@ -303,7 +303,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: _accentGreen.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.image, color: Color(0xFF04A331), size: 32),
+                child: const Icon(Icons.image, color: Color(0xFF3A63F1), size: 32),
               ),
             ),
           ),
@@ -314,7 +314,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: const BoxDecoration(
-                color: Color(0xCC014217),
+                color: Color(0xCC05264E),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),

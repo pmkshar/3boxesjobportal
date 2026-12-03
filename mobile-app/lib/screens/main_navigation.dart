@@ -23,8 +23,8 @@ class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
   // Brand colors from logo
-  static const _primaryColor = Color(0xFF014217);
-  static const _accentGreen = Color(0xFF04A331);
+  static const _primaryColor = Color(0xFF05264E);
+  static const _accentGreen = Color(0xFF3A63F1);
   static const _orangeAccent = Color(0xFFF26405);
 
   // Feature screen builder using switch statement (IDs 1-13)
@@ -342,7 +342,7 @@ class _MainNavigationState extends State<MainNavigation> {
                   color: _accentGreen.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.image, color: Color(0xFF04A331), size: 32),
+                child: const Icon(Icons.image, color: Color(0xFF3A63F1), size: 32),
               ),
             ),
           ),
@@ -353,7 +353,7 @@ class _MainNavigationState extends State<MainNavigation> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: const BoxDecoration(
-                color: Color(0xCC014217),
+                color: Color(0xCC05264E),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),

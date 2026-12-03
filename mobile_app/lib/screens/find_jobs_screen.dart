@@ -169,13 +169,13 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
   Color _typeColor(String? type) {
     switch (type?.toUpperCase()) {
       case 'FULL-TIME':
-      case 'FULL_TIME': return const Color(0xFF014217);
+      case 'FULL_TIME': return const Color(0xFF05264E);
       case 'PART-TIME':
       case 'PART_TIME': return const Color(0xFF3B82F6);
       case 'CONTRACT': return const Color(0xFFF59E0B);
       case 'INTERNSHIP': return const Color(0xFF8B5CF6);
       case 'REMOTE': return const Color(0xFF06B6D4);
-      default: return const Color(0xFF014217);
+      default: return const Color(0xFF05264E);
     }
   }
 
@@ -185,7 +185,7 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: const Text('Find Jobs', style: TextStyle(fontWeight: FontWeight.w600)),
-        backgroundColor: const Color(0xFF014217),
+        backgroundColor: const Color(0xFF05264E),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -205,7 +205,7 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
                       hintText: 'Search jobs, skills, companies...',
                       prefixIcon: const Icon(Icons.search, color: Color(0xFF66789C)),
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.arrow_forward, color: Color(0xFF014217)),
+                        icon: const Icon(Icons.arrow_forward, color: Color(0xFF05264E)),
                         onPressed: _onSearch,
                       ),
                       border: OutlineInputBorder(
@@ -229,7 +229,7 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
           // Jobs list
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF014217)))
+                ? const Center(child: CircularProgressIndicator(color: Color(0xFF05264E)))
                 : _jobs.isEmpty
                     ? Center(
                         child: Column(
@@ -324,7 +324,7 @@ class _JobCard extends StatelessWidget {
           if (job['salary'] != null && (job['salary'] as String).isNotEmpty)
             Text(
               job['salary'].toString(),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF014217)),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF05264E)),
             ),
           if (job['experience'] != null && (job['experience'] as String).isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -355,7 +355,7 @@ class _JobCard extends StatelessWidget {
                 ),
                 child: Text(
                   skill,
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFF014217)),
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFF05264E)),
                 ),
               )).toList(),
             ),
@@ -367,7 +367,7 @@ class _JobCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => _showJobDetail(context, job),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF014217),
+                backgroundColor: const Color(0xFF05264E),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 elevation: 0,
@@ -470,7 +470,7 @@ class _JobCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.check_circle, size: 18, color: Color(0xFF014217)),
+                            const Icon(Icons.check_circle, size: 18, color: Color(0xFF05264E)),
                             const SizedBox(width: 8),
                             Expanded(child: Text(req.toString(), style: const TextStyle(fontSize: 13, color: Color(0xFF66789C), height: 1.4))),
                           ],
@@ -491,7 +491,7 @@ class _JobCard extends StatelessWidget {
                             color: const Color(0xFFF0F8F0),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(skill, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF014217))),
+                          child: Text(skill, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF05264E))),
                         )).toList(),
                       ),
                     ],
@@ -533,13 +533,13 @@ class _JobCard extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(result != null ? 'Application submitted!' : 'Application submitted! (Demo mode)'),
-                                backgroundColor: const Color(0xFF014217),
+                                backgroundColor: const Color(0xFF05264E),
                               ),
                             );
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF014217),
+                          backgroundColor: const Color(0xFF05264E),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),

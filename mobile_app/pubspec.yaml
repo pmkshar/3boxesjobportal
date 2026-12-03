@@ -1,7 +1,7 @@
 name: threeboxes_jobs
 description: 3 Boxes Jobs - AI-Powered Job Portal Mobile App
 publish_to: 'none'
-version: 2.0.0+2
+version: 2.3.0+4
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

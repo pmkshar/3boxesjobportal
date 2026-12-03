@@ -64,3 +64,4 @@ mobile-app/ios/.symlinks/
 # Agent working data — not part of the app
 prod-inventory/
 tsc-out/
+build-tools/

@@ -19,8 +19,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
 
   // Brand colors from logo
-  static const _primaryGreen = Color(0xFF014217);
-  static const _accentGreen = Color(0xFF04A331);
+  static const _primaryGreen = Color(0xFF05264E);
+  static const _accentGreen = Color(0xFF3A63F1);
   static const _orangeAccent = Color(0xFFF26405);
 
   // Base URL for the API - update this to your deployed URL
@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF014217),
+                    color: Color(0xFF05264E),
                   ),
                 ),
               ),
@@ -227,7 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Demo Accounts:', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF014217), fontSize: 13)),
+                    Text('Demo Accounts:', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF05264E), fontSize: 13)),
                     SizedBox(height: 4),
                     Text('Job Seeker: seeker@3boxes.com / password123', style: TextStyle(fontSize: 11, color: Color(0xFF66789C))),
                     Text('Corporate: corp@3boxes.com / password123', style: TextStyle(fontSize: 11, color: Color(0xFF66789C))),

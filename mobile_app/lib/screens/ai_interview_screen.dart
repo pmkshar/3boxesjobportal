@@ -91,7 +91,7 @@ class _AiInterviewScreenState extends State<AiInterviewScreen> {
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: const Text('AI Interview', style: TextStyle(fontWeight: FontWeight.w600)),
-        backgroundColor: const Color(0xFF014217),
+        backgroundColor: const Color(0xFF05264E),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -354,7 +354,7 @@ class _AiInterviewScreenState extends State<AiInterviewScreen> {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Tips to Improve', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF014217))),
+                Text('Tips to Improve', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF05264E))),
                 SizedBox(height: 8),
                 Text('1. Use the STAR method (Situation, Task, Action, Result)', style: TextStyle(fontSize: 13, color: Color(0xFF05264E))),
                 Text('2. Include specific metrics and outcomes', style: TextStyle(fontSize: 13, color: Color(0xFF05264E))),

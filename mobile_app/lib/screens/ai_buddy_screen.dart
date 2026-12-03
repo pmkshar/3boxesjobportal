@@ -84,7 +84,7 @@ class _AiBuddyScreenState extends State<AiBuddyScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF014217),
+        backgroundColor: const Color(0xFF05264E),
         foregroundColor: Colors.white,
         elevation: 0,
       ),

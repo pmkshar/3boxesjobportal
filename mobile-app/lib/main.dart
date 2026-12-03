@@ -19,9 +19,9 @@ class ThreeBoxesJobsApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF04A331),
-          primary: const Color(0xFF014217),
-          secondary: const Color(0xFF04A331),
+          seedColor: const Color(0xFF3A63F1),
+          primary: const Color(0xFF05264E),
+          secondary: const Color(0xFF3A63F1),
           tertiary: const Color(0xFFF26405),
           brightness: Brightness.light,
         ),
@@ -29,7 +29,7 @@ class ThreeBoxesJobsApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(
           centerTitle: true,
           elevation: 0,
-          backgroundColor: Color(0xFF014217),
+          backgroundColor: Color(0xFF05264E),
           foregroundColor: Colors.white,
         ),
       ),
@@ -68,7 +68,7 @@ class _AuthGateState extends State<AuthGate> {
     if (_checking) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF04A331)),
+          child: CircularProgressIndicator(color: Color(0xFF3A63F1)),
         ),
       );
     }

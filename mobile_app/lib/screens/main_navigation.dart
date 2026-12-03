@@ -28,8 +28,8 @@ class _MainNavigationState extends State<MainNavigation> {
   bool _showAllFeatures = false;
 
   // Brand colors from logo
-  static const _primaryGreen = Color(0xFF014217);
-  static const _accentGreen = Color(0xFF04A331);
+  static const _primaryGreen = Color(0xFF05264E);
+  static const _accentGreen = Color(0xFF3A63F1);
   static const _orangeAccent = Color(0xFFF26405);
 
   final List<NavigationItem> _navItems = const [
