@@ -11,3 +11,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# …except the upload keystore that MUST be tracked: the APK re-signs with it on
+# every release, and losing it breaks updates for every existing install.
+!key.properties
+!app/upload-keystore.jks
