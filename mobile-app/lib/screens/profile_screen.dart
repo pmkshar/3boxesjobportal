@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../theme/kit.dart';
 import '../services/api_service.dart';
 
@@ -19,10 +23,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _saving = false;
   String? _email;
 
+  String? _avatar;
+  bool _uploadingPhoto = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  /// Profile photo: pick from gallery or camera, downsize on-device, save as
+  /// a small data URI on the account — the same photo shows on the web app.
+  Future<void> _changePhoto() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(leading: const Icon(Icons.photo_library_outlined, color: Kit.primary),
+              title: const Text('Choose from gallery'), onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
+          ListTile(leading: const Icon(Icons.camera_alt_outlined, color: Kit.primary),
+              title: const Text('Take a photo'), onTap: () => Navigator.pop(ctx, ImageSource.camera)),
+        ]),
+      ),
+    );
+    if (source == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+          source: source, maxWidth: 512, maxHeight: 512, imageQuality: 72);
+      if (picked == null) return;
+      setState(() => _uploadingPhoto = true);
+      final bytes = await File(picked.path).length() > 0 ? await File(picked.path).readAsBytes() : <int>[];
+      final dataUrl = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      final response = await ApiService.uploadAvatar(dataUrl);
+      if (!mounted) return;
+      if (response['ok'] == true) {
+        setState(() => _avatar = dataUrl);
+        _snackMsg('Profile photo updated', Kit.green);
+      } else {
+        _snackMsg((response['error'] ?? 'Could not save the photo').toString());
+      }
+    } catch (e) {
+      _snackMsg('Could not update the photo — try again');
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
+  }
+
+  void _snackMsg(String message, [Color color = Kit.red]) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message), backgroundColor: color,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ));
   }
 
   Future<void> _load() async {
@@ -86,15 +141,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Center(
-                  child: Container(
-                    width: 84, height: 84,
-                    decoration: BoxDecoration(color: Kit.primary, borderRadius: BorderRadius.circular(42)),
-                    child: Center(
-                      child: Text(_nameCtrl.text.isEmpty ? 'U' : _nameCtrl.text.substring(0, 1).toUpperCase(),
-                          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white)),
-                    ),
+                  child: GestureDetector(
+                    onTap: _uploadingPhoto ? null : _changePhoto,
+                    child: Stack(children: [
+                      KitAvatar(avatar: _avatar, name: _nameCtrl.text, size: 84),
+                      Positioned(
+                        right: 0, bottom: 0,
+                        child: Container(
+                          width: 28, height: 28,
+                          decoration: const BoxDecoration(color: Kit.orange, shape: BoxShape.circle),
+                          child: _uploadingPhoto
+                              ? const Padding(padding: EdgeInsets.all(6), child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.camera_alt, size: 15, color: Colors.white),
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
+                const SizedBox(height: 4),
+                const Center(child: Text('Tap the camera to change your photo', style: Kit.small)),
                 const SizedBox(height: 8),
                 Center(child: Text(_email ?? '', style: Kit.small)),
                 const SizedBox(height: 20),

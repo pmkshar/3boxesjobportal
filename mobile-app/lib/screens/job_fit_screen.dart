@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 
 class JobFitScreen extends StatefulWidget {
   const JobFitScreen({super.key});
@@ -16,7 +17,7 @@ class _JobFitScreenState extends State<JobFitScreen> with TickerProviderStateMix
   late AnimationController _scoreController;
   late Animation<double> _scoreAnimation;
 
-  static const Color _primaryGreen = Color(0xFF0F5F45);
+  static const Color _primaryGreen = Kit.primary;
 
   Map<String, dynamic> _evaluationResult = {};
 

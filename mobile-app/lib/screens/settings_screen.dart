@@ -6,6 +6,7 @@ import 'profile_screen.dart';
 import 'update_password_screen.dart';
 import 'saved_jobs_screen.dart';
 import 'resume_builder_screen.dart';
+import 'upload_resume_screen.dart';
 import 'cv_manager_screen.dart';
 import 'applications_tracker_screen.dart';
 
@@ -24,6 +25,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _notifications = true;
   bool _darkMode = false;
   String _language = 'English';
+  String? _avatar;
 
   @override
   void initState() {
@@ -40,6 +42,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _language = prefs.getString('language') ?? 'English';
       });
     }
+    final me = await ApiService.restoreSession();
+    final avatar = (me?['avatar'] ?? me?['user']?['avatar'])?.toString();
+    if (mounted && (avatar?.isNotEmpty ?? false)) setState(() => _avatar = avatar);
   }
 
   Future<void> _toggleNotifications(bool v) async {
@@ -94,14 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 24),
             color: Kit.primary,
             child: Row(children: [
-              Container(
-                width: 54, height: 54,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(27)),
-                child: Center(
-                  child: Text(widget.userName.isEmpty ? 'U' : widget.userName.substring(0, 1).toUpperCase(),
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Kit.primary)),
-                ),
-              ),
+              KitAvatar(avatar: _avatar, name: widget.userName, size: 54),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(widget.userName.isEmpty ? 'Your profile' : widget.userName,
@@ -123,9 +121,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               KitListRow(icon: Icons.person_outline, label: 'Edit profile',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen()))),
               KitListRow(icon: Icons.description_outlined, label: 'Update your resume',
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResumeBuilderScreen()))),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const UploadResumeScreen()))),
               KitListRow(icon: Icons.post_add_outlined, label: 'Create your resume',
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CvManagerScreen()))),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResumeBuilderScreen()))),
               KitListRow(icon: Icons.bookmark_border, label: 'Saved jobs',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SavedJobsScreen()))),
               KitListRow(icon: Icons.article_outlined, label: 'Your applications',

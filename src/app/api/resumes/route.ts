@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { dbAdapter } from '@/lib/db-adapter'
+import { requireAuth } from '@/lib/auth-helpers'
+import { db } from '@/lib/db'
 
 export async function GET(request: NextRequest) {
   try {
@@ -44,5 +46,25 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error('Resume update error:', error)
     return NextResponse.json({ error: 'Failed to update resume. Please try again.' }, { status: 500 })
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const auth = await requireAuth(request)
+    if (auth instanceof NextResponse) return auth
+    const body = await request.json().catch(() => ({}))
+    const id = typeof body?.id === 'string' ? body.id : ''
+    if (!id) return NextResponse.json({ error: 'Resume ID required' }, { status: 400 })
+
+    const resume = await db.resume.findUnique({ where: { id } })
+    if (!resume || resume.userId !== auth.userId) {
+      return NextResponse.json({ error: 'Resume not found' }, { status: 404 })
+    }
+    await db.resume.delete({ where: { id } })
+    return NextResponse.json({ ok: true })
+  } catch (error) {
+    console.error('Resume delete error:', error)
+    return NextResponse.json({ error: 'Failed to delete resume' }, { status: 500 })
   }
 }

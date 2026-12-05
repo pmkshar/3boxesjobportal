@@ -153,12 +153,13 @@ class ApiService {
   }
 
   // Generic POST
-  static Future<Map<String, dynamic>> _post(String endpoint, Map<String, dynamic> body) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: _headers,
-      body: jsonEncode(body),
-    );
+  static Future<Map<String, dynamic>> _post(String endpoint, Map<String, dynamic> body, {String method = 'POST'}) async {
+    final uri = Uri.parse('$baseUrl$endpoint');
+    final response = method == 'POST'
+        ? await http.post(uri, headers: _headers, body: jsonEncode(body))
+        : method == 'PUT'
+            ? await http.put(uri, headers: _headers, body: jsonEncode(body))
+            : await http.delete(uri, headers: _headers, body: jsonEncode(body));
     return jsonDecode(response.body);
   }
 
@@ -313,5 +314,49 @@ class ApiService {
   static Future<Map<String, dynamic>> _put(String endpoint, Map<String, dynamic> body) async {
     final response = await http.put(Uri.parse('$baseUrl$endpoint'), headers: _headers, body: jsonEncode(body));
     return jsonDecode(response.body);
+  }
+
+  // ── Resume management (upload / update / delete) ──────────────────
+  static Future<Map<String, dynamic>> updateResume(Map<String, dynamic> data) async {
+    return await _post('/api/resumes', data, method: 'PUT');
+  }
+
+  static Future<Map<String, dynamic>> deleteResume(String id) async {
+    return await _post('/api/resumes', {'id': id}, method: 'DELETE');
+  }
+
+  /// Uploads a resume file (PDF/DOCX/DOC/TXT) — server extracts the text,
+  /// parses it into sections and creates the Resume. Returns { resume, parse }.
+  static Future<Map<String, dynamic>> uploadResumeFile(String filePath, {String? title}) async {
+    final request = http.MultipartRequest('POST', Uri.parse('$baseUrl/api/resumes/upload'))
+      ..headers['Authorization'] = _headers['Authorization'] ?? ''
+      ..files.add(await http.MultipartFile.fromPath('file', filePath));
+    if (title != null && title.isNotEmpty) request.fields['title'] = title;
+    final streamed = await request.send().timeout(const Duration(seconds: 90));
+    final response = await http.Response.fromStream(streamed);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  // ── Profile photo ─────────────────────────────────────────────────
+  static Future<Map<String, dynamic>> uploadAvatar(String dataUrl) async {
+    return await _post('/api/profile/avatar', {'dataUrl': dataUrl});
+  }
+
+  static Future<Map<String, dynamic>> removeAvatar() async {
+    return await _post('/api/profile/avatar', {}, method: 'DELETE');
+  }
+
+  // ── Google sign-in via device pairing (browser on 3boxesjobs.com) ─
+  static Future<Map<String, dynamic>> claimDevicePairing(String code) async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/auth/device-pair?code=${Uri.encodeComponent(code)}'),
+      headers: {'Content-Type': 'application/json'},
+    ).timeout(const Duration(seconds: 20));
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode == 200 && data['token'] != null) {
+      await saveToken(data['token'] as String);
+      await saveUserData((data['user'] as Map?)?.cast<String, dynamic>() ?? {});
+    }
+    return data;
   }
 }

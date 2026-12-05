@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 
 class SkillGapScreen extends StatefulWidget {
   const SkillGapScreen({super.key});
@@ -12,7 +13,7 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
   bool _isAnalyzing = false;
   bool _hasAnalyzed = false;
 
-  static const Color _primaryGreen = Color(0xFF0F5F45);
+  static const Color _primaryGreen = Kit.primary;
 
     // Real data only — populated from /api/skills and /api/skills/gap-analysis.
   List<Map<String, dynamic>> _currentSkills = [];
@@ -119,7 +120,7 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
       case 'frontend':
         return Colors.blue;
       case 'backend':
-        return const Color(0xFF0F5F45);
+        return Kit.primary;
       case 'database':
         return Colors.orange;
       case 'devops':

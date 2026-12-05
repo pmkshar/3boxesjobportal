@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 
 class AiInterviewScreen extends StatefulWidget {
   const AiInterviewScreen({super.key});
@@ -11,7 +12,7 @@ class AiInterviewScreen extends StatefulWidget {
 }
 
 class _AiInterviewScreenState extends State<AiInterviewScreen> {
-  static const Color _primaryColor = Color(0xFF0F5F45);
+  static const Color _primaryColor = Kit.primary;
 
   // Interview states
   bool _isSelectingType = true;

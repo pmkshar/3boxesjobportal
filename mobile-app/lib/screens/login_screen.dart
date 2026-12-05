@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'dart:async';
+
+import 'package:url_launcher/url_launcher.dart';
 import 'package:local_auth/local_auth.dart';
 import '../theme/kit.dart';
 import '../services/api_service.dart';
@@ -85,30 +87,105 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // ── Google sign-in (restored from v5 flow) ──
+  // ── Google sign-in via browser pairing ─────────────────────────────
+  // The native google_sign_in plugin needs an Android OAuth client registered
+  // for this app's package + signing SHA-1 in Google Cloud; without it every
+  // attempt fails (DEVELOPER_ERROR). Instead we reuse the website's working
+  // Google sign-in: open 3boxesjobs.com/link-device, the user signs in there,
+  // and types the 6-character pairing code here to receive the session.
   Future<void> _handleGoogleLogin() async {
-    setState(() => _loading = true);
+    final linkUrl = Uri.parse('${ApiService.baseUrl}/link-device');
     try {
-      final google = GoogleSignIn();
-      final account = await google.signIn();
-      if (account == null) return; // cancelled
-      final auth = await account.authentication;
-      final idToken = auth.idToken;
-      if (idToken == null || idToken.isEmpty) {
-        _snack('Google did not return an identity token — try again.', Kit.red);
-        return;
-      }
-      final result = await ApiService.googleLogin(idToken);
+      final launched = await launchUrl(linkUrl, mode: LaunchMode.externalApplication);
+      if (!launched) throw 'could not open browser';
+    } catch (_) {
+      _snack('Could not open the browser — visit 3boxesjobs.com/link-device', Kit.orange);
+      return;
+    }
+    if (!mounted) return;
+    await _showPairingSheet();
+  }
+
+  Future<void> _showPairingSheet() async {
+    final codeCtrl = TextEditingController();
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      isDismissible: false,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(sheetContext).viewInsets.bottom + 24),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Connect your account', style: Kit.h2),
+            const SizedBox(height: 6),
+            const Text(
+              'The 3 Boxes Jobs website just opened in your browser. Sign in there with Google, then type the 6-character code it shows you here.',
+              style: Kit.small,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: codeCtrl,
+              autofocus: true,
+              maxLength: 6,
+              textCapitalization: TextCapitalization.characters,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 8, color: Kit.navy),
+              decoration: Kit.field('Code from website', icon: Icons.vpn_key_outlined, counterText: ''),
+              onChanged: (v) => setSheetState(() {}),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: codeCtrl.text.trim().length == 6
+                    ? () => _connectWithCode(sheetContext, codeCtrl.text.trim().toUpperCase(), setSheetState)
+                    : null,
+                child: const Text('Connect app'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: const Text('Cancel', style: TextStyle(color: Kit.muted)),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _connectWithCode(
+    BuildContext sheetContext,
+    String code,
+    void Function(void Function()) setSheetState,
+  ) async {
+    setSheetState(() {});
+    bool ok = false;
+    Map<String, dynamic> result = {};
+    // Poll briefly — the code exists as soon as the website shows it.
+    final deadline = DateTime.now().add(const Duration(seconds: 24));
+    while (DateTime.now().isBefore(deadline)) {
+      result = await ApiService.claimDevicePairing(code);
+      if (result['token'] != null) { ok = true; break; }
+      await Future.delayed(const Duration(milliseconds: 2500));
+    }
+    if (!sheetContext.mounted) return;
+    if (ok) {
+      Navigator.of(sheetContext).pop();
       if (!mounted) return;
-      if (result['token'] != null) {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainNavigation()));
-      } else {
-        _snack((result['error'] ?? result['message'] ?? 'Google sign-in failed.').toString(), Kit.red);
-      }
-    } catch (e) {
-      _snack('Google sign-in failed. Please try again.', Kit.red);
-    } finally {
-      if (mounted) setState(() => _loading = false);
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainNavigation()));
+    } else {
+      setSheetState(() {});
+      ScaffoldMessenger.of(sheetContext).showSnackBar(SnackBar(
+        content: Text((result['error'] ?? 'Could not find that code — finish signing in on the website first').toString()),
+        backgroundColor: Kit.red,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ));
     }
   }
 

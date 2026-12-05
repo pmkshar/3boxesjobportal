@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key});
@@ -10,7 +11,7 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  static const Color _primaryColor = Color(0xFF0F5F45);
+  static const Color _primaryColor = Kit.primary;
 
   bool _isLoading = true;
 

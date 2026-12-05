@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 import 'webview_screen.dart';
 
 class TrainingScreen extends StatefulWidget {
@@ -11,7 +12,7 @@ class TrainingScreen extends StatefulWidget {
 }
 
 class _TrainingScreenState extends State<TrainingScreen> {
-  static const Color _primaryColor = Color(0xFF0F5F45);
+  static const Color _primaryColor = Kit.primary;
   static const String _marqaicoursesUrl = 'https://marqaicourses.com';
 
   String _selectedCategory = 'All';
@@ -248,7 +249,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xFF0F5F45), Color(0xFF0F5F45)]),
+              gradient: LinearGradient(colors: [Kit.primary, Kit.primary]),
             ),
             child: InkWell(
               onTap: _openMarqAIcourses,
@@ -273,7 +274,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                    child: const Text('Open', style: TextStyle(color: Color(0xFF0F5F45), fontWeight: FontWeight.bold, fontSize: 13)),
+                    child: const Text('Open', style: TextStyle(color: Kit.primary, fontWeight: FontWeight.bold, fontSize: 13)),
                   ),
                 ],
               ),

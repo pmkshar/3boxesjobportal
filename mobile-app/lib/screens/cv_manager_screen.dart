@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 import 'resume_builder_screen.dart';
 
 class CvManagerScreen extends StatefulWidget {
@@ -84,7 +85,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
 
   Color _templateColor(String? type) {
     switch (type?.toLowerCase()) {
-      case 'professional': return const Color(0xFF0F5F45);
+      case 'professional': return Kit.primary;
       case 'creative': return Colors.deepPurple;
       case 'technical': return Colors.blue;
       default: return Colors.grey;
@@ -248,7 +249,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
                         icon: const Icon(Icons.edit, size: 18),
                         label: const Text('Edit Resume'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF0F5F45),
+                          backgroundColor: Kit.primary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
@@ -327,7 +328,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const primaryGreen = Color(0xFF0F5F45);
+    final primaryGreen = Kit.primary;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
@@ -543,7 +544,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
                                 label: const Text('Edit'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: primaryGreen,
-                                  side: const BorderSide(color: Color(0xFF0F5F45)),
+                                  side: const BorderSide(color: Kit.primary),
                                   padding: const EdgeInsets.symmetric(vertical: 10),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
@@ -582,7 +583,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF0F5F45), Color(0xFF0F5F45)]),
+            gradient: const LinearGradient(colors: [Kit.primary, Kit.primary]),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -672,7 +673,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
               setState(() => _resumes.remove(resume));
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Resume deleted'), backgroundColor: Color(0xFF0F5F45)),
+                const SnackBar(content: Text('Resume deleted'), backgroundColor: Kit.primary),
               );
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),

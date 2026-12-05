@@ -25,7 +25,7 @@ android {
     defaultConfig {
         applicationId = "com.threeboxes.threeboxes_jobs"
         minSdk = 21
-        targetSdk = 34
+        targetSdk = 35
         // Follow pubspec.yaml version (flutter.versionCode/Name are injected
         // by the flutter tool into local.properties at build time).
         versionCode = flutter.versionCode

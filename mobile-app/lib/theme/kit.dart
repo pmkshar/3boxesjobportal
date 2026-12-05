@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 /// Jobify kit design system — matches the owner's requirements screens
@@ -65,6 +67,7 @@ class Kit {
   // ── Shared styles ──
   static const h1 = TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: navy, height: 1.25);
   static const h2 = TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: navy);
+  static const h3 = TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: navy);
   static const body = TextStyle(fontSize: 14, color: text, height: 1.45);
   static const small = TextStyle(fontSize: 12, color: muted);
 
@@ -76,10 +79,11 @@ class Kit {
         labelPadding: const EdgeInsets.symmetric(horizontal: 8),
       );
 
-  static InputDecoration field(String hint, {IconData? icon, Widget? suffix}) => InputDecoration(
+  static InputDecoration field(String hint, {IconData? icon, Widget? suffix, String? counterText}) => InputDecoration(
         hintText: hint,
         prefixIcon: icon != null ? Icon(icon, size: 18, color: muted) : null,
         suffixIcon: suffix,
+        counterText: counterText,
       );
 }
 
@@ -355,5 +359,46 @@ class KitSocialRow extends StatelessWidget {
         ],
       ]),
     ]);
+  }
+}
+
+/// User avatar: renders a data-URI or URL photo when available, otherwise the
+/// user's initial on a kit-blue circle.
+class KitAvatar extends StatelessWidget {
+  final String? avatar;
+  final String name;
+  final double size;
+  const KitAvatar({super.key, this.avatar, this.name = '', this.size = 54});
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.isEmpty ? 'U' : name.substring(0, 1).toUpperCase();
+    Widget? image;
+    final source = avatar ?? '';
+    if (source.startsWith('data:image')) {
+      try {
+        final b64 = source.split(',').last;
+        image = Image.memory(
+          base64Decode(b64),
+          width: size, height: size, fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        );
+      } catch (_) {}
+    } else if (source.startsWith('http')) {
+      image = Image.network(
+        source,
+        width: size, height: size, fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+    return Container(
+      width: size, height: size,
+      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      child: image != null
+          ? image
+          : Text(initial, style: TextStyle(fontSize: size * 0.37, fontWeight: FontWeight.w800, color: Kit.primary)),
+    );
   }
 }

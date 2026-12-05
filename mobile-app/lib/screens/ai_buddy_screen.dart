@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 
 class AiBuddyScreen extends StatefulWidget {
   const AiBuddyScreen({super.key});
@@ -24,7 +25,7 @@ class _AiBuddyScreenState extends State<AiBuddyScreen> {
   bool _isTyping = false;
   String? _sessionId;
 
-  static const Color _primaryGreen = Color(0xFF0F5F45);
+  static const Color _primaryGreen = Kit.primary;
 
   static const List<Map<String, dynamic>> _quickActions = [
     {'label': 'Write Resume', 'icon': Icons.description_outlined, 'prompt': 'Help me write a professional resume'},
@@ -435,7 +436,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: Color(0xFF0F5F45).withOpacity(0.4 + 0.6 * scale),
+                color: Kit.primary.withOpacity(0.4 + 0.6 * scale),
                 shape: BoxShape.circle,
               ),
             );
