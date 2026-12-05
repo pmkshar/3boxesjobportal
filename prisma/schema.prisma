@@ -923,3 +923,51 @@ model PageView {
   @@index([sessionId, createdAt])
   @@index([path, createdAt])
 }
+
+// ─── Agent team (wshobson/agents roster, CEO approval workflow) ──
+
+model AgentMember {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  category       String
+  focus          String
+  responsibilities String @default("[]")
+  dailyDuty      String
+  status         String   @default("active")
+  lastRunAt      DateTime?
+  totalRuns      Int      @default(0)
+  totalProposals Int      @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model AgentProposal {
+  id            String   @id @default(cuid())
+  agentSlug     String
+  title         String
+  category      String
+  summary       String
+  details       String   @default("")
+  autoAppliable Boolean  @default(false)
+  applyAction   String?
+  applyPayload  String?
+  riskLevel     String   @default("medium")
+  reviewNotes   String?
+  status        String   @default("pending_approval")
+  approvalToken String
+  decidedBy     String?
+  decidedAt     DateTime?
+  appliedAt     DateTime?
+  createdAt     DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([agentSlug, createdAt])
+}
+
+model AgentDailyLog {
+  id         String   @id @default(cuid())
+  stats      String   @default("{}")
+  summary    String   @default("")
+  reportSent Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}

@@ -117,6 +117,52 @@ export function ensureAuthSchema(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS "PageView_createdAt_idx" ON "PageView" ("createdAt")`,
         `CREATE INDEX IF NOT EXISTS "PageView_session_createdAt_idx" ON "PageView" ("sessionId", "createdAt")`,
         `CREATE INDEX IF NOT EXISTS "PageView_path_createdAt_idx" ON "PageView" ("path", "createdAt")`,
+        // ── Agent team: roster, proposals (CEO approval), daily logs ──
+        `CREATE TABLE IF NOT EXISTS "AgentMember" (
+           "id" TEXT NOT NULL,
+           "slug" TEXT NOT NULL,
+           "name" TEXT NOT NULL,
+           "category" TEXT NOT NULL,
+           "focus" TEXT NOT NULL,
+           "responsibilities" TEXT NOT NULL DEFAULT '[]',
+           "dailyDuty" TEXT NOT NULL,
+           "status" TEXT NOT NULL DEFAULT 'active',
+           "lastRunAt" TIMESTAMP(3),
+           "totalRuns" INTEGER NOT NULL DEFAULT 0,
+           "totalProposals" INTEGER NOT NULL DEFAULT 0,
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "AgentMember_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "AgentMember_slug_key" ON "AgentMember" ("slug")`,
+        `CREATE TABLE IF NOT EXISTS "AgentProposal" (
+           "id" TEXT NOT NULL,
+           "agentSlug" TEXT NOT NULL,
+           "title" TEXT NOT NULL,
+           "category" TEXT NOT NULL,
+           "summary" TEXT NOT NULL,
+           "details" TEXT NOT NULL DEFAULT '',
+           "autoAppliable" BOOLEAN NOT NULL DEFAULT false,
+           "applyAction" TEXT,
+           "applyPayload" TEXT,
+           "riskLevel" TEXT NOT NULL DEFAULT 'medium',
+           "reviewNotes" TEXT,
+           "status" TEXT NOT NULL DEFAULT 'pending_approval',
+           "approvalToken" TEXT NOT NULL,
+           "decidedBy" TEXT,
+           "decidedAt" TIMESTAMP(3),
+           "appliedAt" TIMESTAMP(3),
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "AgentProposal_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE INDEX IF NOT EXISTS "AgentProposal_status_createdAt_idx" ON "AgentProposal" ("status", "createdAt")`,
+        `CREATE TABLE IF NOT EXISTS "AgentDailyLog" (
+           "id" TEXT NOT NULL,
+           "stats" TEXT NOT NULL DEFAULT '{}',
+           "summary" TEXT NOT NULL DEFAULT '',
+           "reportSent" BOOLEAN NOT NULL DEFAULT false,
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "AgentDailyLog_pkey" PRIMARY KEY ("id")
+         )`,
       ]
       for (const sql of statements) {
         try {
