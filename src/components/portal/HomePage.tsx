@@ -1212,14 +1212,19 @@ export function HomePage() {
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                {/* Android APK Download */}
+                {/* Android APK Download — versioned filename: a fresh URL can
+                    never be served from a browser/CDN cache of an old release. */}
                 <a
-                  href="/3boxes-jobs-app.apk"
+                  href="/3boxes-jobs-app-v4.apk"
                   download
                   className="inline-flex items-center justify-center bg-gradient-to-r from-[#05264e] to-[#3c65f5] hover:from-[#05264e] hover:to-[#055519] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#3c65f5]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
                 >
                   <Download className="h-5 w-5 mr-2" /> Download Android App
                 </a>
+                <p className="w-full text-xs text-gray-500 -mt-1">
+                  Version 2.3.0 (build 4) — includes forgot password, Google sign-in, biometric unlock and 2FA.
+                  <span className="block">If an older copy is installed, uninstall it first, then install this file.</span>
+                </p>
                 {/* PWA Install */}
                 <a
                   href="#"

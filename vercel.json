@@ -2,5 +2,13 @@
   "framework": "nextjs",
   "buildCommand": "node scripts/switch-db-provider.js $DATABASE_PROVIDER && npx prisma generate && next build",
   "installCommand": "bun install",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "headers": [
+    {
+      "source": "/3boxes-jobs-app(.*)?.apk",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
 }
