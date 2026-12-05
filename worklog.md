@@ -567,3 +567,13 @@ The v3 binary patch fixed only the API host; the new features lived only in Dart
 - App: UploadResumeScreen (dynamic list/upload/set-default/delete + parse sheet), ResumeBuilderScreen rewritten (real 5-step builder saving to the API — old one faked generation and success), Settings rows rewired (Update→upload, Create→builder), KitAvatar on Settings + Edit Profile, photo picker (gallery/camera→512px JPEG→data URI), 7 old screens re-themed from green to kit blue, analyzer clean.
 - file_picker pinned 8.1.7 (v11 incompatible with build), targetSdk 35. Version 2.7.0+8 prepared; homepage still points to v7 until the v8 APK is built.
 - v8 APK build blocked by sandbox disk exhaustion (9.9GB rootfs full after toolchain re-provisioning post-recycle; builds need ~2GB working space). Recovery: free /home/z/.gradle/caches/8.9/transforms + node_modules, then `flutter build apk --release --no-tree-shake-icons` with JAVA_HOME=tools/jdk-17*, ANDROID_HOME=tools/android-sdk, copy to public/3boxes-jobs-app-v8.apk, flip HomePage link.
+
+## 2026-12-05 (second task) — dynamic pages, visitor analytics, GPS city, job delete — WEB LIVE
+
+- Deployed dd2cc11 and verified on production: /about /contact /blog /privacy-policy /terms all 200; enquiry POST created a real record; /api/analytics/track ok; sitemap lists all new pages.
+- New DB tables (self-heal DDL in src/lib/db.ts, models in schema.prisma): SitePage, BlogPost, Enquiry, PageView.
+- APIs: /api/pages (GET public + seed, PUT admin), /api/blog (CRUD), /api/enquiries (POST public, GET admin), /api/analytics/track (public, Vercel geo headers), /api/admin/analytics/visitors (admin; first-party aggregates + GA4 Data API layer + registered users by country), DELETE /api/jobs (admin).
+- Admin sidemenu: "Google Analytics" (daily visits chart, top pages, searches, countries/cities, registered users, GA4 overlay when Settings→Email&Google is configured) + "Pages & Blog" (page editor, blog manager, enquiries inbox).
+- SEO: metadata/canonical/OG on every new page, blog JSON-LD, sitemap entries, footer links wired.
+- GPS: SiteTracker records views + detects city once (BigDataCloud reverse-geocode, localStorage-cached); find-jobs prefills the location filter.
+- v8 APK still BLOCKED: sandbox disk (9.9GB) cannot fit toolchain + caches + build space (needs ~2GB working; 3 failed runs all died on ENOSPC/daemon-kill). Recovery on a machine with ≥12GB free: free ~/.gradle/caches/8.9/transforms, then flutter build apk --release --no-tree-shake-icons (JAVA_HOME=tools/jdk-17*, ANDROID_HOME=tools/android-sdk), copy to public/3boxes-jobs-app-v8.apk, flip HomePage href to v8 + version text, push. All app code for v8 is committed and analyzer-clean.
