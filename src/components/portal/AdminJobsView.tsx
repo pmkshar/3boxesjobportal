@@ -14,6 +14,8 @@
  */
 
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
+import { apiFetch } from '@/lib/api-client'
+import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,8 +27,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { apiJson } from '@/lib/api-client'
 import {
   Briefcase, Building2, CheckCircle2, ExternalLink, Loader2,
-  Pencil, RefreshCw, Search, XCircle,
-} from 'lucide-react'
+  Pencil, RefreshCw, Search, XCircle, Trash2 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────────
 
@@ -106,6 +107,7 @@ export function AdminJobsView() {
   const [search, setSearch] = useState('')
   const [loadingJobs, setLoadingJobs] = useState(false)
   const [editingJob, setEditingJob] = useState<AdminJob | null>(null)
+  const [deletingJobId, setDeletingJobId] = useState<string | null>(null)
   const [actingJobId, setActingJobId] = useState<string | null>(null)
 
   // companies state
@@ -128,6 +130,22 @@ export function AdminJobsView() {
       setLoadingJobs(false)
     }
   }, [statusFilter, search])
+  const deleteJob = async (job: { id: string; title: string }) => {
+    if (!window.confirm(`Delete "${job.title}" permanently? Applications and saved-jobs for it are removed too.`)) return
+    setDeletingJobId(job.id)
+    try {
+      const res = await apiFetch(`/api/jobs?id=${encodeURIComponent(job.id)}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Delete failed')
+      toast.success('Job deleted')
+      loadJobs()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not delete the job')
+    } finally {
+      setDeletingJobId(null)
+    }
+  }
+
 
   const loadCompanies = useCallback(async () => {
     setLoadingCompanies(true)
@@ -283,6 +301,11 @@ export function AdminJobsView() {
                             <Button size="sm" variant="outline" onClick={() => setEditingJob(job)}
                               className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
                               <Pencil className="h-3 w-3 mr-1" />Edit
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => deleteJob(job)} disabled={deletingJobId === job.id}
+                              className="border-red-300 text-red-700 hover:bg-red-50">
+                              {deletingJobId === job.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Trash2 className="h-3 w-3 mr-1" />}
+                              Delete
                             </Button>
                             <a href={`/jobs/${job.id}`} target="_blank" rel="noreferrer"
                               className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]"

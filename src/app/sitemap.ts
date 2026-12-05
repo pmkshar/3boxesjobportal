@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { absoluteUrl } from '@/lib/site'
 
 // Public pages plus every active job; the portals and the API are kept out by robots.ts.
-const PUBLIC_PAGES = ['/', '/find-jobs', '/corporate', '/training', '/ai-features', '/login', '/register']
+const PUBLIC_PAGES = ['/', '/find-jobs', '/corporate', '/training', '/ai-features', '/about', '/contact', '/blog', '/privacy-policy', '/terms', '/login', '/register']
 
 export const dynamic = 'force-dynamic'
 
@@ -29,6 +29,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch (error) {
     // The static pages are still listed when the database cannot be reached.
     console.error('[sitemap] Could not list jobs:', error)
+  }
+
+  try {
+    const posts = await db.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true }, take: 200 })
+    for (const post of posts) {
+      entries.push({ url: absoluteUrl(`/blog/${post.slug}`), lastModified: post.updatedAt, changeFrequency: 'weekly', priority: 0.6 })
+    }
+  } catch (error) {
+    console.error('[sitemap] Could not list blog posts:', error)
   }
   return entries
 }

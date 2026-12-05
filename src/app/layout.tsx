@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme";
 import { AuthHydrator } from "@/components/portal/RoleGuard";
 import { OAuthSessionBridge } from "@/components/portal/OAuthSessionBridge";
 import { GoogleAnalytics } from "@/components/portal/GoogleAnalytics";
+import { SiteTracker } from "@/components/site/SiteTracker";
 import { SoftwareFeedbackPopup } from "@/components/portal/SoftwareFeedbackPopup";
 import { OG_IMAGE, organizationJsonLd } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
@@ -116,6 +117,7 @@ export default function RootLayout({
           <OAuthSessionBridge />
           {children}
           <GoogleAnalytics />
+          <SiteTracker />
           <SoftwareFeedbackPopup />
           <Toaster position="top-right" richColors />
         </ThemeProvider>

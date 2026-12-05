@@ -61,6 +61,62 @@ export function ensureAuthSchema(): Promise<void> {
            CONSTRAINT "LoginActivity_pkey" PRIMARY KEY ("id")
          )`,
         `CREATE INDEX IF NOT EXISTS "LoginActivity_userId_createdAt_idx" ON "LoginActivity" ("userId", "createdAt")`,
+        // ── Content pages / blog / enquiries / visitor analytics ──
+        `CREATE TABLE IF NOT EXISTS "SitePage" (
+           "id" TEXT NOT NULL,
+           "slug" TEXT NOT NULL,
+           "title" TEXT NOT NULL,
+           "content" TEXT NOT NULL DEFAULT '',
+           "metaDescription" TEXT,
+           "published" BOOLEAN NOT NULL DEFAULT true,
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "SitePage_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "SitePage_slug_key" ON "SitePage" ("slug")`,
+        `CREATE TABLE IF NOT EXISTS "BlogPost" (
+           "id" TEXT NOT NULL,
+           "slug" TEXT NOT NULL,
+           "title" TEXT NOT NULL,
+           "excerpt" TEXT,
+           "content" TEXT NOT NULL DEFAULT '',
+           "author" TEXT,
+           "tags" TEXT,
+           "published" BOOLEAN NOT NULL DEFAULT true,
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost" ("slug")`,
+        `CREATE INDEX IF NOT EXISTS "BlogPost_published_createdAt_idx" ON "BlogPost" ("published", "createdAt")`,
+        `CREATE TABLE IF NOT EXISTS "Enquiry" (
+           "id" TEXT NOT NULL,
+           "name" TEXT NOT NULL,
+           "email" TEXT NOT NULL,
+           "phone" TEXT,
+           "subject" TEXT,
+           "message" TEXT NOT NULL,
+           "status" TEXT NOT NULL DEFAULT 'new',
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "Enquiry_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE INDEX IF NOT EXISTS "Enquiry_createdAt_idx" ON "Enquiry" ("createdAt")`,
+        `CREATE TABLE IF NOT EXISTS "PageView" (
+           "id" TEXT NOT NULL,
+           "path" TEXT NOT NULL,
+           "searchQuery" TEXT,
+           "sessionId" TEXT NOT NULL,
+           "userId" TEXT,
+           "country" TEXT,
+           "city" TEXT,
+           "referrer" TEXT,
+           "userAgent" TEXT,
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "PageView_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE INDEX IF NOT EXISTS "PageView_createdAt_idx" ON "PageView" ("createdAt")`,
+        `CREATE INDEX IF NOT EXISTS "PageView_session_createdAt_idx" ON "PageView" ("sessionId", "createdAt")`,
+        `CREATE INDEX IF NOT EXISTS "PageView_path_createdAt_idx" ON "PageView" ("path", "createdAt")`,
       ]
       for (const sql of statements) {
         try {

@@ -40,11 +40,11 @@ export function PortalFooter() {
           <div>
             <h4 className="font-semibold text-[#05264e] mb-3 text-sm">Company</h4>
             <ul className="space-y-2 text-sm">
-              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">About Us</li>
-              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Contact</li>
-              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Privacy Policy</li>
-              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Terms of Service</li>
-              <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Blog</li>
+              <li><Link href="/about" className="hover:text-[#3c65f5] transition-colors">About Us</Link></li>
+              <li><Link href="/contact" className="hover:text-[#3c65f5] transition-colors">Contact</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-[#3c65f5] transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-[#3c65f5] transition-colors">Terms of Service</Link></li>
+              <li><Link href="/blog" className="hover:text-[#3c65f5] transition-colors">Blog</Link></li>
             </ul>
           </div>
         </div>

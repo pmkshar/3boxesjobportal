@@ -38,6 +38,7 @@ import {
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
   Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User, MessageSquareHeart,
+  LineChart, Newspaper,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
@@ -50,6 +51,8 @@ import { AdminReportsView } from '@/components/portal/AdminReportsView'
 import { InviteView } from '@/components/portal/InviteView'
 import { DataSourcingView } from '@/components/portal/DataSourcingView'
 import { AdminJobsView } from '@/components/portal/AdminJobsView'
+import { AdminVisitorAnalyticsView } from '@/components/portal/AdminVisitorAnalyticsView'
+import { AdminContentView } from '@/components/portal/AdminContentView'
 import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
 import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
 import { SoftwareFeedbackView } from '@/components/portal/SoftwareFeedbackView'
@@ -79,6 +82,8 @@ const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
   sourcing: 'Data Sourcing',
   'job-posts': 'Jobs & Companies',
   analytics: 'Analytics',
+  'google-analytics': 'Google Analytics',
+  content: 'Pages & Blog',
   email: 'Email & SMTP',
   settings: 'System Settings',
   'ai-agents': 'AI Agents',
@@ -242,6 +247,8 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'ads', label: 'Ad Manager', icon: Megaphone },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'analytics', label: 'Analytics', icon: Activity },
+  { id: 'google-analytics', label: 'Google Analytics', icon: LineChart },
+  { id: 'content', label: 'Pages & Blog', icon: Newspaper },
   { id: 'invite', label: 'Invite & Onboard', icon: Mail },
   { id: 'sourcing', label: 'Data Sourcing', icon: Download },
   { id: 'job-posts', label: 'Jobs & Companies', icon: Briefcase },
@@ -2234,6 +2241,8 @@ export function AdminDashboard() {
       case 'invite': return <InviteView />
       case 'sourcing': return <DataSourcingView />
       case 'job-posts': return <AdminJobsView />
+      case 'google-analytics': return <AdminVisitorAnalyticsView />
+      case 'content': return <AdminContentView />
       case 'analytics': return <AdminAnalyticsView />
       case 'notifications': return <NotificationsView allowAnnounce />
       case 'settings': return renderSettings()

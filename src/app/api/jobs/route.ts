@@ -14,7 +14,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { dbAdapter } from '@/lib/db-adapter'
-import { HIRING_ROLES, forbidden, getAuthUser, requireAuth } from '@/lib/auth-helpers'
+import { ADMIN_ROLES, HIRING_ROLES, forbidden, getAuthUser, requireAuth } from '@/lib/auth-helpers'
+import { db } from '@/lib/db'
 import { JOB_STATUSES, readJobFields, resolveCompanyForNewJob } from '@/lib/job-input'
 
 export const dynamic = 'force-dynamic'
@@ -136,5 +137,29 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Job create error:', error)
     return NextResponse.json({ error: 'Failed to create job. Please try again.' }, { status: 500 })
+  }
+}
+
+/**
+ * DELETE /api/jobs?id=... — remove a job posting entirely (admin only).
+ * Applications, saved-jobs and related rows cascade with the job record.
+ */
+export async function DELETE(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+  const id = (request.nextUrl.searchParams.get('id') || '').trim()
+  if (!id) {
+    return NextResponse.json({ error: 'Job id is required' }, { status: 400 })
+  }
+  try {
+    const existing = await db.job.findUnique({ where: { id }, select: { id: true, title: true } })
+    if (!existing) {
+      return NextResponse.json({ error: 'Job not found' }, { status: 404 })
+    }
+    await db.job.delete({ where: { id } })
+    return NextResponse.json({ ok: true })
+  } catch (error) {
+    console.error('[jobs] delete failed:', error)
+    return NextResponse.json({ error: 'Could not delete the job - it may still have linked records' }, { status: 500 })
   }
 }

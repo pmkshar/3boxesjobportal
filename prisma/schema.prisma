@@ -867,3 +867,59 @@ model AuditLog {
   @@index([actorEmail])
   @@index([action, createdAt])
 }
+
+// ─── Content: pages, blog, enquiries ─────────────────────────
+
+model SitePage {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  content         String   @default("")
+  metaDescription String?
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model BlogPost {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  excerpt   String?
+  content   String   @default("")
+  author    String?
+  tags      String?
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Enquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+}
+
+// ─── Visitor analytics (first-party, GA4 fallback) ────────────
+
+model PageView {
+  id          String   @id @default(cuid())
+  path        String
+  searchQuery String?
+  sessionId   String
+  userId      String?
+  country     String?
+  city        String?
+  referrer    String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([sessionId, createdAt])
+  @@index([path, createdAt])
+}

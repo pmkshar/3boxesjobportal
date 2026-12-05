@@ -1,6 +1,7 @@
 'use client'
 
 import { apiFetch } from '@/lib/api-client'
+import { detectGpsCity } from '@/components/site/SiteTracker'
 import { useState, useEffect } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { Card, CardContent } from '@/components/ui/card'
@@ -143,6 +144,25 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('search')
     if (q) { setSearch(q); loadJobs({ search: q, page: 1 }) }
+  }, [])
+
+  // GPS city: with permission, detect the visitor's city once and pre-fill the
+  // location filter so searches start local (cached in localStorage).
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('location')) return // an explicit location always wins
+      const city = await detectGpsCity()
+      if (!cancelled && city && !window.location.search.includes('location=')) {
+        setLocation((prev) => {
+          if (prev) return prev
+          loadJobs({ location: city, page: 1 })
+          return city
+        })
+      }
+    })()
+    return () => { cancelled = true }
   }, [])
 
   // Real per-industry counts (one light count query per industry)

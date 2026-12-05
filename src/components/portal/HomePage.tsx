@@ -1222,7 +1222,17 @@ export function HomePage() {
                   <Download className="h-5 w-5 mr-2" /> Download Android App
                 </a>
                 <p className="w-full text-xs text-gray-500 -mt-1">
-                  Version 2.6.0 (build 7) — Google sign-in works end-to-end: the app pairs with your signed-in browser session from 3boxesjobs.com/link-device using a 6-character code (no Google console setup needed). Update your resume is fully live: upload a PDF/DOCX and the server reads and parses it into your profile, with set-default and delete. Create your resume is a real step-by-step CV builder that saves to your account. Profile photo upload from gallery or camera, shown across the app and website. All remaining screens re-themed to the 3 Boxes blue kit.', { duration: 5000 });
+                  Version 2.6.0 (build 7) — the requirements-kit screens plus everything reported missing: working Profile tab and Settings (edit profile, resumes, saved jobs, applications, dark mode, change password, language, Log Out), Google sign-in and biometric unlock on the login page, the 3 Boxes logo on the splash / onboarding / login, a live Companies browser, and job descriptions cleaned automatically.
+                  <span className="block">If an older copy is installed, uninstall it first, then install this file.</span>
+                </p>
+                {/* PWA Install */}
+                <a
+                  href="#"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    const installed = await install();
+                    if (!installed && !isInstallable) {
+                      toast.info('Add this site to your home screen for app-like experience! Use your browser menu → "Add to Home Screen"', { duration: 5000 });
                     }
                   }}
                   className="inline-flex items-center justify-center bg-gradient-to-r from-[#3c65f5] to-[#3c65f5] hover:from-[#3c65f5] hover:to-[#3c65f5] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#3c65f5]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
