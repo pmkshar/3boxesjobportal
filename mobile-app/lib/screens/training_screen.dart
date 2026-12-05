@@ -11,13 +11,14 @@ class TrainingScreen extends StatefulWidget {
 }
 
 class _TrainingScreenState extends State<TrainingScreen> {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
   static const String _marqaicoursesUrl = 'https://marqaicourses.com';
 
   String _selectedCategory = 'All';
   String _searchQuery = '';
   List<Map<String, dynamic>> _courses = [];
   bool _isLoading = true;
+  String? _errorMessage;
 
   final List<String> _categories = [
     'All',
@@ -27,120 +28,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
   ];
 
   // Courses from marqaicourses.com
-  final List<Map<String, dynamic>> _marqaiCourses = [
-    {
-      'id': 'ai-machine-learning',
-      'title': 'AI & Machine Learning',
-      'category': 'Data Science',
-      'level': 'All Levels',
-      'rating': 4.9,
-      'price': '₹16,616.50',
-      'isFree': false,
-      'icon': Icons.psychology,
-      'color': Color(0xFF2196F3),
-      'duration': '40 hours',
-      'description': 'Master AI and Machine Learning with step-wise lessons, AI voice tutoring, graded quizzes, and video walkthroughs. Covers neural networks, deep learning, NLP, computer vision, and model deployment.',
-      'skills': ['Python', 'TensorFlow', 'Deep Learning', 'NLP'],
-    },
-    {
-      'id': 'fullstack-java-development',
-      'title': 'Full Stack Java Development',
-      'category': 'Programming',
-      'level': 'Intermediate',
-      'rating': 4.8,
-      'price': '₹14,946.50',
-      'isFree': false,
-      'icon': Icons.code,
-      'color': Color(0xFF009688),
-      'duration': '48 hours',
-      'description': 'Build end-to-end web applications with Java, Spring Boot, Hibernate, and React. Learn REST API design, microservices architecture, and deployment with AI voice tutoring.',
-      'skills': ['Java', 'Spring Boot', 'Microservices', 'React'],
-    },
-    {
-      'id': 'dotnet-fullstack-development',
-      'title': '.NET Full Stack Development',
-      'category': 'Programming',
-      'level': 'Intermediate',
-      'rating': 4.8,
-      'price': '₹14,946.50',
-      'isFree': false,
-      'icon': Icons.bar_chart,
-      'color': Color(0xFF9C27B0),
-      'duration': '45 hours',
-      'description': 'Master full-stack development with .NET, C#, ASP.NET Core, and Azure. Build enterprise-grade applications with step-wise lessons and AI voice tutoring.',
-      'skills': ['C#', 'ASP.NET Core', 'Azure', 'SQL Server'],
-    },
-    {
-      'id': 'mobile-app-development',
-      'title': 'Mobile App Development',
-      'category': 'Programming',
-      'level': 'Intermediate',
-      'rating': 4.7,
-      'price': '₹14,111.50',
-      'isFree': false,
-      'icon': Icons.phone_android,
-      'color': Color(0xFFFF9800),
-      'duration': '36 hours',
-      'description': 'Build cross-platform mobile applications with React Native. Covers iOS & Android deployment, state management, native modules, and app store publishing.',
-      'skills': ['React Native', 'TypeScript', 'iOS', 'Android'],
-    },
-    {
-      'id': 'flutter-development',
-      'title': 'Flutter Development',
-      'category': 'Programming',
-      'level': 'All Levels',
-      'rating': 4.8,
-      'price': '₹13,276.50',
-      'isFree': false,
-      'icon': Icons.flash_on,
-      'color': Color(0xFF00BCD4),
-      'duration': '32 hours',
-      'description': 'Build beautiful cross-platform apps with Flutter and Dart. Learn state management, REST APIs, native integrations, and deployment with AI voice tutoring.',
-      'skills': ['Flutter', 'Dart', 'Firebase', 'REST API'],
-    },
-    {
-      'id': 'python-programming',
-      'title': 'Python Programming — Beginner to Advanced',
-      'category': 'Programming',
-      'level': 'All Levels',
-      'rating': 4.9,
-      'price': '₹12,441.50',
-      'isFree': false,
-      'icon': Icons.emoji_events,
-      'color': Color(0xFF4CAF50),
-      'duration': '35 hours',
-      'description': 'Comprehensive Python course from fundamentals to advanced concepts. Covers data structures, OOP, web development with Django/Flask, and automation.',
-      'skills': ['Python', 'Django', 'Flask', 'Automation'],
-    },
-    {
-      'id': 'soft-skills-communication',
-      'title': 'Soft Skills & Communication',
-      'category': 'Soft Skills',
-      'level': 'All Levels',
-      'rating': 4.8,
-      'price': '₹8,266.50',
-      'isFree': false,
-      'icon': Icons.people,
-      'color': Color(0xFFE91E63),
-      'duration': '20 hours',
-      'description': 'Develop essential workplace communication, leadership, presentation, and collaboration skills. Learn interview techniques and professional networking.',
-      'skills': ['Communication', 'Leadership', 'Presentation', 'Networking'],
-    },
-    {
-      'id': '3boxes-developers-curated',
-      'title': '3Boxes Developers Curated Course',
-      'category': 'Programming',
-      'level': 'Intermediate',
-      'rating': 4.9,
-      'price': 'FREE',
-      'isFree': true,
-      'icon': Icons.star,
-      'color': Color(0xFF00C853),
-      'duration': '30 hours',
-      'description': 'Exclusive curated course for 3Boxes platform developers. Covers the full tech stack, best practices, deployment workflows, and integration patterns. Free for 3Boxes developers.',
-      'skills': ['React', 'Node.js', 'Next.js', 'PostgreSQL'],
-    },
-  ];
 
   @override
   void initState() {
@@ -149,25 +36,28 @@ class _TrainingScreenState extends State<TrainingScreen> {
   }
 
   Future<void> _loadCourses() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final response = await ApiService.getTrainingCourses();
-      if (response is List && response.isNotEmpty) {
+      if (mounted) {
         setState(() {
-          _courses = response.cast<Map<String, dynamic>>();
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _courses = _marqaiCourses;
+          _courses = response
+              .whereType<Map<String, dynamic>>()
+              .toList();
           _isLoading = false;
         });
       }
     } catch (e) {
-      setState(() {
-        _courses = _marqaiCourses;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _courses = [];
+          _errorMessage = 'Could not load courses. Pull down to retry.';
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -358,7 +248,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xFF00C853), Color(0xFF00E676)]),
+              gradient: LinearGradient(colors: [Color(0xFF0F5F45), Color(0xFF0F5F45)]),
             ),
             child: InkWell(
               onTap: _openMarqAIcourses,
@@ -383,7 +273,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                    child: const Text('Open', style: TextStyle(color: Color(0xFF00C853), fontWeight: FontWeight.bold, fontSize: 13)),
+                    child: const Text('Open', style: TextStyle(color: Color(0xFF0F5F45), fontWeight: FontWeight.bold, fontSize: 13)),
                   ),
                 ],
               ),

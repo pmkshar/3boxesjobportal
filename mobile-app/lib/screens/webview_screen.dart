@@ -43,7 +43,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_pageTitle.isNotEmpty ? _pageTitle : widget.title),
-        backgroundColor: const Color(0xFF00C853),
+        backgroundColor: const Color(0xFF0F5F45),
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
@@ -57,7 +57,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
         children: [
           WebViewWidget(controller: _controller),
           if (_isLoading)
-            const Center(child: const CircularProgressIndicator(color: Color(0xFF00C853))),
+            const Center(child: const CircularProgressIndicator(color: Color(0xFF0F5F45))),
         ],
       ),
     );

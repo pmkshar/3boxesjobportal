@@ -24,7 +24,7 @@ class _AiBuddyScreenState extends State<AiBuddyScreen> {
   bool _isTyping = false;
   String? _sessionId;
 
-  static const Color _primaryGreen = Color(0xFF00C853);
+  static const Color _primaryGreen = Color(0xFF0F5F45);
 
   static const List<Map<String, dynamic>> _quickActions = [
     {'label': 'Write Resume', 'icon': Icons.description_outlined, 'prompt': 'Help me write a professional resume'},
@@ -32,20 +32,6 @@ class _AiBuddyScreenState extends State<AiBuddyScreen> {
     {'label': 'Career Advice', 'icon': Icons.trending_up_outlined, 'prompt': 'I need career advice to advance in my field'},
     {'label': 'Salary Negotiation', 'icon': Icons.attach_money_outlined, 'prompt': 'How should I negotiate my salary?'},
   ];
-
-  // Demo responses for offline mode
-  static const Map<String, String> _demoResponses = {
-    'resume':
-        "I'd love to help you write a resume! Here are the key sections you should include:\n\n1. **Contact Information** – Name, email, phone, LinkedIn\n2. **Professional Summary** – 2-3 lines about your expertise\n3. **Work Experience** – Use bullet points with quantified achievements\n4. **Education** – Degrees and relevant coursework\n5. **Skills** – Technical and soft skills organized by category\n\nWould you like me to help you draft any specific section?",
-    'interview':
-        "Great question! Here are my top interview tips:\n\n1. **Research the company** – Know their mission, products, and recent news\n2. **Practice STAR method** – Structure answers: Situation, Task, Action, Result\n3. **Prepare questions** – Show genuine interest in the role\n4. **Body language** – Maintain eye contact and confident posture\n5. **Follow up** – Send a thank-you email within 24 hours\n\nWant me to do a mock interview with you?",
-    'career':
-        "Here's some career advancement advice:\n\n1. **Set clear goals** – Define where you want to be in 2-5 years\n2. **Build your network** – 70% of jobs are found through networking\n3. **Continuous learning** – Stay updated with industry trends and certifications\n4. **Seek mentorship** – Find someone who's where you want to be\n5. **Document achievements** – Keep a 'brag file' of your accomplishments\n\nWhat specific area would you like to explore further?",
-    'salary':
-        "Salary negotiation can feel daunting, but these strategies help:\n\n1. **Know your market value** – Research salary ranges on Glassdoor/Payscale\n2. **Wait for the offer** – Let them name a number first if possible\n3. **Use specific numbers** – Instead of 'more', say 'I was expecting \$X based on...'\n4. **Consider total compensation** – Benefits, equity, bonuses, PTO\n5. **Practice your pitch** – Rehearse until it feels natural\n\nRemember: Employers expect negotiation. It shows confidence!",
-    'default':
-        "That's an interesting question! Let me think about that...\n\nI can help you with resume writing, interview preparation, career planning, and salary negotiation. Feel free to ask me anything related to your career development!\n\nWhat would you like to explore?",
-  };
 
   @override
   void initState() {
@@ -77,19 +63,6 @@ class _AiBuddyScreenState extends State<AiBuddyScreen> {
     });
   }
 
-  String _getDemoResponse(String userMessage) {
-    final lower = userMessage.toLowerCase();
-    if (lower.contains('resume') || lower.contains('cv')) return _demoResponses['resume']!;
-    if (lower.contains('interview')) return _demoResponses['interview']!;
-    if (lower.contains('career') || lower.contains('advance') || lower.contains('growth')) {
-      return _demoResponses['career']!;
-    }
-    if (lower.contains('salary') || lower.contains('negotiat') || lower.contains('pay')) {
-      return _demoResponses['salary']!;
-    }
-    return _demoResponses['default']!;
-  }
-
   Future<void> _sendMessage(String text) async {
     if (text.trim().isEmpty) return;
 
@@ -119,11 +92,14 @@ class _AiBuddyScreenState extends State<AiBuddyScreen> {
         throw Exception('Empty response');
       }
     } catch (_) {
-      // Fallback to demo response
+      // Honest error — no canned demo answers.
       await _simulateTypingDelay();
       if (mounted) {
         setState(() {
-          _messages.add(_ChatMessage(text: _getDemoResponse(text.trim()), isUser: false));
+          _messages.add(_ChatMessage(
+            text: "I'm having trouble reaching the server right now. Please check your connection and try again in a moment.",
+            isUser: false,
+          ));
           _isTyping = false;
         });
         _scrollToBottom();
@@ -459,7 +435,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: Color(0xFF00C853).withOpacity(0.4 + 0.6 * scale),
+                color: Color(0xFF0F5F45).withOpacity(0.4 + 0.6 * scale),
                 shape: BoxShape.circle,
               ),
             );

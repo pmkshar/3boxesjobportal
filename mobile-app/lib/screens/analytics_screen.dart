@@ -10,26 +10,73 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
 
   bool _isLoading = true;
 
-  // Demo analytics data
+  // Real analytics, zeroed until the API answers — never preset with fake data.
   final Map<String, dynamic> _analytics = {
-    'totalApplications': 47,
-    'interviews': 12,
-    'offers': 5,
-    'successRate': 10.6, // percentage
-    'weeklyActivity': [3, 5, 2, 7, 4, 6, 1],
+    'totalApplications': 0,
+    'interviews': 0,
+    'offers': 0,
+    'successRate': 0.0,
+    'weeklyActivity': [0, 0, 0, 0, 0, 0, 0],
     'weekDays': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    'topSkills': [
-      {'name': 'Flutter', 'level': 0.92},
-      {'name': 'React', 'level': 0.85},
-      {'name': 'Python', 'level': 0.78},
-      {'name': 'Node.js', 'level': 0.71},
-      {'name': 'SQL', 'level': 0.65},
-    ],
+    'topSkills': <dynamic>[],
   };
+
+  /// Maps the /api/analytics payload onto the keys this screen renders.
+  void _applyAnalytics(Map<String, dynamic> response) {
+    final summary = response['summary'] is Map<String, dynamic>
+        ? response['summary'] as Map<String, dynamic>
+        : <String, dynamic>{};
+    final byStatus = <String, int>{};
+    for (final row in (response['applicationByStatus'] as List<dynamic>? ?? [])) {
+      if (row is Map<String, dynamic>) {
+        byStatus[(row['status'] as String? ?? '').toLowerCase()] = (row['count'] as num?)?.toInt() ?? 0;
+      }
+    }
+
+    // Last-7-days activity from the daily activity map (weekday buckets Mon..Sun).
+    final daily = <DateTime, int>{};
+    final monthlyActivity = response['monthlyActivity'];
+    if (monthlyActivity is Map) {
+      monthlyActivity.forEach((k, v) {
+        final d = DateTime.tryParse(k.toString());
+        if (d != null) daily[DateTime(d.year, d.month, d.day)] = (v is num) ? v.toInt() : 0;
+      });
+    }
+    final today = DateTime.now();
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final weekly = List<int>.generate(7, (i) {
+      final day = DateTime(monday.year, monday.month, monday.day + i);
+      return daily[DateTime(day.year, day.month, day.day)] ?? 0;
+    });
+
+    final skills = <Map<String, dynamic>>[];
+    for (final a in (response['skillAssessments'] as List<dynamic>? ?? [])) {
+      if (a is! Map<String, dynamic>) continue;
+      final name = (a['skill'] ?? a['skillName'] ?? a['name'])?.toString();
+      final score = a['score'] is num ? (a['score'] as num).toDouble() : null;
+      if (name == null || name.isEmpty || score == null) continue;
+      final level = (score <= 1.0 ? score : score / 100).clamp(0.0, 1.0);
+      skills.add({'name': name, 'level': level});
+    }
+    skills.sort((x, y) => (y['level'] as double).compareTo(x['level'] as double));
+
+    final total = (summary['totalApplications'] as num?)?.toInt() ?? 0;
+    final interviews = (summary['interviewsCompleted'] as num?)?.toInt() ?? 0;
+    final offers = byStatus['offer'] ?? 0;
+
+    setState(() {
+      _analytics['totalApplications'] = total;
+      _analytics['interviews'] = interviews;
+      _analytics['offers'] = offers;
+      _analytics['successRate'] = total > 0 ? (offers / total * 100) : 0.0;
+      _analytics['weeklyActivity'] = weekly;
+      _analytics['topSkills'] = skills.take(5).toList();
+    });
+  }
 
   @override
   void initState() {
@@ -42,16 +89,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     try {
       final response = await ApiService.getAnalytics();
-      if (response is Map<String, dynamic> && response.containsKey('totalApplications')) {
-        setState(() {
-          _analytics.addAll(response);
-          _isLoading = false;
-        });
-      } else {
-        setState(() => _isLoading = false);
+      if (response is Map<String, dynamic>) {
+        _applyAnalytics(response);
       }
+      if (mounted) setState(() => _isLoading = false);
     } catch (e) {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -83,7 +126,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1A2E),
+                color: Color(0xFF0E2A21),
               ),
             ),
             const SizedBox(height: 2),
@@ -146,7 +189,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A2E),
+                        color: Color(0xFF0E2A21),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -162,7 +205,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           title: 'Total Applications',
                           value: totalApps.toString(),
                           icon: Icons.send,
-                          iconColor: const Color(0xFF2196F3),
+                          iconColor: const Color(0xFF12815B),
                         ),
                         _buildMetricCard(
                           title: 'Interviews',
@@ -193,7 +236,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A2E),
+                        color: Color(0xFF0E2A21),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -221,7 +264,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       style: const TextStyle(
                                         fontSize: 32,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1A1A2E),
+                                        color: Color(0xFF0E2A21),
                                       ),
                                     ),
                                     const Text(
@@ -248,7 +291,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A2E),
+                        color: Color(0xFF0E2A21),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -279,7 +322,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A2E),
+                        color: Color(0xFF0E2A21),
                       ),
                     ),
                     const SizedBox(height: 12),

@@ -26,8 +26,10 @@ android {
         applicationId = "com.threeboxes.threeboxes_jobs"
         minSdk = 21
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.3.0"
+        // Follow pubspec.yaml version (flutter.versionCode/Name are injected
+        // by the flutter tool into local.properties at build time).
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
     }
 
     buildTypes {

@@ -11,11 +11,12 @@ class ApplicationsTrackerScreen extends StatefulWidget {
 
 class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
     with SingleTickerProviderStateMixin {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
 
   late TabController _tabController;
   List<Map<String, dynamic>> _applications = [];
   bool _isLoading = true;
+  String? _errorMessage;
 
   final List<_StatusTab> _tabs = [
     _StatusTab(key: 'all', label: 'All', icon: Icons.list),
@@ -23,76 +24,6 @@ class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
     _StatusTab(key: 'interview', label: 'Interview', icon: Icons.people),
     _StatusTab(key: 'offer', label: 'Offer', icon: Icons.card_giftcard),
     _StatusTab(key: 'rejected', label: 'Rejected', icon: Icons.cancel),
-  ];
-
-  // Demo data with 5 applications in various states
-  static final List<Map<String, dynamic>> _demoApplications = [
-    {
-      'id': '1',
-      'jobTitle': 'Senior Flutter Developer',
-      'company': 'TechCorp Inc.',
-      'location': 'Remote',
-      'appliedDate': '2024-01-15',
-      'currentStatus': 'interview',
-      'statusHistory': [
-        {'status': 'applied', 'date': '2024-01-15', 'note': 'Application submitted'},
-        {'status': 'interview', 'date': '2024-01-22', 'note': 'Phone screen scheduled for Jan 25'},
-      ],
-      'salary': '\$120k - \$160k',
-    },
-    {
-      'id': '2',
-      'jobTitle': 'Full-Stack Engineer',
-      'company': 'InnovateLab',
-      'location': 'San Francisco, CA',
-      'appliedDate': '2024-01-10',
-      'currentStatus': 'offer',
-      'statusHistory': [
-        {'status': 'applied', 'date': '2024-01-10', 'note': 'Application submitted'},
-        {'status': 'interview', 'date': '2024-01-18', 'note': 'Technical interview completed'},
-        {'status': 'offer', 'date': '2024-01-28', 'note': 'Offer received: \$145k base + equity'},
-      ],
-      'salary': '\$130k - \$175k',
-    },
-    {
-      'id': '3',
-      'jobTitle': 'UX/UI Designer',
-      'company': 'DesignStudio Pro',
-      'location': 'New York, NY',
-      'appliedDate': '2024-01-20',
-      'currentStatus': 'applied',
-      'statusHistory': [
-        {'status': 'applied', 'date': '2024-01-20', 'note': 'Application submitted'},
-      ],
-      'salary': '\$95k - \$130k',
-    },
-    {
-      'id': '4',
-      'jobTitle': 'Data Scientist',
-      'company': 'DataDriven Co.',
-      'location': 'Austin, TX',
-      'appliedDate': '2024-01-05',
-      'currentStatus': 'rejected',
-      'statusHistory': [
-        {'status': 'applied', 'date': '2024-01-05', 'note': 'Application submitted'},
-        {'status': 'interview', 'date': '2024-01-12', 'note': 'First round interview'},
-        {'status': 'rejected', 'date': '2024-01-19', 'note': 'Position filled by another candidate'},
-      ],
-      'salary': '\$110k - \$150k',
-    },
-    {
-      'id': '5',
-      'jobTitle': 'Product Manager',
-      'company': 'GrowthVentures',
-      'location': 'London, UK',
-      'appliedDate': '2024-01-18',
-      'currentStatus': 'interview',
-      'statusHistory': [
-        {'status': 'applied', 'date': '2024-01-18', 'note': 'Application submitted'},
-        {'status': 'interview', 'date': '2024-01-25', 'note': 'Case study round on Feb 1'},
-      ],
-      'salary': '\$100k - \$140k',
-    },
   ];
 
   @override
@@ -113,23 +44,81 @@ class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
   }
 
   Future<void> _loadApplications() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final results = await ApiService.getApplications();
       if (mounted) {
         setState(() {
-          _applications = results.cast<Map<String, dynamic>>();
+          _applications = results.map(_normalizeApplication).toList();
           _isLoading = false;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _applications = List.from(_demoApplications);
+          _applications = [];
+          _errorMessage = 'Could not load your applications. Pull down to retry.';
           _isLoading = false;
         });
       }
     }
+  }
+
+  /// Maps a raw API application row (Prisma shape: { id, status, appliedDate,
+  /// job: { title, location, salaryMin/Max, corporate: { companyName } } })
+  /// onto the field names the UI cards expect.
+  Map<String, dynamic> _normalizeApplication(dynamic raw) {
+    final app = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+    final job = app['job'] is Map<String, dynamic> ? app['job'] as Map<String, dynamic> : <String, dynamic>{};
+    final corporate = job['corporate'] is Map<String, dynamic> ? job['corporate'] as Map<String, dynamic> : <String, dynamic>{};
+
+    // API stores enum values uppercase; the UI works with lowercase keys and
+    // folds close synonyms into the tracked states.
+    final rawStatus = ((app['status'] as String?) ?? 'applied').toLowerCase();
+    final status = switch (rawStatus) {
+      'shortlisted' || 'screening' => 'interview',
+      'hired' || 'accepted' => 'offer',
+      'withdrawn' || 'closed' => 'rejected',
+      _ => rawStatus,
+    };
+
+    final appliedIso = (app['appliedDate'] ?? app['createdAt'])?.toString() ?? '';
+    final appliedDate = appliedIso.length >= 10 ? appliedIso.substring(0, 10) : '';
+    final updatedIso = app['updatedAt']?.toString() ?? appliedIso;
+    final updatedDate = updatedIso.length >= 10 ? updatedIso.substring(0, 10) : appliedDate;
+
+    // Salary line straight from the job record when it carries numbers.
+    final salaryMin = job['salaryMin'];
+    final salaryMax = job['salaryMax'];
+    String salary = '';
+    if (salaryMin is num && salaryMax is num && salaryMin > 0 && salaryMax > 0) {
+      final cur = (job['salaryCurrency'] as String?) ?? '';
+      final curPrefix = cur == 'INR' ? '₹' : (cur == 'USD' ? '\$' : '$cur ');
+      String fmt(num v) => v >= 100000 ? '${(v / 100000).toStringAsFixed(v % 100000 == 0 ? 0 : 1)}L' : v.toString();
+      salary = '$curPrefix${fmt(salaryMin)} - ${fmt(salaryMax)}';
+    } else if (job['salary'] is String) {
+      salary = job['salary'] as String;
+    }
+
+    return {
+      'id': app['id'],
+      'jobId': app['jobId'],
+      'jobTitle': (job['title'] as String?) ?? (app['jobTitle'] as String?) ?? 'Untitled role',
+      'company': (corporate['companyName'] as String?) ?? (app['company'] as String?) ?? '',
+      'location': (job['location'] as String?) ?? (app['location'] as String?) ?? '',
+      'appliedDate': appliedDate,
+      'currentStatus': status,
+      'salary': salary,
+      'statusHistory': [
+        if (appliedDate.isNotEmpty)
+          {'status': 'applied', 'date': appliedDate, 'note': 'Application submitted'},
+        if (status != 'applied' && updatedDate.isNotEmpty)
+          {'status': status, 'date': updatedDate, 'note': 'Status updated'},
+      ],
+    };
   }
 
   List<Map<String, dynamic>> _getFilteredApplications() {
@@ -165,11 +154,11 @@ class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
   static Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'applied':
-        return const Color(0xFF1565C0);
+        return const Color(0xFF0F5F45);
       case 'interview':
         return const Color(0xFFF57F17);
       case 'offer':
-        return const Color(0xFF00C853);
+        return const Color(0xFF0F5F45);
       case 'rejected':
         return const Color(0xFFC62828);
       default:
@@ -180,11 +169,11 @@ class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
   static Color _getStatusBgColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'applied':
-        return const Color(0xFFE3F2FD);
+        return const Color(0xFFE6F3EC);
       case 'interview':
         return const Color(0xFFFFF8E1);
       case 'offer':
-        return const Color(0xFFE8F5E9);
+        return const Color(0xFFE6F3EC);
       case 'rejected':
         return const Color(0xFFFFEBEE);
       default:
@@ -285,7 +274,7 @@ class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
             icon: Icons.work_outline,
             label: 'Total',
             value: '$_totalCount',
-            color: const Color(0xFF1565C0),
+            color: const Color(0xFF0F5F45),
           ),
           const SizedBox(width: 10),
           _buildStatChip(

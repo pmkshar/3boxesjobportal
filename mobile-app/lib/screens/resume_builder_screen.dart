@@ -10,7 +10,7 @@ class ResumeBuilderScreen extends StatefulWidget {
 }
 
 class _ResumeBuilderScreenState extends State<ResumeBuilderScreen> {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
   static const int _totalSteps = 4;
 
   int _currentStep = 0;

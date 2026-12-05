@@ -9,7 +9,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
 
   bool _isLoading = true;
   bool _isSaving = false;
@@ -27,36 +27,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _initials = 'JD';
   List<String> _skills = [];
   List<Map<String, dynamic>> _experience = [];
-
-  // Demo profile data
-  final Map<String, dynamic> _demoProfile = {
-    'name': 'John Doe',
-    'email': 'john.doe@example.com',
-    'phone': '+1 (555) 123-4567',
-    'location': 'San Francisco, CA',
-    'bio': 'Passionate full-stack developer with 5+ years of experience building scalable web and mobile applications. Focused on Flutter, React, and cloud technologies.',
-    'skills': ['Flutter', 'Dart', 'React', 'TypeScript', 'Node.js', 'Python', 'AWS', 'Firebase'],
-    'experience': [
-      {
-        'title': 'Senior Mobile Developer',
-        'company': 'TechCorp Inc.',
-        'period': '2022 - Present',
-        'description': 'Lead Flutter development team building cross-platform applications serving 500K+ users.',
-      },
-      {
-        'title': 'Full-Stack Developer',
-        'company': 'StartupHub',
-        'period': '2019 - 2022',
-        'description': 'Built and maintained React/Node.js web applications with microservices architecture.',
-      },
-      {
-        'title': 'Junior Developer',
-        'company': 'CodeBase Ltd.',
-        'period': '2017 - 2019',
-        'description': 'Developed REST APIs and contributed to front-end features using Angular framework.',
-      },
-    ],
-  };
 
   @override
   void initState() {
@@ -78,27 +48,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _loadProfile() async {
     setState(() => _isLoading = true);
 
+    Map<String, dynamic>? user;
     try {
       final response = await ApiService.getProfile();
-      if (response is Map<String, dynamic> && response.containsKey('name')) {
-        _populateFromData(response);
-      } else {
-        _populateFromData(_demoProfile);
+      if (response is Map<String, dynamic>) {
+        user = response['user'] is Map<String, dynamic>
+            ? response['user'] as Map<String, dynamic>
+            : (response.containsKey('name') ? response : null);
+      }
+      if (user == null) {
+        // API gave nothing usable — show the cached account details from login
+        // instead of inventing data.
+        user = await ApiService.getUserData();
       }
     } catch (e) {
-      _populateFromData(_demoProfile);
+      user = await ApiService.getUserData();
     }
 
-    setState(() => _isLoading = false);
+    if (user != null) _populateFromData(user);
+    if (mounted) {
+      setState(() => _isLoading = false);
+    }
   }
 
   void _populateFromData(Map<String, dynamic> data) {
+    final seek = data['jobSeekerProfile'] is Map<String, dynamic>
+        ? data['jobSeekerProfile'] as Map<String, dynamic>
+        : <String, dynamic>{};
+
     _nameController.text = data['name'] as String? ?? '';
     _emailController.text = data['email'] as String? ?? '';
     _phoneController.text = data['phone'] as String? ?? '';
     _locationController.text = data['location'] as String? ?? '';
     _bioController.text = data['bio'] as String? ?? '';
-    _skills = List<String>.from(data['skills'] ?? []);
+
+    // Skills: the API stores them on jobSeekerProfile (list or comma string).
+    final rawSkills = data['skills'] ?? seek['skills'];
+    final skills = <String>[];
+    if (rawSkills is List) {
+      skills.addAll(rawSkills.map((s) => s.toString()).where((s) => s.isNotEmpty));
+    } else if (rawSkills is String && rawSkills.isNotEmpty) {
+      skills.addAll(rawSkills.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty));
+    }
+    _skills = skills;
+
     _experience = (data['experience'] as List<dynamic>?)
             ?.cast<Map<String, dynamic>>() ??
         [];
@@ -263,7 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1A2E),
+                color: Color(0xFF0E2A21),
               ),
             ),
             const SizedBox(height: 4),
@@ -313,7 +306,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1A1A2E),
+              color: Color(0xFF0E2A21),
             ),
           ),
           const SizedBox(height: 6),
@@ -372,7 +365,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A2E),
+                    color: Color(0xFF0E2A21),
                   ),
                 ),
                 if (_isEditing)
@@ -470,7 +463,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1A2E),
+                color: Color(0xFF0E2A21),
               ),
             ),
             const SizedBox(height: 12),
@@ -517,7 +510,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF1A1A2E),
+                                color: Color(0xFF0E2A21),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -616,7 +609,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1A1A2E),
+                              color: Color(0xFF0E2A21),
                             ),
                           ),
                           const SizedBox(height: 16),

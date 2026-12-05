@@ -18,19 +18,30 @@ class ThreeBoxesJobsApp extends StatelessWidget {
       title: '3 Boxes Jobs',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        fontFamily: 'Poppins',
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3A63F1),
-          primary: const Color(0xFF05264E),
-          secondary: const Color(0xFF3A63F1),
+          seedColor: const Color(0xFF0F5F45),
+          primary: const Color(0xFF0B4A36),
+          secondary: const Color(0xFF0F5F45),
           tertiary: const Color(0xFFF26405),
           brightness: Brightness.light,
         ),
         useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF7FAF8),
         appBarTheme: const AppBarTheme(
           centerTitle: true,
           elevation: 0,
-          backgroundColor: Color(0xFF05264E),
+          backgroundColor: Color(0xFF0B4A36),
           foregroundColor: Colors.white,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFF0F5F45).withOpacity(0.12),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
+            color: states.contains(WidgetState.selected) ? const Color(0xFF0B4A36) : Colors.grey.shade600,
+          )),
         ),
       ),
       home: const AuthGate(),
@@ -78,7 +89,7 @@ class _AuthGateState extends State<AuthGate> {
     if (_checking) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF3A63F1)),
+          child: CircularProgressIndicator(color: Color(0xFF0F5F45)),
         ),
       );
     }

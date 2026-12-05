@@ -9,12 +9,13 @@ class FindJobsScreen extends StatefulWidget {
 }
 
 class _FindJobsScreenState extends State<FindJobsScreen> {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
 
   final TextEditingController _searchController = TextEditingController();
   String _selectedLocation = 'All';
   List<Map<String, dynamic>> _jobs = [];
   bool _isLoading = true;
+  String? _errorMessage;
   bool _isRefreshing = false;
 
   final List<String> _locations = [
@@ -27,123 +28,6 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
     'Chennai, India',
   ];
 
-  // Fallback demo data
-  static final List<Map<String, dynamic>> _demoJobs = [
-    {
-      'id': '1',
-      'title': 'Senior Flutter Developer',
-      'company': 'TechCorp Inc.',
-      'location': 'Remote',
-      'salary': '\$120k - \$160k',
-      'type': 'Full-time',
-      'tags': ['Remote', 'Full-time'],
-      'description':
-          'We are looking for an experienced Flutter developer to join our mobile team. You will be responsible for building and maintaining high-quality mobile applications for both iOS and Android platforms.',
-      'requirements': [
-        '5+ years of mobile development experience',
-        '3+ years of Flutter/Dart experience',
-        'Strong understanding of state management (Bloc/Riverpod)',
-        'Experience with REST APIs and GraphQL',
-        'Familiarity with CI/CD pipelines',
-      ],
-      'posted': '2 days ago',
-    },
-    {
-      'id': '2',
-      'title': 'Full-Stack Engineer',
-      'company': 'InnovateLab',
-      'location': 'San Francisco, CA',
-      'salary': '\$130k - \$175k',
-      'type': 'Full-time',
-      'tags': ['Full-time', 'Urgent'],
-      'description':
-          'Join our core engineering team to build scalable web applications. You will work across the entire stack from frontend React to backend Node.js microservices.',
-      'requirements': [
-        '4+ years full-stack experience',
-        'React/Next.js and Node.js proficiency',
-        'PostgreSQL and Redis knowledge',
-        'Docker and Kubernetes experience',
-        'Strong communication skills',
-      ],
-      'posted': '1 day ago',
-    },
-    {
-      'id': '3',
-      'title': 'UX/UI Designer',
-      'company': 'DesignStudio Pro',
-      'location': 'New York, NY',
-      'salary': '\$95k - \$130k',
-      'type': 'Full-time',
-      'tags': ['Full-time'],
-      'description':
-          'Create beautiful, intuitive user experiences for our suite of SaaS products. Work closely with product managers and engineers to ship world-class designs.',
-      'requirements': [
-        '3+ years UX/UI design experience',
-        'Figma expert-level proficiency',
-        'Design systems experience',
-        'User research and usability testing skills',
-        'Portfolio demonstrating end-to-end design process',
-      ],
-      'posted': '3 days ago',
-    },
-    {
-      'id': '4',
-      'title': 'Data Scientist',
-      'company': 'DataDriven Co.',
-      'location': 'Austin, TX',
-      'salary': '\$110k - \$150k',
-      'type': 'Full-time',
-      'tags': ['Remote', 'Full-time'],
-      'description':
-          'Leverage machine learning and statistical analysis to drive product insights and business decisions. Work with petabyte-scale datasets.',
-      'requirements': [
-        'MS/PhD in Computer Science, Statistics, or related field',
-        'Python, TensorFlow/PyTorch proficiency',
-        'SQL and BigQuery experience',
-        'Statistical modeling and ML expertise',
-        'Strong presentation skills',
-      ],
-      'posted': '5 days ago',
-    },
-    {
-      'id': '5',
-      'title': 'DevOps Engineer',
-      'company': 'CloudScale Systems',
-      'location': 'Seattle, WA',
-      'salary': '\$125k - \$165k',
-      'type': 'Full-time',
-      'tags': ['Urgent'],
-      'description':
-          'Build and maintain our cloud infrastructure on AWS. Automate deployments, monitor system health, and ensure 99.99% uptime for our platform.',
-      'requirements': [
-        '5+ years DevOps/SRE experience',
-        'AWS/GCP certification preferred',
-        'Terraform, Ansible, and Docker expertise',
-        'Kubernetes administration',
-        'Incident management and on-call experience',
-      ],
-      'posted': '1 day ago',
-    },
-    {
-      'id': '6',
-      'title': 'Product Manager',
-      'company': 'GrowthVentures',
-      'location': 'London, UK',
-      'salary': '\$100k - \$140k',
-      'type': 'Full-time',
-      'tags': ['Remote'],
-      'description':
-          'Lead product strategy and execution for our B2B platform. Define roadmaps, prioritize features, and collaborate with cross-functional teams to deliver impactful products.',
-      'requirements': [
-        '4+ years product management experience',
-        'B2B SaaS product background',
-        'Data-driven decision making',
-        'Agile/Scrum methodology expertise',
-        'Excellent stakeholder management skills',
-      ],
-      'posted': '4 days ago',
-    },
-  ];
 
   /// Transform API job data into the format the UI expects.
   /// API fields: corporate.companyName, salaryMin/salaryMax, jobType,
@@ -287,7 +171,10 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
   }
 
   Future<void> _loadJobs() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final queryParams = <String, String>{};
       if (_searchController.text.isNotEmpty) {
@@ -310,7 +197,8 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
           });
         } else {
           setState(() {
-            _jobs = List.from(_demoJobs);
+            _jobs = [];
+            _errorMessage = null;
             _isLoading = false;
           });
         }
@@ -318,7 +206,8 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _jobs = List.from(_demoJobs);
+          _jobs = [];
+          _errorMessage = 'Could not load jobs. Check your connection and try again.';
           _isLoading = false;
         });
       }
@@ -348,7 +237,8 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
           });
         } else {
           setState(() {
-            _jobs = List.from(_demoJobs);
+            _jobs = [];
+            _errorMessage = null;
             _isRefreshing = false;
           });
         }
@@ -356,7 +246,8 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _jobs = List.from(_demoJobs);
+          _jobs = [];
+          _errorMessage = 'Could not refresh jobs. Check your connection and try again.';
           _isRefreshing = false;
         });
       }
@@ -430,14 +321,14 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
                     children: (job['tags'] as List).map((tag) {
                       Color bgColor, textColor;
                       if (tag == 'Remote') {
-                        bgColor = const Color(0xFFE8F5E9);
-                        textColor = const Color(0xFF2E7D32);
+                        bgColor = const Color(0xFFE6F3EC);
+                        textColor = const Color(0xFF0F5F45);
                       } else if (tag == 'Urgent') {
                         bgColor = const Color(0xFFFFEBEE);
                         textColor = const Color(0xFFC62828);
                       } else if (tag == 'Full-time' || tag == 'Part-time') {
-                        bgColor = const Color(0xFFE3F2FD);
-                        textColor = const Color(0xFF1565C0);
+                        bgColor = const Color(0xFFE6F3EC);
+                        textColor = const Color(0xFF0F5F45);
                       } else {
                         bgColor = const Color(0xFFF3E5F5);
                         textColor = const Color(0xFF7B1FA2);
@@ -685,7 +576,7 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator(color: _primaryColor))
                   : _jobs.isEmpty
-                      ? _buildEmptyState()
+                      ? (_errorMessage != null ? _buildErrorState() : _buildEmptyState())
                       : RefreshIndicator(
                           color: _primaryColor,
                           onRefresh: _refreshJobs,
@@ -697,6 +588,36 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
                             },
                           ),
                         ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off, size: 56, color: Color(0xFF0F5F45)),
+            const SizedBox(height: 12),
+            Text(
+              _errorMessage ?? 'Something went wrong.',
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _loadJobs,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Try Again'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0F5F45),
+                foregroundColor: Colors.white,
+              ),
             ),
           ],
         ),
@@ -811,11 +732,11 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
                   Color bgColor;
                   Color textColor;
                   if (tag == 'Remote') {
-                    bgColor = const Color(0xFFE8F5E9);
-                    textColor = const Color(0xFF2E7D32);
+                    bgColor = const Color(0xFFE6F3EC);
+                    textColor = const Color(0xFF0F5F45);
                   } else if (tag == 'Full-time' || tag == 'Part-time') {
-                    bgColor = const Color(0xFFE3F2FD);
-                    textColor = const Color(0xFF1565C0);
+                    bgColor = const Color(0xFFE6F3EC);
+                    textColor = const Color(0xFF0F5F45);
                   } else {
                     bgColor = const Color(0xFFF3E5F5);
                     textColor = const Color(0xFF7B1FA2);

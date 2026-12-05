@@ -14,42 +14,9 @@ class _CvManagerScreenState extends State<CvManagerScreen>
   late TabController _tabController;
   List<Map<String, dynamic>> _resumes = [];
   bool _isLoading = true;
+  String? _errorMessage;
   // Track expanded state for each resume
   final Set<String> _expandedResumes = {};
-
-  // Demo resumes for offline mode
-  static final List<Map<String, dynamic>> _demoResumes = [
-    {
-      'id': '1',
-      'name': 'Software Engineer CV',
-      'lastModified': '2025-02-20',
-      'templateType': 'Professional',
-      'summary': 'Experienced software engineer with 5+ years in full-stack development, specializing in React and Node.js. Proven track record of delivering scalable applications.',
-      'skills': ['JavaScript', 'React', 'Node.js', 'Python', 'AWS', 'Docker'],
-      'experience': '5+ years',
-      'education': 'B.Tech Computer Science',
-    },
-    {
-      'id': '2',
-      'name': 'Creative Portfolio Resume',
-      'lastModified': '2025-02-15',
-      'templateType': 'Creative',
-      'summary': 'Creative designer with expertise in UI/UX and brand identity. Passionate about creating memorable digital experiences.',
-      'skills': ['Figma', 'Adobe XD', 'Photoshop', 'Illustrator', 'Prototyping'],
-      'experience': '3+ years',
-      'education': 'B.Des Visual Communication',
-    },
-    {
-      'id': '3',
-      'name': 'Data Analyst Resume',
-      'lastModified': '2025-01-30',
-      'templateType': 'Technical',
-      'summary': 'Data analyst skilled in statistical modeling, machine learning, and data visualization. Strong SQL and Python proficiency.',
-      'skills': ['Python', 'SQL', 'Tableau', 'Power BI', 'Machine Learning', 'R'],
-      'experience': '4+ years',
-      'education': 'M.Sc Data Science',
-    },
-  ];
 
   static const List<Map<String, String>> _templates = [
     {
@@ -83,25 +50,26 @@ class _CvManagerScreenState extends State<CvManagerScreen>
   }
 
   Future<void> _loadResumes() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final data = await ApiService.getResumes();
-      if (data.isNotEmpty) {
+      if (mounted) {
         setState(() {
           _resumes = data.map<Map<String, dynamic>>((r) => Map<String, dynamic>.from(r)).toList();
           _isLoading = false;
         });
-      } else {
+      }
+    } catch (_) {
+      if (mounted) {
         setState(() {
-          _resumes = List<Map<String, dynamic>>.from(_demoResumes);
+          _resumes = [];
+          _errorMessage = 'Could not load your resumes. Pull down to retry.';
           _isLoading = false;
         });
       }
-    } catch (_) {
-      setState(() {
-        _resumes = List<Map<String, dynamic>>.from(_demoResumes);
-        _isLoading = false;
-      });
     }
   }
 
@@ -116,7 +84,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
 
   Color _templateColor(String? type) {
     switch (type?.toLowerCase()) {
-      case 'professional': return const Color(0xFF00C853);
+      case 'professional': return const Color(0xFF0F5F45);
       case 'creative': return Colors.deepPurple;
       case 'technical': return Colors.blue;
       default: return Colors.grey;
@@ -280,7 +248,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
                         icon: const Icon(Icons.edit, size: 18),
                         label: const Text('Edit Resume'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF00C853),
+                          backgroundColor: const Color(0xFF0F5F45),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
@@ -359,7 +327,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const primaryGreen = Color(0xFF00C853);
+    const primaryGreen = Color(0xFF0F5F45);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
@@ -575,7 +543,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
                                 label: const Text('Edit'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: primaryGreen,
-                                  side: const BorderSide(color: Color(0xFF00C853)),
+                                  side: const BorderSide(color: Color(0xFF0F5F45)),
                                   padding: const EdgeInsets.symmetric(vertical: 10),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
@@ -614,7 +582,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF00C853), Color(0xFF00E676)]),
+            gradient: const LinearGradient(colors: [Color(0xFF0F5F45), Color(0xFF0F5F45)]),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -704,7 +672,7 @@ class _CvManagerScreenState extends State<CvManagerScreen>
               setState(() => _resumes.remove(resume));
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Resume deleted'), backgroundColor: Color(0xFF00C853)),
+                const SnackBar(content: Text('Resume deleted'), backgroundColor: Color(0xFF0F5F45)),
               );
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),

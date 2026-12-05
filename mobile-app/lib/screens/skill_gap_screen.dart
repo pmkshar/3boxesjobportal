@@ -12,37 +12,57 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
   bool _isAnalyzing = false;
   bool _hasAnalyzed = false;
 
-  static const Color _primaryGreen = Color(0xFF00C853);
+  static const Color _primaryGreen = Color(0xFF0F5F45);
 
-  // Demo current skills with proficiency
-  static const List<Map<String, dynamic>> _currentSkills = [
-    {'name': 'React', 'proficiency': 0.85, 'category': 'Frontend'},
-    {'name': 'Python', 'proficiency': 0.72, 'category': 'Backend'},
-    {'name': 'TypeScript', 'proficiency': 0.68, 'category': 'Frontend'},
-    {'name': 'Node.js', 'proficiency': 0.60, 'category': 'Backend'},
-    {'name': 'SQL', 'proficiency': 0.55, 'category': 'Database'},
-    {'name': 'Docker', 'proficiency': 0.45, 'category': 'DevOps'},
-  ];
-
-  // Demo recommended skills with priority
-  static const List<Map<String, dynamic>> _recommendedSkills = [
-    {'name': 'AWS / Cloud Services', 'priority': 'High', 'reason': 'Required for senior full-stack roles'},
-    {'name': 'System Design', 'priority': 'High', 'reason': 'Essential for architecture-level positions'},
-    {'name': 'GraphQL', 'priority': 'Medium', 'reason': 'Growing demand in modern API development'},
-    {'name': 'Kubernetes', 'priority': 'Low', 'reason': 'Nice-to-have for DevOps-oriented roles'},
-  ];
-
-  // Demo gap analysis results
-  static const Map<String, dynamic> _gapAnalysis = {
-    'targetRole': 'Senior Full-Stack Engineer',
-    'matchScore': 62,
-    'missingSkills': ['AWS / Cloud Services', 'System Design', 'GraphQL'],
-    'strengths': ['React', 'Python', 'TypeScript'],
-    'recommendation':
-        'Focus on cloud services and system design to bridge the gap. Consider AWS certification and distributed systems courses.',
-  };
-
+    // Real data only — populated from /api/skills and /api/skills/gap-analysis.
+  List<Map<String, dynamic>> _currentSkills = [];
+  List<Map<String, dynamic>> _recommendedSkills = [];
   Map<String, dynamic> _analysisResult = {};
+
+  Future<void> _loadCurrentSkills() async {
+    try {
+      final rows = await ApiService.getSkills();
+      if (!mounted) return;
+      final skills = <Map<String, dynamic>>[];
+      for (final row in rows) {
+        if (row is! Map<String, dynamic>) continue;
+        final name = (row['skill'] ?? row['skillName'] ?? row['name'])?.toString();
+        if (name == null || name.isEmpty) continue;
+        final rawScore = row['score'] ?? row['proficiency'];
+        double? level;
+        if (rawScore is num && rawScore > 0) {
+          level = rawScore <= 1.0 ? rawScore.toDouble() : (rawScore / 100).clamp(0.0, 1.0).toDouble();
+        }
+        skills.add({
+          'name': name,
+          if (level != null) 'proficiency': level,
+          'category': (row['category'] ?? 'General').toString(),
+        });
+      }
+      setState(() => _currentSkills = skills);
+    } catch (_) {
+      // Honest empty state — the section explains what is missing.
+    }
+  }
+
+  void _applyRecommendedSkills(Map<String, dynamic> result) {
+    final recs = <Map<String, dynamic>>[];
+    final missing = result['missingSkills'];
+    if (missing is List) {
+      for (final m in missing) {
+        if (m is Map<String, dynamic>) {
+          recs.add({
+            'name': (m['name'] ?? m['skill'] ?? '').toString(),
+            'priority': (m['priority'] ?? m['importance'] ?? 'Medium').toString(),
+            'reason': (m['reason'] ?? '').toString(),
+          });
+        } else if (m is String && m.isNotEmpty) {
+          recs.add({'name': m, 'priority': 'Medium', 'reason': 'Identified as a gap by the analysis'});
+        }
+      }
+    }
+    setState(() => _recommendedSkills = recs);
+  }
 
   Future<void> _analyzeGap() async {
     setState(() => _isAnalyzing = true);
@@ -54,15 +74,16 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
         _hasAnalyzed = true;
         _isAnalyzing = false;
       });
+      _applyRecommendedSkills(result);
     } catch (_) {
-      // Use demo data
-      await Future.delayed(const Duration(seconds: 2));
       if (mounted) {
-        setState(() {
-          _analysisResult = Map<String, dynamic>.from(_gapAnalysis);
-          _hasAnalyzed = true;
-          _isAnalyzing = false;
-        });
+        setState(() => _isAnalyzing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not run the gap analysis right now. Please try again in a moment.'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
   }
@@ -98,7 +119,7 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
       case 'frontend':
         return Colors.blue;
       case 'backend':
-        return const Color(0xFF00C853);
+        return const Color(0xFF0F5F45);
       case 'database':
         return Colors.orange;
       case 'devops':
@@ -187,7 +208,15 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              children: _currentSkills.map((skill) {
+              children: _currentSkills.isEmpty
+                  ? <Widget>[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text('No skill assessments yet — your assessed skills will appear here.',
+                            style: TextStyle(color: Colors.grey, fontSize: 13)),
+                      ),
+                    ]
+                  : _currentSkills.map((skill) {
                 final categoryColor = _categoryColor(skill['category'] as String);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -232,7 +261,7 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
                         child: LinearProgressIndicator(
                           value: skill['proficiency'] as double,
                           minHeight: 8,
-                          backgroundColor: const Color(0xFFE8F5E9),
+                          backgroundColor: const Color(0xFFE6F3EC),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             _getProgressColor(skill['proficiency'] as double),
                           ),

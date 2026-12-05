@@ -16,48 +16,34 @@ class _JobFitScreenState extends State<JobFitScreen> with TickerProviderStateMix
   late AnimationController _scoreController;
   late Animation<double> _scoreAnimation;
 
-  static const Color _primaryGreen = Color(0xFF00C853);
-
-  // Demo jobs for dropdown
-  static const List<Map<String, String>> _demoJobs = [
-    {'id': '1', 'title': 'Senior React Developer'},
-    {'id': '2', 'title': 'Full-Stack Engineer'},
-    {'id': '3', 'title': 'Python Backend Developer'},
-    {'id': '4', 'title': 'DevOps Engineer'},
-    {'id': '5', 'title': 'Frontend Lead'},
-  ];
-
-  // Demo evaluation result for "Senior React Developer" at 78%
-  static const Map<String, dynamic> _demoEvaluation = {
-    'jobTitle': 'Senior React Developer',
-    'overallScore': 78,
-    'matchingSkills': [
-      {'name': 'React', 'proficiency': 95},
-      {'name': 'TypeScript', 'proficiency': 88},
-      {'name': 'JavaScript', 'proficiency': 92},
-      {'name': 'Redux', 'proficiency': 80},
-    ],
-    'missingSkills': [
-      {'name': 'Next.js', 'importance': 'High'},
-      {'name': 'Testing (Jest/Cypress)', 'importance': 'Medium'},
-    ],
-    'extraSkills': [
-      {'name': 'Python', 'relevance': 'Low'},
-      {'name': 'Docker', 'relevance': 'Medium'},
-    ],
-    'recommendations': [
-      'Build 2-3 Next.js projects to demonstrate SSR/SSG proficiency',
-      'Add comprehensive testing examples to your portfolio using Jest and Cypress',
-      'Highlight your Redux experience – it maps well to state management patterns',
-      'Consider contributing to open-source React libraries to strengthen your profile',
-    ],
-  };
+  static const Color _primaryGreen = Color(0xFF0F5F45);
 
   Map<String, dynamic> _evaluationResult = {};
+
+  // Real job options for the dropdown, loaded from /api/jobs.
+  List<Map<String, dynamic>> _jobOptions = [];
+
+  Future<void> _loadJobOptions() async {
+    try {
+      final jobs = await ApiService.getJobs();
+      if (!mounted) return;
+      setState(() {
+        _jobOptions = jobs
+            .whereType<Map<String, dynamic>>()
+            .map((j) => {'id': j['id']?.toString() ?? '', 'title': j['title']?.toString() ?? ''})
+            .where((j) => j['id']!.isNotEmpty && j['title']!.isNotEmpty)
+            .take(30)
+            .toList();
+      });
+    } catch (_) {
+      // Dropdown stays empty; the picker shows "No open jobs available".
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _loadJobOptions();
     _scoreController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -89,10 +75,14 @@ class _JobFitScreenState extends State<JobFitScreen> with TickerProviderStateMix
       if (result.containsKey('error')) throw Exception('API error');
       _applyResult(result);
     } catch (_) {
-      // Use demo data
-      await Future.delayed(const Duration(seconds: 2));
       if (mounted) {
-        _applyResult(Map<String, dynamic>.from(_demoEvaluation));
+        setState(() => _isEvaluating = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not evaluate your fit right now. Please try again in a moment.'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
   }
@@ -227,12 +217,20 @@ class _JobFitScreenState extends State<JobFitScreen> with TickerProviderStateMix
                 fillColor: const Color(0xFFF5F7FA),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
-              items: _demoJobs.map((job) {
-                return DropdownMenuItem(
-                  value: job['id'],
-                  child: Text(job['title']!),
-                );
-              }).toList(),
+              items: _jobOptions.isEmpty
+                  ? <DropdownMenuItem<String>>[
+                      const DropdownMenuItem(
+                        value: null,
+                        enabled: false,
+                        child: Text('No open jobs available'),
+                      ),
+                    ]
+                  : _jobOptions.map((job) {
+                      return DropdownMenuItem(
+                        value: job['id'] as String?,
+                        child: Text(job['title'] as String? ?? '', overflow: TextOverflow.ellipsis),
+                      );
+                    }).toList(),
               onChanged: (value) {
                 setState(() {
                   _selectedJobId = value;
@@ -304,7 +302,7 @@ class _JobFitScreenState extends State<JobFitScreen> with TickerProviderStateMix
                     painter: _ScoreCirclePainter(
                       progress: _scoreAnimation.value,
                       color: color,
-                      backgroundColor: const Color(0xFFE8F5E9),
+                      backgroundColor: const Color(0xFFE6F3EC),
                     ),
                     child: Center(
                       child: Column(

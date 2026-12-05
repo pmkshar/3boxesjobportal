@@ -11,7 +11,7 @@ class AiInterviewScreen extends StatefulWidget {
 }
 
 class _AiInterviewScreenState extends State<AiInterviewScreen> {
-  static const Color _primaryColor = Color(0xFF00C853);
+  static const Color _primaryColor = Color(0xFF0F5F45);
 
   // Interview states
   bool _isSelectingType = true;
@@ -70,31 +70,6 @@ class _AiInterviewScreenState extends State<AiInterviewScreen> {
       'icon': 'videocam',
     },
   ];
-
-  // 5 built-in demo questions per type
-  static const Map<String, List<Map<String, dynamic>>> _demoQuestions = {
-    'behavioral': [
-      {'id': 'b1', 'question': 'Tell me about a time when you had to deal with a difficult team member. How did you handle the situation?', 'category': 'Teamwork'},
-      {'id': 'b2', 'question': 'Describe a situation where you had to meet a tight deadline. What steps did you take to ensure timely delivery?', 'category': 'Time Management'},
-      {'id': 'b3', 'question': 'Give an example of when you took initiative to solve a problem that wasn\'t strictly your responsibility.', 'category': 'Leadership'},
-      {'id': 'b4', 'question': 'Tell me about a time when you received critical feedback. How did you respond and what did you learn?', 'category': 'Growth Mindset'},
-      {'id': 'b5', 'question': 'Describe a situation where you had to adapt to a significant change at work. How did you manage the transition?', 'category': 'Adaptability'},
-    ],
-    'technical': [
-      {'id': 't1', 'question': 'Explain the difference between REST and GraphQL. When would you choose one over the other?', 'category': 'API Design'},
-      {'id': 't2', 'question': 'How would you design a URL shortening service? Walk through the key components and trade-offs.', 'category': 'System Design'},
-      {'id': 't3', 'question': 'What is the difference between SQL and NoSQL databases? Give examples of when to use each.', 'category': 'Databases'},
-      {'id': 't4', 'question': 'Explain the concept of containerization and how Docker differs from traditional virtualization.', 'category': 'DevOps'},
-      {'id': 't5', 'question': 'Describe the CAP theorem and its implications for distributed system design.', 'category': 'Architecture'},
-    ],
-    'mixed': [
-      {'id': 'm1', 'question': 'Tell me about a time you had to explain a complex technical concept to a non-technical stakeholder.', 'category': 'Communication'},
-      {'id': 'm2', 'question': 'How would you prioritize features when you have conflicting requests from different teams?', 'category': 'Prioritization'},
-      {'id': 'm3', 'question': 'Explain the concept of microservices and discuss when a monolithic architecture might be preferable.', 'category': 'Architecture'},
-      {'id': 'm4', 'question': 'Describe how you would handle a production outage. Walk through your incident response process.', 'category': 'Crisis Management'},
-      {'id': 'm5', 'question': 'Tell me about a project where you had to learn a new technology quickly. How did you get up to speed?', 'category': 'Learning Agility'},
-    ],
-  };
 
   @override
   void initState() {
@@ -168,21 +143,25 @@ class _AiInterviewScreenState extends State<AiInterviewScreen> {
           return;
         }
       }
-      _useDemoQuestions();
+      _handleStartFailure();
     } catch (e) {
-      _useDemoQuestions();
+      _handleStartFailure();
     }
   }
 
-  void _useDemoQuestions() {
-    final type = _selectedType == 'video' ? 'mixed' : _selectedType;
+  void _handleStartFailure() {
+    if (!mounted) return;
     setState(() {
-      _questions = List.from(_demoQuestions[type] ?? _demoQuestions['behavioral']!);
-      _totalQuestions = _questions.length;
-      _interviewId = null;
-      _isSelectingType = false;
       _isLoading = false;
+      _isSelectingType = true;
+      _interviewId = null;
     });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not start the interview. Please check your connection and try again.'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 
   Future<void> _submitAnswer() async {

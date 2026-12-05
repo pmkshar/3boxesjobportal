@@ -22,12 +22,45 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
-  // Brand colors from logo
-  static const _primaryColor = Color(0xFF05264E);
-  static const _accentGreen = Color(0xFF3A63F1);
-  static const _orangeAccent = Color(0xFFF26405);
+  // Jobse palette
+  static const _primary = Color(0xFF0F5F45);
+  static const _primaryDark = Color(0xFF0B4A36);
+  static const _orange = Color(0xFFF26405);
+  static const _tint = Color(0xFFE6F3EC);
+  static const _pinkTint = Color(0xFFFBECEC);
 
-  // Feature screen builder using switch statement (IDs 1-13)
+  Future<Map<String, dynamic>>? _homeFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _homeFuture = _loadHomeData();
+  }
+
+  Future<void> _refreshHome() async {
+    final f = _loadHomeData();
+    setState(() => _homeFuture = f);
+    await f;
+  }
+
+  /// One fetch for everything the home dashboard shows. All numbers come from
+  /// the live API — there is no demo fallback anywhere in this screen.
+  Future<Map<String, dynamic>> _loadHomeData() async {
+    final results = await Future.wait<dynamic>([
+      ApiService.getApplications(),
+      ApiService.getJobs(),
+      ApiService.getProfile(),
+      ApiService.getUserData(),
+    ]);
+    return {
+      'applications': results[0] as List<dynamic>,
+      'jobs': results[1] as List<dynamic>,
+      'profile': results[2],
+      'cachedUser': results[3],
+    };
+  }
+
+  // ── Feature navigation (unchanged wiring) ─────────────────────────
   Widget _buildFeatureScreen(int featureId) {
     switch (featureId) {
       case 1:
@@ -52,10 +85,6 @@ class _MainNavigationState extends State<MainNavigation> {
         return const ProfileScreen();
       case 11:
         return const FindJobsScreen();
-      case 12:
-        return const SizedBox.shrink(); // reserved
-      case 13:
-        return const ResumeBuilderScreen();
       default:
         return const SizedBox.shrink();
     }
@@ -95,221 +124,167 @@ class _MainNavigationState extends State<MainNavigation> {
     }
   }
 
+  // ── Helpers ────────────────────────────────────────────────────────
+  String _displayName(Map<String, dynamic> data) {
+    final profile = data['profile'];
+    String name = '';
+    if (profile is Map<String, dynamic>) {
+      final user = profile['user'] is Map<String, dynamic>
+          ? profile['user'] as Map<String, dynamic>
+          : profile;
+      name = (user['name'] as String?) ?? '';
+    }
+    if (name.isEmpty) {
+      final cached = data['cachedUser'];
+      if (cached is Map<String, dynamic>) name = (cached['name'] as String?) ?? '';
+    }
+    if (name.isEmpty) return 'there';
+    return name.trim().split(' ').first;
+  }
+
+  Map<String, dynamic>? _profileUser(Map<String, dynamic> data) {
+    final profile = data['profile'];
+    if (profile is Map<String, dynamic>) {
+      if (profile['user'] is Map<String, dynamic>) {
+        return profile['user'] as Map<String, dynamic>;
+      }
+      if (profile.containsKey('name')) return profile;
+    }
+    final cached = data['cachedUser'];
+    return cached is Map<String, dynamic> ? cached : null;
+  }
+
+  /// Maps a raw application row onto the small shape the home cards use.
+  Map<String, dynamic> _normalizeApplication(dynamic raw) {
+    final app = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+    final job = app['job'] is Map<String, dynamic> ? app['job'] as Map<String, dynamic> : <String, dynamic>{};
+    final corporate = job['corporate'] is Map<String, dynamic>
+        ? job['corporate'] as Map<String, dynamic>
+        : <String, dynamic>{};
+    final rawStatus = ((app['status'] as String?) ?? 'applied').toLowerCase();
+    final status = switch (rawStatus) {
+      'shortlisted' || 'screening' => 'interview',
+      'hired' || 'accepted' => 'offer',
+      'withdrawn' || 'closed' => 'rejected',
+      _ => rawStatus,
+    };
+    final appliedIso = (app['appliedDate'] ?? app['createdAt'])?.toString() ?? '';
+    return {
+      'jobTitle': (job['title'] as String?) ?? 'Untitled role',
+      'company': (corporate['companyName'] as String?) ?? '',
+      'status': status,
+      'date': appliedIso.length >= 10 ? appliedIso.substring(0, 10) : '',
+    };
+  }
+
+  String _salaryLine(Map<String, dynamic> job) {
+    final salaryMin = job['salaryMin'];
+    final salaryMax = job['salaryMax'];
+    if (salaryMin is num && salaryMax is num && salaryMin > 0 && salaryMax > 0) {
+      final cur = (job['salaryCurrency'] as String?) ?? '';
+      final prefix = cur == 'INR' ? '₹' : (cur == 'USD' ? '\$' : '$cur ');
+      String fmt(num v) => v >= 100000 ? '${(v / 100000).toStringAsFixed(v % 100000 == 0 ? 0 : 1)}L' : v.toString();
+      return '$prefix${fmt(salaryMin)} - ${fmt(salaryMax)}';
+    }
+    return '';
+  }
+
+  String _jobTypeLabel(String? jobType) {
+    return (jobType ?? '').replaceAll('-', ' ').toUpperCase();
+  }
+
+  String _initialsOf(String name) {
+    final parts = name.trim().split(' ').where((s) => s.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts[0][0].toUpperCase();
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+
+  /// Profile completeness from real fields: name, phone, location, bio, skills.
+  int _profilePercent(Map<String, dynamic>? user) {
+    if (user == null) return 0;
+    final seek = user['jobSeekerProfile'] is Map<String, dynamic>
+        ? user['jobSeekerProfile'] as Map<String, dynamic>
+        : <String, dynamic>{};
+    final skills = seek['skills'];
+    final hasSkills = (skills is List && skills.isNotEmpty) ||
+        (skills is String && skills.trim().isNotEmpty);
+    var filled = 0;
+    if ((user['name'] as String?)?.trim().isNotEmpty == true) filled++;
+    if ((user['phone'] as String?)?.trim().isNotEmpty == true) filled++;
+    if ((user['location'] as String?)?.trim().isNotEmpty == true) filled++;
+    if ((user['bio'] as String?)?.trim().isNotEmpty == true) filled++;
+    if (hasSkills) filled++;
+    return (filled / 5 * 100).round();
+  }
+
   // ── Home Tab ──────────────────────────────────────────────────────
   Widget _buildHomeTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Welcome Card
-          _buildWelcomeCard(),
-          const SizedBox(height: 16),
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _homeFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator(color: _primary));
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          return _homeErrorState();
+        }
+        final data = snapshot.data!;
+        final apps = (data['applications'] as List<dynamic>).map(_normalizeApplication).toList();
+        final jobs = data['jobs'] as List<dynamic>;
 
-          // Hero image - HR Professional
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=200&fit=crop',
-              height: 160,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  Container(
-                height: 160,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [_primaryColor, _accentGreen],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Center(
-                  child: Icon(Icons.person_search, color: Colors.white, size: 40),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Quick Actions
-          const Text(
-            'Quick Actions',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _primaryColor),
-          ),
-          const SizedBox(height: 12),
-          _buildQuickActionGrid(),
-          const SizedBox(height: 24),
-
-          // Feature images carousel
-          const Text(
-            'Explore Features',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _primaryColor),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 120,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+        return RefreshIndicator(
+          color: _primary,
+          onRefresh: _refreshHome,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _FeatureImageCard(
-                  'AI Resume Builder',
-                  'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=300&h=200&fit=crop',
-                ),
-                const SizedBox(width: 12),
-                _FeatureImageCard(
-                  'Interview Practice',
-                  'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=300&h=200&fit=crop',
-                ),
-                const SizedBox(width: 12),
-                _FeatureImageCard(
-                  'Business Network',
-                  'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=300&h=200&fit=crop',
-                ),
+                _buildHomeHeader(data),
+                const SizedBox(height: 16),
+                _buildProfileCard(_profileUser(data)),
+                const SizedBox(height: 16),
+                _buildStatsRow(apps),
+                const SizedBox(height: 24),
+                _buildSectionHeader('Recomended for you', onViewMore: () => setState(() => _currentIndex = 1)),
+                const SizedBox(height: 12),
+                _buildRecommendedJobs(jobs),
+                const SizedBox(height: 24),
+                _buildSectionHeader('Recent Activity'),
+                const SizedBox(height: 12),
+                _buildRecentActivity(apps),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-
-          // Recent Activity
-          const Text(
-            'Recent Activity',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _primaryColor),
-          ),
-          const SizedBox(height: 12),
-          _buildRecentActivityList(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWelcomeCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_primaryColor, _accentGreen],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: _primaryColor.withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // Logo in welcome card
-              Image.asset(
-                'assets/logo.png',
-                height: 36,
-                fit: BoxFit.contain,
-                color: Colors.white.withOpacity(0.9),
-                colorBlendMode: BlendMode.srcIn,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome back,',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.85),
-                        fontSize: 14,
-                      ),
-                    ),
-                    const Text(
-                      'User',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.notifications_outlined, color: Colors.white, size: 28),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Your job search dashboard is ready. Let\'s find your next opportunity!',
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.9),
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickActionGrid() {
-    final items = [
-      _QuickAction(icon: Icons.psychology, label: 'AI Interview', id: 1),
-      _QuickAction(icon: Icons.description_outlined, label: 'Resume Builder', id: 2),
-      _QuickAction(icon: Icons.track_changes, label: 'Applications Tracker', id: 3),
-      _QuickAction(icon: Icons.folder_open, label: 'CV Manager', id: 4),
-      _QuickAction(icon: Icons.smart_toy_outlined, label: 'AI Buddy', id: 5),
-      _QuickAction(icon: Icons.trending_up, label: 'Skill Gap', id: 6),
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 1,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return _buildQuickActionCard(item);
+        );
       },
     );
   }
 
-  Widget _buildQuickActionCard(_QuickAction action) {
-    return InkWell(
-      onTap: () => _navigateToFeature(action.id),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: _accentGreen.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _accentGreen.withOpacity(0.15)),
-        ),
+  Widget _homeErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: _accentGreen.withOpacity(0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(action.icon, color: _accentGreen, size: 24),
+            const Icon(Icons.cloud_off, size: 56, color: _primary),
+            const SizedBox(height: 12),
+            const Text(
+              'Could not load your dashboard. Check your connection and try again.',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                action.label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _refreshHome,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Try Again'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primary,
+                foregroundColor: Colors.white,
               ),
             ),
           ],
@@ -318,108 +293,381 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 
-  Widget _FeatureImageCard(String title, String imageUrl) {
+  Widget _buildHomeHeader(Map<String, dynamic> data) {
+    final name = _displayName(data);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Hello,',
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+              ),
+              Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryDark,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(color: _primary, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: Text(
+            _initialsOf(name),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProfileCard(Map<String, dynamic>? user) {
+    final percent = _profilePercent(user);
     return Container(
-      width: 200,
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [_primaryDark, _primary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(color: _primary.withOpacity(0.25), blurRadius: 12, offset: const Offset(0, 4)),
+        ],
       ),
-      child: Stack(
+      child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              imageUrl,
-              height: 120,
-              width: 200,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  Container(
-                height: 120,
-                width: 200,
-                decoration: BoxDecoration(
-                  color: _accentGreen.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              children: [
+                CircularProgressIndicator(
+                  value: percent / 100,
+                  backgroundColor: Colors.white.withOpacity(0.2),
+                  valueColor: const AlwaysStoppedAnimation<Color>(_orange),
+                  strokeWidth: 5,
                 ),
-                child: const Icon(Icons.image, color: Color(0xFF3A63F1), size: 32),
-              ),
+                Center(
+                  child: Text(
+                    '$percent%',
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
             ),
           ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: Color(0xCC05264E),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(16),
-                  bottomRight: Radius.circular(16),
+          const SizedBox(width: 16),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'COMPLETE YOUR PROFILE',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
                 ),
-              ),
-              child: Text(
-                title,
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
-              ),
+                SizedBox(height: 4),
+                Text(
+                  'To reach more recruiters and get better matches',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
             ),
           ),
+          const Icon(Icons.chevron_right, color: Colors.white),
         ],
       ),
     );
   }
 
-  Widget _buildRecentActivityList() {
-    final activities = [
-      _Activity(icon: Icons.send, title: 'Applied to Senior Flutter Developer', subtitle: '2 hours ago', color: Colors.blue),
-      _Activity(icon: Icons.check_circle, title: 'Interview Scheduled at TechCorp', subtitle: 'Yesterday', color: _accentGreen),
-      _Activity(icon: Icons.update, title: 'Resume updated successfully', subtitle: '2 days ago', color: _orangeAccent),
-      _Activity(icon: Icons.star, title: 'New skill match found: AWS', subtitle: '3 days ago', color: Colors.purple),
-    ];
+  Widget _buildStatsRow(List<Map<String, dynamic>> apps) {
+    final applied = apps.length;
+    final interviews = apps.where((a) => a['status'] == 'interview' || a['status'] == 'offer').length;
+    return Row(
+      children: [
+        Expanded(
+          child: _statCard(
+            icon: Icons.work_outline,
+            value: '$applied',
+            label: 'Jobs Applied',
+            bg: _pinkTint,
+            fg: const Color(0xFFB85B5B),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _statCard(
+            icon: Icons.calendar_today_outlined,
+            value: '$interviews',
+            label: 'Interviews',
+            bg: _tint,
+            fg: _primary,
+          ),
+        ),
+      ],
+    );
+  }
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+  Widget _statCard({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color bg,
+    required Color fg,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: fg, size: 22),
+          const SizedBox(height: 8),
+          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: fg)),
+          Text(label, style: TextStyle(fontSize: 12, color: fg.withOpacity(0.85))),
+        ],
       ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, {VoidCallback? onViewMore}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _primaryDark),
+        ),
+        if (onViewMore != null)
+          GestureDetector(
+            onTap: onViewMore,
+            child: const Text('View More', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _orange)),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildRecommendedJobs(List<dynamic> jobs) {
+    final list = jobs.take(8).toList();
+    if (list.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: const Text(
+          'No jobs to recommend right now — check Find Jobs for the latest openings.',
+          style: TextStyle(fontSize: 13, color: Colors.grey),
+        ),
+      );
+    }
+    return SizedBox(
+      height: 158,
       child: ListView.separated(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: activities.length,
-        separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey.shade100),
+        scrollDirection: Axis.horizontal,
+        itemCount: list.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          final a = activities[index];
-          return ListTile(
-            leading: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: a.color.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(a.icon, color: a.color, size: 20),
+          final job = list[index] as Map<String, dynamic>;
+          final corporate = job['corporate'] is Map<String, dynamic> ? job['corporate'] as Map<String, dynamic> : <String, dynamic>{};
+          final title = (job['title'] as String?) ?? 'Untitled role';
+          final company = (corporate['companyName'] as String?) ?? '';
+          final location = (job['location'] as String?) ?? '';
+          final subtitle = [company, location].where((s) => s.isNotEmpty).join(' · ');
+          final salary = _salaryLine(job);
+          final type = _jobTypeLabel(job['jobType'] as String?);
+
+          return Container(
+            width: 230,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.grey.shade200),
             ),
-            title: Text(a.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            subtitle: Text(a.subtitle, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(color: _tint, borderRadius: BorderRadius.circular(9)),
+                      child: const Icon(Icons.work_outline, size: 18, color: _primary),
+                    ),
+                    const Spacer(),
+                    Flexible(
+                      child: Text(
+                        type,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: _orange, letterSpacing: 0.3),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1B2B24), height: 1.2),
+                ),
+                const Spacer(),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                ),
+                if (salary.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      salary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _primary),
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),
     );
   }
 
-  // ── Find Jobs Tab ─────────────────────────────────────────────────
-  Widget _buildFindJobsTab() {
-    return const FindJobsScreen();
+  Widget _buildRecentActivity(List<Map<String, dynamic>> apps) {
+    if (apps.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: const Text(
+          'Nothing here yet — when you apply to jobs, your updates will show up here.',
+          style: TextStyle(fontSize: 13, color: Colors.grey),
+        ),
+      );
+    }
+
+    final recent = apps.take(4).toList();
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < recent.length; i++)
+            Column(
+              children: [
+                if (i > 0) Divider(height: 1, color: Colors.grey.shade100),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(color: _tint, shape: BoxShape.circle),
+                    child: Icon(_statusIcon(recent[i]['status'] as String?), color: _statusColor(recent[i]['status'] as String?), size: 18),
+                  ),
+                  title: Text(
+                    recent[i]['jobTitle'] as String? ?? 'Untitled role',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+                  ),
+                  subtitle: Text(
+                    _activitySubtitle(recent[i]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                  ),
+                  trailing: Text(
+                    _statusLabel(recent[i]['status'] as String?),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _statusColor(recent[i]['status'] as String?)),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
   }
 
-  // ── Applications Tab ──────────────────────────────────────────────
-  Widget _buildApplicationsTab() {
-    return const ApplicationsTrackerScreen();
+  String _activitySubtitle(Map<String, dynamic> app) {
+    final company = app['company'] as String? ?? '';
+    final date = app['date'] as String? ?? '';
+    final parts = <String>[
+      if (company.isNotEmpty) 'at $company',
+      if (date.isNotEmpty) date,
+    ];
+    return parts.isEmpty ? 'Application' : parts.join(' · ');
   }
 
-  // ── More Tab ──────────────────────────────────────────────────────
+  Color _statusColor(String? status) {
+    switch (status) {
+      case 'offer':
+        return _primary;
+      case 'interview':
+        return const Color(0xFF12815B);
+      case 'rejected':
+        return const Color(0xFFB85B5B);
+      default:
+        return _orange;
+    }
+  }
+
+  IconData _statusIcon(String? status) {
+    switch (status) {
+      case 'offer':
+        return Icons.card_giftcard;
+      case 'interview':
+        return Icons.calendar_today_outlined;
+      case 'rejected':
+        return Icons.cancel_outlined;
+      default:
+        return Icons.send;
+    }
+  }
+
+  String _statusLabel(String? status) {
+    switch (status) {
+      case 'offer':
+        return 'Offer';
+      case 'interview':
+        return 'Interview';
+      case 'rejected':
+        return 'Rejected';
+      default:
+        return 'Applied';
+    }
+  }
+
+  // ── Other Tabs ────────────────────────────────────────────────────
+  Widget _buildFindJobsTab() => const FindJobsScreen();
+
+  Widget _buildApplicationsTab() => const ApplicationsTrackerScreen();
+
   Widget _buildMoreTab() {
     final features = [
       _FeatureItem(icon: Icons.psychology, label: 'AI Interview', id: 1),
@@ -441,7 +689,7 @@ class _MainNavigationState extends State<MainNavigation> {
         children: [
           const Text(
             'More Features',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _primaryColor),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _primaryDark),
           ),
           const SizedBox(height: 16),
           GridView.builder(
@@ -460,7 +708,6 @@ class _MainNavigationState extends State<MainNavigation> {
             },
           ),
           const SizedBox(height: 24),
-          // Logout button
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -503,10 +750,10 @@ class _MainNavigationState extends State<MainNavigation> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _accentGreen.withOpacity(0.1),
+                  color: _tint,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(feature.icon, color: _accentGreen, size: 28),
+                child: Icon(feature.icon, color: _primary, size: 28),
               ),
               const SizedBox(height: 12),
               Text(
@@ -541,7 +788,6 @@ class _MainNavigationState extends State<MainNavigation> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),
-        indicatorColor: _accentGreen.withOpacity(0.12),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -570,28 +816,6 @@ class _MainNavigationState extends State<MainNavigation> {
 }
 
 // ── Helper classes ──────────────────────────────────────────────────
-class _QuickAction {
-  final IconData icon;
-  final String label;
-  final int id;
-
-  const _QuickAction({required this.icon, required this.label, required this.id});
-}
-
-class _Activity {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-
-  const _Activity({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-  });
-}
-
 class _FeatureItem {
   final IconData icon;
   final String label;

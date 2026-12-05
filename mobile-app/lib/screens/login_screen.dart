@@ -54,8 +54,8 @@ class _LoginScreenState extends State<LoginScreen>
   ];
 
   // ── Brand colours from logo ──
-  static const _primaryColor = Color(0xFF05264E);
-  static const _accentGreen = Color(0xFF3A63F1);
+  static const _primaryColor = Color(0xFF0B4A36);
+  static const _accentGreen = Color(0xFF0F5F45);
   static const _orangeAccent = Color(0xFFF26405);
 
   @override
