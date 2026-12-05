@@ -16,6 +16,7 @@
 
 import { db } from './db'
 import { recordAudit } from './audit'
+import { sanitizeJobDescription, looksLikeRawHtml } from './text-clean'
 import { hashPassword, verifyPasswordSmart } from './auth'
 import {
   notifyApplicationStatusChanged,
@@ -96,6 +97,31 @@ export interface NewUserData {
     skills?: string
     linkedInUrl?: string
     experienceYears?: number
+  }
+}
+
+
+/** Fixes postings stored as raw page HTML (scraped LinkedIn shells): swaps in
+ *  readable text and repairs the row once, in the background. */
+function healJobDescription(job: any): void {
+  const updates: Record<string, string | null> = {}
+  const desc: string | undefined = job?.description
+  if (desc && looksLikeRawHtml(desc)) {
+    const clean = sanitizeJobDescription(desc)
+    job.description = clean
+      || 'The full description for this role is on the original posting — open it to read the details and apply. (The saved copy was not readable text and has been cleaned up.)'
+    updates.description = job.description
+  }
+  const loc: string | undefined = job?.location
+  if (loc && /(?:invisible|pointer-events-none|z-\d|absolute|relative|flex|grid|px-\d|py-\d|opacity-\d|overflow-\w)/i.test(loc)) {
+    const cleaned = loc
+      .replace(/(?:^|\s)(?:invisible|pointer-events-none|absolute|relative|fixed|hidden|flex|grid|block|inline|z-\d+|[a-z]+-\d+)(?=\s|$)/gi, ' ')
+      .replace(/\s+/g, ' ').trim()
+    job.location = cleaned || null
+    updates.location = cleaned || null
+  }
+  if (job.id && Object.keys(updates).length > 0) {
+    void db.job.update({ where: { id: job.id }, data: updates }).catch(() => { /* next view retries */ })
   }
 }
 
@@ -406,7 +432,10 @@ export const dbAdapter = {
       })
 
       return {
-        jobs: jobs.map(({ _count, ...job }: any) => ({ ...job, applicationCount: _count?.applications ?? 0 })),
+        jobs: jobs.map(({ _count, ...job }: any) => {
+          healJobDescription(job)
+          return { ...job, applicationCount: _count?.applications ?? 0 }
+        }),
         total,
         page: safePage,
         limit: safeLimit,
@@ -433,6 +462,7 @@ export const dbAdapter = {
       })
       if (!job) return { error: 'Job not found', status: 404 }
       const { _count, ...rest } = job
+      healJobDescription(rest)
       return { job: { ...rest, applicationCount: _count.applications } }
     } catch (error) {
       return fail('getJobById', error)
@@ -465,11 +495,13 @@ export const dbAdapter = {
     autoApprove?: boolean
   }): Promise<any> {
     try {
+      const safeDescription = sanitizeJobDescription(data.description)
+        || 'The full description is on the original posting. Open it to read the details and apply.'
       const job = await db.job.create({
         data: {
+          description: safeDescription,
           corporateId: data.corporateId,
           title: data.title,
-          description: data.description,
           requirements: data.requirements || null,
           responsibilities: data.responsibilities || null,
           salaryMin: data.salaryMin || null,
