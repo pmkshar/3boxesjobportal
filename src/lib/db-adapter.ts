@@ -15,6 +15,7 @@
  */
 
 import { db } from './db'
+import { recordAudit } from './audit'
 import { hashPassword, verifyPasswordSmart } from './auth'
 import {
   notifyApplicationStatusChanged,
@@ -233,6 +234,12 @@ export const dbAdapter = {
         await notifyUserRegistered({ userId: user.id, name: user.name, email: user.email, role: user.role })
       } catch { /* non-critical */ }
 
+      void recordAudit({
+        actorEmail: user.email, actorName: user.name, actorRole: user.role,
+        action: 'CREATE', entityType: 'user', entityId: user.id,
+        entityLabel: `${user.role} account created for ${user.email}`,
+      })
+
       return {
         user: {
           id: user.id, email: user.email, name: user.name, role: user.role,
@@ -257,6 +264,14 @@ export const dbAdapter = {
         }
       }
       await db.user.update({ where: { id: userId }, data: prismaData })
+      const changedKeys = Object.keys(prismaData).filter(k => !['lastLoginAt', 'failedLoginAttempts', 'lockedUntil', 'lastLoginIp', 'lastLoginCity', 'lastLoginCountry'].includes(k))
+      if (changedKeys.length > 0) {
+        void recordAudit({
+          actorEmail: (prismaData.email as string) || null,
+          action: 'UPDATE', entityType: 'user', entityId: userId,
+          entityLabel: `User ${userId} updated (${changedKeys.join(', ')})`,
+        })
+      }
     } catch (error) {
       throw new DatabaseUnavailableError('updateUser', error)
     }
@@ -282,6 +297,10 @@ export const dbAdapter = {
       if (!user) return { error: 'User not found', status: 404 }
       // Deleting the owner removes the company profile and, by cascade, its jobs and applications.
       await db.user.delete({ where: { id: userId } })
+      void recordAudit({
+        action: 'DELETE', entityType: 'user', entityId: userId,
+        entityLabel: `User ${userId} deleted`,
+      })
       return { ok: true }
     } catch (error) {
       return fail('deleteUser', error)
@@ -484,6 +503,11 @@ export const dbAdapter = {
         })
       } catch { /* non-critical */ }
 
+      void recordAudit({
+        actorEmail: (data as unknown as { contactEmail?: string }).contactEmail || null,
+        action: 'CREATE', entityType: 'job', entityId: job?.id ?? null,
+        entityLabel: `Job posted: ${job?.title ?? 'untitled'}`,
+      })
       return { job, message: 'Job posted successfully' }
     } catch (error) {
       return fail('createJob', error)
@@ -493,6 +517,10 @@ export const dbAdapter = {
   async updateJob(id: string, data: any): Promise<any> {
     try {
       const job = await db.job.update({ where: { id }, data })
+      void recordAudit({
+        action: 'UPDATE', entityType: 'job', entityId: id,
+        entityLabel: `Job updated: ${job?.title ?? id}`,
+      })
       return { job, message: 'Job updated successfully' }
     } catch (error) {
       return fail('updateJob', error)
@@ -502,6 +530,10 @@ export const dbAdapter = {
   async deleteJob(id: string): Promise<any> {
     try {
       await db.job.delete({ where: { id } })
+      void recordAudit({
+        action: 'DELETE', entityType: 'job', entityId: id,
+        entityLabel: `Job deleted: ${id}`,
+      })
       return { message: 'Job deleted successfully' }
     } catch (error) {
       return fail('deleteJob', error)
@@ -713,6 +745,12 @@ export const dbAdapter = {
         } catch { /* non-critical */ }
       }
 
+      void recordAudit({
+        actorEmail: (data as unknown as { candidateEmail?: string }).candidateEmail || null,
+        action: 'CREATE', entityType: 'application', entityId: application?.id ?? null,
+        entityLabel: `Application submitted for job ${data.jobId}`,
+        details: aiMatchScore != null ? `AI match score: ${aiMatchScore}` : null,
+      })
       return { application, aiMatchScore, message: 'Application submitted successfully' }
     } catch (error) {
       return fail('createApplication', error)
@@ -745,6 +783,11 @@ export const dbAdapter = {
           })
         } catch { /* non-critical */ }
       }
+      void recordAudit({
+        action: 'UPDATE', entityType: 'application', entityId: id,
+        entityLabel: `Application ${id} updated`,
+        details: data && (data as { status?: string }).status ? `New status: ${(data as { status?: string }).status}` : null,
+      })
       return { application, message: 'Application updated successfully' }
     } catch (error) {
       return fail('updateApplication', error)
@@ -787,6 +830,10 @@ export const dbAdapter = {
           aiGenerated: false,
         },
       })
+      void recordAudit({
+        action: 'CREATE', entityType: 'resume', entityId: resume?.id ?? null,
+        entityLabel: `Resume created for user ${data.userId}`,
+      })
       return { resume, message: 'Resume created successfully' }
     } catch (error) {
       return fail('createResume', error)
@@ -805,6 +852,10 @@ export const dbAdapter = {
         if (resume) await db.resume.updateMany({ where: { userId: resume.userId, isDefault: true }, data: { isDefault: false } })
       }
       const resume = await db.resume.update({ where: { id }, data: updateData })
+      void recordAudit({
+        action: 'UPDATE', entityType: 'resume', entityId: id,
+        entityLabel: `Resume ${id} updated`,
+      })
       return { resume, message: 'Resume updated successfully' }
     } catch (error) {
       return fail('updateResume', error)

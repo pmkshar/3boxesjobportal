@@ -101,6 +101,49 @@ function supportLine(): string {
   return `<p style="color: ${BRAND.textMuted}; font-size: 14px; border-top: 1px solid ${BRAND.borderLight}; padding-top: 16px;">If you have any questions, reply to this email or reach us at <a href="mailto:${BRAND.supportEmail}" style="color: ${BRAND.primary};">${BRAND.supportEmail}</a></p>`
 }
 
+// ─── Celebration Parts (invites & welcome mails) ──────────────────
+
+const CONFETTI_COLORS = ['#F26405', '#FFC728', '#EF476F', '#06D6A0', '#3c65f5', '#B388FF', '#00B8D9', '#FF6B6B']
+
+/**
+ * Big celebratory banner for invite/welcome mails: deep brand gradient, a
+ * confetti dot strip and the headline. Email-safe (inline styles only).
+ */
+function celebrationHeadline(name?: string): string {
+  const confetti = CONFETTI_COLORS.map((c, i) => {
+    const size = i % 3 === 0 ? 10 : i % 3 === 1 ? 7 : 5
+    return `<span style="display:inline-block;width:${size}px;height:${size}px;background:${c};border-radius:50%;margin:0 3px;"></span>`
+  }).join('')
+  return `
+  <div style="background: linear-gradient(135deg, #05264e 0%, #12407e 55%, #3c65f5 100%); border-radius: 20px; padding: 34px 24px 26px; text-align: center; margin-bottom: 20px;">
+    <div style="background: #ffffff; width: 64px; height: 64px; line-height: 64px; border-radius: 50%; margin: 0 auto 12px; font-size: 34px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);">&#127881;</div>
+    <h1 style="color: #ffffff; margin: 0; font-size: 30px; letter-spacing: 1px;">Congratulations${name ? `, ${esc(name.split(' ')[0])}` : ''}!</h1>
+    <p style="color: rgba(255,255,255,0.85); margin: 10px 0 0; font-size: 15px;">Your 3 Boxes Jobs account is ready to celebrate with you 🎊</p>
+    <div style="margin-top: 14px;">${confetti}</div>
+    <div style="margin-top: 14px;">
+      <span style="background: #FFC728; color: #05264e; font-weight: 700; font-size: 14px; padding: 8px 18px; border-radius: 999px; display: inline-block;">&#127881; 100% FREE &mdash; start using it at no cost</span>
+    </div>
+  </div>`
+}
+
+/** Colourful benefit chips row (2 per row, email-safe table). */
+function benefitChips(chips: Array<{ emoji: string; label: string; bg: string; color: string }>): string {
+  const rows: string[] = []
+  for (let i = 0; i < chips.length; i += 2) {
+    const pair = chips.slice(i, i + 2)
+    rows.push(`<tr>
+      ${pair.map(c => `<td style="width:50%; padding:5px;">
+        <div style="background:${c.bg}; border-radius:12px; padding:12px 14px; text-align:center;">
+          <span style="font-size:18px;">${c.emoji}</span>
+          <span style="color:${c.color}; font-weight:600; font-size:13px; display:inline-block; margin-left:6px;">${c.label}</span>
+        </div>
+      </td>`).join('')}
+      ${pair.length === 1 ? '<td style="width:50%; padding:5px;"></td>' : ''}
+    </tr>`)
+  }
+  return `<table style="width:100%; border-collapse:separate; border-spacing:0; margin: 4px 0 8px;">${rows.join('')}</table>`
+}
+
 // ─── Template Types & Data ────────────────────────────────────────
 
 export interface ApplicationReceivedData {
@@ -432,7 +475,7 @@ export function welcomeCandidate(data: WelcomeCandidateData): { subject: string;
 }
 
 export function welcomeRecruiter(data: WelcomeRecruiterData): { subject: string; html: string } {
-  const subject = `Welcome to 3 Boxes Jobs, ${data.name}!`
+  const subject = `🎉 Congratulations ${data.name.split(' ')[0]}! Welcome to 3 Boxes Jobs — start FREE`
   const html = wrapper(`
     ${header('AI-Powered Recruitment Platform')}
     ${contentCard(`
@@ -550,7 +593,7 @@ function welcomeRoleHighlights(role: string): string {
 export function welcomeCard(data: WelcomeCardData): { subject: string; html: string } {
   const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const roleLabel = WELCOME_ROLE_LABELS[data.role] || 'Member'
-  const subject = `Welcome to 3 Boxes Jobs, ${data.name}!`
+  const subject = `🎉 Congratulations ${data.name.split(' ')[0]}! Welcome to 3 Boxes Jobs — start FREE`
   const credentialsHtml = data.tempPassword ? `
     <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
       <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Details</h3>
@@ -567,10 +610,11 @@ export function welcomeCard(data: WelcomeCardData): { subject: string; html: str
     </div>
   `
   const intro = data.selfRegistered
-    ? `Thank you for joining <strong>3 Boxes Jobs</strong>! Your <strong>${roleLabel}</strong> account is ready — log in any time to explore everything the software can do for you.`
-    : `Your <strong>${roleLabel}</strong> account on <strong>3 Boxes Jobs</strong> has just been created for you. Log in with the details below and take a look around — everything is ready to go.`
+    ? `🎉 <strong>Congratulations</strong> on joining <strong>3 Boxes Jobs</strong>! Your <strong>${roleLabel}</strong> account is ready — and the whole software is yours to use <strong>completely FREE</strong>. Log in any time and explore everything it can do for you.`
+    : `🎉 <strong>Congratulations, ${esc(data.name.split(' ')[0])}!</strong> Your <strong>${roleLabel}</strong> account on <strong>3 Boxes Jobs</strong> has just been created for you — the full software is yours to use <strong>completely FREE</strong>. Log in with the details below and take a look around; everything is ready to go.`
   const html = wrapper(`
     ${contentCard(`
+      ${celebrationHeadline(data.name)}
       <a href="${esc(loginUrl)}" style="text-decoration: none; display: block;">
         <img src="${BRAND.website}/images/welcome-card.jpg" alt="A warm welcome from 3 Boxes Jobs" width="600"
              style="width: 100%; max-width: 600px; height: auto; display: block; border-radius: 8px; margin: 0 auto;" />
@@ -662,7 +706,7 @@ export function onboardingInvite(data: OnboardingInviteData): { subject: string;
   const loginUrl = data.loginUrl || `${BRAND.website}/login`
   const isCandidate = data.role === 'candidate'
   const roleLabel = isCandidate ? 'Candidate' : 'Company'
-  const subject = `You're Invited! Join 3 Boxes Jobs as a ${roleLabel}`
+  const subject = `🎉 Congratulations ${data.name.split(' ')[0]}! Your 3 Boxes Jobs ${roleLabel} account is ready — start FREE`
   const featuresHtml = isCandidate ? `
     <ul style="color: ${BRAND.textMuted}; line-height: 1.8;">
       <li><strong>AI Resume Builder</strong> &mdash; Create an ATS-optimized resume in minutes</li>
@@ -681,28 +725,49 @@ export function onboardingInvite(data: OnboardingInviteData): { subject: string;
     </ul>
   `
   const customMessageHtml = data.customMessage ? `
-    <div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;">
+    <div style="background: ${BRAND.bgLight}; border-left: 4px solid ${BRAND.accent}; border-radius: 8px; padding: 16px; margin: 16px 0;">
       <p style="color: ${BRAND.textDark}; line-height: 1.6;">${escParagraphs(data.customMessage)}</p>
     </div>
   ` : ''
+
+  const featureChips = isCandidate ? [
+    { emoji: '📝', label: 'AI Resume Builder', bg: '#EEF2FF', color: '#05264e' },
+    { emoji: '🎯', label: 'Smart Job Matching', bg: '#ECFDF5', color: '#065F46' },
+    { emoji: '🤖', label: 'AI Mock Interviews', bg: '#FFF4EC', color: '#9A3412' },
+    { emoji: '📈', label: 'Skill Auto-Updates', bg: '#FDF2F8', color: '#9D174D' },
+    { emoji: '🔔', label: 'Instant Job Alerts', bg: '#ECFEFF', color: '#155E75' },
+    { emoji: '🏆', label: 'Ranked Job Fit', bg: '#F5F3FF', color: '#5B21B6' },
+  ] : [
+    { emoji: '🎯', label: 'AI Job Matching', bg: '#EEF2FF', color: '#05264e' },
+    { emoji: '🧠', label: 'Candidate Screening', bg: '#ECFDF5', color: '#065F46' },
+    { emoji: '✉️', label: 'Automated Outreach', bg: '#FFF4EC', color: '#9A3412' },
+    { emoji: '📅', label: 'Interview Scheduling', bg: '#FDF2F8', color: '#9D174D' },
+    { emoji: '📊', label: 'Hiring Analytics', bg: '#ECFEFF', color: '#155E75' },
+    { emoji: '🛡️', label: 'Verified Companies', bg: '#F5F3FF', color: '#5B21B6' },
+  ]
+
   const html = wrapper(`
-    ${header('You\'re Invited to Join!')}
+    ${celebrationHeadline(data.name)}
     ${contentCard(`
-      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${esc(data.name)},</h2>
-      <p style="color: ${BRAND.textDark}; line-height: 1.6;">You have been invited to join <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. We're excited to have you on board!</p>
+      <h2 style="color: ${BRAND.primary}; margin-top: 0;">Welcome aboard, ${esc(data.name)}! 🎉</h2>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6;">You have been invited to join <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. Your <strong>${roleLabel}</strong> account has been created and everything is set up for you.</p>
+      <p style="color: ${BRAND.textDark}; line-height: 1.6; font-size: 15px;"><strong>Best part:</strong> start using the software <span style="background:#FFC728; color:#05264e; font-weight:700; padding:2px 10px; border-radius:999px; display:inline-block;">completely FREE</span> &mdash; no charges, no credit card, full access.</p>
       ${customMessageHtml}
-      <div style="background: #eff2fb; border-radius: 8px; padding: 20px; margin: 16px 0;">
+      <div style="background: #eff2fb; border-left: 4px solid ${BRAND.accent}; border-radius: 8px; padding: 20px; margin: 16px 0;">
         <h3 style="color: ${BRAND.primary}; margin-top: 0;">Your Login Credentials</h3>
         <table style="width: 100%; color: ${BRAND.textDark}; font-size: 14px;">
           <tr><td style="padding: 6px 0; color: ${BRAND.textMuted}; width: 140px;">Login ID (Email)</td><td style="font-weight: 600;">${esc(data.email)}</td></tr>
           <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Temporary Password</td><td style="font-weight: 600; font-family: monospace; letter-spacing: 1px;">${esc(data.tempPassword)}</td></tr>
           <tr><td style="padding: 6px 0; color: ${BRAND.textMuted};">Login URL</td><td style="font-weight: 600;"><a href="${esc(loginUrl)}" style="color: ${BRAND.primary};">${esc(loginUrl).replace('https://', '')}</a></td></tr>
         </table>
-        <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">⚠ Please change your password after first login for security.</p>
+        <p style="color: #d32f2f; font-weight: 600; margin-top: 12px; font-size: 13px;">&#9888; Please change your password after first login for security.</p>
       </div>
-      <h3 style="color: ${BRAND.primary};">Portal Features:</h3>
-      ${featuresHtml}
-      ${ctaButton('Sign In & Get Started', `${loginUrl}`)}
+      <h3 style="color: ${BRAND.primary};">What's waiting for you inside:</h3>
+      ${benefitChips(featureChips)}
+      <div style="text-align: center; margin: 26px 0 8px;">
+        <a href="${esc(loginUrl)}" style="background: linear-gradient(135deg, #F26405, #FF8A3D); color: #ffffff; padding: 16px 38px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block; box-shadow: 0 6px 16px rgba(242,100,5,0.35);">Start Using It Free &rarr;</a>
+      </div>
+      <p style="color: ${BRAND.textMuted}; font-size: 12px; text-align: center; margin: 8px 0 0;">One click signs you in with your email &mdash; your journey starts today.</p>
       ${supportLine()}
     `)}
     ${footer(preferencesLink('candidate'))}
@@ -749,7 +814,7 @@ export function sourcingCompanyInvite(data: SourcingCompanyInviteData): { subjec
     ? `<div style="background: ${BRAND.bgLight}; border-radius: 8px; padding: 16px; margin: 16px 0;"><p style="color: ${BRAND.textDark}; line-height: 1.6;">${escParagraphs(data.customMessage)}</p></div>`
     : ''
   const html = wrapper(`
-    ${header('Your Corporate Account is Ready')}
+    ${celebrationHeadline(data.contactName || data.companyName)}
     ${contentCard(`
       <h2 style="color: ${BRAND.primary}; margin-top: 0;">Dear ${esc(data.contactName || data.companyName)},</h2>
       <p style="color: ${BRAND.textDark}; line-height: 1.6;"><strong>${esc(data.companyName)}</strong> has been added to <strong>3 Boxes Jobs</strong> &mdash; India's first AI-powered job portal. Your corporate and recruiter accounts are ready.</p>

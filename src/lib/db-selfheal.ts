@@ -116,6 +116,33 @@ export async function withLoginActivityTable<T>(fn: () => Promise<T>): Promise<T
   return withTable('LoginActivity', LOGIN_ACTIVITY_DDL, LOGIN_ACTIVITY_INDEXES, fn)
 }
 
+export const AUDIT_LOG_DDL = `
+  "id" TEXT NOT NULL,
+  "actorEmail" TEXT,
+  "actorName" TEXT,
+  "actorRole" TEXT,
+  "action" TEXT NOT NULL,
+  "entityType" TEXT NOT NULL,
+  "entityId" TEXT,
+  "entityLabel" TEXT,
+  "details" TEXT,
+  "ip" TEXT,
+  "userAgent" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "AuditLog_pkey" PRIMARY KEY ("id")
+`
+
+export const AUDIT_LOG_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS "AuditLog_createdAt_idx" ON "AuditLog" ("createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "AuditLog_actorEmail_idx" ON "AuditLog" ("actorEmail")`,
+  `CREATE INDEX IF NOT EXISTS "AuditLog_action_createdAt_idx" ON "AuditLog" ("action", "createdAt")`,
+]
+
+/** Run an AuditLog Prisma call, creating the table first if the model is new in this environment. */
+export async function withAuditLogTable<T>(fn: () => Promise<T>): Promise<T> {
+  return withTable('AuditLog', AUDIT_LOG_DDL, AUDIT_LOG_INDEXES, fn)
+}
+
 /** Columns added to "User" for phone verification, the signup email-OTP gate and login awareness. */
 export const USER_VERIFICATION_COLUMNS: ReadonlyArray<[column: string, typeDef: string]> = [
   ['phoneVerified', 'BOOLEAN NOT NULL DEFAULT false'],

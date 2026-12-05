@@ -845,3 +845,25 @@ model SourcedLead {
   @@index([status, createdAt])
   @@index([contactEmail])
 }
+
+// ─── Audit trail ─────────────────────────────────────────────
+// Every login (success or failure) and every data mutation lands here so the
+// admin Audit Logs page shows who changed what, when.
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorEmail  String?
+  actorName   String?
+  actorRole   String?
+  action      String // LOGIN | LOGIN_FAILED | REGISTER | CREATE | UPDATE | DELETE | SCRAPE | INVITE | CONFIG
+  entityType  String // user | job | application | resume | lead | session | settings | company
+  entityId    String?
+  entityLabel String?
+  details     String?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorEmail])
+  @@index([action, createdAt])
+}

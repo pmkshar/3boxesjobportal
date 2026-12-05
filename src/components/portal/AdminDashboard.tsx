@@ -56,6 +56,7 @@ import { SoftwareFeedbackView } from '@/components/portal/SoftwareFeedbackView'
 import { NotificationsView } from '@/components/portal/NotificationsView'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { AreaChart, Area, XAxis, YAxis, Tooltip as ReTooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
@@ -95,6 +96,12 @@ interface ManagedUser {
   lastLogin: string
   createdAt: string
   department?: string
+  phone?: string
+  location?: string
+  skills?: string
+  headline?: string
+  experienceYears?: number
+  education?: string
 }
 
 interface Permission {
@@ -449,6 +456,54 @@ export function AdminDashboard() {
   // Load real users on mount
   useEffect(() => { fetchRealUsers() }, [])
 
+  // ─── Real audit trail + dashboard extras ──────────────────────────
+  const fetchAuditLog = async () => {
+    try {
+      setAuditLoading(true)
+      const res = await apiFetch('/api/admin/audit?pageSize=200')
+      if (res.ok) {
+        const data = await res.json()
+        const typeFor = (action: string): AuditEntry['type'] =>
+          action.startsWith('LOGIN_FAILED') ? 'login' :
+          action === 'LOGIN' ? 'login' :
+          action === 'CREATE' ? 'create' :
+          action === 'UPDATE' ? 'update' :
+          action === 'DELETE' ? 'delete' : 'config'
+        setAuditLog(((data as any).entries || []).map((r: any) => ({
+          id: r.id,
+          user: r.actorEmail || r.actorName || 'system',
+          action: r.entityLabel || `${r.action} ${r.entityType}`,
+          target: r.details ? `${r.action} — ${r.details}` : `${r.action} · ${r.entityType}`,
+          timestamp: r.createdAt,
+          type: typeFor(r.action || ''),
+        })))
+      } else {
+        setAuditLog([])
+      }
+    } catch {
+      setAuditLog([])
+    } finally {
+      setAuditLoading(false)
+    }
+  }
+
+  const [chartData, setChartData] = useState<Array<{ month: string; count: number }>>([])
+  const [analyticsSummary, setAnalyticsSummary] = useState<{ totalApplications?: number; interviewsCompleted?: number } | null>(null)
+  const [companies, setCompanies] = useState<Array<{ companyName: string; companyLogo?: string; location?: string; industry?: string; isVerified?: boolean }>>([])
+
+  useEffect(() => {
+    fetchAuditLog()
+    apiFetch('/api/admin/analytics').then((res) => {
+      if (res.ok) res.json().then((d: any) => {
+        setChartData((d?.applicationsPerMonth || []).map((m: any) => ({ month: String(m.month ?? ''), count: Number(m.count ?? 0) })))
+        setAnalyticsSummary(d?.summary || null)
+      })
+    }).catch(() => { /* chart stays empty — no fake data */ })
+    apiFetch('/api/admin/companies').then((res) => {
+      if (res.ok) res.json().then((d: any) => setCompanies(d?.companies || []))
+    }).catch(() => { /* panel shows empty state */ })
+  }, [])
+
   // ─── Role Management State ────────────────────────────────────────
   const [roles, setRoles] = useState<RoleConfig[]>([...DEFAULT_ROLES])
   const [roleDialogOpen, setRoleDialogOpen] = useState(false)
@@ -478,7 +533,13 @@ export function AdminDashboard() {
   })
 
   // ─── Audit Log State ─────────────────────────────────────────────
-  const [auditLog] = useState<AuditEntry[]>(DEMO_AUDIT)
+  // JobBox-style A–Z filter for the Candidates grid
+  const [candidateLetter, setCandidateLetter] = useState('all')
+
+  // Real audit trail from /api/admin/audit — the table is written on every
+  // login (success or failure) and every data mutation (see src/lib/audit.ts).
+  const [auditLog, setAuditLog] = useState<AuditEntry[]>([])
+  const [auditLoading, setAuditLoading] = useState(true)
   const [auditUserFilter, setAuditUserFilter] = useState<string>('all')
   const [auditTypeFilter, setAuditTypeFilter] = useState<string>('all')
   const [auditDateFilter, setAuditDateFilter] = useState('')
@@ -657,18 +718,70 @@ export function AdminDashboard() {
 
   const renderDashboard = () => (
     <div className="space-y-6">
-      {/* Stats — pulled from real DB (users.length) + /api/data-refresh for jobs/companies */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <StatCard title="Total Users" value={users.length} icon={Users} change="" changeDir="up" color="#05264e" />
-        <StatCard title="Jobs Posted" value={realStats?.jobs ?? 0} icon={Briefcase} change="" changeDir="up" color="#ea5703" />
-        <StatCard title="Companies" value={realStats?.companies ?? 0} icon={Building2} change="" changeDir="up" color="#05264e" />
-        <StatCard title="Active Jobs" value={realStats?.activeJobs ?? 0} icon={ClipboardList} change="" changeDir="up" color="#3c65f5" />
-        <StatCard title="Courses" value={realStats?.courses ?? 0} icon={BookOpen} change="" changeDir="up" color="#0D9488" />
-        <StatCard title="System Health" value={systemHealthLabel} icon={Server} change="Stable" changeDir="up" color="#05264e" />
+      {/* JobBox-style stat cards — every value is a real DB count */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { title: 'Total Users', value: users.length, icon: Users, color: '#05264e' },
+          { title: 'Jobs Posted', value: realStats?.jobs ?? 0, icon: Briefcase, color: '#3c65f5' },
+          { title: 'Active Jobs', value: realStats?.activeJobs ?? 0, icon: ClipboardList, color: '#0D9488' },
+          { title: 'Companies', value: realStats?.companies ?? 0, icon: Building2, color: '#F26405' },
+          { title: 'Candidates', value: users.filter(u => u.role === 'JOB_SEEKER').length, icon: GraduationCap, color: '#7C5CFC' },
+          { title: 'Applications', value: analyticsSummary?.totalApplications ?? '…', icon: FileText, color: '#06A77D' },
+          { title: 'Interviews', value: analyticsSummary?.interviewsCompleted ?? '…', icon: Calendar, color: '#EF476F' },
+          { title: 'System Health', value: systemHealthLabel, icon: Server, color: '#05264e' },
+        ].map(item => (
+          <Card key={item.title} className="border-[#E4E8EC] hover:shadow-md transition-shadow">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ backgroundColor: `${item.color}14`, color: item.color }}>
+                <item.icon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-lg font-bold text-[#05264e] leading-tight">{item.value}</p>
+                <p className="text-xs text-[#66789C] truncate">{item.title}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
+      {/* Vacancy Stats — real applications per month from /api/admin/analytics */}
+      <Card className="border-[#E4E8EC]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center justify-between">
+            <span className="flex items-center gap-2"><BarChart3 className="h-4 w-4" style={{ color: theme.primary }} /> Vacancy Stats</span>
+            <span className="text-xs font-normal text-[#66789C]">Applications per month · live data</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-72">
+            {chartData.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-sm text-[#66789C]">
+                No application activity recorded yet — the chart fills in as candidates apply.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="vacancyFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#3c65f5" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="#3c65f5" stopOpacity={0.05} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E8EC" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#66789C' }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#66789C' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <ReTooltip />
+                  <Area type="monotone" dataKey="count" stroke="#3c65f5" strokeWidth={2} fill="url(#vacancyFill)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Activity */}
+        {/* Recent Activity — the real audit trail */}
         <Card className="lg:col-span-2 border-[#E4E8EC]">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
@@ -676,7 +789,13 @@ export function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 max-h-96 overflow-y-auto pr-2">
-            {auditLog.slice(0, 8).map((entry) => {
+            {auditLoading ? (
+              <div className="flex items-center justify-center py-8 text-sm text-[#66789C]">Loading audit trail…</div>
+            ) : auditLog.length === 0 ? (
+              <div className="flex items-center justify-center py-8 text-sm text-[#66789C]">
+                No activity recorded yet — logins and changes will appear here.
+              </div>
+            ) : auditLog.slice(0, 8).map((entry) => {
               const typeColors: Record<string, string> = {
                 create: '#05264e', update: '#05264e', delete: '#DC2626', login: '#3c65f5', config: '#ea5703',
               }
@@ -692,7 +811,7 @@ export function AdminDashboard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-[#05264e]">
-                      <span className="font-semibold">{entry.user}</span> {entry.action}
+                      <span className="font-semibold">{entry.user}</span> — {entry.action}
                     </p>
                     <p className="text-xs text-[#66789C] truncate">{entry.target}</p>
                   </div>
@@ -714,6 +833,65 @@ export function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <PieChartVisual data={userDistribution} />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Top Candidates + Top Recruiters — live records, JobBox-style panels */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="border-[#E4E8EC]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold text-[#05264e]">Top Candidates</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {users.filter(u => u.role === 'JOB_SEEKER').slice(0, 5).map(c => (
+              <div key={c.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F9FAFB] transition-colors">
+                <Avatar className="h-9 w-9">
+                  <AvatarFallback className="text-[10px] font-semibold"
+                    style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
+                    {c.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-[#05264e] truncate">{c.name}</p>
+                  <p className="text-[11px] text-[#66789C] truncate">{c.headline || c.department || c.email}</p>
+                </div>
+                <span className="text-[11px] text-[#66789C] flex items-center gap-1 flex-shrink-0">
+                  <MapPin className="h-3 w-3" /> {c.location || '—'}
+                </span>
+              </div>
+            ))}
+            {users.filter(u => u.role === 'JOB_SEEKER').length === 0 && (
+              <p className="text-sm text-[#66789C] py-6 text-center">No candidates registered yet.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-[#E4E8EC]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold text-[#05264e]">Top Recruiters</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {companies.slice(0, 5).map((c, i) => (
+              <div key={`${c.companyName}-${i}`} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F9FAFB] transition-colors">
+                <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold"
+                  style={{ backgroundColor: '#F2640515', color: '#F26405' }}>
+                  {(c.companyLogo && c.companyLogo.startsWith('http'))
+                    ? <img src={c.companyLogo} alt="" className="h-6 w-6 rounded object-cover" />
+                    : c.companyName.slice(0, 2).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-[#05264e] truncate">{c.companyName}</p>
+                  <p className="text-[11px] text-[#66789C] truncate">{c.industry || c.location || 'Recruiter'}</p>
+                </div>
+                {c.isVerified && (
+                  <span className="text-[10px] font-semibold text-[#06A77D] bg-[#06A77D15] px-2 py-0.5 rounded-full flex-shrink-0">Verified</span>
+                )}
+              </div>
+            ))}
+            {companies.length === 0 && (
+              <p className="text-sm text-[#66789C] py-6 text-center">No recruiter companies yet.</p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -1050,6 +1228,31 @@ export function AdminDashboard() {
         </Button>
       </div>
 
+      {/* JobBox-style A–Z quick filter */}
+      <Card className="border-[#E4E8EC]">
+        <CardContent className="p-3">
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setCandidateLetter('all')}
+              className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors ' + (candidateLetter === 'all' ? 'text-white' : 'text-[#05264e] bg-[#F9FAFB] hover:bg-[#EEF2FF]')}
+              style={candidateLetter === 'all' ? { backgroundColor: theme.primary } : undefined}
+            >All</button>
+            {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => {
+              const count = candidateUsers.filter(c => (c.name || '').toUpperCase().startsWith(letter)).length
+              return (
+                <button
+                  key={letter}
+                  disabled={count === 0}
+                  onClick={() => setCandidateLetter(letter)}
+                  className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors disabled:opacity-30 disabled:cursor-not-allowed ' + (candidateLetter === letter ? 'text-white' : 'text-[#05264e] bg-[#F9FAFB] hover:bg-[#EEF2FF]')}
+                  style={candidateLetter === letter ? { backgroundColor: theme.primary } : undefined}
+                >{letter}</button>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
       {candidateUsers.length === 0 ? (
         <div className="text-center py-12">
           <GraduationCap className="h-12 w-12 mx-auto text-[#D0D5DD] mb-3" />
@@ -1057,7 +1260,7 @@ export function AdminDashboard() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-          {candidateUsers.map(c => (
+          {candidateUsers.filter(c => candidateLetter === 'all' || (c.name || '').toUpperCase().startsWith(candidateLetter)).map(c => (
             <div key={c.id} className="bg-white rounded-xl border border-[#E4E8EC] p-4 hover:shadow-md transition-shadow cursor-pointer"
               onClick={() => setViewingUser(c)}>
               <div className="flex items-start justify-between">
@@ -1915,9 +2118,14 @@ export function AdminDashboard() {
           <h2 className="text-lg font-semibold text-[#05264e]">Audit Logs</h2>
           <p className="text-sm text-[#66789C]">{filteredAudit.length} log entries</p>
         </div>
-        <Button variant="outline" className="text-sm rounded-lg" onClick={exportAudit}>
-          <Download className="h-4 w-4 mr-1" /> Export CSV
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" className="text-sm rounded-lg" onClick={fetchAuditLog} disabled={auditLoading}>
+            <RefreshCw className={'h-4 w-4 mr-1' + (auditLoading ? ' animate-spin' : '')} /> Refresh
+          </Button>
+          <Button variant="outline" className="text-sm rounded-lg" onClick={exportAudit}>
+            <Download className="h-4 w-4 mr-1" /> Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

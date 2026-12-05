@@ -25,6 +25,7 @@ import { checkRateLimit, getClientIP } from '@/lib/rate-limiter'
 import { db } from '@/lib/db'
 import { resolveLoginGeo, formatGeoLabel } from '@/lib/ip-geo'
 import { withLoginActivityTable, withUserVerificationColumns } from '@/lib/db-selfheal'
+import { audit, auditIpFromRequest, auditUserAgentFromRequest } from '@/lib/audit'
 import { isEmailConfigured, sendEmail } from '@/lib/email/sender'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://3boxesjobs.com'
@@ -162,6 +163,11 @@ export async function POST(request: NextRequest) {
       await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString(), failedLoginAttempts: 0, lockedUntil: null })
     } catch { /* non-critical */ }
     void recordLoginActivity({ id: user.id, email: user.email, name: user.name, lastLoginCity: user.lastLoginCity, lastLoginCountry: user.lastLoginCountry }, request)
+    audit({
+      actorEmail: user.email, actorName: user.name, actorRole: user.role,
+      action: 'LOGIN', entityType: 'session', entityLabel: 'Signed in (2FA)',
+      ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
+    })
 
     return sessionResponse({ ...user, twoFactorEnabled: true }, accessToken, refreshToken)
   }
@@ -223,6 +229,12 @@ export async function POST(request: NextRequest) {
       } catch { /* non-critical */ }
     }
 
+    audit({
+      actorEmail: email, actorRole: null,
+      action: 'LOGIN_FAILED', entityType: 'session', entityLabel: 'Wrong password or unknown account',
+      details: result.error || 'Invalid credentials',
+      ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
+    })
     return NextResponse.json({ error: result.error, ...warning }, { status: result.status || 401 })
   }
 
@@ -268,6 +280,11 @@ export async function POST(request: NextRequest) {
     await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString() })
   } catch { /* non-critical */ }
   void recordLoginActivity({ id: user.id, email: user.email, name: user.name, lastLoginCity: user.lastLoginCity, lastLoginCountry: user.lastLoginCountry }, request)
+  audit({
+    actorEmail: user.email, actorName: user.name, actorRole: user.role,
+    action: 'LOGIN', entityType: 'session', entityLabel: 'Signed in',
+    ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
+  })
 
   return sessionResponse(user, accessToken, refreshToken)
 }

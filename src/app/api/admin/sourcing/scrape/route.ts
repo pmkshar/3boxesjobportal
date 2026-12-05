@@ -19,12 +19,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ADMIN_ROLES, requireAuth } from '@/lib/auth-helpers'
 import { db } from '@/lib/db'
+import { audit, auditIpFromRequest, auditUserAgentFromRequest } from '@/lib/audit'
 import { withSourcedLeadTable } from '@/lib/db-selfheal'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 const PER_BOARD = 12
+
+/** Matches an e-mail inside pasted/scraped text. */
+const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g
+
+/** The owner's rule: a posting is only worth storing when we can contact someone.
+ *  Pulls the first e-mail found anywhere in the posting's text fields. */
+function findContactEmail(...fields: (string | null | undefined)[]): string | null {
+  const haystack = fields.filter(Boolean).join(' ')
+  const m = haystack.match(EMAIL_RE)
+  // Strip obvious false positives (image names, version strings) cheaply.
+  return m ? m[0].replace(/\.$/, '').toLowerCase() : null
+}
 
 function cleanHtml(raw: string, maxLen = 6000): string {
   return raw
@@ -51,7 +64,8 @@ export async function POST(request: NextRequest) {
 
   let inserted = 0
   let duplicates = 0
-  const perBoard: Record<string, { fetched: number; inserted: number; duplicates: number; error?: string }> = {}
+  let skippedNoEmail = 0
+  const perBoard: Record<string, { fetched: number; inserted: number; duplicates: number; skippedNoEmail?: number; error?: string }> = {}
 
   for (const board of boards) {
     try {
@@ -100,9 +114,14 @@ export async function POST(request: NextRequest) {
 
       let boardInserted = 0
       let boardDupes = 0
+      let boardSkippedNoEmail = 0
       for (const p of postings) {
         if (!p.url || seen.has(p.url)) { boardDupes++; continue }
         seen.add(p.url)
+        // E-mail gate: postings without a discoverable contact e-mail are not
+        // scraped at all — the owner only wants reachable leads.
+        const contactEmail = findContactEmail(p.description, p.title, p.companyName)
+        if (!contactEmail) { boardSkippedNoEmail++; continue }
         await withSourcedLeadTable(() => db.sourcedLead.create({
           data: {
             kind: 'job',
@@ -114,28 +133,39 @@ export async function POST(request: NextRequest) {
             salary: p.salary,
             jobDescription: p.description || `Requirement posted on ${board} by ${p.companyName}.`,
             rawText: p.description ? p.description.slice(0, 8000) : null,
-            scrapeData: JSON.stringify({ jobType: p.jobType, board }),
+            scrapeData: JSON.stringify({ jobType: p.jobType, board, contactEmail }),
             status: 'pending',
-            statusNote: `Imported from the ${board} public job board by the admin fetch.`,
+            statusNote: `Imported from the ${board} public job board by the admin fetch (contact: ${contactEmail}).`,
           },
         }))
         boardInserted++
       }
-      perBoard[board] = { fetched: postings.length, inserted: boardInserted, duplicates: boardDupes }
+      perBoard[board] = { fetched: postings.length, inserted: boardInserted, duplicates: boardDupes, skippedNoEmail: boardSkippedNoEmail }
       inserted += boardInserted
       duplicates += boardDupes
+      skippedNoEmail += boardSkippedNoEmail
     } catch (error: unknown) {
-      perBoard[board] = { fetched: 0, inserted: 0, duplicates: 0, error: error instanceof Error ? error.message : 'Fetch failed' }
+      perBoard[board] = { fetched: 0, inserted: 0, duplicates: 0, skippedNoEmail: 0, error: error instanceof Error ? error.message : 'Fetch failed' }
     }
   }
 
+  const gateNote = skippedNoEmail > 0
+    ? ` ${skippedNoEmail} posting${skippedNoEmail === 1 ? ' was' : 's were'} skipped without a contact e-mail (only leads with an e-mail are scraped).`
+    : ''
+  audit({
+    actorEmail: auth.email ?? null, actorRole: auth.role ?? null,
+    action: 'SCRAPE', entityType: 'lead',
+    entityLabel: `Job-board scrape: ${inserted} saved, ${skippedNoEmail} skipped (no e-mail), ${duplicates} duplicates`,
+    ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
+  })
   return NextResponse.json({
     ok: inserted > 0,
     inserted,
     duplicates,
+    skippedNoEmail,
     perBoard,
     message: inserted > 0
-      ? `Imported ${inserted} new job lead${inserted === 1 ? '' : 's'} from the job boards${duplicates ? ` (${duplicates} duplicate${duplicates === 1 ? '' : 's'} skipped)` : ''}.`
-      : 'No new leads — the postings fetched were all already saved.',
+      ? `Imported ${inserted} new job lead${inserted === 1 ? '' : 's'} from the job boards${duplicates ? ` (${duplicates} duplicate${duplicates === 1 ? '' : 's'} skipped)` : ''}.${gateNote}`
+      : `No new leads saved — duplicates or postings without a contact e-mail are never scraped.${gateNote}`,
   })
 }

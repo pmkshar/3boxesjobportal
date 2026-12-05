@@ -20,6 +20,7 @@
  * Auth: Bearer access token of an administrator (SUPER_ADMIN or ADMIN).
  */
 
+import { audit } from '@/lib/audit'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { ADMIN_ROLES, requireAuth } from '@/lib/auth-helpers'
@@ -84,6 +85,10 @@ export async function POST(request: NextRequest) {
       return { jobs: jobs.count, orphanCompanyProfiles: orphanProfiles.count, trainingCourses: courses.count }
     })
 
+    audit({ actorEmail: auth.email ?? null, actorRole: auth.role ?? null,
+      action: 'DELETE', entityType: 'database',
+      entityLabel: `Listing purge executed (${(body as { scope?: string }).scope ?? 'unknown scope'})`,
+      details: JSON.stringify(result) })
     return NextResponse.json({
       purged: result,
       message: 'Listing content purged. Live users, agents, plans and settings are untouched.',

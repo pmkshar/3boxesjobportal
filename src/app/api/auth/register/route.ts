@@ -8,6 +8,7 @@ import { validatePasswordStrength } from '@/lib/auth'
 import { isEmailConfigured, sendEmail } from '@/lib/email/sender'
 import { generateOtp, storeVerificationToken, secondsSinceLastToken } from '@/lib/verification-tokens'
 import { withUserVerificationColumns } from '@/lib/db-selfheal'
+import { audit, auditIpFromRequest, auditUserAgentFromRequest } from '@/lib/audit'
 
 export async function POST(request: NextRequest) {
   try {
@@ -96,6 +97,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    audit({
+      actorEmail: result.user?.email ?? null, actorName: result.user?.name ?? null, actorRole: result.user?.role ?? null,
+      action: 'REGISTER', entityType: 'user',
+      entityLabel: `New ${result.user?.role ?? 'user'} account registered`,
+      ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
+    })
     return NextResponse.json(
       {
         user: result.user,

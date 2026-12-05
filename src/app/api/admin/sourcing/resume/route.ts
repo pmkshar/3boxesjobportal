@@ -133,6 +133,12 @@ export async function POST(request: NextRequest) {
       continue
     }
     const parsed = item.parsed
+    // E-mail gate: resumes without a discoverable e-mail are NOT stored at all —
+    // the owner only wants candidate leads we can actually contact.
+    if (!parsed.email) {
+      saved.push({ fileName: item.fileName, status: 'skipped-no-email', error: 'No e-mail found in the resume — not stored (only resumes with an e-mail are saved).' })
+      continue
+    }
     const data = {
       kind: 'resume',
       sourcePlatform: 'resume',
@@ -166,15 +172,15 @@ export async function POST(request: NextRequest) {
   }
 
   const ready = saved.filter(s => s.status === 'ready').length
-  const needsEmail = saved.filter(s => s.status === 'needs-email').length
+  const skippedNoEmail = saved.filter(s => s.status === 'skipped-no-email').length
   const failed = saved.filter(s => s.status === 'failed').length
 
   return NextResponse.json(
     {
-      message: `${ready} resume${ready === 1 ? '' : 's'} parsed and ready, ${needsEmail} missing an e-mail, ${failed} failed`,
+      message: `${ready} resume${ready === 1 ? '' : 's'} parsed and ready, ${skippedNoEmail} skipped without an e-mail, ${failed} failed`,
       total: saved.length,
       ready,
-      needsEmail,
+      skippedNoEmail,
       failed,
       results: saved,
     },
