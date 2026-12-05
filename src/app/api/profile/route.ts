@@ -90,3 +90,8 @@ export async function PATCH(request: NextRequest) {
     )
   }
 }
+
+// Convenience alias: the mobile app sends PUT; the canonical verb is PATCH.
+export async function PUT(request: NextRequest) {
+  return PATCH(request)
+}

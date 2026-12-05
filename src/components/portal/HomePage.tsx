@@ -1215,14 +1215,14 @@ export function HomePage() {
                 {/* Android APK Download — versioned filename: a fresh URL can
                     never be served from a browser/CDN cache of an old release. */}
                 <a
-                  href="/3boxes-jobs-app-v5.apk"
+                  href="/3boxes-jobs-app-v6.apk"
                   download
                   className="inline-flex items-center justify-center bg-gradient-to-r from-[#05264e] to-[#3c65f5] hover:from-[#05264e] hover:to-[#055519] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#3c65f5]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
                 >
                   <Download className="h-5 w-5 mr-2" /> Download Android App
                 </a>
                 <p className="w-full text-xs text-gray-500 -mt-1">
-                  Version 2.4.0 (build 5) — Jobse-style redesign, and every screen now shows live data from 3boxesjobs.com (real jobs, applications, profile and analytics — no demo content).
+                  Version 2.5.0 (build 6) — Jobify-style blue design exactly as the requirements screens: splash, onboarding, login/signup with e-mail OTP verification, home with categories & popular jobs, job search with filters, live job details, saved jobs, notifications, application tracker and a working settings page (edit profile, update password, dark mode, log out) — every field wired to live 3boxesjobs.com data. Job descriptions are now cleaned automatically.
                   <span className="block">If an older copy is installed, uninstall it first, then install this file.</span>
                 </p>
                 {/* PWA Install */}

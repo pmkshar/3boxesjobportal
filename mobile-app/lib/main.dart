@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'theme/kit.dart';
 import 'services/api_service.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_navigation.dart';
 
@@ -14,48 +16,27 @@ class ThreeBoxesJobsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '3 Boxes Jobs',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        fontFamily: 'Poppins',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0F5F45),
-          primary: const Color(0xFF0B4A36),
-          secondary: const Color(0xFF0F5F45),
-          tertiary: const Color(0xFFF26405),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7FAF8),
-        appBarTheme: const AppBarTheme(
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: Color(0xFF0B4A36),
-          foregroundColor: Colors.white,
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFF0F5F45).withOpacity(0.12),
-          labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-            fontSize: 11,
-            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
-            color: states.contains(WidgetState.selected) ? const Color(0xFF0B4A36) : Colors.grey.shade600,
-          )),
-        ),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: kitThemeMode,
+      builder: (context, mode, _) => MaterialApp(
+        title: '3 Boxes Jobs',
+        debugShowCheckedModeBanner: false,
+        theme: Kit.theme(Brightness.light),
+        darkTheme: Kit.theme(Brightness.dark),
+        themeMode: mode,
+        home: const AuthGate(),
+        routes: {
+          '/login': (context) => const LoginScreen(),
+          '/home': (context) => const MainNavigation(),
+        },
       ),
-      home: const AuthGate(),
-      routes: {
-        '/login': (context) => const LoginScreen(),
-        '/home': (context) => const MainNavigation(),
-      },
     );
   }
 }
 
+/// Splash (kit screen 000) → first-run onboarding → login / restored session.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
-
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
@@ -66,35 +47,45 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
-    _checkAuth();
+    _start();
   }
 
-  Future<void> _checkAuth() async {
-    await ApiService.init();
-    // Remember-me session restore: validate the stored token against the
-    // API; when it is valid the user lands straight in the app instead of
-    // the login screen.
+  Future<void> _start() async {
+    final prefs = await ApiService.prefs;
+    // Kit splash beat — brief branded pause.
+    await Future.delayed(const Duration(milliseconds: 900));
+    final seenOnboarding = prefs.getBool('onboarding_seen') ?? false;
     final user = await ApiService.restoreSession();
     if (!mounted) return;
     setState(() => _checking = false);
-    if (user != null && ApiService.hasToken) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
-      );
+    if (!seenOnboarding) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const OnboardingScreen()));
+    } else if (user != null && ApiService.hasToken) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainNavigation()));
     }
+    // No session and onboarding seen → falls through to the login screen.
   }
 
   @override
   Widget build(BuildContext context) {
     if (_checking) {
-      return const Scaffold(
+      return Scaffold(
+        backgroundColor: Colors.white,
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF0F5F45)),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 96, height: 96,
+              decoration: BoxDecoration(color: Kit.primary, borderRadius: BorderRadius.circular(24)),
+              child: const Icon(Icons.workspaces_filled, size: 44, color: Colors.white),
+            ),
+            const SizedBox(height: 20),
+            const Text('3 Boxes Jobs', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Kit.navy)),
+            const SizedBox(height: 6),
+            const Text("India's First AI-Powered Job Portal", style: Kit.small),
+          ]),
         ),
       );
     }
-    // Restore succeeded → _checkAuth already pushed MainNavigation; a missing
-    // or rejected token falls through to the login screen.
     return const LoginScreen();
   }
 }

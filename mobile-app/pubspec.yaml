@@ -1,7 +1,7 @@
 name: threeboxes_jobs
 description: "3 Boxes Jobs Portal - AI-Powered Job Search & Career Platform"
 publish_to: 'none'
-version: 2.4.0+5
+version: 2.5.0+6
 
 environment:
   sdk: ^3.5.4

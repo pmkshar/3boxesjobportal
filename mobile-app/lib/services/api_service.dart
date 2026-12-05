@@ -1,8 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
+  /// Shared prefs handle used by the auth screens for remember-me etc.
+  static Future<SharedPreferences> get prefs => SharedPreferences.getInstance();
+
   // The production API. (The compiled APK in the repo was additionally
   // binary-patched from the old broken 3boxesjobportal.vercel.app host —
   // see scripts/patch-apk-api-host.py — future builds use this directly.)
@@ -171,6 +175,10 @@ class ApiService {
   }
 
   // Jobs
+  static Future<Map<String, dynamic>> getJobsRaw({Map<String, String>? queryParams}) async {
+    return await _get('/api/jobs', queryParams: queryParams);
+  }
+
   static Future<List<dynamic>> getJobs({Map<String, String>? queryParams}) async {
     final response = await _get('/api/jobs', queryParams: queryParams);
     return _extractList(response);
@@ -270,5 +278,40 @@ class ApiService {
   static Future<List<dynamic>> findCandidates({Map<String, String>? queryParams}) async {
     final response = await _get('/api/candidates', queryParams: queryParams);
     return _extractList(response);
+  }
+
+  // ── Verification & account (kit screens) ──────────────────
+  static Future<Map<String, dynamic>> sendVerificationOtp(String email) async {
+    return await _post('/api/auth/verify-email', {'email': email});
+  }
+
+  static Future<Map<String, dynamic>> verifyEmailOtp(String email, String otp) async {
+    return await _put('/api/auth/verify-email', {'email': email, 'otp': otp});
+  }
+
+  static Future<Map<String, dynamic>> changePassword(String userId, String current, String next) async {
+    return await _post('/api/auth/change-password', {'userId': userId, 'currentPassword': current, 'newPassword': next});
+  }
+
+  static Future<Map<String, dynamic>> getNotifications({int limit = 30}) async {
+    return await _get('/api/notifications?limit=$limit');
+  }
+
+  static Future<Map<String, dynamic>> markNotificationsRead() async {
+    return await _put('/api/notifications', {'all': true});
+  }
+
+  // ── Saved jobs (kit Saved screen) ─────────────────────────
+  static Future<List<dynamic>> getSavedJobs() async => _extractList(await _get('/api/saved-jobs'));
+  static Future<Map<String, dynamic>> saveJob(String jobId) async => _post('/api/saved-jobs', {'jobId': jobId});
+  static Future<Map<String, dynamic>> unsaveJob(String jobId) async {
+    final uri = Uri.parse('$baseUrl/api/saved-jobs');
+    final response = await http.delete(uri, headers: _headers, body: jsonEncode({'jobId': jobId}));
+    return jsonDecode(response.body);
+  }
+
+  static Future<Map<String, dynamic>> _put(String endpoint, Map<String, dynamic> body) async {
+    final response = await http.put(Uri.parse('$baseUrl$endpoint'), headers: _headers, body: jsonEncode(body));
+    return jsonDecode(response.body);
   }
 }
