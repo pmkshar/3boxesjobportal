@@ -518,3 +518,9 @@ The v3 binary patch fixed only the API host; the new features lived only in Dart
 - SIGNING: zipalign + apksigner with the upload keystore, v1+v2+v3 verified — same key as v3, so it installs as an update over the old app.
 - DEPLOYED: public/3boxes-jobs-app.apk hash d923963c69576b6b (30,034,692 bytes) verified live at https://3boxesjobs.com/3boxes-jobs-app.apk.
 - KNOWN LIMIT: Google sign-in needs an OAuth Android client (SHA-1 of the upload key) registered in the Google Cloud console — until then the button returns an error; password/biometric login is unaffected.
+
+## 2026-12-05 — "App doesn't show changes" resolved as a delivery problem, not a build problem
+
+- Evidence: the live APK at 3boxesjobs.com/3boxes-jobs-app.apk is byte-identical to the v4 Flutter build (sha256 d923963c69576b6b, 30,034,692 bytes). String scan of libapp.so (arm64) proves the new features are compiled in: 'Send reset link', 'Two-factor authentication', 'Unlock 3 Boxes Jobs', Biometric ×13; the old broken host 3boxesjobportal.vercel.app is GONE and 3boxesjobs.com is present; classes.dex contains the google_signin (47) and localauth (46) plugin packages. The service worker (v3) does not cache .apk (network-only path).
+- Root cause of the report: the user was still running the old app — either the previously downloaded APK file (same filename in the Downloads list) or the old installed build.
+- Fix: versioned release file /3boxes-jobs-app-v4.apk (same bytes, fresh URL — cannot be cached anywhere), vercel.json Cache-Control: public, max-age=0, must-revalidate for *.apk, download button now points at the v4 file and displays 'Version 2.3.0 (build 4)' with the uninstall-first instruction. Verified live: hash matches, headers correct (commit b833f52).
