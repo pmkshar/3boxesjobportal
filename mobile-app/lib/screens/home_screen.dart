@@ -3,12 +3,16 @@ import '../theme/kit.dart';
 import '../services/api_service.dart';
 import 'find_jobs_screen.dart';
 import 'job_detail_screen.dart';
+import 'applications_tracker_screen.dart';
+import 'companies_screen.dart';
+import 'notifications_screen.dart';
 
 /// Kit home: "Hello {name}!" + search + categories tiles + Popular Jobs,
 /// all driven by the live API (user name, job list).
 class HomeScreen extends StatefulWidget {
   final String userName;
-  const HomeScreen({super.key, this.userName = ''});
+  final VoidCallback? onUnreadChanged;
+  const HomeScreen({super.key, this.userName = '', this.onUnreadChanged});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -93,6 +97,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 ]),
               ),
             ),
+            const SizedBox(height: 16),
+            // Quick actions (kit quick links row)
+            Row(children: [
+              _quickAction(context, Icons.article_outlined, 'Applications',
+                  () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ApplicationsTrackerScreen()))),
+              const SizedBox(width: 10),
+              _quickAction(context, Icons.apartment_outlined, 'Companies',
+                  () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CompaniesScreen()))),
+              const SizedBox(width: 10),
+              _quickAction(context, Icons.notifications_none, 'Alerts', () async {
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+                widget.onUnreadChanged?.call();
+              }),
+            ]),
             const SizedBox(height: 18),
             const Text('Categories', style: Kit.h2),
             const SizedBox(height: 10),
@@ -151,6 +169,27 @@ class _HomeScreenState extends State<HomeScreen> {
                     builder: (_) => JobDetailScreen(job: Map<String, dynamic>.from(job)))),
               )),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _quickAction(BuildContext context, IconData icon, String label, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardTheme.color,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Kit.border),
+          ),
+          child: Column(children: [
+            Icon(icon, size: 20, color: Kit.primary),
+            const SizedBox(height: 6),
+            Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Kit.navy)),
+          ]),
         ),
       ),
     );

@@ -6,10 +6,10 @@ import 'find_jobs_screen.dart';
 import 'notifications_screen.dart';
 import 'saved_jobs_screen.dart';
 import 'settings_screen.dart';
-import 'applications_tracker_screen.dart';
 
-/// Kit bottom navigation: Home · Jobs · (center) · Saved · Profile with the
-/// blue rounded bar and the floating centre button (Applications tracker).
+/// Kit bottom navigation: Home · Jobs · (FAB) · Saved · Profile.
+/// Four tabs with the floating centre button (notifications + unread badge)
+/// between Jobs and Saved — matches the kit's blue bar with the round button.
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
   @override
@@ -31,37 +31,34 @@ class _MainNavigationState extends State<MainNavigation> {
 
   Future<void> _loadUser() async {
     final me = await ApiService.restoreSession();
-    if (mounted) {
-      setState(() {
-        _userName = (me?['name'] ?? me?['user']?['name'] ?? '').toString();
-        _userLocation = (me?['location'] ?? me?['user']?['location'] ?? '').toString();
-      });
-    }
+    if (!mounted) return;
+    setState(() {
+      _userName = (me?['name'] ?? me?['user']?['name'] ?? '').toString();
+      _userLocation = (me?['location'] ?? me?['user']?['location'] ?? '').toString();
+    });
   }
 
   Future<void> _loadUnread() async {
     try {
       final data = await ApiService.getNotifications();
-      if (mounted) setState(() => _unread = (data['unreadCount'] as num?)?.toInt() ?? 0);
+      if (!mounted) return;
+      setState(() => _unread = (data['unreadCount'] as num?)?.toInt() ?? 0);
     } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      HomeScreen(userName: _userName),
-      const FindJobsScreen(),
-      const SavedJobsScreen(),
-      SettingsScreen(userName: _userName, userLocation: _userLocation),
-    ];
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: IndexedStack(index: _index, children: [
-        pages[0], pages[1],
-        // Centre tab shows the applications tracker (kit "Your Application")
-        const ApplicationsTrackerScreen(),
-        pages[2], pages[3],
-      ]),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          HomeScreen(userName: _userName, onUnreadChanged: _loadUnread),
+          const FindJobsScreen(embedded: true),
+          const SavedJobsScreen(),
+          SettingsScreen(userName: _userName, userLocation: _userLocation),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Kit.orange,
         child: Badge(
@@ -79,7 +76,6 @@ class _MainNavigationState extends State<MainNavigation> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1D1F29) : Kit.primary,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
@@ -90,19 +86,12 @@ class _MainNavigationState extends State<MainNavigation> {
           selectedFontSize: 11,
           unselectedFontSize: 11,
           currentIndex: _index,
-          onTap: (i) {
-            if (i == 1) {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FindJobsScreen()));
-              return;
-            }
-            setState(() { _index = i < 1 ? i : i - 1; });
-          },
+          onTap: (i) => setState(() => _index = i),
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
             BottomNavigationBarItem(icon: Icon(Icons.search_outlined), label: 'Jobs'),
-            BottomNavigationBarItem(icon: Icon(Icons.article_outlined), label: 'Applied'),
-            BottomNavigationBarItem(icon: Icon(Icons.bookmark_border), label: 'Saved'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+            BottomNavigationBarItem(icon: Icon(Icons.bookmark_border), activeIcon: Icon(Icons.bookmark), label: 'Saved'),
+            BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Profile'),
           ],
         ),
       ),

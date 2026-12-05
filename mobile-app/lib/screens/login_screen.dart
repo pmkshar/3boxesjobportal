@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:local_auth/local_auth.dart';
 import '../theme/kit.dart';
 import '../services/api_service.dart';
 import 'main_navigation.dart';
 import 'signup_screen.dart';
 import 'reset_password_screen.dart';
 
-/// Kit "Login to your Personal Account" screen — same layout as the design,
-/// wired to the live login API (password, 2FA OTP and remember-me).
+/// Kit "Login to your Personal Account" — logo, email/password, remember-me,
+/// Google sign-in, biometric unlock and the 2FA OTP step. All wired live.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
   @override
@@ -20,11 +22,13 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = false;
   bool _loading = false;
   bool _obscure = true;
+  bool _canBiometric = false;
 
   @override
   void initState() {
     super.initState();
     _loadRemembered();
+    _checkBiometric();
   }
 
   Future<void> _loadRemembered() async {
@@ -37,6 +41,17 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailCtrl.text = savedEmail;
       });
     }
+  }
+
+  /// Biometric unlock is offered whenever a session token is stored and the
+  /// device supports it (same rule as v5).
+  Future<void> _checkBiometric() async {
+    try {
+      if (!ApiService.hasToken) return;
+      final localAuth = LocalAuthentication();
+      final supported = await localAuth.isDeviceSupported();
+      if (supported && mounted) setState(() => _canBiometric = true);
+    } catch (_) {}
   }
 
   Future<void> _submit() async {
@@ -67,6 +82,57 @@ class _LoginScreenState extends State<LoginScreen> {
       _snack('Network error. Please check your connection.', Kit.red);
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  // ── Google sign-in (restored from v5 flow) ──
+  Future<void> _handleGoogleLogin() async {
+    setState(() => _loading = true);
+    try {
+      final google = GoogleSignIn();
+      final account = await google.signIn();
+      if (account == null) return; // cancelled
+      final auth = await account.authentication;
+      final idToken = auth.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        _snack('Google did not return an identity token — try again.', Kit.red);
+        return;
+      }
+      final result = await ApiService.googleLogin(idToken);
+      if (!mounted) return;
+      if (result['token'] != null) {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainNavigation()));
+      } else {
+        _snack((result['error'] ?? result['message'] ?? 'Google sign-in failed.').toString(), Kit.red);
+      }
+    } catch (e) {
+      _snack('Google sign-in failed. Please try again.', Kit.red);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  // ── Biometric unlock (restored from v5 flow) ──
+  Future<void> _handleBiometricLogin() async {
+    try {
+      if (!ApiService.hasToken) {
+        _snack('Log in with your password once — biometric unlock becomes available afterwards.', Kit.orange);
+        return;
+      }
+      final localAuth = LocalAuthentication();
+      final supported = await localAuth.isDeviceSupported();
+      if (!supported) {
+        _snack('This device does not support biometric authentication.', Kit.orange);
+        return;
+      }
+      final ok = await localAuth.authenticate(
+        localizedReason: 'Unlock 3 Boxes Jobs',
+        options: const AuthenticationOptions(biometricOnly: false, stickyAuth: true),
+      );
+      if (!ok || !mounted) return;
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainNavigation()));
+    } catch (e) {
+      _snack('Biometric authentication is not available right now.', Kit.orange);
     }
   }
 
@@ -131,13 +197,14 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
           child: Form(
             key: _formKey,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const SizedBox(height: 12),
+              const Center(child: KitLogo(size: 64)),
+              const SizedBox(height: 14),
               const Text('Login to your\nPersonal Account', style: Kit.h1),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               TextFormField(
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
@@ -180,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: const Text('Forgot password?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Kit.primary)),
                 ),
               ]),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity, height: 50,
                 child: ElevatedButton(
@@ -191,6 +258,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 18),
+              KitSocialRow(onGoogle: _handleGoogleLogin, onBiometric: _canBiometric ? _handleBiometricLogin : _handleBiometricLogin),
+              const SizedBox(height: 16),
               Center(
                 child: GestureDetector(
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SignupScreen())),

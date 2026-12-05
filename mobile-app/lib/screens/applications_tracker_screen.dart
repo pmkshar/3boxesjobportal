@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/kit.dart';
 
 class ApplicationsTrackerScreen extends StatefulWidget {
   const ApplicationsTrackerScreen({super.key});
@@ -225,9 +226,9 @@ class _ApplicationsTrackerScreenState extends State<ApplicationsTrackerScreen>
         appBar: AppBar(
           title: const Text(
             'Applications',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
           ),
-          backgroundColor: _primaryColor,
+          backgroundColor: Kit.primary,
           foregroundColor: Colors.white,
           elevation: 0,
           bottom: TabBar(

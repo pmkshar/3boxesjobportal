@@ -7,7 +7,8 @@ import 'job_detail_screen.dart';
 /// salary slider), live results with bookmark + tap-through to the detail.
 class FindJobsScreen extends StatefulWidget {
   final String initialSearch;
-  const FindJobsScreen({super.key, this.initialSearch = ''});
+  final bool embedded;
+  const FindJobsScreen({super.key, this.initialSearch = '', this.embedded = false});
   @override
   State<FindJobsScreen> createState() => _FindJobsScreenState();
 }
@@ -163,7 +164,7 @@ class _FindJobsScreenState extends State<FindJobsScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: KitHeader(title: 'Find Jobs', showBack: true, trailing: IconButton(
+        child: KitHeader(title: 'Find Jobs', showBack: !widget.embedded, trailing: IconButton(
           onPressed: _openFilterSheet,
           icon: const Icon(Icons.tune, size: 20, color: Colors.white),
         )),

@@ -1215,14 +1215,14 @@ export function HomePage() {
                 {/* Android APK Download — versioned filename: a fresh URL can
                     never be served from a browser/CDN cache of an old release. */}
                 <a
-                  href="/3boxes-jobs-app-v6.apk"
+                  href="/3boxes-jobs-app-v7.apk"
                   download
                   className="inline-flex items-center justify-center bg-gradient-to-r from-[#05264e] to-[#3c65f5] hover:from-[#05264e] hover:to-[#055519] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#3c65f5]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
                 >
                   <Download className="h-5 w-5 mr-2" /> Download Android App
                 </a>
                 <p className="w-full text-xs text-gray-500 -mt-1">
-                  Version 2.5.0 (build 6) — Jobify-style blue design exactly as the requirements screens: splash, onboarding, login/signup with e-mail OTP verification, home with categories & popular jobs, job search with filters, live job details, saved jobs, notifications, application tracker and a working settings page (edit profile, update password, dark mode, log out) — every field wired to live 3boxesjobs.com data. Job descriptions are now cleaned automatically.
+                  Version 2.6.0 (build 7) — the requirements-kit screens plus everything reported missing: working Profile tab and Settings (edit profile, resumes, saved jobs, applications, dark mode, change password, language, Log Out), Google sign-in and biometric unlock on the login page, the 3 Boxes logo on the splash / onboarding / login, a live Companies browser, and job descriptions cleaned automatically.
                   <span className="block">If an older copy is installed, uninstall it first, then install this file.</span>
                 </p>
                 {/* PWA Install */}

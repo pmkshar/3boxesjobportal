@@ -78,6 +78,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      const KitLogo(size: 56),
+                      const SizedBox(height: 22),
                       Container(
                         width: 190, height: 190,
                         decoration: BoxDecoration(color: Kit.chipBg, borderRadius: BorderRadius.circular(48)),

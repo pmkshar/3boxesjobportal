@@ -7,6 +7,7 @@ import 'update_password_screen.dart';
 import 'saved_jobs_screen.dart';
 import 'resume_builder_screen.dart';
 import 'cv_manager_screen.dart';
+import 'applications_tracker_screen.dart';
 
 /// Kit "Setting" screen — profile header + functional rows:
 /// Edit profile, Update/Create resume, Notifications toggle, Dark Mode,
@@ -127,6 +128,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CvManagerScreen()))),
               KitListRow(icon: Icons.bookmark_border, label: 'Saved jobs',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SavedJobsScreen()))),
+              KitListRow(icon: Icons.article_outlined, label: 'Your applications',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ApplicationsTrackerScreen()))),
               KitListRow(icon: Icons.notifications_none, label: 'Notification',
                   control: Switch(value: _notifications, activeColor: Kit.primary, onChanged: _toggleNotifications)),
               KitListRow(icon: Icons.dark_mode_outlined, label: 'Dark Mode',

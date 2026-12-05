@@ -278,3 +278,82 @@ class KitEmpty extends StatelessWidget {
 
 /// Global dark-mode switch the Setting screen toggles.
 final ValueNotifier<ThemeMode> kitThemeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
+
+/// The 3 Boxes logo from assets, with a safe fallback if the asset is missing.
+class KitLogo extends StatelessWidget {
+  final double size;
+  final bool rounded;
+  const KitLogo({super.key, this.size = 44, this.rounded = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))],
+      ),
+      padding: EdgeInsets.all(size * 0.08),
+      child: Image.asset(
+        'assets/logo.png',
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Icon(Icons.workspaces_filled, size: size * 0.62, color: Kit.primary),
+      ),
+    );
+  }
+}
+
+/// "or continue with" social row: Google sign-in + biometric unlock.
+class KitSocialRow extends StatelessWidget {
+  final VoidCallback? onGoogle;
+  final VoidCallback? onBiometric;
+  const KitSocialRow({super.key, this.onGoogle, this.onBiometric});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Row(children: [
+        const Expanded(child: Divider(color: Kit.border)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text('or continue with', style: Kit.small),
+        ),
+        const Expanded(child: Divider(color: Kit.border)),
+      ]),
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Kit.navy,
+              side: const BorderSide(color: Kit.border),
+              backgroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: onGoogle,
+            icon: const Icon(Icons.g_mobiledata, size: 26, color: Color(0xFFDB4437)),
+            label: const Text('Google', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          ),
+        ),
+        if (onBiometric != null) ...[
+          const SizedBox(width: 10),
+          Container(
+            width: 46, height: 46,
+            decoration: BoxDecoration(
+              color: Kit.chipBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Kit.border),
+            ),
+            child: IconButton(
+              onPressed: onBiometric,
+              icon: const Icon(Icons.fingerprint, size: 24, color: Kit.primary),
+            ),
+          ),
+        ],
+      ]),
+    ]);
+  }
+}

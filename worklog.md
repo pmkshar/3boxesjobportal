@@ -550,3 +550,12 @@ The v3 binary patch fixed only the API host; the new features lived only in Dart
 - Mobile app rebuilt to the owner's 104-screen requirements kit ("as is", no static fields): splash → 3-page onboarding → login/signup (e-mail OTP verification with 6-digit boxes, resend) → home (Hello <real name>, categories, popular jobs) → find jobs (search, filter sheet: type chips, remote toggle, location) → job detail (summary/skills/responsibilities/qualifications, apply + bookmark) → saved jobs → notifications (live list + mark-all-read) → application tracker → settings (edit profile, update/create resume, saved jobs, notifications toggle, dark mode, change password, language, log out) → edit profile (PATCH /api/profile) → update password (POST /api/auth/change-password). All fields read/write the live API; kit blue #3D5CF5 design system in lib/theme/kit.dart.
 - New backend for the app: GET/POST/DELETE /api/saved-jobs (adapter-backed) + PUT alias on /api/profile (the app was sending PUT to a PATCH-only route).
 - Build notes: sandbox lost system jlink (JRE-only Java 21) → built with the retained tools/jdk-17 full JDK. v6 APK 29.3MB, versionName 2.5.0, versionCode 6; homepage download link moved to /3boxes-jobs-app-v6.apk.
+
+## 2026-12-05 (later) — mobile v7 (2.6.0+7): profile fix, Google + biometric login, logo, Companies
+
+- Profile tab not opening: the v6 bottom-nav mapped five items onto a four-entry IndexedStack with an off-by-one; rebuilt as four tabs (Home / Jobs / Saved / Profile) with the notifications FAB docked between Jobs and Saved, matching the kit bar.
+- Settings now shows: Edit profile, Update resume, Create resume, Saved jobs, Your applications, Notification + Dark Mode toggles, Password (change), Language picker, Log Out.
+- Login: restored the v5 Google sign-in (google_sign_in idToken → /api/auth/google-mobile) and biometric unlock (local_auth; offered whenever a session token is stored) with a kit "or continue with" row.
+- 3 Boxes logo (assets/logo.png) now on splash (110px card), onboarding pages and login header via KitLogo (fallback icon if asset missing).
+- New Companies screen: employers grouped live from the job feed with opening counts; tapping searches that company. Find Jobs gained an embedded (tab) mode. Applications tracker header kit-styled, TabBar kept.
+- APK v7 29.5MB; homepage download switched to /3boxes-jobs-app-v7.apk.

@@ -73,11 +73,7 @@ class _AuthGateState extends State<AuthGate> {
         backgroundColor: Colors.white,
         body: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(
-              width: 96, height: 96,
-              decoration: BoxDecoration(color: Kit.primary, borderRadius: BorderRadius.circular(24)),
-              child: const Icon(Icons.workspaces_filled, size: 44, color: Colors.white),
-            ),
+            const KitLogo(size: 110),
             const SizedBox(height: 20),
             const Text('3 Boxes Jobs', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Kit.navy)),
             const SizedBox(height: 6),
