@@ -559,3 +559,11 @@ The v3 binary patch fixed only the API host; the new features lived only in Dart
 - 3 Boxes logo (assets/logo.png) now on splash (110px card), onboarding pages and login header via KitLogo (fallback icon if asset missing).
 - New Companies screen: employers grouped live from the job feed with opening counts; tapping searches that company. Find Jobs gained an embedded (tab) mode. Applications tracker header kit-styled, TabBar kept.
 - APK v7 29.5MB; homepage download switched to /3boxes-jobs-app-v7.apk.
+
+## 2026-12-05 (final) — Google login via device pairing, dynamic resumes, avatar upload (web live; APK pending)
+
+- Google login root cause: native google_sign_in needs an Android OAuth client (package + SHA-1) registered in Google Cloud — unavailable here, so every attempt failed. Built device pairing instead: app opens 3boxesjobs.com/link-device, user signs in (Google GIS / email+password), types the 6-char code, app polls /api/auth/device-pair and receives the session. Endpoints + page deployed.
+- POST /api/resumes/upload: multipart, auth'd, PDF/DOCX/DOC/TXT via pdf-parse/mammoth (src/lib/resume-parse.ts), parses sections, creates Resume (uploadSource). DELETE on /api/resumes (ownership-checked). POST/DELETE /api/profile/avatar (data-URI ≤300KB).
+- App: UploadResumeScreen (dynamic list/upload/set-default/delete + parse sheet), ResumeBuilderScreen rewritten (real 5-step builder saving to the API — old one faked generation and success), Settings rows rewired (Update→upload, Create→builder), KitAvatar on Settings + Edit Profile, photo picker (gallery/camera→512px JPEG→data URI), 7 old screens re-themed from green to kit blue, analyzer clean.
+- file_picker pinned 8.1.7 (v11 incompatible with build), targetSdk 35. Version 2.7.0+8 prepared; homepage still points to v7 until the v8 APK is built.
+- v8 APK build blocked by sandbox disk exhaustion (9.9GB rootfs full after toolchain re-provisioning post-recycle; builds need ~2GB working space). Recovery: free /home/z/.gradle/caches/8.9/transforms + node_modules, then `flutter build apk --release --no-tree-shake-icons` with JAVA_HOME=tools/jdk-17*, ANDROID_HOME=tools/android-sdk, copy to public/3boxes-jobs-app-v8.apk, flip HomePage link.
