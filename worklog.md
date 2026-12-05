@@ -533,3 +533,13 @@ The v3 binary patch fixed only the API host; the new features lived only in Dart
 - Build env rebuilt from scratch after sandbox recycle: Flutter 3.24.5 + Android SDK 34/35 + JDK17 (jlink) in tools/; gradle tuned for 4GB RAM (daemon off, 1GB heap, serial GC, 1 worker). Disk pressure resolved by deleting regenerable caches (puppeteer/playwright browsers, bun install cache, node_modules, .next, tarballs).
 - Deployed: 3boxesjobs.com/3boxes-jobs-app-v5.apk — hash 02d1c2d180ba3b1e verified live, homepage link updated with v2.4.0 label, no-cache headers confirmed (commit 15cda17).
 - New uploads this turn: JobBox admin-panel screenshots (Recruiters/My Jobs) — candidate design reference for a future in-app super-admin section, not built here.
+
+## 2026-12-05 — Invite email celebration + e-mail-gated scraping + working audit trail + JobBox admin dashboard (deployed, commit e3164aa)
+
+- Invite/welcome emails: celebration banner (🎉 Congratulations, confetti strip, gold 100%-FREE badge), colourful feature chips, orange Start-Using-It-Free CTA across onboardingInvite, welcomeCard and the sourcing company invite.
+- Scraping gate: job boards (arbeitnow/remotive) and resume sourcing persist only records with a contact e-mail; skipped records are counted and reported (skippedNoEmail).
+- Audit trail: AuditLog prisma model + self-heal DDL + /api/admin/audit + src/lib/audit.ts; hooks on login success/failure (IP+UA), register, and all core db-adapter mutations (user/job/application/resume create-update-delete) + purge + scrape runs. Admin Audit Logs page now renders the real table (was an empty static DEMO_AUDIT array) with Refresh + CSV export.
+- Admin dashboard → JobBox layout: 8 live stat cards, Vacancy Stats area chart (recharts, real applicationsPerMonth), Recent Activity from the audit trail, Top Candidates + Top Recruiters live panels; Candidates view gained the JobBox A–Z quick filter.
+- Mid-task incident: an overwriting python patch briefly replaced src/lib/db-adapter.ts with purge-route content; restored from git and re-applied hooks. Typecheck clean except pre-existing errors (examples/, scripts/, skills/, EmailSettingsView; next.config ignores build errors as before).
+- Verified live: /api/admin/audit deployed (401 unauthenticated — correct), homepage up, v5 APK link intact. AuditLog table self-creates on first write (same pattern as LoginActivity).
+- New uploads late in the turn: two mobile UI-kit screens (Verification code + Settings) — candidate design for a mobile v6 settings/verification restyle; not built this turn.
