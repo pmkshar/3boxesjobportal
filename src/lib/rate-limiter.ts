@@ -76,6 +76,42 @@ export function resetRateLimit(ip: string): void {
   rateLimitStore.delete(ip)
 }
 
+// ─── General purpose buckets ───────────────────────────────────────
+// Public endpoints other than login (the support assistant, support requests) keep their own
+// counters here, so their traffic never eats into the login budget above.
+
+const buckets = new Map<string, RateLimitEntry>()
+
+export interface BucketResult {
+  allowed: boolean
+  retryAfterMs: number
+}
+
+/** Counts one call of `key`; false once `max` calls were made inside `windowMs`. */
+export function checkBucket(key: string, max: number, windowMs: number): BucketResult {
+  const now = Date.now()
+  const entry = buckets.get(key)
+
+  if (!entry || now - entry.firstAttempt > windowMs) {
+    buckets.set(key, { count: 1, firstAttempt: now, lastAttempt: now })
+    // Keep the store from growing without bound on a long-lived instance.
+    if (buckets.size > 5000) {
+      for (const [bucketKey, bucket] of buckets) {
+        if (now - bucket.firstAttempt > windowMs) buckets.delete(bucketKey)
+      }
+    }
+    return { allowed: true, retryAfterMs: 0 }
+  }
+
+  if (entry.count >= max) {
+    return { allowed: false, retryAfterMs: Math.max(0, windowMs - (now - entry.firstAttempt)) }
+  }
+
+  entry.count += 1
+  entry.lastAttempt = now
+  return { allowed: true, retryAfterMs: 0 }
+}
+
 // Extract IP from request headers (Vercel provides x-forwarded-for)
 export function getClientIP(request: { headers: { get: (name: string) => string | null } }): string {
   const forwarded = request.headers.get('x-forwarded-for')

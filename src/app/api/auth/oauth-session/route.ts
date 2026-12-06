@@ -21,12 +21,13 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/nextauth'
 import { db } from '@/lib/db'
 import { generateAccessToken, generateRefreshToken } from '@/lib/auth'
+import { claimFirstSignIn, notifyFirstSignIn } from '@/lib/first-login'
 
 export const dynamic = 'force-dynamic'
 
 const NO_STORE = { 'Cache-Control': 'no-store, max-age=0' }
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await getServerSession(authOptions)
   const email = session?.user?.email?.toLowerCase().trim()
   if (!email) {
@@ -36,6 +37,17 @@ export async function GET() {
   const user = await db.user.findUnique({ where: { email } })
   if (!user || !user.isActive) {
     return NextResponse.json({ error: 'Account not found or deactivated' }, { status: 401, headers: NO_STORE })
+  }
+
+  // This is the moment a Google / Microsoft / LinkedIn sign-in actually enters the portal, so
+  // the last-login stamp is written here. Claiming it atomically tells a first sign-in apart.
+  const firstLogin = await claimFirstSignIn(user.id)
+  if (firstLogin) {
+    notifyFirstSignIn(user.id, 'google', request)
+  } else {
+    try {
+      await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
+    } catch { /* non-critical */ }
   }
 
   const claims = { id: user.id, email: user.email, role: user.role }
@@ -52,7 +64,10 @@ export async function GET() {
       phone: user.phone,
       location: user.location,
       twoFactorEnabled: Boolean(user.twoFactorEnabled),
-      mustChangePassword: Boolean(user.mustChangePassword),
+      // The password was not used here, so it is never forced — only offered at first sign-in.
+      mustChangePassword: false,
+      firstLogin,
+      hasPassword: !!user.password,
     },
     token,
     refreshToken,

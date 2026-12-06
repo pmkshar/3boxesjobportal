@@ -27,6 +27,7 @@ import { resolveLoginGeo, formatGeoLabel } from '@/lib/ip-geo'
 import { withLoginActivityTable, withUserVerificationColumns } from '@/lib/db-selfheal'
 import { audit, auditIpFromRequest, auditUserAgentFromRequest } from '@/lib/audit'
 import { isEmailConfigured, sendEmail } from '@/lib/email/sender'
+import { claimFirstSignIn, notifyFirstSignIn } from '@/lib/first-login'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://3boxesjobs.com'
 
@@ -93,6 +94,11 @@ async function recordLoginActivity(user: { id: string; email: string; name: stri
 
 const NO_STORE = { 'Cache-Control': 'no-store, max-age=0' }
 
+/**
+ * `firstLogin` tells the client this is the account's first sign-in (it then asks for a new
+ * password and a quick feedback); `hasPassword` is false only for accounts that sign in
+ * without one.
+ */
 function sessionResponse(user: any, accessToken: string, refreshToken: string) {
   return NextResponse.json({
     user: {
@@ -105,6 +111,8 @@ function sessionResponse(user: any, accessToken: string, refreshToken: string) {
       location: user.location,
       twoFactorEnabled: Boolean(user.twoFactorEnabled),
       mustChangePassword: Boolean(user.mustChangePassword),
+      firstLogin: Boolean(user.firstLogin),
+      hasPassword: user.hasPassword !== false,
     },
     token: accessToken,
     refreshToken,
@@ -159,6 +167,10 @@ export async function POST(request: NextRequest) {
     const accessToken = await generateAccessToken({ id: user.id, email: user.email, role: user.role })
     const refreshToken = await generateRefreshToken({ id: user.id, email: user.email, role: user.role })
 
+    // Claimed before lastLoginAt is written anywhere else, so a first sign-in is detected exactly once.
+    const firstLogin = await claimFirstSignIn(user.id)
+    if (firstLogin) notifyFirstSignIn(user.id, '2fa', request)
+
     try {
       await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString(), failedLoginAttempts: 0, lockedUntil: null })
     } catch { /* non-critical */ }
@@ -169,7 +181,7 @@ export async function POST(request: NextRequest) {
       ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
     })
 
-    return sessionResponse({ ...user, twoFactorEnabled: true }, accessToken, refreshToken)
+    return sessionResponse({ ...user, twoFactorEnabled: true, firstLogin, hasPassword: true }, accessToken, refreshToken)
   }
 
   // ─── Step 1: Email + Password Login ──────────────────────────
@@ -276,6 +288,10 @@ export async function POST(request: NextRequest) {
   const accessToken = await generateAccessToken({ id: user.id, email: user.email, role: user.role })
   const refreshToken = await generateRefreshToken({ id: user.id, email: user.email, role: user.role })
 
+  // Claimed before lastLoginAt is written anywhere else, so a first sign-in is detected exactly once.
+  const firstLogin = await claimFirstSignIn(user.id)
+  if (firstLogin) notifyFirstSignIn(user.id, 'password', request)
+
   try {
     await dbAdapter.updateUser(user.id, { lastLoginAt: new Date().toISOString() })
   } catch { /* non-critical */ }
@@ -286,5 +302,5 @@ export async function POST(request: NextRequest) {
     ip: auditIpFromRequest(request), userAgent: auditUserAgentFromRequest(request),
   })
 
-  return sessionResponse(user, accessToken, refreshToken)
+  return sessionResponse({ ...user, firstLogin, hasPassword: true }, accessToken, refreshToken)
 }

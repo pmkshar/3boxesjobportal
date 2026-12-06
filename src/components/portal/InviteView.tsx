@@ -34,6 +34,9 @@ interface InviteStats {
   invitedCandidates: number
   pendingCompanies: number
   pendingCandidates: number
+  /** Invited accounts that have signed in at least once since the invitation. */
+  signedInCompanies: number
+  signedInCandidates: number
 }
 
 interface ActivityItem {
@@ -44,6 +47,7 @@ interface ActivityItem {
   companyName: string | null
   invitedAt: string | null
   invitationSent: boolean
+  lastLoginAt?: string | null
 }
 
 interface InviteUser {
@@ -55,6 +59,7 @@ interface InviteUser {
   invitationSent: boolean
   invitedAt: string | null
   mustChangePassword: boolean
+  lastLoginAt?: string | null
 }
 
 // ─── Component ────────────────────────────────────────────────────
@@ -109,6 +114,7 @@ export function InviteView() {
           invitationSent: c.invitationSent || false,
           invitedAt: c.invitedAt || null,
           mustChangePassword: c.mustChangePassword || false,
+          lastLoginAt: c.lastLoginAt || null,
         }))
 
         const candidateList: InviteUser[] = (data.candidates || []).map((c: any) => ({
@@ -119,6 +125,7 @@ export function InviteView() {
           invitationSent: c.invitationSent || false,
           invitedAt: c.invitedAt || null,
           mustChangePassword: c.mustChangePassword || false,
+          lastLoginAt: c.lastLoginAt || null,
         }))
 
         setCompanies(companyList)
@@ -264,9 +271,13 @@ export function InviteView() {
   const filteredCandidates = filterUsers(candidates)
 
   // ─── Status badge ──────────────────────────────────────────────
-  const StatusBadge = ({ sent, invitedAt }: { sent: boolean; invitedAt: string | null }) => {
+  // Green once the invited user has signed in; amber while the invitation is still waiting.
+  const StatusBadge = ({ sent, invitedAt, lastLoginAt }: { sent: boolean; invitedAt: string | null; lastLoginAt?: string | null }) => {
+    if (lastLoginAt) {
+      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100 gap-1"><CheckCircle2 className="h-3 w-3" /> Signed in</Badge>
+    }
     if (sent && invitedAt) {
-      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Invited</Badge>
+      return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Invited, not signed in</Badge>
     }
     if (sent) {
       return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">Email Sent</Badge>
@@ -309,9 +320,10 @@ export function InviteView() {
               </div>
               <Building2 className="h-8 w-8 text-[#05264e] opacity-20" />
             </div>
-            <div className="flex gap-4 mt-2 text-xs">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs">
               <span className="text-green-600">Invited: {stats?.invitedCompanies || 0}</span>
               <span className="text-amber-600">Pending: {stats?.pendingCompanies || 0}</span>
+              <span className="text-[#05264e] font-semibold">Signed in: {stats?.signedInCompanies || 0}</span>
             </div>
           </CardContent>
         </Card>
@@ -325,9 +337,10 @@ export function InviteView() {
               </div>
               <GraduationCap className="h-8 w-8 text-[#3c65f5] opacity-20" />
             </div>
-            <div className="flex gap-4 mt-2 text-xs">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs">
               <span className="text-green-600">Invited: {stats?.invitedCandidates || 0}</span>
               <span className="text-amber-600">Pending: {stats?.pendingCandidates || 0}</span>
+              <span className="text-[#3c65f5] font-semibold">Signed in: {stats?.signedInCandidates || 0}</span>
             </div>
           </CardContent>
         </Card>
@@ -343,9 +356,12 @@ export function InviteView() {
               </div>
               <Users className="h-8 w-8 text-blue-500 opacity-20" />
             </div>
-            <div className="flex gap-4 mt-2 text-xs">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs">
               <span className="text-green-600">Invited: {(stats?.invitedCompanies || 0) + (stats?.invitedCandidates || 0)}</span>
               <span className="text-amber-600">Pending: {(stats?.pendingCompanies || 0) + (stats?.pendingCandidates || 0)}</span>
+              <span className="text-blue-700 font-semibold">
+                Signed in: {(stats?.signedInCompanies || 0) + (stats?.signedInCandidates || 0)}
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -545,6 +561,7 @@ export function InviteView() {
                         <TableHead>Email</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Invited At</TableHead>
+                        <TableHead>First Sign-in</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -562,9 +579,12 @@ export function InviteView() {
                           </TableCell>
                           <TableCell className="text-sm text-gray-600">{user.email}</TableCell>
                           <TableCell>
-                            <StatusBadge sent={user.invitationSent} invitedAt={user.invitedAt} />
+                            <StatusBadge sent={user.invitationSent} invitedAt={user.invitedAt} lastLoginAt={user.lastLoginAt} />
                           </TableCell>
                           <TableCell className="text-sm">{formatDate(user.invitedAt)}</TableCell>
+                          <TableCell className={`text-sm whitespace-nowrap ${user.lastLoginAt ? 'text-green-700 font-medium' : 'text-gray-400'}`}>
+                            {user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Not yet'}
+                          </TableCell>
                           <TableCell>
                             {user.invitationSent ? (
                               <Button
@@ -621,6 +641,7 @@ export function InviteView() {
                         <TableHead>Email</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Invited At</TableHead>
+                        <TableHead>First Sign-in</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -636,9 +657,12 @@ export function InviteView() {
                           <TableCell className="font-medium">{user.name}</TableCell>
                           <TableCell className="text-sm text-gray-600">{user.email}</TableCell>
                           <TableCell>
-                            <StatusBadge sent={user.invitationSent} invitedAt={user.invitedAt} />
+                            <StatusBadge sent={user.invitationSent} invitedAt={user.invitedAt} lastLoginAt={user.lastLoginAt} />
                           </TableCell>
                           <TableCell className="text-sm">{formatDate(user.invitedAt)}</TableCell>
+                          <TableCell className={`text-sm whitespace-nowrap ${user.lastLoginAt ? 'text-green-700 font-medium' : 'text-gray-400'}`}>
+                            {user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Not yet'}
+                          </TableCell>
                           <TableCell>
                             {user.invitationSent ? (
                               <Button
@@ -711,7 +735,7 @@ export function InviteView() {
                       <span className="text-gray-400 font-normal ml-2">{item.email}</span>
                     </p>
                   </div>
-                  <StatusBadge sent={item.invitationSent} invitedAt={item.invitedAt} />
+                  <StatusBadge sent={item.invitationSent} invitedAt={item.invitedAt} lastLoginAt={item.lastLoginAt} />
                   <span className="text-xs text-gray-400 flex-shrink-0">
                     {formatDate(item.invitedAt)}
                   </span>

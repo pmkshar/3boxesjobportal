@@ -34,7 +34,10 @@ export function SoftwareFeedbackPopup() {
 
   useEffect(() => () => { timers.current.forEach(clearTimeout) }, [])
 
-  const ask = useCallback((userId: string) => {
+  // `firstLoginSteps` is true while the first-login steps are open or pending: they ask for
+  // the feedback themselves, and this popup is checked again once they are done.
+  const ask = useCallback((userId: string, firstLoginSteps: boolean) => {
+    if (firstLoginSteps) return
     if (askedFor.current === userId) return
     askedFor.current = userId
     if (typeof window !== 'undefined' && window.sessionStorage.getItem(DISMISS_KEY)) return
@@ -55,15 +58,16 @@ export function SoftwareFeedbackPopup() {
     })()
   }, [])
 
+  const firstLoginSteps = Boolean(user?.firstLogin || user?.mustChangePassword)
   useEffect(() => {
-    if (isAuthenticated && user?.id) ask(user.id)
+    if (isAuthenticated && user?.id) ask(user.id, firstLoginSteps)
     if (!isAuthenticated) {
       askedFor.current = null
       timers.current.forEach(clearTimeout)
       timers.current = []
       setOpen(false)
     }
-  }, [isAuthenticated, user?.id, ask])
+  }, [isAuthenticated, user?.id, firstLoginSteps, ask])
 
   const submit = useCallback(async (liked: boolean, text: string) => {
     setSubmitting(true)

@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateAccessToken, generateRefreshToken } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { claimFirstSignIn, notifyFirstSignIn } from '@/lib/first-login'
 
 export const dynamic = 'force-dynamic'
 
@@ -69,7 +70,17 @@ export async function POST(request: NextRequest) {
       })
     }
     if (!user.isActive) {
-      return NextResponse.json({ error: 'This account has been deactivated. Contact support.' }, { status: 403, headers: NO_STORE })
+      return NextResponse.json({ error: 'This account has been deactivated. Contact support.' }, { status: 403 })
+    }
+
+    // Claimed before lastLoginAt is written, so a first sign-in is detected exactly once.
+    const firstLogin = await claimFirstSignIn(user.id)
+    if (firstLogin) {
+      notifyFirstSignIn(user.id, 'mobile', request)
+    } else {
+      try {
+        await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
+      } catch { /* non-critical */ }
     }
 
     const accessToken = await generateAccessToken({ id: user.id, email: user.email, role: user.role })
@@ -85,7 +96,10 @@ export async function POST(request: NextRequest) {
         phone: user.phone,
         location: user.location,
         twoFactorEnabled: Boolean(user.twoFactorEnabled),
-        mustChangePassword: Boolean(user.mustChangePassword),
+        // The password was not used here, so it is never forced — only offered at first sign-in.
+        mustChangePassword: false,
+        firstLogin,
+        hasPassword: !!user.password,
       },
       token: accessToken,
       refreshToken,

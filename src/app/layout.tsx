@@ -9,6 +9,8 @@ import { OAuthSessionBridge } from "@/components/portal/OAuthSessionBridge";
 import { GoogleAnalytics } from "@/components/portal/GoogleAnalytics";
 import { SiteTracker } from "@/components/site/SiteTracker";
 import { SoftwareFeedbackPopup } from "@/components/portal/SoftwareFeedbackPopup";
+import { FirstLoginOnboarding } from "@/components/portal/FirstLoginOnboarding";
+import { IsmarqAssistant } from "@/components/support/IsmarqAssistant";
 import { OG_IMAGE, organizationJsonLd } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
@@ -118,7 +120,9 @@ export default function RootLayout({
           {children}
           <GoogleAnalytics />
           <SiteTracker />
+          <FirstLoginOnboarding />
           <SoftwareFeedbackPopup />
+          <IsmarqAssistant />
           <Toaster position="top-right" richColors />
         </ThemeProvider>
         {/* Service Worker Registration */}

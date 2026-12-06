@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { generateAccessToken, generateRefreshToken } from '@/lib/auth'
+import { claimFirstSignIn, notifyFirstSignIn } from '@/lib/first-login'
 import { isSmsConfigured, sendSms } from '@/lib/sms'
 
 // In-memory OTP store for development (when SMS is not configured)
@@ -292,6 +293,10 @@ export async function PUT(request: NextRequest) {
       role: user.role,
     })
 
+    // Claimed before lastLoginAt is written, so a first sign-in is detected exactly once.
+    const firstLogin = await claimFirstSignIn(user.id)
+    if (firstLogin) notifyFirstSignIn(user.id, 'otp', request)
+
     // Update last login
     await db.user.update({
       where: { id: user.id },
@@ -312,6 +317,10 @@ export async function PUT(request: NextRequest) {
         phone: user.phone,
         location: user.location,
         twoFactorEnabled: user.twoFactorEnabled,
+        // The password was not used here, so it is never forced — only offered at first sign-in.
+        mustChangePassword: false,
+        firstLogin,
+        hasPassword: !!user.password,
       },
       token: accessToken,
       refreshToken,

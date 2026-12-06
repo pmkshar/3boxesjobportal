@@ -253,7 +253,8 @@ export function AdminProfileView() {
             <Key className="h-4 w-4" style={{ color: theme.primary }} /> Change Password
           </CardTitle>
           <CardDescription className="text-xs text-[#66789C]">
-            Enter your current password to set a new one (at least 8 characters).
+            Enter your current password to set a new one (at least 8 characters, with an uppercase
+            letter, a lowercase letter and a number).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

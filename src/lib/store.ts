@@ -12,6 +12,12 @@ interface AuthUser {
   phone?: string
   location?: string
   twoFactorEnabled?: boolean
+  /** The password was set by an invitation or reset and must be replaced (login response). */
+  mustChangePassword?: boolean
+  /** Set by the login response on the very first sign-in; cleared once the welcome steps are done. */
+  firstLogin?: boolean
+  /** false when the account has no password of its own (Google sign-in, phone OTP). */
+  hasPassword?: boolean
 }
 
 interface AuthState {

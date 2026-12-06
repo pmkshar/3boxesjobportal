@@ -276,6 +276,8 @@ export async function GET(request: NextRequest) {
       invitedCandidates,
       pendingCompanies,
       pendingCandidates,
+      signedInCompanies,
+      signedInCandidates,
     ] = await Promise.all([
       db.user.count({ where: { role: 'CORPORATE' } }),
       db.user.count({ where: { role: 'JOB_SEEKER' } }),
@@ -283,6 +285,9 @@ export async function GET(request: NextRequest) {
       db.user.count({ where: { role: 'JOB_SEEKER', invitationSent: true } }),
       db.user.count({ where: { role: 'CORPORATE', invitationSent: false } }),
       db.user.count({ where: { role: 'JOB_SEEKER', invitationSent: false } }),
+      // Invited accounts that have signed in at least once (first sign-in is reported by e-mail)
+      db.user.count({ where: { role: 'CORPORATE', invitationSent: true, lastLoginAt: { not: null } } }),
+      db.user.count({ where: { role: 'JOB_SEEKER', invitationSent: true, lastLoginAt: { not: null } } }),
     ])
 
     // Fetch ALL companies (for selection)
@@ -302,6 +307,7 @@ export async function GET(request: NextRequest) {
         invitedAt: true,
         invitationSent: true,
         mustChangePassword: true,
+        lastLoginAt: true,
         corporateProfile: { select: { companyName: true, industry: true, companySize: true, isVerified: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -325,6 +331,7 @@ export async function GET(request: NextRequest) {
         invitedAt: true,
         invitationSent: true,
         mustChangePassword: true,
+        lastLoginAt: true,
         jobSeekerProfile: { select: { currentRole: true, currentCompany: true, experienceYears: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -336,7 +343,7 @@ export async function GET(request: NextRequest) {
       where: { invitedAt: { not: null } },
       select: {
         id: true, name: true, email: true, role: true,
-        invitedAt: true, invitationSent: true,
+        invitedAt: true, invitationSent: true, lastLoginAt: true,
         corporateProfile: { select: { companyName: true } },
       },
       orderBy: { invitedAt: 'desc' },
@@ -347,6 +354,7 @@ export async function GET(request: NextRequest) {
       id: u.id, name: u.name, email: u.email, role: u.role,
       companyName: u.corporateProfile?.companyName || null,
       invitedAt: u.invitedAt, invitationSent: u.invitationSent,
+      lastLoginAt: u.lastLoginAt,
     }))
 
     // System emails to filter out
@@ -358,6 +366,7 @@ export async function GET(request: NextRequest) {
         totalCompanies, totalCandidates,
         invitedCompanies, invitedCandidates,
         pendingCompanies, pendingCandidates,
+        signedInCompanies, signedInCandidates,
       },
       companies: allCompanies.filter(filterSystem).map(u => ({
         id: u.id, name: u.name, email: u.email, role: u.role,
@@ -368,6 +377,7 @@ export async function GET(request: NextRequest) {
         isVerified: u.corporateProfile?.isVerified || false,
         invitationSent: u.invitationSent, invitedAt: u.invitedAt,
         mustChangePassword: u.mustChangePassword,
+        lastLoginAt: u.lastLoginAt,
       })),
       candidates: allCandidates.filter(filterSystem).map(u => ({
         id: u.id, name: u.name, email: u.email, role: u.role,
@@ -377,6 +387,7 @@ export async function GET(request: NextRequest) {
         experienceYears: u.jobSeekerProfile?.experienceYears || null,
         invitationSent: u.invitationSent, invitedAt: u.invitedAt,
         mustChangePassword: u.mustChangePassword,
+        lastLoginAt: u.lastLoginAt,
       })),
       recentActivity,
     })

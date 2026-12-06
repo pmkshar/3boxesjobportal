@@ -364,6 +364,7 @@ export const dbAdapter = {
           twoFactorEnabled: user.twoFactorEnabled,
           twoFactorSecret: user.twoFactorSecret,
           twoFactorVerified: user.twoFactorVerified,
+          mustChangePassword: Boolean(user.mustChangePassword),
           failedLoginAttempts: user.failedLoginAttempts,
           lockedUntil: user.lockedUntil?.toISOString() || null,
           lastLoginAt: user.lastLoginAt?.toISOString() || null,

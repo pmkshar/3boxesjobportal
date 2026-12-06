@@ -89,13 +89,13 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Invalid email or password')
         }
 
-        // Reset failed attempts on success and update last login
+        // Reset failed attempts on success. lastLoginAt is written where the portal session
+        // is issued (/api/auth/oauth-session), which also detects the account's first sign-in.
         await db.user.update({
           where: { id: user.id },
           data: {
             failedLoginAttempts: 0,
             lockedUntil: null,
-            lastLoginAt: new Date(),
           },
         })
 
@@ -221,22 +221,9 @@ export const authOptions: NextAuthOptions = {
     },
   },
 
-  // ─── Events ─────────────────────────────────────────────────────
-  events: {
-    async signIn({ user }) {
-      // Update last login timestamp
-      if (user?.email) {
-        try {
-          await db.user.updateMany({
-            where: { email: user.email },
-            data: { lastLoginAt: new Date() },
-          })
-        } catch {
-          // Non-critical — don't block sign-in
-        }
-      }
-    },
-  },
+  // No signIn event here: lastLoginAt used to be written at this point, which hid the account's
+  // very first sign-in. It is now written by /api/auth/oauth-session, the route that turns the
+  // OAuth session into a portal session and can tell first-time from returning users.
 
   // Enable debug in development
   debug: process.env.NODE_ENV === 'development',

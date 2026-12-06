@@ -244,6 +244,87 @@ async function googleGenerateEmbedding(text: string): Promise<EmbeddingResult> {
   }
 }
 
+// ─── Streaming ─────────────────────────────────────────────────────
+
+/** Small, fast chat models for conversational features that show the answer while it is written. */
+const FAST_CHAT_MODELS: Record<AIProvider, string> = {
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-3-5-haiku-20241022',
+  google: 'gemini-1.5-flash',
+}
+
+/**
+ * streamChatCompletion — yields the answer as it is produced.
+ *
+ * OpenAI streams token by token. The Anthropic and Google SDKs are called without streaming
+ * here and their finished answer is yielded as one piece. Providers are tried in the same
+ * order as chatCompletion, except that a provider which already produced text is not replaced
+ * mid-answer. Throws when no provider could answer.
+ */
+export async function* streamChatCompletion(
+  messages: ChatMessage[],
+  options: ChatCompletionOptions & { timeoutMs?: number } = {}
+): AsyncGenerator<string, void, void> {
+  const providerOrder = getProviderOrder(options.provider)
+
+  if (!providerOrder.length) {
+    throw new Error(
+      'No AI provider configured. Set at least one of: OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_AI_API_KEY'
+    )
+  }
+
+  const errors: { provider: AIProvider; error: unknown }[] = []
+  const timeoutMs = options.timeoutMs ?? 25000
+
+  for (const provider of providerOrder) {
+    let produced = false
+    try {
+      const model = options.model || FAST_CHAT_MODELS[provider]
+
+      if (provider === 'openai') {
+        const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+        const stream = await client.chat.completions.create(
+          {
+            model,
+            messages: messages.map((m) => ({ role: m.role, content: m.content })),
+            temperature: options.temperature ?? 0.5,
+            max_tokens: options.maxTokens ?? 500,
+            stream: true,
+          },
+          { timeout: timeoutMs }
+        )
+        for await (const chunk of stream) {
+          const delta = chunk.choices[0]?.delta?.content || ''
+          if (delta) {
+            produced = true
+            yield delta
+          }
+        }
+        return
+      }
+
+      const result = provider === 'anthropic'
+        ? await anthropicChatCompletion(messages, { ...options, model })
+        : await googleChatCompletion(messages, { ...options, model })
+      if (result.content) {
+        produced = true
+        yield result.content
+      }
+      return
+    } catch (err) {
+      console.error(`AI provider ${provider} failed (stream):`, err)
+      errors.push({ provider, error: err })
+      // Half an answer from one model cannot be continued by another — stop here.
+      if (produced) break
+    }
+  }
+
+  const errorMessages = errors
+    .map((e) => `${e.provider}: ${e.error instanceof Error ? e.error.message : 'Unknown error'}`)
+    .join('; ')
+  throw new Error(`All AI providers failed. Errors: ${errorMessages}`)
+}
+
 // ─── Public API ────────────────────────────────────────────────────
 
 /**
