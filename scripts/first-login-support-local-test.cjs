@@ -155,15 +155,30 @@ async function main() {
       ['i want to talk to a person', 'GUEST', 'support'],
       ['what can you do', 'GUEST', 'capabilities'],
       ['view my job applications', 'CORPORATE', 'apply'],
+      // Everyday questions that fell through or were mis-routed before the knowledge base grew.
+      ['How do I create an account?', 'GUEST', 'register'],
+      ['How do I register as a job seeker?', 'JOB_SEEKER', 'register'],
+      ['I got an invitation email, how do I register?', 'GUEST', 'first_login'],
+      ['Is 3 Boxes Jobs free for job seekers?', 'JOB_SEEKER', 'pricing'],
+      ['Do you have a mobile app?', 'GUEST', 'mobile_app'],
+      ['How do I change my email address?', 'JOB_SEEKER', 'account_profile'],
+      ['How do I withdraw my application?', 'JOB_SEEKER', 'apply'],
     ]
     let kbHits = 0
+    const answers = new Map()
     for (const [text, role, expected] of questions) {
       const result = await chat(text, role)
       const ok = result.status === 200 && result.meta?.engine === 'kb' && result.meta?.intent === expected && result.answer.length > 20 && result.done?.t === 'done'
       if (ok) kbHits += 1
+      answers.set(text, result.answer || '')
       check(`chat "${text}" [${role}] → ${expected}`, ok, result.meta ? `engine=${result.meta.engine} intent=${result.meta.intent}` : `status ${result.status}`)
     }
     check('every knowledge-base question was answered instantly from the knowledge base', kbHits === questions.length, `${kbHits}/${questions.length}`)
+    check('invitation question is told that no registration is needed', /do not need to register/i.test(answers.get('I got an invitation email, how do I register?') || ''))
+    check('free-for-job-seekers question gets the plan answer', /free of charge/i.test(answers.get('Is 3 Boxes Jobs free for job seekers?') || ''))
+    check('e-mail address change is handed to the team', /cannot be changed by yourself/i.test(answers.get('How do I change my email address?') || ''))
+    check('withdrawal answer says there is no self-service option', /no self-service option to withdraw/i.test(answers.get('How do I withdraw my application?') || ''))
+    check('mobile app answer names the three options', /Download Android App/.test(answers.get('Do you have a mobile app?') || '') && /Install as Web App/.test(answers.get('Do you have a mobile app?') || ''))
 
     const open = await chat('My cousin wants to move to Pune next spring, which area is best?', 'GUEST')
     console.log(`INFO  open question → engine=${open.meta?.engine} intent=${open.meta?.intent ?? '-'} done.failed=${open.done?.failed} offerRequest=${open.done?.offerRequest}`)

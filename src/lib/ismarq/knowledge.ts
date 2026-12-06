@@ -50,6 +50,11 @@ function near(first: string, second: string, gap = 30): RegExp {
   )
 }
 
+/** Any of the given patterns matching. */
+function either(...patterns: RegExp[]): RegExp {
+  return new RegExp(patterns.map((pattern) => `(?:${pattern.source})`).join('|'))
+}
+
 const WORDS = {
   password: String.raw`pass ?w|passcodes?|credentials?`,
   login: String.raw`log ?ins?|logged|sign ?ins?|signed|accounts?|otp|2 ?fa|two ?factor|authenticator`,
@@ -57,7 +62,8 @@ const WORDS = {
   forgot: String.raw`forgot|forgotten|forget|reset|recover|lost|expired`,
   change: String.raw`chang|updat|set|new|edit|renew`,
   jobs: String.raw`jobs?\b|vacanc|opening|positions?`,
-  find: String.raw`find|search|look|browse|filter|locat|country|state|city|near|where|show|see|view|india|kenya|remote`,
+  // "see(?!k)" keeps "job seekers" from being read as a request to see jobs.
+  find: String.raw`find|search|look|browse|filter|locat|country|state|city|near|where|show|see(?!k)|view|india|kenya|remote`,
   post: String.raw`post|publish|creat|adding|add|upload|list`,
   profile: String.raw`profile|accounts?`,
   edit: String.raw`edit|updat|chang|complet|delet|clos|remov|deactivat|detail|photo|pictur|name|number|address`,
@@ -161,12 +167,22 @@ const INTENTS: AssistantIntent[] = [
         'have to (?:change|set)',
       ]),
     ],
-    answer: () =>
-      'That is expected. The first time you sign in with the password from your invitation e-mail, the portal asks you to choose your own password before you continue:\n' +
-      '• “Current password” is the one from the invitation e-mail\n' +
-      '• The new password needs at least 8 characters with an uppercase letter, a lowercase letter and a number\n' +
-      'After that you are asked one quick question about how the sign-in went. Later sign-ins will not ask again.' +
-      RAISE,
+    answer: ({ question }) => {
+      // Someone holding an invitation does not register — the account already exists.
+      if (/\binvit/.test(question) && !/passw/.test(question)) {
+        return (
+          'You do not need to register: the invitation e-mail means your account already exists. Sign in at 3boxesjobs.com/login with your e-mail address and the password from that e-mail; the portal then asks you to choose a password of your own.' +
+          RAISE
+        )
+      }
+      return (
+        'That is expected. The first time you sign in with the password from your invitation e-mail, the portal asks you to choose your own password before you continue:\n' +
+        '• “Current password” is the one from the invitation e-mail\n' +
+        '• The new password needs at least 8 characters with an uppercase letter, a lowercase letter and a number\n' +
+        'After that you are asked one quick question about how the sign-in went. Later sign-ins will not ask again.' +
+        RAISE
+      )
+    },
     offerRequest: true,
   },
   {
@@ -177,6 +193,25 @@ const INTENTS: AssistantIntent[] = [
         ? 'Open “My Profile” and use “Change Password”: enter your current password, then the new one (at least 8 characters with an uppercase letter, a lowercase letter and a number).'
         : 'Use “Forgot password?” on the login page: it e-mails you a reset link, and the link lets you choose a new password. The portal also asks you to set your own password the first time you sign in with one you were given.' +
           RAISE,
+    offerRequest: true,
+  },
+  {
+    id: 'register',
+    patterns: [
+      any([
+        'regist',
+        'sign ?up',
+        'create (?:an |a )?(?:new )?account',
+        'new account',
+        'join\\b',
+        'open (?:an |a )?(?:new )?account',
+        'make (?:an |a )?(?:new )?account',
+      ]),
+    ],
+    answer: () =>
+      'Open 3boxesjobs.com/register (or “Register Free” on the login page), pick the account type — “Job Seeker”, “Corporate” for a company (it asks for the company name) or “Recruiter” — enter your name, e-mail address and a password, and submit. A 6-digit code is then e-mailed to you: type it on the same screen to confirm your e-mail address, then sign in. If the code does not arrive, check the spam folder.' +
+      RAISE,
+    quickReplies: ['How do I find jobs?', 'How do I post a job?'],
     offerRequest: true,
   },
   {
@@ -241,7 +276,14 @@ const INTENTS: AssistantIntent[] = [
       any(['status', 'track', 'withdraw', 'see', 'view', 'check', 'where', 'how (?:do|can) i']),
       any(['applications?', 'status']),
     ],
-    answer: ({ audience }) => {
+    answer: ({ audience, question }) => {
+      // The portal has no "withdraw" button on an application.
+      if (/\bwithdraw|cancel|take back/.test(question)) {
+        return (
+          'There is no self-service option to withdraw an application. Raise a support request with the job title, and the team withdraws it for you.' +
+          RAISE
+        )
+      }
       if (isHiring(audience)) {
         return (
           'Open “Applications” in the left menu to see everyone who applied to your jobs and to move an application forward (screening, shortlist, interview, offer). “Find Candidates” lets you search for people who have not applied yet.'
@@ -305,13 +347,25 @@ const INTENTS: AssistantIntent[] = [
   },
   {
     id: 'account_profile',
-    patterns: [near(WORDS.profile, WORDS.edit, 25)],
+    // "edit my profile" or "change my phone number / e-mail address".
+    patterns: [
+      either(
+        near(WORDS.profile, WORDS.edit, 25),
+        near('e ?mail|phone|number|photo|avatar|pictur|location|bio|name', 'chang|updat|edit', 20)
+      ),
+    ],
     answer: ({ audience, question }) => {
       const page = audience === 'CORPORATE' ? '“Company Profile”' : '“My Profile”'
       if (/\bdelet|clos|remov|deactivat/.test(question)) {
         return 'There is no self-service option for closing an account. Raise a support request and the team will take care of it from the admin side.' + RAISE
       }
-      return `Open ${page} in the left menu to update your details. The same page lists your recent sign-ins and devices, and lets you confirm your phone number.`
+      if (/\be ?mail\b/.test(question)) {
+        return (
+          'The e-mail address is the sign-in of the account, so it cannot be changed by yourself. Raise a support request from this chat and the team changes it for you.' +
+          RAISE
+        )
+      }
+      return `Open ${page} in the left menu to update your name, phone number, location and short bio. The same page lists your recent sign-ins and devices, and lets you confirm your phone number.`
     },
     offerRequest: true,
   },
@@ -390,6 +444,28 @@ const INTENTS: AssistantIntent[] = [
       `I'm iSmarq AI, the support assistant of 3 Boxes Jobs. I can:\n• explain how to find and apply to jobs, post a job and manage applications\n• help with your account, password and sign-in\n• tell you about the plans on the Pricing page\n• raise a support request that is e-mailed to support@3boxesjobs.com\nJust ask in your own words${firstName ? `, ${firstName}` : ''}.`,
   },
   {
+    id: 'mobile_app',
+    patterns: [
+      any([
+        'mobile app',
+        'android',
+        'ios\\b',
+        'iphone|ipad',
+        'play store',
+        'app store',
+        'apk\\b',
+        'install(?!ed) (?:the |your )?(?:app|3 ?boxes)',
+        'download (?:the |your )?app',
+      ]),
+    ],
+    answer: () =>
+      'The home page offers three ways to use 3 Boxes Jobs on a phone:\n' +
+      '• “Download Android App” — an installation file you open on your phone (uninstall an older copy first)\n' +
+      '• “Install as Web App” — adds the site to the home screen, where it opens like an app\n' +
+      '• The iOS app for the App Store is coming soon\n' +
+      'Everything also works in the phone’s browser at 3boxesjobs.com.',
+  },
+  {
     id: 'about',
     patterns: [any(['about (?:the )?(?:site|portal|company|3 ?boxes|you|platform)', 'what is 3 ?boxes', 'who (?:are|is) (?:3 ?boxes|you)', 'tell me more', 'ismarq'])],
     answer: () =>
@@ -451,5 +527,9 @@ export const PORTAL_FACTS = [
   'Two-factor sign-in uses a 6-digit code from an authenticator app. New accounts confirm their e-mail address with a 6-digit code.',
   'Plans: Free (3 job postings, 50 applications a month), Starter, Pro and Enterprise; 20% off on yearly billing. Current prices are on the Pricing page in the left menu. Job seekers use the portal free.',
   'CV Manager accepts PDF, DOC and DOCX files.',
+  'Registration (3boxesjobs.com/register): account types Job Seeker, Corporate (company name required) and Recruiter; name, e-mail address and password; a 6-digit code e-mailed after registering confirms the e-mail address.',
+  'Users update their own name, phone number, location and bio on "My Profile" (employers: "Company Profile"). The e-mail address cannot be changed by the user; the team does it after a support request. Accounts cannot be closed by the user.',
+  'Applications cannot be withdrawn by the user; the team does it after a support request.',
+  'Mobile: the home page offers "Download Android App" (installation file), "Install as Web App" and "App Store (Coming Soon)" for iOS.',
   'Support requests raised in the chat are e-mailed to support@3boxesjobs.com.',
 ]
