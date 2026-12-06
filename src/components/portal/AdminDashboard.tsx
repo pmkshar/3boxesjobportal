@@ -38,7 +38,7 @@ import {
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
   Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User, MessageSquareHeart,
-  LineChart, Newspaper,
+  LineChart, Newspaper, UsersRound,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
@@ -52,6 +52,7 @@ import { InviteView } from '@/components/portal/InviteView'
 import { DataSourcingView } from '@/components/portal/DataSourcingView'
 import { AdminJobsView } from '@/components/portal/AdminJobsView'
 import { AdminVisitorAnalyticsView } from '@/components/portal/AdminVisitorAnalyticsView'
+import { AdminAgentTeamView } from '@/components/portal/AdminAgentTeamView'
 import { AdminContentView } from '@/components/portal/AdminContentView'
 import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
 import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
@@ -83,6 +84,7 @@ const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
   'job-posts': 'Jobs & Companies',
   analytics: 'Analytics',
   'google-analytics': 'Google Analytics',
+  'agent-team': 'Agent Team',
   content: 'Pages & Blog',
   email: 'Email & SMTP',
   settings: 'System Settings',
@@ -257,6 +259,7 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'email', label: 'Email & SMTP', icon: MailCheck },
   { id: 'settings', label: 'System Settings', icon: Settings },
   { id: 'ai-agents', label: 'AI Agents', icon: Bot },
+  { id: 'agent-team', label: 'Agent Team', icon: UsersRound },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
 ]
 
@@ -2242,6 +2245,7 @@ export function AdminDashboard() {
       case 'sourcing': return <DataSourcingView />
       case 'job-posts': return <AdminJobsView />
       case 'google-analytics': return <AdminVisitorAnalyticsView />
+      case 'agent-team': return <AdminAgentTeamView />
       case 'content': return <AdminContentView />
       case 'analytics': return <AdminAnalyticsView />
       case 'notifications': return <NotificationsView allowAnnounce />

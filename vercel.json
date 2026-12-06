@@ -1,5 +1,6 @@
 {
   "framework": "nextjs",
+  "crons": [{ "path": "/api/agents/daily-run", "schedule": "0 6 * * *" }],
   "buildCommand": "node scripts/switch-db-provider.js $DATABASE_PROVIDER && npx prisma generate && next build",
   "installCommand": "bun install",
   "outputDirectory": ".next",

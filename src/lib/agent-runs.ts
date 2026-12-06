@@ -8,7 +8,7 @@
 import { db } from '@/lib/db'
 import { sendEmail } from '@/lib/email/sender'
 import {
-  AGENT_BY_SLUG, CEO_EMAIL, SITE_NAME, createProposal, ensureRoster, sendProposalEmail, siteUrl,
+  AGENT_BY_SLUG, AGENT_ROSTER, CEO_EMAIL, SITE_NAME, createProposal, ensureRoster, sendProposalEmail, siteUrl,
 } from '@/lib/agent-team'
 
 const MAX_PROPOSALS_PER_RUN = 5
