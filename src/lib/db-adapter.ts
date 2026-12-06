@@ -416,7 +416,16 @@ export const dbAdapter = {
         if (country === DEFAULT_COUNTRY) {
           const foreign = OTHER_COUNTRY_KEYWORDS[country] ?? []
           if (foreign.length > 0) {
-            andBlocks.push({ NOT: { OR: foreign.map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })) } })
+            // Null-safe inverse: "no foreign keyword in the location text".
+            // NOT alone would drop NULL rows (SQL NOT NULL = NULL), so jobs
+            // without location text are matched explicitly first.
+            andBlocks.push({
+              OR: [
+                { location: null },
+                { location: '' },
+                { NOT: { OR: foreign.map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })) } },
+              ],
+            })
           }
         } else {
           andBlocks.push({
