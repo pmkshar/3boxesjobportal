@@ -68,19 +68,32 @@ export const KENYA_LOCATIONS: LocationOption[] = [
 
 const uniq = (list: string[]) => [...new Set(list.map((s) => s.trim()).filter(Boolean))]
 
-/** Flat keyword lists the API matches against job location text, per country. */
+/** Flat keyword lists the API matches against job location text, per country.
+ *  Generic remote/WFH terms are deliberately NOT country keywords — a remote
+ *  job belongs to the home board, not to every country. */
 export const INDIA_KEYWORDS = uniq([
   ...INDIA_LOCATIONS.flatMap((o) => o.keywords),
   'India', 'Bharat',
 ])
 export const KENYA_KEYWORDS = uniq([
-  ...KENYA_LOCATIONS.flatMap((o) => o.keywords),
+  ...KENYA_LOCATIONS.filter((o) => o.label !== 'Remote').flatMap((o) => o.keywords),
   'Kenya',
 ])
 
 export const COUNTRY_KEYWORDS: Record<'IN' | 'KE', string[]> = {
   IN: INDIA_KEYWORDS,
   KE: KENYA_KEYWORDS,
+}
+
+/** The board's home country: its tab includes every job not explicitly
+ *  located in another country (unknown, empty or remote location text). */
+export const DEFAULT_COUNTRY = 'IN'
+
+/** Keywords of the OTHER countries — a job whose location mentions one of
+ *  these is foreign and excluded from the home board. */
+export const OTHER_COUNTRY_KEYWORDS: Record<string, string[]> = {
+  IN: KENYA_KEYWORDS,
+  KE: INDIA_KEYWORDS,
 }
 
 /** Location dropdown options for the selected country tab. */

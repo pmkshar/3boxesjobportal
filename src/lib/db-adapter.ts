@@ -18,7 +18,7 @@ import { db } from './db'
 import { recordAudit } from './audit'
 import { sanitizeJobDescription, looksLikeRawHtml } from './text-clean'
 import { hashPassword, verifyPasswordSmart } from './auth'
-import { COUNTRY_KEYWORDS } from './geo'
+import { COUNTRY_KEYWORDS, DEFAULT_COUNTRY, OTHER_COUNTRY_KEYWORDS } from './geo'
 import {
   notifyApplicationStatusChanged,
   notifyApplicationSubmitted,
@@ -408,17 +408,21 @@ export const dbAdapter = {
           ]),
         })
       }
-      // Country scope (IN/KE): a job belongs to a country when its location
-      // text mentions that country or any of its states/cities; jobs with no
-      // location text are treated as domestic. 'ALL' applies no country filter.
+      // Country scope (IN/KE). The home board (India) includes every job that
+      // is not explicitly located in another country — jobs with unlisted,
+      // empty or remote location text stay visible to visitors. Other country
+      // tabs match their own keywords only (explicit locations).
       if (country === 'IN' || country === 'KE') {
-        andBlocks.push({
-          OR: [
-            { location: null },
-            { location: '' },
-            ...COUNTRY_KEYWORDS[country].map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })),
-          ],
-        })
+        if (country === DEFAULT_COUNTRY) {
+          const foreign = OTHER_COUNTRY_KEYWORDS[country] ?? []
+          if (foreign.length > 0) {
+            andBlocks.push({ NOT: { OR: foreign.map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })) } })
+          }
+        } else {
+          andBlocks.push({
+            OR: COUNTRY_KEYWORDS[country].map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })),
+          })
+        }
       }
       // Location accepts a single keyword or a comma-separated group
       // (the find-jobs dropdown sends state keyword groups).
