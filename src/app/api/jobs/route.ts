@@ -60,6 +60,7 @@ export async function GET(request: NextRequest) {
       search: searchParams.get('search') || '',
       jobType: searchParams.get('jobType') || '',
       location: searchParams.get('location') || '',
+      country: searchParams.get('country')?.trim().toUpperCase() || undefined,
       experienceMin: searchParams.get('experienceMin') || undefined,
       isRemote: searchParams.get('isRemote') || '',
       skills: searchParams.get('skills') || '',

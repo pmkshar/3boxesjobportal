@@ -18,6 +18,7 @@ import { db } from './db'
 import { recordAudit } from './audit'
 import { sanitizeJobDescription, looksLikeRawHtml } from './text-clean'
 import { hashPassword, verifyPasswordSmart } from './auth'
+import { COUNTRY_KEYWORDS } from './geo'
 import {
   notifyApplicationStatusChanged,
   notifyApplicationSubmitted,
@@ -51,6 +52,8 @@ export interface JobFilters {
   jobType?: string
   categories?: string[]
   location?: string
+  /** Country scope: 'IN' | 'KE' scope by country keywords; 'ALL'/absent applies no filter. */
+  country?: string
   experienceMin?: string
   isRemote?: string
   skills?: string
@@ -375,7 +378,7 @@ export const dbAdapter = {
   // ─── Jobs ──────────────────────────────────────────
 
   async getJobs(filters: JobFilters): Promise<any> {
-    const { search = '', jobType, location, experienceMin, isRemote, skills, categories, page = 1, limit = 10, corporateId, employerUserId, posterUserId, status = 'ACTIVE' } = filters
+    const { search = '', jobType, location, country, experienceMin, isRemote, skills, categories, page = 1, limit = 10, corporateId, employerUserId, posterUserId, status = 'ACTIVE' } = filters
     const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100)
     const safePage = Math.max(Number(page) || 1, 1)
 
@@ -405,9 +408,27 @@ export const dbAdapter = {
           ]),
         })
       }
+      // Country scope (IN/KE): a job belongs to a country when its location
+      // text mentions that country or any of its states/cities; jobs with no
+      // location text are treated as domestic. 'ALL' applies no country filter.
+      if (country === 'IN' || country === 'KE') {
+        andBlocks.push({
+          OR: [
+            { location: null },
+            { location: '' },
+            ...COUNTRY_KEYWORDS[country].map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })),
+          ],
+        })
+      }
+      // Location accepts a single keyword or a comma-separated group
+      // (the find-jobs dropdown sends state keyword groups).
+      const locKeywords = (location || '').split(',').map((s) => s.trim()).filter(Boolean)
+      if (locKeywords.length === 1) where.location = { contains: locKeywords[0], mode: 'insensitive' }
+      else if (locKeywords.length > 1) {
+        andBlocks.push({ OR: locKeywords.map((k) => ({ location: { contains: k, mode: 'insensitive' as const } })) })
+      }
       if (andBlocks.length > 0) where.AND = andBlocks
       if (jobType && jobType !== 'all') where.jobType = jobType
-      if (location) where.location = { contains: location }
       if (isRemote === 'true') where.isRemote = true
       if (experienceMin) where.experienceMin = { lte: parseInt(experienceMin, 10) }
       if (skills) where.skills = { contains: skills }
