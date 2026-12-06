@@ -115,8 +115,8 @@ function GooglePanel({ range, data, loading, onRetry }: { range: number; data: G
     return (
       <Card className="border-[#E4E8EC]">
         <CardContent className="p-5 text-sm text-[#05264e] space-y-2">
-          <p className="font-semibold">Google Analytics figures are not connected yet</p>
-          <p>To show visitors, sessions and traffic sources from your Google Analytics property, save the GA4 property ID and a service-account key under Email &amp; Google.</p>
+          <p className="font-semibold">Optional GA4 overlay not connected</p>
+          <p>This widget adds Google Analytics 4 figures once connected. The portal&apos;s own live visitor tracking — sessions, pages, searches, countries — is on the <b>Google Analytics</b> page, and contains no sample or placeholder data.</p>
           <Link href="/email" className="inline-flex items-center gap-1 font-medium" style={{ color: GREEN }}>
             Open the Google settings <ExternalLink className="h-4 w-4" />
           </Link>

@@ -106,9 +106,18 @@ export function AdminVisitorAnalyticsView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-black text-slate-900">Google Analytics</h1>
-          <p className="text-sm text-slate-500">Daily visits, pages, searches and where your visitors are — live from the portal and GA4.</p>
+          <p className="text-sm text-slate-500">Daily visits, pages, searches and where your visitors are — live data tracked directly on 3boxesjobs.com.</p>
         </div>
-        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden /> Live — tracked on this site
+          </span>
+          {data?.google.status === 'ok' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+              GA4 connected
+            </span>
+          )}
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
           {RANGES.map((r) => (
             <button
               key={r}
@@ -121,6 +130,7 @@ export function AdminVisitorAnalyticsView() {
           <button onClick={() => load(days)} className="ml-1 rounded-md px-2 py-1.5 text-slate-400 hover:bg-slate-100" title="Refresh">
             <Loader2 className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
+          </div>
         </div>
       </div>
 
@@ -161,19 +171,28 @@ export function AdminVisitorAnalyticsView() {
             </div>
           </div>
 
+          {/* GA4 overlay — rendered only when a property is actually connected */}
+          {data.google.status === 'ok' && data.google.totals && (
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Stat icon={<MousePointerClick className="h-3.5 w-3.5" />} label="GA4 page views" value={data.google.totals.screenPageViews.toLocaleString()} hint="Google Analytics 4, live" />
+              <Stat icon={<Users className="h-3.5 w-3.5" />} label="GA4 sessions" value={data.google.totals.sessions.toLocaleString()} hint="Google Analytics 4, live" />
+              <Stat icon={<Users className="h-3.5 w-3.5" />} label="GA4 active users" value={data.google.totals.activeUsers.toLocaleString()} hint="Google Analytics 4, live" />
+            </div>
+          )}
+
           <div className="grid gap-4 lg:grid-cols-2">
             <BucketTable title="Most visited pages" rows={fp.topPages} unit="views" />
             <BucketTable title="What visitors searched" rows={fp.searches} unit="searches" />
             <BucketTable title="Visitors by country" rows={fp.countries} unit="sessions" />
             <BucketTable title="Visitors by city" rows={fp.cities} unit="sessions" />
             <BucketTable title="Registered users by sign-in country" rows={data.users.byCountry} unit="users" />
-            <BucketTable title="Google Analytics — top pages (GA4)" rows={data.google.status === 'ok' ? data.google.pages ?? [] : []} unit="views" />
+            {data.google.status === 'ok' && <BucketTable title="GA4 — top pages" rows={data.google.pages ?? []} unit="views" />}
           </div>
 
           {data.google.status !== 'ok' && (
-            <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-700">
-              Google Analytics 4 is not connected yet — the numbers above are the portal's own tracking. To overlay GA4
-              data, save the GA property ID + service-account key under <b>Settings → Email & Google</b>.
+            <p className="text-xs text-slate-400">
+              Optional GA4 overlay not connected (Settings → Email &amp; Google). Every figure on this page is live first-party
+              tracking recorded on 3boxesjobs.com — no sample or placeholder data.
             </p>
           )}
         </>
