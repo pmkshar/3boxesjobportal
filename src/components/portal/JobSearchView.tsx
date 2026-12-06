@@ -2,7 +2,7 @@
 
 import { apiFetch } from '@/lib/api-client'
 import { detectGpsCity } from '@/components/site/SiteTracker'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/lib/store'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -109,6 +109,11 @@ const jobLevelOptions = [
   { value: 'manager', label: 'Manager' },
 ]
 
+// Location filter options — the portal is Kenya-facing; the visitor's GPS
+// city (or any typed location not listed here) is appended dynamically so a
+// location filter is always visible in the dropdown.
+const LOCATION_OPTIONS = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Remote']
+
 export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuthStore()
   const [jobs, setJobs] = useState<any[]>([])
@@ -137,6 +142,13 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
   // Search tags
   const [searchTags, setSearchTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
+  // Sequence guard: only the most recently dispatched job query may paint the
+  // list — the GPS pre-fill fires a second request after the unfiltered one,
+  // and without this guard whichever response arrives last wins the race.
+  const fetchSeq = useRef(0)
+  // Banner between the header and the results (e.g. GPS filter applied, or a
+  // location that matched nothing fell back to the full board).
+  const [notice, setNotice] = useState('')
 
   useEffect(() => { loadJobs() }, [page, jobType, category, pageSize])
 
@@ -147,7 +159,10 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
   }, [])
 
   // GPS city: with permission, detect the visitor's city once and pre-fill the
-  // location filter so searches start local (cached in localStorage).
+  // location filter so searches start local (cached in localStorage with a
+  // TTL). Applied only as a VISIBLE filter: if the city matches no jobs the
+  // query automatically falls back to the full board with a notice, so a
+  // stale or wrong city can never silently hide jobs posted from the admin.
   useEffect(() => {
     let cancelled = false
     ;(async () => {
@@ -155,11 +170,9 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
       if (params.get('location')) return // an explicit location always wins
       const city = await detectGpsCity()
       if (!cancelled && city && !window.location.search.includes('location=')) {
-        setLocation((prev) => {
-          if (prev) return prev
-          loadJobs({ location: city, page: 1 })
-          return city
-        })
+        setLocation((prev) => prev || city)
+        setNotice(`Showing jobs near "${city}" (detected from your device) — use the Location filter to change it.`)
+        loadJobs({ location: city, page: 1 })
       }
     })()
     return () => { cancelled = true }
@@ -181,26 +194,43 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
   const loadJobs = async (overrides: { search?: string; location?: string; page?: number } = {}) => {
     setLoading(true)
-    try {
-      const effSearch = overrides.search ?? search
-      const effLocation = overrides.location ?? location
-      const effPage = overrides.page ?? page
+    const effSearch = overrides.search ?? search
+    const effLocation = overrides.location ?? location
+    const effPage = overrides.page ?? page
+    const seq = ++fetchSeq.current
+    const runFetch = (loc: string) => {
       const params = new URLSearchParams({
         search: effSearch, page: String(effPage), limit: String(pageSize),
         ...(jobType && jobType !== 'all' && { jobType }),
         ...(isRemote && { isRemote: 'true' }),
-        ...(effLocation && { location: effLocation }),
+        ...(loc && { location: loc }),
         ...(experience && { experienceMin: experience }),
         ...(category && { category: (industryOptions.find(i => i.label === category)?.keywords || [category]).join(',') }),
       })
-      const res = await fetch(`/api/jobs?${params}`)
-      if (res.ok) {
-        const data = await res.json()
-        setJobs(data.jobs || [])
-        setTotalPages(data.totalPages || 1)
-        setTotalJobs(data.total || (data.jobs || []).length)
+      return fetch(`/api/jobs?${params}`)
+    }
+    try {
+      let data: any = {}
+      const res = await runFetch(effLocation)
+      data = await res.json().catch(() => ({}))
+      if (seq !== fetchSeq.current) return // a newer query superseded this one
+      // A location that matches nothing must never blank the board (stale GPS
+      // city, different casing, admin jobs posted in other cities): clear the
+      // filter, refetch everything and tell the visitor what happened.
+      if (effLocation && (data.total ?? 0) === 0) {
+        setLocation('')
+        const all = await runFetch('')
+        data = await all.json().catch(() => ({}))
+        if (seq !== fetchSeq.current) return
+        setNotice(`No jobs in "${effLocation}" right now — showing all ${data.total ?? (data.jobs || []).length} live jobs.`)
       }
-    } catch {} finally { setLoading(false) }
+      // The notice bar is cleared only by explicit user actions (changing the
+      // location filter, Clear filters, Show all jobs) — never by a routine
+      // load, so the GPS banner cannot be wiped by its own follow-up fetch.
+      setJobs(data.jobs || [])
+      setTotalPages(data.totalPages || 1)
+      setTotalJobs(data.total || (data.jobs || []).length)
+    } catch {} finally { if (seq === fetchSeq.current) setLoading(false) }
   }
 
   const handleApply = async (jobId: string) => {
@@ -234,7 +264,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
   const clearFilters = () => {
     setSearch(''); setLocation(''); setJobType(''); setExperience(''); setIsRemote(false)
-    setCategory(''); setSearchTags([]); setPage(1)
+    setCategory(''); setSearchTags([]); setPage(1); setNotice('')
   }
 
   const hasActiveFilters = search || location || (jobType && jobType !== 'all') || experience || isRemote || category || searchTags.length > 0
@@ -557,6 +587,18 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
               keyword to find the role that fits you.
             </p>
 
+            {notice && (
+              <div className="mt-4 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-[#05264e]">
+                <span className="min-w-0 truncate">{notice}</span>
+                <button
+                  onClick={() => { setNotice(''); if (location) { setLocation(''); loadJobs({ location: '', page: 1 }) } }}
+                  className="shrink-0 text-xs font-bold text-[#3c65f5] underline"
+                >
+                  Show all jobs
+                </button>
+              </div>
+            )}
+
             {/* Search bar — template form-find: Industry / Location / keyword / Search */}
             <div className="mt-8 bg-white rounded-xl border border-[#e0e6f7] shadow-[0_12px_30px_-12px_rgba(10,42,105,0.18)] p-3 flex flex-col sm:flex-row items-stretch gap-2 text-left">
               <Select
@@ -575,7 +617,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
               <Select
                 value={location || 'all'}
-                onValueChange={(v) => { setLocation(v === 'all' ? '' : v); setPage(1); loadJobs({ location: v === 'all' ? '' : v, page: 1 }) }}
+                onValueChange={(v) => { const loc = v === 'all' ? '' : v; setLocation(loc); setNotice(''); setPage(1); loadJobs({ location: loc, page: 1 }) }}
               >
                 <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
                   <MapPin className="h-4 w-4 mr-1.5 text-[#a0abb8]" />
@@ -583,13 +625,8 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Location</SelectItem>
-                  <SelectItem value="Bangalore">Bangalore</SelectItem>
-                  <SelectItem value="Mumbai">Mumbai</SelectItem>
-                  <SelectItem value="Delhi">Delhi NCR</SelectItem>
-                  <SelectItem value="Hyderabad">Hyderabad</SelectItem>
-                  <SelectItem value="Chennai">Chennai</SelectItem>
-                  <SelectItem value="Pune">Pune</SelectItem>
-                  <SelectItem value="Remote">Remote</SelectItem>
+                  {LOCATION_OPTIONS.filter(c => c !== location).map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  {location && !LOCATION_OPTIONS.includes(location) && <SelectItem value={location}>{location}</SelectItem>}
                 </SelectContent>
               </Select>
 

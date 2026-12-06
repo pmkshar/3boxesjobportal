@@ -17,6 +17,7 @@ import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
 export const CITY_KEY = '3boxes-city'
+const CITY_TTL_MS = 14 * 24 * 60 * 60 * 1000 // cached city expires after 14 days
 export const SESSION_KEY = '3boxes-visit'
 const TRACKED_QUERY_KEYS = new Set(['q', 'query', 'title', 'keyword', 'keywords', 'location', 'city', 'search'])
 
@@ -51,14 +52,22 @@ export function track(path: string, searchQuery: string | null) {
   }
 }
 
-/** One-off GPS → city detection (permission-gated, cached). Returns the cached city immediately when present. */
+/** One-off GPS → city detection (permission-gated, cached with a 14-day TTL). Returns the cached city immediately when fresh. */
 export async function detectGpsCity(): Promise<string | null> {
   const cached = localStorage.getItem(CITY_KEY)
-  if (cached) return cached
+  if (cached) {
+    const sep = cached.lastIndexOf('|')
+    const ts = sep > 0 ? Number(cached.slice(sep + 1)) : NaN
+    if (!Number.isNaN(ts) && Date.now() - ts > CITY_TTL_MS) {
+      localStorage.removeItem(CITY_KEY) // stale city — re-detect below
+    } else {
+      return sep > 0 ? cached.slice(0, sep) : cached
+    }
+  }
   if (!navigator.geolocation) return null
   return new Promise((resolve) => {
     const done = (value: string | null) => {
-      if (value) localStorage.setItem(CITY_KEY, value)
+      if (value) localStorage.setItem(CITY_KEY, `${value}|${Date.now()}`)
       resolve(value)
     }
     navigator.geolocation.getCurrentPosition(
