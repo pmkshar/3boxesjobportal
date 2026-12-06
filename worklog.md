@@ -577,3 +577,12 @@ The v3 binary patch fixed only the API host; the new features lived only in Dart
 - SEO: metadata/canonical/OG on every new page, blog JSON-LD, sitemap entries, footer links wired.
 - GPS: SiteTracker records views + detects city once (BigDataCloud reverse-geocode, localStorage-cached); find-jobs prefills the location filter.
 - v8 APK still BLOCKED: sandbox disk (9.9GB) cannot fit toolchain + caches + build space (needs ~2GB working; 3 failed runs all died on ENOSPC/daemon-kill). Recovery on a machine with ≥12GB free: free ~/.gradle/caches/8.9/transforms, then flutter build apk --release --no-tree-shake-icons (JAVA_HOME=tools/jdk-17*, ANDROID_HOME=tools/android-sdk), copy to public/3boxes-jobs-app-v8.apk, flip HomePage href to v8 + version text, push. All app code for v8 is committed and analyzer-clean.
+
+## 2026-12-06 — v8 APK live; AI agent team (CEO approval gate) deployed
+
+- v8 APK (2.7.0+8, 30.2 MB) built and live: homepage Download button → /3boxes-jobs-app-v8.apk, cache-busting headers via vercel.json, verified 200 with full size.
+- Agent team of 12 (mapped from wshobson/agents): Code Reviewer, Security Auditor, Backend Architect, Frontend Developer, Test Automator, DevOps Troubleshooter, Database Optimizer, Performance Engineer, SEO Content Writer, SEO Meta Optimizer, Data Scientist, Customer Support — full focus/responsibilities/daily-duty in src/lib/agent-team.ts, self-seeds into AgentMember.
+- Daily run (cron 06:00 UTC → /api/agents/daily-run; admin "Run team now" button): smoke tests, portal metrics (sessions/searches/users/jobs/enquiries), up to 5 proposals (SEO metadata, blog articles, enquiry replies, rotating code backlog), each proposal e-mailed to mahesh@marqaitech.com with signed approve/reject links; daily report e-mail + AgentDailyLog.
+- Approval gate: nothing applies without the CEO. Auto-appliable proposals (meta update, blog publish, enquiry reply) apply on approve; code proposals are marked approved with patch text downloadable from the admin Agent Team page.
+- Admin sidemenu: Agent Team section (roster with roles, pending approvals with approve/reject, decision history, run history).
+- Verified live: APK 200 full size, homepage v8 + version text, /agent-team 200, daily-run and proposals APIs 401 without auth.
