@@ -30,6 +30,10 @@ const SECTION_TITLES: Record<string, string> = {
   settings: 'System Settings',
   'ai-agents': 'AI Agents',
   'agent-team': 'AI Agents',
+  'job-posts': 'Jobs & Companies',
+  sourcing: 'Data Sourcing',
+  'google-analytics': 'Google Analytics',
+  content: 'Pages & Blog',
   audit: 'Audit Logs',
   feedback: 'Software Feedback',
 }
