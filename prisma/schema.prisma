@@ -181,11 +181,41 @@ model CorporateProfile {
   contactEmail String? // HR/careers contact email
   contactPhone String? // HR/careers contact phone
   isVerified   Boolean  @default(false)
+  // ─── Company verification workflow (document review) ────────
+  // NOT_SUBMITTED → PENDING (docs uploaded) → APPROVED / REJECTED (admin review).
+  // Only APPROVED companies can search candidates; posting a job additionally
+  // requires verified e-mail + phone (OTP). `isVerified` mirrors APPROVED.
+  verificationStatus       String    @default("NOT_SUBMITTED")
+  verificationNote         String? // admin note / rejection reason shown to the company
+  verificationSubmittedAt  DateTime?
+  verificationReviewedAt   DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  jobs Job[]
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs      Job[]
+  documents CompanyDocument[]
+}
+
+/// One compliance document uploaded by a company for admin review:
+/// GST certificate, registration certificate, PAN card, MCA / AOA docs…
+model CompanyDocument {
+  id            String   @id @default(cuid())
+  corporateId   String
+  docType       String // GST_CERTIFICATE | REGISTRATION_CERTIFICATE | PAN_CARD | MCA_DOC | AOA_DOC | OTHER
+  fileName      String
+  fileType      String // PDF | PNG | JPG | JPEG
+  fileSize      Int // bytes
+  fileData      String // base64 of the file bytes — served through the document file route
+  status        String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  rejectionNote String?
+  reviewedAt    DateTime?
+  reviewedBy    String?
+  createdAt     DateTime @default(now())
+
+  corporate CorporateProfile @relation(fields: [corporateId], references: [id], onDelete: Cascade)
+
+  @@index([corporateId])
 }
 
 // ─── Recruiter Profile ──────────────────────────────────────
@@ -275,6 +305,7 @@ model Resume {
   fileType     String? // PDF, DOC, DOCX
   fileSize     Int? // file size in bytes
   rawText      String? // extracted raw text from uploaded file
+  fileData     String? // base64 of the original upload (PDF) for the in-app viewer
   aiScore      String? // JSON: { overall, atsCompatibility, formattingScore, keywordDensity, experienceQuality, missingSkills, recommendations }
   parsedData   String? // JSON: AI-parsed structured data from the resume
   uploadSource Boolean @default(false) // true if resume was created via upload

@@ -32,6 +32,9 @@ export async function GET(request: NextRequest) {
         { isVerified: false },
         { OR: [{ description: null }, { NOT: { description: { contains: '[REJECTED' } } }] },
       ]
+    } else if (status === 'awaiting-review') {
+      // Companies that uploaded documents and wait for a decision.
+      where.verificationStatus = 'PENDING'
     } else if (status === 'verified') {
       where.isVerified = true
     } else if (status === 'rejected') {
@@ -53,6 +56,14 @@ export async function GET(request: NextRequest) {
       include: {
         user: { select: { id: true, name: true, email: true, phone: true, avatar: true, createdAt: true } },
         jobs: { select: { id: true, title: true, status: true }, take: 5 },
+        // Compliance documents — metadata only, never the file bytes.
+        documents: {
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true, docType: true, fileName: true, fileType: true, fileSize: true,
+            status: true, rejectionNote: true, createdAt: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
       take: 500,
@@ -60,8 +71,9 @@ export async function GET(request: NextRequest) {
 
     const total = await db.corporateProfile.count({ where })
     const verified = await db.corporateProfile.count({ where: { isVerified: true } })
+    const awaitingReview = await db.corporateProfile.count({ where: { verificationStatus: 'PENDING' } })
 
-    return NextResponse.json({ companies, stats: { total, pending: Math.max(0, total - verified), verified } }, { headers: NO_STORE })
+    return NextResponse.json({ companies, stats: { total, pending: Math.max(0, total - verified), verified, awaitingReview } }, { headers: NO_STORE })
   } catch (error) {
     console.error('[admin/companies] GET error:', error)
     return NextResponse.json({ error: 'Failed to fetch companies' }, { status: 500 })
@@ -102,7 +114,17 @@ export async function PUT(request: NextRequest) {
     if (action === 'approve') {
       const updated = await db.corporateProfile.update({
         where: { id: companyId },
-        data: { isVerified: true, description: description.replace(/\s*\[REJECTED(?::[^\]]*)?\]\s*/g, ' ').trim() || description },
+        data: {
+          isVerified: true,
+          verificationStatus: 'APPROVED',
+          verificationNote: notes || null,
+          verificationReviewedAt: new Date(),
+          description: description.replace(/\s*\[REJECTED(?::[^\]]*)?\]\s*/g, ' ').trim() || description,
+        },
+      })
+      await db.companyDocument.updateMany({
+        where: { corporateId: companyId, status: 'PENDING' },
+        data: { status: 'APPROVED', reviewedAt: new Date(), reviewedBy: auth.userId },
       })
       await notifyCompanyVerified({
         corporateId: company.id,
@@ -121,7 +143,17 @@ export async function PUT(request: NextRequest) {
       const baseDescription = description.replace(/\s*\[REJECTED(?::[^\]]*)?\]\s*/g, ' ').trim()
       const updated = await db.corporateProfile.update({
         where: { id: companyId },
-        data: { isVerified: false, description: `${baseDescription} [REJECTED: ${reason}]`.trim() },
+        data: {
+          isVerified: false,
+          verificationStatus: 'REJECTED',
+          verificationNote: reason,
+          verificationReviewedAt: new Date(),
+          description: `${baseDescription} [REJECTED: ${reason}]`.trim(),
+        },
+      })
+      await db.companyDocument.updateMany({
+        where: { corporateId: companyId, status: 'PENDING' },
+        data: { status: 'REJECTED', rejectionNote: reason, reviewedAt: new Date(), reviewedBy: auth.userId },
       })
       await notifyCompanyVerified({
         corporateId: company.id,

@@ -30,6 +30,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Upload the resume file as multipart form data (field: file)' }, { status: 400, headers: NO_STORE })
   }
 
+  // Administrators may upload on behalf of a candidate (the admin candidate dialog);
+  // everybody else can only upload for themselves.
+  let ownerId = auth.userId
+  const requestedUser = typeof form.get('userId') === 'string' ? (form.get('userId') as string).trim() : ''
+  const isAdmin = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN'
+  if (requestedUser) {
+    if (!isAdmin) return NextResponse.json({ error: 'Only administrators can upload a resume for another user' }, { status: 403, headers: NO_STORE })
+    ownerId = requestedUser
+  }
+
   const file = form.get('file')
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'No file received — attach the resume as the "file" field' }, { status: 400, headers: NO_STORE })
@@ -56,9 +66,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const parsed = parseResumeText(text, file.name)
+    // Keep the original PDF bytes (base64) so the resume can be viewed in-app.
+    const isPdf = /\.pdf$/i.test(file.name)
+    const fileData = isPdf ? Buffer.from(await file.arrayBuffer()).toString('base64') : null
     const resume = await db.resume.create({
       data: {
-        userId: auth.userId,
+        userId: ownerId,
         title: title || fallbackTitle(file.name),
         summary: parsed.summary ?? null,
         experience: JSON.stringify(parsed.experience),
@@ -72,6 +85,7 @@ export async function POST(request: NextRequest) {
         fileType: (file.name.split('.').pop() ?? '').toUpperCase().slice(0, 8),
         fileSize: file.size,
         rawText: text.slice(0, 20000),
+        fileData,
         uploadSource: true,
         parsedData: JSON.stringify({
           name: parsed.name ?? null,

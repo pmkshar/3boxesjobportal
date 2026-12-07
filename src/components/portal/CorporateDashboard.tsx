@@ -26,13 +26,16 @@ import { CandidateRankingView } from './CandidateRankingView'
 import { ResumeScreeningView } from './ResumeScreeningView'
 import { PricingPage } from './PricingPage'
 import { NotificationsView } from './NotificationsView'
+import { CompanyVerificationGate, OtpVerificationCard, type CompanyVerificationState } from './CompanyVerificationGate'
+import { CandidateDetailContent, type CandidateDetailData } from './CandidateDetailContent'
+import { plainText } from '@/lib/text'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Briefcase, FileCheck, Building2, BarChart3, Plus,
   Users, TrendingUp, MapPin, Clock, DollarSign, Search, Target,
   ChevronRight, Eye, CheckCircle2, XCircle, Star,
   Calendar, FileText, Brain, GraduationCap, ArrowUpRight, ArrowDownRight,
-  LogOut, Settings, User, Home, Menu, X, PieChart, BriefcaseMedical,
+  LogOut, Settings, User, Home, Menu, X, PieChart, BriefcaseMedical, Loader2,
   UserCheck, Award, MessageSquare, Globe, Zap, UserSearch, CreditCard, Bell,
 } from 'lucide-react'
 
@@ -92,6 +95,26 @@ export function CorporateDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  // ─── Company verification gate ───
+  // A CORPORATE account that has not been approved (document review) sees the
+  // verification screen instead of the portal, on every section.
+  const [verification, setVerification] = useState<CompanyVerificationState | null>(null)
+  const loadVerification = async () => {
+    try {
+      const res = await apiFetch('/api/corporate/verification')
+      if (res.ok) setVerification(await res.json())
+      else setVerification(null)
+    } catch {
+      setVerification(null)
+    }
+  }
+  useEffect(() => {
+    if (user?.role === 'CORPORATE') loadVerification()
+    else setVerification(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
+  const verificationLocked = user?.role === 'CORPORATE' && !!verification && verification.status !== 'APPROVED'
+
   const loadJobs = async () => {
     try {
       // scope=mine: the API scopes to the signed-in company from the token —
@@ -118,6 +141,11 @@ export function CorporateDashboard() {
   }, [user])
 
   const renderContent = () => {
+    // Unapproved companies see only the verification screen — no candidate or
+    // job data anywhere in the portal until the admin approves the documents.
+    if (verificationLocked && verification) {
+      return <CompanyVerificationGate state={verification} onUpdated={loadVerification} />
+    }
     switch (activeView) {
       case 'dashboard': return <CorpDashboardHome stats={stats} jobs={jobs} onNavigate={navigate} />
       case 'post-job': return <PostJobForm onPosted={loadJobs} />
@@ -553,6 +581,8 @@ function PostJobForm({ onPosted }: { onPosted: () => void }) {
     skills: '', benefits: '', openings: '1', closingDate: '',
   })
   const [loading, setLoading] = useState(false)
+  // Which contact channels still need OTP verification before posting is allowed.
+  const [contactMissing, setContactMissing] = useState<string[] | null>(null)
 
   const handleSubmit = async () => {
     if (!user || !form.title || !form.description) { toast.error('Title and description are required'); return }
@@ -580,11 +610,14 @@ function PostJobForm({ onPosted }: { onPosted: () => void }) {
         onPosted()
       } else {
         const data = await res.json().catch(() => null)
+        if (data?.code === 'CONTACT_NOT_VERIFIED') setContactMissing(data.missing || ['email', 'phone'])
         toast.error(data?.error || 'Failed to post job')
       }
     } catch { toast.error('Network error') }
     finally { setLoading(false) }
   }
+
+  const missingChannel = (channel: 'email' | 'phone') => (contactMissing || []).includes(channel)
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
@@ -592,6 +625,19 @@ function PostJobForm({ onPosted }: { onPosted: () => void }) {
         <h2 className="text-xl font-bold text-[#05264e]">Post New Job</h2>
         <Badge variant="outline" className="text-[10px] border-[#E4E8EC] text-[#66789C]">Fill all required fields</Badge>
       </div>
+      {contactMissing && (
+        <div className="space-y-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-700">Verify your contact details to post jobs</p>
+          <p className="text-xs text-amber-600">Both the e-mail address and the phone number of the account must be confirmed with a one-time code before a job can be published.</p>
+          <div className="space-y-2.5">
+            <OtpVerificationCard channel="email" address={user?.email || ''} verified={!missingChannel('email')} onVerified={() => setContactMissing((prev) => (prev || []).filter((c) => c !== 'email'))} />
+            <OtpVerificationCard channel="phone" address={user?.phone || ''} verified={!missingChannel('phone')} onVerified={() => setContactMissing((prev) => (prev || []).filter((c) => c !== 'phone'))} />
+          </div>
+          {(contactMissing.length === 0) && (
+            <p className="text-xs font-semibold text-emerald-600">Contact details verified — you can post the job now.</p>
+          )}
+        </div>
+      )}
       <Card className="border-[#E4E8EC]"><CardContent className="p-5 space-y-4">
         <div><Label className="text-[#05264e] font-medium">Title *</Label><Input placeholder="e.g., Senior React Developer" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)] focus:ring-[var(--theme-primary-ring)]" /></div>
         <div><Label className="text-[#05264e] font-medium">Description *</Label><Textarea placeholder="Describe the role..." value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={5} className="mt-1 border-[#E4E8EC] focus:border-[var(--theme-primary)] focus:ring-[var(--theme-primary-ring)]" /></div>
@@ -748,7 +794,34 @@ function FindCandidates() {
   const [locationFilter, setLocationFilter] = useState('')
   const [expMin, setExpMin] = useState('')
   const [expMax, setExpMax] = useState('')
-  const [selectedCandidate, setSelectedCandidate] = useState<any>(null)
+  const [selectedCandidate, setSelectedCandidate] = useState<string | null>(null)
+  const [detailData, setDetailData] = useState<CandidateDetailData | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState<string | null>(null)
+
+  const openCandidateDetail = async (id: string) => {
+    setSelectedCandidate(id)
+    setDetailData(null)
+    setDetailError(null)
+    setDetailLoading(true)
+    try {
+      const res = await apiFetch(`/api/candidates?id=${encodeURIComponent(id)}`)
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data?.candidate) throw new Error(data?.error || 'Could not load the candidate')
+      const c = data.candidate
+      setDetailData({
+        ...c,
+        resume: c.resume ? {
+          ...c.resume,
+          certifications: (c.resume.certifications as string[]) || [],
+        } : null,
+      })
+    } catch (e) {
+      setDetailError(e instanceof Error ? e.message : 'Could not load the candidate')
+    } finally {
+      setDetailLoading(false)
+    }
+  }
 
   const fetchCandidates = async () => {
     setLoading(true)
@@ -817,7 +890,7 @@ function FindCandidates() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {candidates.map((c) => (
-            <div key={c.id} className="bg-white rounded-xl border border-[#E4E8EC] p-4 hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedCandidate(c)}>
+            <div key={c.id} className="bg-white rounded-xl border border-[#E4E8EC] p-4 hover:shadow-md transition-shadow cursor-pointer" onClick={() => openCandidateDetail(c.id)}>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[var(--theme-primary-light)] flex items-center justify-center text-[var(--theme-primary)] font-semibold text-sm">
@@ -848,51 +921,29 @@ function FindCandidates() {
         </div>
       )}
 
-      {/* Candidate Detail Dialog */}
+      {/* Candidate Detail Dialog — shared profile layout (identity card, basic
+          information, Experience / Education / Certification tabs). */}
       <Dialog open={!!selectedCandidate} onOpenChange={() => setSelectedCandidate(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-[#05264e]">{selectedCandidate?.name}</DialogTitle>
-          </DialogHeader>
-          {selectedCandidate && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-full bg-[var(--theme-primary-light)] flex items-center justify-center text-[var(--theme-primary)] font-bold text-xl">
-                  {selectedCandidate.name?.charAt(0)?.toUpperCase()}
-                </div>
-                <div>
-                  <p className="font-semibold text-[#05264e]">{selectedCandidate.headline || selectedCandidate.currentRole || 'Job Seeker'}</p>
-                  {selectedCandidate.currentCompany && <p className="text-sm text-[#66789C]">{selectedCandidate.currentCompany}</p>}
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                {selectedCandidate.email && <div><span className="text-[#66789C]">Email:</span> <span className="text-[#05264e]">{selectedCandidate.email}</span></div>}
-                {selectedCandidate.phone && <div><span className="text-[#66789C]">Phone:</span> <span className="text-[#05264e]">{selectedCandidate.phone}</span></div>}
-                {selectedCandidate.location && <div><span className="text-[#66789C]">Location:</span> <span className="text-[#05264e]">{selectedCandidate.location}</span></div>}
-                {selectedCandidate.experienceYears > 0 && <div><span className="text-[#66789C]">Experience:</span> <span className="text-[#05264e]">{selectedCandidate.experienceYears} years</span></div>}
-                {selectedCandidate.education && <div><span className="text-[#66789C]">Education:</span> <span className="text-[#05264e]">{selectedCandidate.education}</span></div>}
-                {selectedCandidate.availability && <div><span className="text-[#66789C]">Availability:</span> <span className="text-[#05264e]">{selectedCandidate.availability}</span></div>}
-                {selectedCandidate.jobType && <div><span className="text-[#66789C]">Job Type:</span> <span className="text-[#05264e]">{selectedCandidate.jobType}</span></div>}
-                {selectedCandidate.linkededInUrl && <div className="col-span-2"><span className="text-[#66789C]">LinkedIn:</span> <a href={selectedCandidate.linkededInUrl} target="_blank" className="text-[var(--theme-primary)] hover:underline ml-1">{selectedCandidate.linkededInUrl}</a></div>}
-              </div>
-              {selectedCandidate.skills && (
-                <div>
-                  <p className="text-sm text-[#66789C] mb-2">Skills</p>
-                  <div className="flex flex-wrap gap-1">
-                    {selectedCandidate.skills.split(',').map((s: string, i: number) => (
-                      <Badge key={i} variant="outline" className="text-[11px] h-6 bg-[var(--theme-primary-light)] border-0 text-[var(--theme-primary)]">{s.trim()}</Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {selectedCandidate.bio && (
-                <div>
-                  <p className="text-sm text-[#66789C] mb-1">About</p>
-                  <p className="text-sm text-[#05264e]">{selectedCandidate.bio}</p>
-                </div>
-              )}
+        <DialogContent className="max-w-3xl p-0">
+          <DialogHeader className="border-b px-6 pb-3 pt-4" style={{ borderColor: '#E4E8EC' }}>
+            <div className="flex items-center justify-between pr-6">
+              <DialogTitle className="truncate text-base font-semibold" style={{ color: '#05264e' }}>Candidate Profile</DialogTitle>
+              <button onClick={() => setSelectedCandidate(null)} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 hover:bg-[#F0F2F5]" style={{ color: '#66789C' }}>
+                <X className="h-4 w-4" />
+              </button>
             </div>
-          )}
+          </DialogHeader>
+          <div className="max-h-[70vh] overflow-y-auto px-6 py-4">
+            {detailLoading && (
+              <div className="flex items-center justify-center gap-2 py-14 text-sm" style={{ color: '#66789C' }}>
+                <Loader2 className="h-5 w-5 animate-spin" /> Loading the candidate…
+              </div>
+            )}
+            {!detailLoading && detailError && (
+              <p className="py-10 text-center text-sm text-[#B42318]">{detailError}</p>
+            )}
+            {!detailLoading && !detailError && detailData && <CandidateDetailContent candidate={detailData} />}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

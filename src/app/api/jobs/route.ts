@@ -17,6 +17,7 @@ import { dbAdapter } from '@/lib/db-adapter'
 import { ADMIN_ROLES, HIRING_ROLES, forbidden, getAuthUser, requireAuth } from '@/lib/auth-helpers'
 import { db } from '@/lib/db'
 import { JOB_STATUSES, readJobFields, resolveCompanyForNewJob } from '@/lib/job-input'
+import { companyApprovalGate, getContactVerification } from '@/lib/company-verification'
 
 export const dynamic = 'force-dynamic'
 
@@ -87,6 +88,21 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await requireAuth(request, HIRING_ROLES)
   if (auth instanceof NextResponse) return auth
+
+  // Compliance gates: approved company documents first, then verified
+  // e-mail + phone (OTP) — both mandatory before a job can be published.
+  const approvalGate = await companyApprovalGate(auth)
+  if (approvalGate) return approvalGate
+  if (auth.role === 'CORPORATE') {
+    const contact = await getContactVerification(auth.userId)
+    if (contact.missing.length > 0) {
+      return NextResponse.json({
+        error: `Verify your ${contact.missing.join(' and ')} by OTP before posting a job`,
+        code: 'CONTACT_NOT_VERIFIED',
+        missing: contact.missing,
+      }, { status: 403 })
+    }
+  }
 
   let body: Record<string, unknown> | null = null
   try {

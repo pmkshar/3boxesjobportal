@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { HIRING_ROLES, forbidden, isHiringRole, requireAuth } from '@/lib/auth-helpers'
+import { companyApprovalGate } from '@/lib/company-verification'
 import { changeOfferStatus, createOffer } from '@/lib/offer-actions'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,9 @@ async function readBody(request: NextRequest): Promise<Record<string, unknown> |
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
+
+  const approvalGate = await companyApprovalGate(auth)
+  if (approvalGate) return approvalGate
 
   const params = request.nextUrl.searchParams
   const candidateId = params.get('candidateId')?.trim() || ''
@@ -90,6 +94,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await requireAuth(request, HIRING_ROLES)
   if (auth instanceof NextResponse) return auth
+
+  const approvalGate = await companyApprovalGate(auth)
+  if (approvalGate) return approvalGate
 
   const body = await readBody(request)
   if (!body) return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })

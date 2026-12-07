@@ -61,7 +61,11 @@ export async function GET(request: NextRequest, { params }: Params) {
         resumes: {
           take: 5,
           orderBy: { updatedAt: 'desc' },
-          select: { id: true, title: true, updatedAt: true, template: true },
+          select: {
+            id: true, title: true, updatedAt: true, template: true,
+            education: true, experience: true, certifications: true, summary: true,
+            pdfUrl: true, fileName: true, fileType: true, uploadSource: true,
+          },
         },
         _count: { select: { applications: true, savedJobs: true, resumes: true } },
       },

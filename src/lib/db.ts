@@ -163,6 +163,30 @@ export function ensureAuthSchema(): Promise<void> {
            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
            CONSTRAINT "AgentDailyLog_pkey" PRIMARY KEY ("id")
          )`,
+        // ── Company verification workflow (document review + resume viewer) ──
+        `ALTER TABLE "CorporateProfile" ADD COLUMN IF NOT EXISTS "verificationStatus" TEXT NOT NULL DEFAULT 'NOT_SUBMITTED'`,
+        `ALTER TABLE "CorporateProfile" ADD COLUMN IF NOT EXISTS "verificationNote" TEXT`,
+        `ALTER TABLE "CorporateProfile" ADD COLUMN IF NOT EXISTS "verificationSubmittedAt" TIMESTAMP(3)`,
+        `ALTER TABLE "CorporateProfile" ADD COLUMN IF NOT EXISTS "verificationReviewedAt" TIMESTAMP(3)`,
+        `ALTER TABLE "Resume" ADD COLUMN IF NOT EXISTS "fileData" TEXT`,
+        `CREATE TABLE IF NOT EXISTS "CompanyDocument" (
+           "id" TEXT NOT NULL,
+           "corporateId" TEXT NOT NULL,
+           "docType" TEXT NOT NULL,
+           "fileName" TEXT NOT NULL,
+           "fileType" TEXT NOT NULL,
+           "fileSize" INTEGER NOT NULL,
+           "fileData" TEXT NOT NULL,
+           "status" TEXT NOT NULL DEFAULT 'PENDING',
+           "rejectionNote" TEXT,
+           "reviewedAt" TIMESTAMP(3),
+           "reviewedBy" TEXT,
+           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           CONSTRAINT "CompanyDocument_pkey" PRIMARY KEY ("id")
+         )`,
+        `CREATE INDEX IF NOT EXISTS "CompanyDocument_corporateId_idx" ON "CompanyDocument" ("corporateId")`,
+        // Companies verified before the workflow existed keep their access.
+        `UPDATE "CorporateProfile" SET "verificationStatus"='APPROVED', "verificationReviewedAt"=COALESCE("verificationReviewedAt", CURRENT_TIMESTAMP) WHERE "isVerified"=true AND "verificationStatus"='NOT_SUBMITTED'`,
       ]
       for (const sql of statements) {
         try {

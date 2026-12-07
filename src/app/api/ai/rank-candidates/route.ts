@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { validateAuth, checkAiRateLimit, aiErrorResponse, parseJsonBody } from '@/lib/ai/route-helpers'
+import { getAuthUser } from '@/lib/auth-helpers'
+import { companyApprovalGate } from '@/lib/company-verification'
 import { rankCandidates } from '@/lib/ai/candidate-ranker'
 import type { JobDetails, CandidateProfile } from '@/lib/ai/candidate-ranker'
 
 export async function POST(request: NextRequest) {
   const auth = await validateAuth(request)
   if (!auth.authorized) return auth.error!
+
+  // Compliance gate: an unapproved company cannot run AI ranking on candidates.
+  const viewer = await getAuthUser(request)
+  if (viewer) {
+    const approvalGate = await companyApprovalGate(viewer)
+    if (approvalGate) return approvalGate
+  }
 
   const rateLimitError = checkAiRateLimit(request)
   if (rateLimitError) return rateLimitError

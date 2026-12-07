@@ -26,8 +26,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { apiJson } from '@/lib/api-client'
+import { CompanyDocReviewDialog, VerificationChip, type ReviewCompany } from './CompanyDocReviewDialog'
 import {
-  Briefcase, Building2, CheckCircle2, ExternalLink, Loader2,
+  Briefcase, Building2, CheckCircle2, ExternalLink, Eye, Loader2,
   Pencil, RefreshCw, Search, XCircle, Trash2 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────────
@@ -71,6 +72,11 @@ interface AdminCompany {
   contactEmail: string | null
   contactPhone: string | null
   isVerified: boolean
+  verificationStatus?: string | null
+  verificationNote?: string | null
+  verificationSubmittedAt?: string | null
+  verificationReviewedAt?: string | null
+  documents?: ReviewCompany['documents']
   jobCount: number
   user: { email: string; isActive: boolean } | null
 }
@@ -128,6 +134,7 @@ export function AdminJobsView() {
   const [companySearch, setCompanySearch] = useState('')
   const [loadingCompanies, setLoadingCompanies] = useState(false)
   const [editingCompany, setEditingCompany] = useState<AdminCompany | null>(null)
+  const [reviewingCompany, setReviewingCompany] = useState<AdminCompany | null>(null)
 
   const loadJobs = useCallback(async () => {
     setLoadingJobs(true)
@@ -188,19 +195,6 @@ export function AdminJobsView() {
       setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not update the job' })
     } finally {
       setActingJobId(null)
-    }
-  }
-
-  async function toggleCompanyVerification(company: AdminCompany) {
-    setMessage(null)
-    try {
-      const data = await apiJson<{ message: string }>(`/api/admin/companies/${company.id}`, {
-        method: 'PATCH', body: JSON.stringify({ isVerified: !company.isVerified }),
-      })
-      setMessage({ tone: 'ok', text: data.message || (company.isVerified ? 'Verification removed.' : 'Company verified.') })
-      loadCompanies()
-    } catch (err) {
-      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not update the company' })
     }
   }
 
@@ -366,8 +360,7 @@ export function AdminJobsView() {
                         <TableHead>Industry</TableHead>
                         <TableHead>Size</TableHead>
                         <TableHead>Location</TableHead>
-                        <TableHead>Jobs</TableHead>
-                        <TableHead>Verified</TableHead>
+                        <TableHead>Verification</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -377,6 +370,8 @@ export function AdminJobsView() {
                         const companyEmail = plainText(c.user?.email)
                         const industry = plainText(c.industry)
                         const companyLocation = plainText(c.location)
+                        const docCount = c.documents?.length || 0
+                        const verificationStatus = c.verificationStatus || (c.isVerified ? 'APPROVED' : 'NOT_SUBMITTED')
                         return (
                           <TableRow key={c.id}>
                             <TableCell className="text-sm max-w-[220px]">
@@ -386,20 +381,20 @@ export function AdminJobsView() {
                             <TableCell className="text-sm whitespace-nowrap max-w-[150px] truncate" title={industry}>{industry || '—'}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{c.companySize || '—'}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap max-w-[150px] truncate" title={companyLocation}>{companyLocation || '—'}</TableCell>
-                            <TableCell className="text-sm">{c.jobCount}</TableCell>
                             <TableCell>
-                              {c.isVerified
-                                ? <Badge className="border-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#D1FAE5', color: '#065F46' }}>Verified</Badge>
-                                : <Badge className="border-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#FEF3C7', color: '#92400E' }}>Pending</Badge>}
+                              <div className="flex items-center gap-1.5">
+                                <VerificationChip status={verificationStatus} />
+                                {docCount > 0 && <span className="text-[10px] text-[#66789C]" title={`${docCount} documents uploaded`}>{docCount} doc{docCount === 1 ? '' : 's'}</span>}
+                              </div>
                             </TableCell>
                             <TableCell className="text-right space-x-2 whitespace-nowrap">
+                              <Button size="sm" variant="outline" onClick={() => setReviewingCompany(c)}
+                                className="border-[#3c65f5] text-[#3c65f5] hover:bg-[#F5F7FC]">
+                                <Eye className="h-3 w-3 mr-1" />Review
+                              </Button>
                               <Button size="sm" variant="outline" onClick={() => setEditingCompany(c)}
                                 className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
                                 <Pencil className="h-3 w-3 mr-1" />Edit
-                              </Button>
-                              <Button size="sm" variant="outline" onClick={() => toggleCompanyVerification(c)}
-                                className={c.isVerified ? 'border-red-300 text-red-700 hover:bg-red-50' : 'border-[#0a7d43] text-[#0a7d43] hover:bg-[#0a7d43]/5'}>
-                                {c.isVerified ? 'Unverify' : 'Verify'}
                               </Button>
                             </TableCell>
                           </TableRow>
@@ -426,6 +421,13 @@ export function AdminJobsView() {
           company={editingCompany}
           onClose={() => setEditingCompany(null)}
           onSaved={msg => { setEditingCompany(null); setMessage({ tone: 'ok', text: msg }); loadCompanies() }}
+        />
+      )}
+      {reviewingCompany && (
+        <CompanyDocReviewDialog
+          company={reviewingCompany}
+          onClose={() => setReviewingCompany(null)}
+          onSaved={msg => { setReviewingCompany(null); setMessage({ tone: 'ok', text: msg }); loadCompanies() }}
         />
       )}
     </div>
