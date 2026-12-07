@@ -45,10 +45,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({
       ok: true,
       provider: outcome.provider,
+      viaFallback: outcome.viaFallback,
       credentials: outcome.credentials,
-      message: kind === 'company'
-        ? 'Invite e-mail sent — temporary passwords were rotated; the fresh ones are in the response.'
-        : 'Welcome e-mail sent — the temporary password was rotated; the fresh one is in the response.',
+      message:
+        (outcome.viaFallback
+          ? 'Sent — but note: the SMTP server refused every connection from this server, so the mail went out through the Resend fallback (see the logs). '
+          : '') +
+        (kind === 'company'
+          ? 'Invite e-mail sent — temporary passwords were rotated; the fresh ones are in the response.'
+          : 'Welcome e-mail sent — the temporary password was rotated; the fresh one is in the response.'),
     })
   } catch (error: unknown) {
     console.error('[sourcing] Sending the invite failed:', error)

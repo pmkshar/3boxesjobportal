@@ -162,11 +162,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    let smtpNote: string | undefined
     if (delivery.smtp) {
       const connection = await verifySmtpConnection(delivery.smtp)
       if (!connection.ok) {
         return NextResponse.json({ success: false, sent: false, provider: 'smtp', error: connection.error }, { headers: NO_STORE })
       }
+      smtpNote = connection.note
     }
 
     const result = await sendEmail({
@@ -175,12 +177,18 @@ export async function POST(request: NextRequest) {
       html: testEmailHtml(delivery.provider, delivery.from),
       delivery,
     })
-    console.log(`[settings] Test email to ${to} by ${auth.email}: ${result.success ? 'sent' : 'failed'} via ${result.provider}`)
+    console.log(
+      `[settings] Test email to ${to} by ${auth.email}: ${result.success ? 'sent' : 'failed'} via ${result.provider}` +
+        `${result.viaFallback ? ' (SMTP unreachable — Resend fallback)' : ''}${smtpNote ? ` — ${smtpNote}` : ''}`
+    )
     return NextResponse.json(
       {
         success: result.success,
         sent: result.success,
         provider: result.provider,
+        viaFallback: result.viaFallback,
+        smtpError: result.smtpError,
+        note: smtpNote,
         from: delivery.from,
         messageId: result.id,
         error: result.error,

@@ -199,6 +199,8 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     ref,
+    provider: result.provider,
+    viaFallback: result.viaFallback,
     message: 'Your support request has been sent. Our team will reply to your e-mail.',
   })
 }

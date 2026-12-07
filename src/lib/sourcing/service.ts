@@ -344,6 +344,8 @@ export interface EmailOutcome {
   notConfigured?: boolean
   error?: string
   provider?: string
+  /** True when the mail went out through the Resend fallback because SMTP was unreachable. */
+  viaFallback?: boolean
   /** Fresh credentials — set only when the e-mail went out (passwords rotate on every send). */
   credentials?: Array<{ label: string; email: string; tempPassword: string }>
 }
@@ -389,7 +391,7 @@ export async function sendCompanyInviteEmail(leadId: string, customMessage?: str
     customMessage: customMessage,
   } satisfies SourcingCompanyInviteData)
 
-  if (!result.success) return { success: false, error: result.error, provider: result.provider }
+  if (!result.success) return { success: false, error: result.error, provider: result.provider, viaFallback: result.viaFallback }
 
   const credentials = [{ label: 'Corporate', email: corporate.email, tempPassword: corporatePassword }]
   await db.user.update({
@@ -407,7 +409,7 @@ export async function sendCompanyInviteEmail(leadId: string, customMessage?: str
     where: { id: leadId },
     data: { emailSent: true, emailSentAt: new Date() },
   }))
-  return { success: true, provider: result.provider, credentials }
+  return { success: true, provider: result.provider, viaFallback: result.viaFallback, credentials }
 }
 
 /** Sends the welcome e-mail for a converted resume lead (rotates the password). */
@@ -431,7 +433,7 @@ export async function sendCandidateWelcomeEmail(leadId: string, customMessage?: 
     customMessage,
   } satisfies SourcingCandidateWelcomeData)
 
-  if (!result.success) return { success: false, error: result.error, provider: result.provider }
+  if (!result.success) return { success: false, error: result.error, provider: result.provider, viaFallback: result.viaFallback }
 
   await db.user.update({
     where: { id: candidate.id },

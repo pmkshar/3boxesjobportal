@@ -134,13 +134,22 @@ export function splitAddresses(value: string | null | undefined): string[] {
  * Mails an alert to the support address saved in Site Settings (one e-mail per address).
  * Resolves with the real delivery result — the caller decides whether to tell the user.
  */
-export async function sendAdminAlert(alert: AdminAlert): Promise<{ success: boolean; recipients: string[]; error?: string }> {
+export async function sendAdminAlert(alert: AdminAlert): Promise<{
+  success: boolean
+  recipients: string[]
+  error?: string
+  provider?: string
+  /** True when the mail went out through the Resend fallback because SMTP was unreachable. */
+  viaFallback?: boolean
+}> {
   try {
     const recipients = splitAddresses((await getSettings()).supportEmail)
     if (recipients.length === 0) recipients.push(DEFAULT_SUPPORT_EMAIL)
 
     let delivered = 0
     let failure: string | undefined
+    let provider: string | undefined
+    let viaFallback: boolean | undefined
     for (const to of recipients) {
       const result = await sendEmail({
         to,
@@ -148,12 +157,17 @@ export async function sendAdminAlert(alert: AdminAlert): Promise<{ success: bool
         html: renderAdminAlert(alert),
         ...(alert.replyTo ? { replyTo: alert.replyTo } : {}),
       })
-      if (result.success) delivered += 1
-      else failure = result.error
+      if (result.success) {
+        delivered += 1
+        provider = result.provider
+        viaFallback = result.viaFallback
+      } else {
+        failure = result.error
+      }
     }
 
     if (delivered === 0) console.error('[admin-alert] Not delivered:', failure)
-    return { success: delivered > 0, recipients, error: delivered === 0 ? failure : undefined }
+    return { success: delivered > 0, recipients, error: delivered === 0 ? failure : undefined, provider, viaFallback }
   } catch (error) {
     console.error('[admin-alert] Failed:', error)
     return { success: false, recipients: [], error: error instanceof Error ? error.message : String(error) }

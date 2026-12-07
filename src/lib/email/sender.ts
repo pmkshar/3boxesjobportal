@@ -10,7 +10,7 @@
 import { Resend } from 'resend'
 import { templateRegistry, type TemplateName } from './templates'
 import { SETTINGS_DEFAULTS, getSettings, getSmtpConfig, type EmailProvider, type SiteSettings, type SmtpConfig } from '@/lib/settings'
-import { describeSmtpError, getSmtpTransporter } from '@/lib/smtp'
+import { describeSmtpError, isConnectError, sendMailResilient } from '@/lib/smtp'
 
 // ─── Configuration ────────────────────────────────────────────────
 
@@ -111,6 +111,10 @@ export interface SendEmailResult {
   provider?: EmailProvider
   /** Set when nothing was sent because no provider is configured (not a delivery failure). */
   notConfigured?: boolean
+  /** Set when the mail went out through Resend because SMTP could not be reached from this server. */
+  viaFallback?: boolean
+  /** The SMTP failure that led to the Resend fallback, for logs and admin screens. */
+  smtpError?: string
 }
 
 export interface BatchEmailResult {
@@ -134,7 +138,7 @@ async function sendOnce(options: SendEmailOptions, config: EmailDeliveryConfig):
   const replyTo = options.replyTo ?? config.replyTo
 
   if (config.provider === 'smtp' && config.smtp) {
-    const info = await getSmtpTransporter(config.smtp).sendMail({
+    const { info } = await sendMailResilient(config.smtp, {
       from,
       to: [options.to],
       subject: options.subject,
@@ -165,8 +169,28 @@ function isPermanentError(error: unknown): boolean {
   return ['EAUTH', 'ENOTFOUND', 'ESELF', 'EMESSAGE'].includes((error as { code?: string } | null)?.code ?? '')
 }
 
+/** Sends with the given provider, retrying only transient failures (connection refused is handled by the port failover instead). */
+async function sendWithProvider(options: SendEmailOptions, config: EmailDeliveryConfig): Promise<SendEmailResult> {
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      return await sendOnce(options, config)
+    } catch (err: unknown) {
+      const message = config.provider === 'smtp' ? describeSmtpError(err) : err instanceof Error ? err.message : String(err)
+      console.error(`[email] Send via ${config.provider} failed (attempt ${attempt}/${MAX_RETRIES}):`, message)
+      const connectFailure = config.provider === 'smtp' && isConnectError(err)
+      if (attempt === MAX_RETRIES || isPermanentError(err) || connectFailure) {
+        return { success: false, error: message, provider: config.provider }
+      }
+      await delay(RETRY_DELAY_MS * attempt)
+    }
+  }
+  return { success: false, error: 'Max retries exceeded', provider: config.provider }
+}
+
 /**
- * Send a single email with retry logic.
+ * Send a single email with retry logic. When SMTP cannot be reached at all (every port
+ * refused from this server — a common situation on cloud hosting), the mail is delivered
+ * through Resend's HTTP API instead, which is why a saved Resend key doubles as a fallback.
  */
 export async function sendEmail(options: SendEmailOptions): Promise<SendEmailResult> {
   const config = options.delivery ?? (await getDeliveryConfig())
@@ -174,20 +198,25 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
     return { success: false, error: EMAIL_NOT_CONFIGURED_MESSAGE, provider: 'none', notConfigured: true }
   }
 
-  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      return await sendOnce(options, config)
-    } catch (err: unknown) {
-      const message = config.provider === 'smtp' ? describeSmtpError(err) : err instanceof Error ? err.message : String(err)
-      console.error(`[email] Send via ${config.provider} failed (attempt ${attempt}/${MAX_RETRIES}):`, message)
-      if (attempt === MAX_RETRIES || isPermanentError(err)) {
-        return { success: false, error: message, provider: config.provider }
-      }
-      await delay(RETRY_DELAY_MS * attempt)
-    }
+  const result = await sendWithProvider(options, config)
+  if (result.success || config.provider !== 'smtp' || !config.resendConfigured) {
+    return result
   }
 
-  return { success: false, error: 'Max retries exceeded', provider: config.provider }
+  // The SMTP From may not be verified on Resend, so the fallback always sends from the fixed
+  // Resend identity, keeping the Reply-To of the original mail.
+  const fallback = await sendOnce({ ...options, from: RESEND_FROM }, { ...config, provider: 'resend', smtp: null })
+  if (fallback.success) {
+    console.warn(`[email] SMTP unreachable — delivered via Resend instead. SMTP said: ${result.error}`)
+    return { ...fallback, viaFallback: true, smtpError: result.error }
+  }
+  return {
+    success: false,
+    provider: 'resend',
+    viaFallback: true,
+    smtpError: result.error,
+    error: `SMTP: ${result.error} — Resend fallback also failed: ${fallback.error}`,
+  }
 }
 
 /**
