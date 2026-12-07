@@ -15,6 +15,7 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
 import { apiFetch } from '@/lib/api-client'
+import { plainText } from '@/lib/text'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -92,6 +93,18 @@ function StatusChip({ status }: { status: string }) {
       {cfg.label}
     </Badge>
   )
+}
+
+const shortDate = (value?: string | null) =>
+  value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' }) : '—'
+
+/** Salary as a clean ₹ LPA range — the schema stores whole-year figures. */
+function salaryText(job: Pick<AdminJob, 'salaryMin' | 'salaryMax'>): string {
+  if (job.salaryMin == null && job.salaryMax == null) return 'Not disclosed'
+  const inr = (n: number) => n.toLocaleString('en-IN')
+  if (job.salaryMin != null && job.salaryMax != null) return `₹${inr(job.salaryMin)}–${inr(job.salaryMax)} LPA`
+  if (job.salaryMin != null) return `₹${inr(job.salaryMin)}+ LPA`
+  return `up to ₹${inr(job.salaryMax!)} LPA`
 }
 
 // ─── Component ────────────────────────────────────────────────────
@@ -262,59 +275,68 @@ export function AdminJobsView() {
                         <TableHead>Location</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Salary</TableHead>
+                        <TableHead>Posted</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {jobs.map(job => (
-                        <TableRow key={job.id}>
-                          <TableCell className="text-sm max-w-[260px]">
-                            <p className="font-medium text-[#05264e] truncate">{job.title}</p>
-                            <p className="text-xs text-[#66789C] truncate">
-                              {job.corporate?.companyName || '—'} · {job.applicationCount} application{job.applicationCount === 1 ? '' : 's'}
-                              {job.postedBy?.role === 'RECRUITER' ? ' · via recruiter' : ''}
-                            </p>
-                          </TableCell>
-                          <TableCell className="text-sm">{job.isRemote ? 'Remote' : job.location || '—'}</TableCell>
-                          <TableCell className="text-sm capitalize">{job.jobType}</TableCell>
-                          <TableCell className="text-sm">
-                            {job.salaryMin != null || job.salaryMax != null
-                              ? `${job.salaryMin ?? '?'}–${job.salaryMax ?? '?'} ${job.jobType === 'remote' ? '' : 'LPA'}`
-                              : 'Not disclosed'}
-                          </TableCell>
-                          <TableCell><StatusChip status={job.status} /></TableCell>
-                          <TableCell className="text-right space-x-2 whitespace-nowrap">
-                            {job.status === 'DRAFT' && (
-                              <>
-                                <Button size="sm" onClick={() => setJobStatus(job, 'ACTIVE')} disabled={actingJobId === job.id}
-                                  className="bg-[#0a7d43] hover:bg-[#0a7d43]/90 text-white">
-                                  {actingJobId === job.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
-                                  Approve
+                      {jobs.map(job => {
+                        const title = plainText(job.title) || '(untitled posting)'
+                        const company = plainText(job.corporate?.companyName)
+                        const location = plainText(job.location)
+                        return (
+                          <TableRow key={job.id}>
+                            <TableCell className="text-sm max-w-[280px]">
+                              <p className="font-medium text-[#05264e] truncate" title={title}>{title}</p>
+                              <p className="text-xs text-[#66789C] truncate">
+                                {company || '—'} · {job.applicationCount} application{job.applicationCount === 1 ? '' : 's'}
+                                {job.postedBy?.role === 'RECRUITER' ? ' · via recruiter' : ''}
+                              </p>
+                            </TableCell>
+                            <TableCell className="text-sm whitespace-nowrap max-w-[150px] truncate" title={job.isRemote ? 'Remote' : location}>
+                              {job.isRemote ? 'Remote' : location || '—'}
+                            </TableCell>
+                            <TableCell className="text-sm capitalize whitespace-nowrap">{job.jobType}</TableCell>
+                            <TableCell className="text-sm whitespace-nowrap">{salaryText(job)}</TableCell>
+                            <TableCell className="text-xs text-[#66789C] whitespace-nowrap">{shortDate(job.postedDate)}</TableCell>
+                            <TableCell><StatusChip status={job.status} /></TableCell>
+                            <TableCell className="text-right whitespace-nowrap">
+                              <div className="flex justify-end gap-1">
+                                {job.status === 'DRAFT' && (
+                                  <>
+                                    <Button size="icon" title="Approve and publish" aria-label="Approve and publish"
+                                      onClick={() => setJobStatus(job, 'ACTIVE')} disabled={actingJobId === job.id}
+                                      className="size-8 bg-[#0a7d43] hover:bg-[#0a7d43]/90 text-white">
+                                      {actingJobId === job.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                                    </Button>
+                                    <Button size="icon" variant="outline" title="Reject (archive)" aria-label="Reject"
+                                      onClick={() => setJobStatus(job, 'ARCHIVED')} disabled={actingJobId === job.id}
+                                      className="size-8 border-red-300 text-red-700 hover:bg-red-50">
+                                      <XCircle className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                )}
+                                <Button size="icon" variant="outline" title="Edit job" aria-label="Edit job"
+                                  onClick={() => setEditingJob(job)}
+                                  className="size-8 border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                                  <Pencil className="h-4 w-4" />
                                 </Button>
-                                <Button size="sm" variant="outline" onClick={() => setJobStatus(job, 'ARCHIVED')} disabled={actingJobId === job.id}
-                                  className="border-red-300 text-red-700 hover:bg-red-50">
-                                  <XCircle className="h-3 w-3 mr-1" />Reject
+                                <Button size="icon" variant="outline" title="Delete job" aria-label="Delete job"
+                                  onClick={() => deleteJob(job)} disabled={deletingJobId === job.id}
+                                  className="size-8 border-red-300 text-red-700 hover:bg-red-50">
+                                  {deletingJobId === job.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                                 </Button>
-                              </>
-                            )}
-                            <Button size="sm" variant="outline" onClick={() => setEditingJob(job)}
-                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
-                              <Pencil className="h-3 w-3 mr-1" />Edit
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => deleteJob(job)} disabled={deletingJobId === job.id}
-                              className="border-red-300 text-red-700 hover:bg-red-50">
-                              {deletingJobId === job.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Trash2 className="h-3 w-3 mr-1" />}
-                              Delete
-                            </Button>
-                            <a href={`/jobs/${job.id}`} target="_blank" rel="noreferrer"
-                              className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]"
-                              title="Open the public job page">
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                                <a href={`/jobs/${job.id}`} target="_blank" rel="noreferrer"
+                                  className="inline-flex items-center justify-center size-8 rounded-md border border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]"
+                                  title="Open the public job page" aria-label="Open the public job page">
+                                  <ExternalLink className="h-4 w-4" />
+                                </a>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
                     </TableBody>
                   </Table>
                 </div>
@@ -350,33 +372,39 @@ export function AdminJobsView() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {companies.map(c => (
-                        <TableRow key={c.id}>
-                          <TableCell className="text-sm max-w-[220px]">
-                            <p className="font-medium text-[#05264e] truncate">{c.companyName}</p>
-                            <p className="text-xs text-[#66789C] truncate">{c.user?.email || '—'}</p>
-                          </TableCell>
-                          <TableCell className="text-sm">{c.industry || '—'}</TableCell>
-                          <TableCell className="text-sm">{c.companySize || '—'}</TableCell>
-                          <TableCell className="text-sm">{c.location || '—'}</TableCell>
-                          <TableCell className="text-sm">{c.jobCount}</TableCell>
-                          <TableCell>
-                            {c.isVerified
-                              ? <Badge className="border-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#D1FAE5', color: '#065F46' }}>Verified</Badge>
-                              : <Badge className="border-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#FEF3C7', color: '#92400E' }}>Pending</Badge>}
-                          </TableCell>
-                          <TableCell className="text-right space-x-2 whitespace-nowrap">
-                            <Button size="sm" variant="outline" onClick={() => setEditingCompany(c)}
-                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
-                              <Pencil className="h-3 w-3 mr-1" />Edit
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => toggleCompanyVerification(c)}
-                              className={c.isVerified ? 'border-red-300 text-red-700 hover:bg-red-50' : 'border-[#0a7d43] text-[#0a7d43] hover:bg-[#0a7d43]/5'}>
-                              {c.isVerified ? 'Unverify' : 'Verify'}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {companies.map(c => {
+                        const companyName = plainText(c.companyName) || '—'
+                        const companyEmail = plainText(c.user?.email)
+                        const industry = plainText(c.industry)
+                        const companyLocation = plainText(c.location)
+                        return (
+                          <TableRow key={c.id}>
+                            <TableCell className="text-sm max-w-[220px]">
+                              <p className="font-medium text-[#05264e] truncate" title={companyName}>{companyName}</p>
+                              <p className="text-xs text-[#66789C] truncate">{companyEmail || '—'}</p>
+                            </TableCell>
+                            <TableCell className="text-sm whitespace-nowrap max-w-[150px] truncate" title={industry}>{industry || '—'}</TableCell>
+                            <TableCell className="text-sm whitespace-nowrap">{c.companySize || '—'}</TableCell>
+                            <TableCell className="text-sm whitespace-nowrap max-w-[150px] truncate" title={companyLocation}>{companyLocation || '—'}</TableCell>
+                            <TableCell className="text-sm">{c.jobCount}</TableCell>
+                            <TableCell>
+                              {c.isVerified
+                                ? <Badge className="border-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#D1FAE5', color: '#065F46' }}>Verified</Badge>
+                                : <Badge className="border-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#FEF3C7', color: '#92400E' }}>Pending</Badge>}
+                            </TableCell>
+                            <TableCell className="text-right space-x-2 whitespace-nowrap">
+                              <Button size="sm" variant="outline" onClick={() => setEditingCompany(c)}
+                                className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                                <Pencil className="h-3 w-3 mr-1" />Edit
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => toggleCompanyVerification(c)}
+                                className={c.isVerified ? 'border-red-300 text-red-700 hover:bg-red-50' : 'border-[#0a7d43] text-[#0a7d43] hover:bg-[#0a7d43]/5'}>
+                                {c.isVerified ? 'Unverify' : 'Verify'}
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
                     </TableBody>
                   </Table>
                 </div>
@@ -462,7 +490,7 @@ function EditJobDialog({ job, onClose, onSaved }: { job: AdminJob; onClose: () =
     <Dialog open onOpenChange={open => { if (!open) onClose() }}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">Edit job — {job.corporate?.companyName || 'unknown company'}</DialogTitle>
+          <DialogTitle className="text-[#05264e]">Edit job — {plainText(job.corporate?.companyName) || 'unknown company'}</DialogTitle>
           <DialogDescription>
             Approve it (status → Active) to publish it on the portal, or reject it (status → Rejected).
           </DialogDescription>
@@ -598,7 +626,7 @@ function EditCompanyDialog({ company, onClose, onSaved }: { company: AdminCompan
     <Dialog open onOpenChange={open => { if (!open) onClose() }}>
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">Edit company — {company.companyName}</DialogTitle>
+          <DialogTitle className="text-[#05264e]">Edit company — {plainText(company.companyName)}</DialogTitle>
           <DialogDescription>
             These fields are the live company overview / info shown on the public Find Jobs pages.
           </DialogDescription>

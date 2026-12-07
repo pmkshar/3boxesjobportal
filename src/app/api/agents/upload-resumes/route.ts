@@ -424,7 +424,15 @@ function generateTempPassword(length = 12): string {
   return parts.join('')
 }
 
-const clean = (value: unknown, max = 500): string => (typeof value === 'string' ? value.trim().slice(0, max) : value === undefined || value === null ? '' : String(value).trim().slice(0, max))
+const clean = (value: unknown, max = 500): string => {
+  if (typeof value !== 'string') return value === undefined || value === null ? '' : String(value).trim().slice(0, max)
+  const text = value
+    .replace(/&([a-z]+|#\d+|#x[0-9a-f]+);/gi, ' ') // entities → space
+    .replace(/<[^>]*>/g, ' ') // tags → space
+    .replace(/\s+/g, ' ')
+    .trim()
+  return text.slice(0, max)
+}
 
 type ImportOutcome =
   | { status: 'created'; userId: string; welcomeEmail: 'sent' | 'failed' | 'not_configured'; message: string; tempPassword?: string }

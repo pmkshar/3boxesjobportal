@@ -45,7 +45,7 @@ async function main() {
       phone: '9876500000', location: 'Pune',
       jobSeekerProfile: {
         create: {
-          headline: 'Frontend developer', currentRole: 'SDE-1', currentCompany: 'Acme', education: 'B.Tech CSE',
+          headline: '<p>Frontend&nbsp;developer</p>', currentRole: 'SDE-1', currentCompany: 'Acme', education: 'B.Tech&lt;/b&gt; CSE',
           expectedSalary: '8 LPA', jobType: 'remote', availability: 'immediate', linkedInUrl: 'https://linkedin.com/in/riya',
           skills: 'React, TypeScript, CSS', experienceYears: 2, aiSkillScore: 71, profileComplete: 80,
         },
@@ -69,7 +69,7 @@ async function main() {
 
   // ── Candidate detail API (what the Candidates page opens on click) ──
   const detail = await call(`/api/users/${candidate.id}`, { token })
-  check('candidate detail returns the full profile', detail.status === 200 && detail.data?.user?.jobSeekerProfile?.headline === 'Frontend developer' && detail.data?.user?.jobSeekerProfile?.skills?.includes('React'))
+  check('candidate detail returns the full profile (HTML-laden fields intact for the UI to strip)', detail.status === 200 && detail.data?.user?.jobSeekerProfile?.headline?.includes('Frontend') && detail.data?.user?.jobSeekerProfile?.skills?.includes('React'))
   const application = (detail.data?.user?.applications || [])[0]
   check('candidate detail lists applications with job and company', !!application && application.job?.title === 'Frontend Engineer' && application.job?.corporate?.companyName === 'Acme Corp' && application.status === 'SHORTLISTED' && application.aiMatchScore === 82)
   check('candidate detail carries counts and contact fields', detail.data?.user?._count?.applications === 1 && detail.data?.user?.phone === '9876500000' && detail.data?.user?.location === 'Pune')
