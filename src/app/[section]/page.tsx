@@ -29,6 +29,7 @@ const SECTION_TITLES: Record<string, string> = {
   email: 'Email & SMTP',
   settings: 'System Settings',
   'ai-agents': 'AI Agents',
+  'agent-team': 'AI Agents',
   audit: 'Audit Logs',
   feedback: 'Software Feedback',
 }

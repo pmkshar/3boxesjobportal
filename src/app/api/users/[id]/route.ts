@@ -39,9 +39,30 @@ export async function GET(request: NextRequest, { params }: Params) {
         createdAt: true,
         lastLoginAt: true,
         mustChangePassword: true,
-        jobSeekerProfile: { select: { id: true, headline: true } },
+        jobSeekerProfile: true,
         corporateProfile: { select: { id: true, companyName: true } },
         recruiterProfile: { select: { id: true } },
+        applications: {
+          take: 10,
+          orderBy: { appliedDate: 'desc' },
+          select: {
+            id: true,
+            status: true,
+            appliedDate: true,
+            aiMatchScore: true,
+            job: {
+              select: {
+                id: true, title: true, location: true, jobType: true,
+                corporate: { select: { companyName: true } },
+              },
+            },
+          },
+        },
+        resumes: {
+          take: 5,
+          orderBy: { updatedAt: 'desc' },
+          select: { id: true, title: true, updatedAt: true, template: true },
+        },
         _count: { select: { applications: true, savedJobs: true, resumes: true } },
       },
     })

@@ -38,12 +38,13 @@ import {
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
   Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User, MessageSquareHeart,
-  LineChart, Newspaper, UsersRound,
+  LineChart, Newspaper,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
 import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { AIAgentDashboard } from '@/components/portal/AIAgentDashboard'
+import { CandidateDetailDialog } from '@/components/portal/CandidateDetailDialog'
 import { CompanyVerificationView } from '@/components/portal/CompanyVerificationView'
 import { CmsView } from '@/components/portal/CmsView'
 import { AdManagerView } from '@/components/portal/AdManagerView'
@@ -52,7 +53,6 @@ import { InviteView } from '@/components/portal/InviteView'
 import { DataSourcingView } from '@/components/portal/DataSourcingView'
 import { AdminJobsView } from '@/components/portal/AdminJobsView'
 import { AdminVisitorAnalyticsView } from '@/components/portal/AdminVisitorAnalyticsView'
-import { AdminAgentTeamView } from '@/components/portal/AdminAgentTeamView'
 import { AdminContentView } from '@/components/portal/AdminContentView'
 import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
 import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
@@ -259,7 +259,6 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'email', label: 'Email & SMTP', icon: MailCheck },
   { id: 'settings', label: 'System Settings', icon: Settings },
   { id: 'ai-agents', label: 'AI Agents', icon: Bot },
-  { id: 'agent-team', label: 'Agent Team', icon: UsersRound },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
 ]
 
@@ -399,6 +398,7 @@ export function AdminDashboard() {
   const [userDialogOpen, setUserDialogOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null)
   const [viewingUser, setViewingUser] = useState<ManagedUser | null>(null)
+  const [detailCandidateId, setDetailCandidateId] = useState<string | null>(null)
   const [userForm, setUserForm] = useState({ name: '', email: '', role: 'JOB_SEEKER' as UserRole, department: '', status: 'active' as ManagedUser['status'] })
   /** While POST /api/users is in flight. */
   const [savingUser, setSavingUser] = useState(false)
@@ -1272,7 +1272,7 @@ export function AdminDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
           {candidateUsers.filter(c => candidateLetter === 'all' || (c.name || '').toUpperCase().startsWith(candidateLetter)).map(c => (
             <div key={c.id} className="bg-white rounded-xl border border-[#E4E8EC] p-4 hover:shadow-md transition-shadow cursor-pointer"
-              onClick={() => setViewingUser(c)}>
+              onClick={() => setDetailCandidateId(c.id)}>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10">
@@ -1283,7 +1283,7 @@ export function AdminDashboard() {
                   </Avatar>
                   <div>
                     <p className="text-sm font-semibold text-[#05264e]">{c.name}</p>
-                    <p className="text-[11px] text-[#66789C]">{(c as any).headline || c.email}</p>
+                    <p className="text-[11px] text-[#66789C]">{(c as any).headline || (c as any).currentRole || c.email}</p>
                   </div>
                 </div>
                 <StatusBadge status={c.status} />
@@ -1309,6 +1309,13 @@ export function AdminDashboard() {
           ))}
         </div>
       )}
+
+      {/* The candidate card opens a full, freshly-loaded profile — applications, resumes, links. */}
+      <CandidateDetailDialog
+        userId={detailCandidateId}
+        onClose={() => setDetailCandidateId(null)}
+        onEditUser={(user) => openEditUser(user as unknown as ManagedUser)}
+      />
     </div>
   )
 
@@ -2245,7 +2252,7 @@ export function AdminDashboard() {
       case 'sourcing': return <DataSourcingView />
       case 'job-posts': return <AdminJobsView />
       case 'google-analytics': return <AdminVisitorAnalyticsView />
-      case 'agent-team': return <AdminAgentTeamView />
+      case 'agent-team': return <AIAgentDashboard defaultTab="agent-team" />
       case 'content': return <AdminContentView />
       case 'analytics': return <AdminAnalyticsView />
       case 'notifications': return <NotificationsView allowAnnounce />

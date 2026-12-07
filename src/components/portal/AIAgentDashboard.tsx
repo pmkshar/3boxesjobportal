@@ -32,10 +32,11 @@ import {
   ArrowUpRight, Users, Briefcase, Building2, TrendingUp, Activity,
   ChevronRight, ExternalLink, Copy, ThumbsUp, Zap, Target,
   MailOpen, MailCheck, MailX, Globe2, Download, Star, Phone, Calendar,
-  FileUp, Upload, UserPlus, FileType,
+  FileUp, Upload, UserPlus, FileType, UsersRound,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { format } from 'date-fns'
+import { AdminAgentTeamView } from '@/components/portal/AdminAgentTeamView'
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
@@ -315,9 +316,9 @@ interface AgentStats {
 
 // ─── Main Component ─────────────────────────────────────────────────────
 
-export function AIAgentDashboard() {
+export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
   const { user } = useAuthStore()
-  const [activeTab, setActiveTab] = useState('overview')
+  const [activeTab, setActiveTab] = useState(defaultTab === 'agent-team' ? 'agent-team' : 'overview')
   const [loading, setLoading] = useState(true)
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
   const [agents, setAgents] = useState<Agent[]>([])
@@ -1223,6 +1224,10 @@ export function AIAgentDashboard() {
             <TabsTrigger value="agents" className="gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-sm">
               <Bot className="h-4 w-4" />
               <span className="hidden sm:inline">Agents</span>
+            </TabsTrigger>
+            <TabsTrigger value="agent-team" className="gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+              <UsersRound className="h-4 w-4" />
+              <span className="hidden sm:inline">Agent Team</span>
             </TabsTrigger>
             <TabsTrigger value="tasks" className="gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-sm">
               <ListTodo className="h-4 w-4" />
@@ -3088,6 +3093,10 @@ export function AIAgentDashboard() {
                 </CardContent>
               </Card>
             )}
+          </TabsContent>
+          {/* The CEO-approval agent team — same content as the former /agent-team page. */}
+          <TabsContent value="agent-team" className="space-y-6">
+            <AdminAgentTeamView />
           </TabsContent>
         </Tabs>
       </div>
