@@ -41,8 +41,8 @@ import { AdminAgentTeamView } from '@/components/portal/AdminAgentTeamView'
 // ─── Constants ──────────────────────────────────────────────────────────
 
 const AGENT_TYPE_COLORS: Record<string, string> = {
-  CANDIDATE_BUDDY: '#05264e',
-  ADMIN_OUTREACH_COMPANY: '#3c65f5',
+  CANDIDATE_BUDDY: '#0E0E23',
+  ADMIN_OUTREACH_COMPANY: '#4d7cff',
   ADMIN_OUTREACH_CANDIDATE: '#3b82f6',
   ADMIN_OUTREACH_HR: '#8b5cf6',
   ADMIN_DATA_ENTRY: '#ef4444',
@@ -57,7 +57,7 @@ const AGENT_TYPE_LABELS: Record<string, string> = {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  ACTIVE: 'bg-[#e0e6f7] text-green-800 dark:bg-[#05264e]/30 dark:text-[#3c65f5]',
+  ACTIVE: 'bg-[#e0e6f7] text-green-800 dark:bg-[#0E0E23]/30 dark:text-[#4d7cff]',
   PAUSED: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
   STOPPED: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   ERROR: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -65,29 +65,29 @@ const STATUS_COLORS: Record<string, string> = {
 
 const EMAIL_STATUS_COLORS: Record<string, string> = {
   DRAFT: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-  QUEUED: 'bg-blue-100 text-[#3c65f5] dark:bg-blue-900/30 dark:text-blue-300',
-  SENT: 'bg-indigo-100 text-[#05264e] dark:bg-indigo-900/30 dark:text-indigo-300',
+  QUEUED: 'bg-blue-100 text-[#4d7cff] dark:bg-blue-900/30 dark:text-blue-300',
+  SENT: 'bg-indigo-100 text-[#0E0E23] dark:bg-indigo-900/30 dark:text-indigo-300',
   DELIVERED: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300',
   OPENED: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300',
-  REPLIED: 'bg-[#e0e6f7] text-green-700 dark:bg-[#05264e]/30 dark:text-[#3c65f5]',
+  REPLIED: 'bg-[#e0e6f7] text-green-700 dark:bg-[#0E0E23]/30 dark:text-[#4d7cff]',
   BOUNCED: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
   FAILED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
 }
 
 const TASK_STATUS_COLORS: Record<string, string> = {
   PENDING: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-  APPROVED: 'bg-blue-100 text-[#3c65f5] dark:bg-blue-900/30 dark:text-blue-300',
+  APPROVED: 'bg-blue-100 text-[#4d7cff] dark:bg-blue-900/30 dark:text-blue-300',
   RUNNING: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300',
-  COMPLETED: 'bg-[#e0e6f7] text-green-700 dark:bg-[#05264e]/30 dark:text-[#3c65f5]',
+  COMPLETED: 'bg-[#e0e6f7] text-green-700 dark:bg-[#0E0E23]/30 dark:text-[#4d7cff]',
   FAILED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
   CANCELLED: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-500',
 }
 
 const SCRAPE_STATUS_COLORS: Record<string, string> = {
   pending: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-  scraped: 'bg-blue-100 text-[#3c65f5] dark:bg-blue-900/30 dark:text-blue-300',
+  scraped: 'bg-blue-100 text-[#4d7cff] dark:bg-blue-900/30 dark:text-blue-300',
   contacted: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  responded: 'bg-[#e0e6f7] text-green-700 dark:bg-[#05264e]/30 dark:text-[#3c65f5]',
+  responded: 'bg-[#e0e6f7] text-green-700 dark:bg-[#0E0E23]/30 dark:text-[#4d7cff]',
   onboarded: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
 }
 
@@ -869,7 +869,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
         case 'REPLIED': return <MailCheck className="h-4 w-4 text-green-600" />
         case 'OPENED': return <MailOpen className="h-4 w-4 text-teal-600" />
         case 'BOUNCED': return <MailX className="h-4 w-4 text-red-500" />
-        default: return <Mail className="h-4 w-4 text-[#3c65f5]" />
+        default: return <Mail className="h-4 w-4 text-[#4d7cff]" />
       }
     }
     switch (item.status) {
@@ -1097,7 +1097,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   transition={{ duration: 0.4, delay: i * 0.01 }}
                   className="w-full rounded-t-sm min-h-[2px] relative"
                   style={{
-                    backgroundColor: '#05264e',
+                    backgroundColor: '#0E0E23',
                     maxWidth: '20px',
                     margin: '0 auto',
                     maxHeight: `calc(100% - 24px)`,
@@ -1169,7 +1169,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
   const miniChartData = Object.entries(dailyVolumeData).map(([label, value]) => ({
     label,
     value,
-    color: '#05264e',
+    color: '#0E0E23',
   }))
 
   return (
@@ -1179,7 +1179,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl" style={{ backgroundColor: '#05264e' }}>
+              <div className="p-2 rounded-xl" style={{ backgroundColor: '#0E0E23' }}>
                 <Bot className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -1201,9 +1201,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                 size="sm"
                 onClick={() => setCreateAgentOpen(true)}
                 className="text-white"
-                style={{ backgroundColor: '#05264e' }}
-                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+                style={{ backgroundColor: '#0E0E23' }}
+                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
               >
                 <Plus className="h-4 w-4 mr-1" />
                 New Agent
@@ -1263,7 +1263,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0 }}>
                 <Card className="relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-[40px] opacity-10" style={{ backgroundColor: '#05264e' }} />
+                  <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-[40px] opacity-10" style={{ backgroundColor: '#0E0E23' }} />
                   <CardContent className="p-4 md:p-6">
                     <div className="flex items-center justify-between">
                       <div>
@@ -1271,8 +1271,8 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                         <p className="text-2xl font-bold mt-1">{overview?.totalAgents || 0}</p>
                         <p className="text-xs text-muted-foreground mt-1">{overview?.activeAgents || 0} active</p>
                       </div>
-                      <div className="p-3 rounded-xl" style={{ backgroundColor: '#05264e20' }}>
-                        <Bot className="h-6 w-6" style={{ color: '#05264e' }} />
+                      <div className="p-3 rounded-xl" style={{ backgroundColor: '#0E0E2320' }}>
+                        <Bot className="h-6 w-6" style={{ color: '#0E0E23' }} />
                       </div>
                     </div>
                   </CardContent>
@@ -1289,8 +1289,8 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                         <p className="text-2xl font-bold mt-1">{todayMetrics?.emailsSent || 0}</p>
                         <p className="text-xs text-muted-foreground mt-1">{formatPercent(overallRates?.todayDeliveryRate || 0)} delivery</p>
                       </div>
-                      <div className="p-3 rounded-xl bg-[#3c65f5]/10">
-                        <Send className="h-6 w-6 text-[#3c65f5]" />
+                      <div className="p-3 rounded-xl bg-[#4d7cff]/10">
+                        <Send className="h-6 w-6 text-[#4d7cff]" />
                       </div>
                     </div>
                   </CardContent>
@@ -1299,7 +1299,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                 <Card className="relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-[40px] opacity-10" style={{ backgroundColor: '#3c65f5' }} />
+                  <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-[40px] opacity-10" style={{ backgroundColor: '#4d7cff' }} />
                   <CardContent className="p-4 md:p-6">
                     <div className="flex items-center justify-between">
                       <div>
@@ -1325,8 +1325,8 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                         <p className="text-2xl font-bold mt-1">{overallTotals?.totalConversions || 0}</p>
                         <p className="text-xs text-muted-foreground mt-1">{formatPercent(overallRates?.conversionRate || 0)} rate</p>
                       </div>
-                      <div className="p-3 rounded-xl bg-[#3c65f5]/10">
-                        <Target className="h-6 w-6 text-[#3c65f5]" />
+                      <div className="p-3 rounded-xl bg-[#4d7cff]/10">
+                        <Target className="h-6 w-6 text-[#4d7cff]" />
                       </div>
                     </div>
                   </CardContent>
@@ -1404,7 +1404,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                     )}
                     <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
-                        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: '#05264e' }} />
+                        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: '#0E0E23' }} />
                         <span>Emails Sent</span>
                       </div>
                     </div>
@@ -1499,9 +1499,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
               <Button
                 onClick={() => setCreateAgentOpen(true)}
                 className="text-white"
-                style={{ backgroundColor: '#05264e' }}
-                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+                style={{ backgroundColor: '#0E0E23' }}
+                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
               >
                 <Plus className="h-4 w-4 mr-1" />
                 Create Agent
@@ -1512,7 +1512,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {agents.map((agent, idx) => {
                   const dailyProgress = agent.dailyLimit > 0 ? (agent.dailySent / agent.dailyLimit) * 100 : 0
-                  const typeColor = AGENT_TYPE_COLORS[agent.type] || '#05264e'
+                  const typeColor = AGENT_TYPE_COLORS[agent.type] || '#0E0E23'
                   return (
                     <motion.div
                       key={agent.id}
@@ -1562,7 +1562,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                                 transition={{ duration: 0.8, delay: 0.2 }}
                                 className="h-full rounded-full"
                                 style={{
-                                  backgroundColor: dailyProgress >= 90 ? '#ef4444' : dailyProgress >= 70 ? '#3c65f5' : '#05264e',
+                                  backgroundColor: dailyProgress >= 90 ? '#ef4444' : dailyProgress >= 70 ? '#4d7cff' : '#0E0E23',
                                 }}
                               />
                             </div>
@@ -1679,9 +1679,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   <Button
                     onClick={() => setCreateAgentOpen(true)}
                     className="text-white"
-                    style={{ backgroundColor: '#05264e' }}
-                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+                    style={{ backgroundColor: '#0E0E23' }}
+                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create Your First Agent
@@ -1730,7 +1730,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                     size="sm"
                     onClick={handleBulkApprove}
                     className="text-white h-9"
-                    style={{ backgroundColor: '#05264e' }}
+                    style={{ backgroundColor: '#0E0E23' }}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
                     Approve ({selectedTaskIds.size})
@@ -1797,7 +1797,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                                 <div
                                   className="w-2 h-2 rounded-full"
                                   style={{
-                                    backgroundColor: task.priority >= 8 ? '#ef4444' : task.priority >= 5 ? '#3c65f5' : '#05264e',
+                                    backgroundColor: task.priority >= 8 ? '#ef4444' : task.priority >= 5 ? '#4d7cff' : '#0E0E23',
                                   }}
                                 />
                                 <span className="text-xs">{task.priority}</span>
@@ -1882,7 +1882,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                       {selectedTask.targetUrl && (
                         <div>
                           <p className="text-muted-foreground text-xs">Target URL</p>
-                          <a href={selectedTask.targetUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-[#05264e] hover:underline flex items-center gap-1">
+                          <a href={selectedTask.targetUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-[#0E0E23] hover:underline flex items-center gap-1">
                             {selectedTask.targetUrl}
                             <ExternalLink className="h-3 w-3" />
                           </a>
@@ -2200,7 +2200,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   <Card>
                     <CardContent className="p-4 text-center">
                       <p className="text-xs text-muted-foreground">Avg Delivery Rate</p>
-                      <p className="text-2xl font-bold mt-1" style={{ color: '#05264e' }}>
+                      <p className="text-2xl font-bold mt-1" style={{ color: '#0E0E23' }}>
                         {formatPercent(agentStats.last30DayRates.deliveryRate)}
                       </p>
                     </CardContent>
@@ -2216,7 +2216,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   <Card>
                     <CardContent className="p-4 text-center">
                       <p className="text-xs text-muted-foreground">Avg Reply Rate</p>
-                      <p className="text-2xl font-bold mt-1" style={{ color: '#3c65f5' }}>
+                      <p className="text-2xl font-bold mt-1" style={{ color: '#4d7cff' }}>
                         {formatPercent(agentStats.last30DayRates.replyRate)}
                       </p>
                     </CardContent>
@@ -2241,7 +2241,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                       </div>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <div className="flex items-center gap-1">
-                          <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: '#05264e' }} />
+                          <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: '#0E0E23' }} />
                           <span>Emails</span>
                         </div>
                         <div className="flex items-center gap-1">
@@ -2332,7 +2332,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                       </div>
                       <div className="text-center">
                         <p className="text-xs text-muted-foreground">Responses</p>
-                        <p className="text-xl font-bold" style={{ color: '#05264e' }}>{agentStats.overallSummary.totalResponses}</p>
+                        <p className="text-xl font-bold" style={{ color: '#0E0E23' }}>{agentStats.overallSummary.totalResponses}</p>
                       </div>
                       <div className="text-center">
                         <p className="text-xs text-muted-foreground">Conversions</p>
@@ -2355,7 +2355,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                         .sort((a, b) => b.avgResponseRate - a.avgResponseRate)
                         .slice(0, 5)
                         .map((agent, idx) => {
-                          const typeColor = AGENT_TYPE_COLORS[agent.type] || '#05264e'
+                          const typeColor = AGENT_TYPE_COLORS[agent.type] || '#0E0E23'
                           return (
                             <div key={agent.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50">
                               <div className="flex items-center justify-center w-6 h-6 rounded-full bg-muted text-xs font-bold">
@@ -2397,7 +2397,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   <CardContent>
                     <div className="space-y-3">
                       {Object.entries(agentTypeBreakdown).map(([type, data]) => {
-                        const typeColor = AGENT_TYPE_COLORS[type] || '#05264e'
+                        const typeColor = AGENT_TYPE_COLORS[type] || '#0E0E23'
                         const convRate = data.totalResponses > 0 ? data.totalConversions / data.totalResponses : 0
                         return (
                           <div key={type} className="p-3 rounded-lg border">
@@ -2476,9 +2476,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
               <Button
                 onClick={() => setCreateTemplateOpen(true)}
                 className="text-white"
-                style={{ backgroundColor: '#05264e' }}
-                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+                style={{ backgroundColor: '#0E0E23' }}
+                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
               >
                 <Plus className="h-4 w-4 mr-1" />
                 New Template
@@ -2488,7 +2488,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
             {templates.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {templates.map((template, idx) => {
-                  const typeColor = AGENT_TYPE_COLORS[template.agentType] || '#05264e'
+                  const typeColor = AGENT_TYPE_COLORS[template.agentType] || '#0E0E23'
                   return (
                     <motion.div
                       key={template.id}
@@ -2550,9 +2550,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   <Button
                     onClick={() => setCreateTemplateOpen(true)}
                     className="text-white"
-                    style={{ backgroundColor: '#05264e' }}
-                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+                    style={{ backgroundColor: '#0E0E23' }}
+                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create Your First Template
@@ -2589,9 +2589,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                         onClick={handleScrapeCompany}
                         disabled={scrapeLoading || !scrapeUrl.trim()}
                         className="text-white shrink-0"
-                        style={{ backgroundColor: '#05264e' }}
-                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+                        style={{ backgroundColor: '#0E0E23' }}
+                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
                       >
                         {scrapeLoading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -2613,7 +2613,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <Card className="p-3">
                     <div className="flex items-center gap-2">
-                      <Building2 className="h-4 w-4 text-[#3c65f5]" />
+                      <Building2 className="h-4 w-4 text-[#4d7cff]" />
                       <div>
                         <p className="text-[10px] text-muted-foreground">Total Scraped</p>
                         <p className="text-lg font-bold">{scrapedCompanies.length}</p>
@@ -2640,7 +2640,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                   </Card>
                   <Card className="p-3">
                     <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4 text-[#3c65f5]" />
+                      <Users className="h-4 w-4 text-[#4d7cff]" />
                       <div>
                         <p className="text-[10px] text-muted-foreground">Onboarded</p>
                         <p className="text-lg font-bold">{scrapedCompanies.filter(c => c.status === 'onboarded').length}</p>
@@ -2701,7 +2701,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                                   </div>
                                 )}
                                 <div className="flex items-center gap-2">
-                                  <Mail className="h-3.5 w-3.5 text-[#3c65f5] shrink-0" />
+                                  <Mail className="h-3.5 w-3.5 text-[#4d7cff] shrink-0" />
                                   <span className="text-[10px]">{company.contactEmail || 'N/A'}</span>
                                 </div>
                                 {parsedData?.contactPhone && (
@@ -2728,7 +2728,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                                   </div>
                                 )}
                                 <div className="flex items-center gap-2">
-                                  <Mail className="h-3.5 w-3.5 text-[#3c65f5] shrink-0" />
+                                  <Mail className="h-3.5 w-3.5 text-[#4d7cff] shrink-0" />
                                   <span className="text-[10px]">{company.hrEmail || 'N/A'}</span>
                                 </div>
                                 {parsedData?.hrPhone && (
@@ -2747,15 +2747,15 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                                 {company.companyUrl && (
                                   <div className="flex items-center gap-2">
                                     <Globe2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                                    <a href={company.companyUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#05264e] hover:underline truncate">
+                                    <a href={company.companyUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#0E0E23] hover:underline truncate">
                                       {company.companyUrl.length > 35 ? company.companyUrl.substring(0, 35) + '...' : company.companyUrl}
                                     </a>
                                   </div>
                                 )}
                                 {company.linkedInUrl && (
                                   <div className="flex items-center gap-2">
-                                    <ExternalLink className="h-3.5 w-3.5 text-[#3c65f5] shrink-0" />
-                                    <a href={company.linkedInUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#05264e] hover:underline">LinkedIn</a>
+                                    <ExternalLink className="h-3.5 w-3.5 text-[#4d7cff] shrink-0" />
+                                    <a href={company.linkedInUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#0E0E23] hover:underline">LinkedIn</a>
                                   </div>
                                 )}
                                 {parsedData?.revenue && (
@@ -2841,7 +2841,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
-                    <div className="h-6 w-6 rounded-full bg-blue-100 text-[#3c65f5] flex items-center justify-center text-xs font-bold shrink-0">3</div>
+                    <div className="h-6 w-6 rounded-full bg-blue-100 text-[#4d7cff] flex items-center justify-center text-xs font-bold shrink-0">3</div>
                     <div>
                       <p className="text-xs font-medium">Create Profiles</p>
                       <p className="text-[10px] text-muted-foreground">Auto-create candidate accounts in portal</p>
@@ -2929,15 +2929,15 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <CheckCircle2 className="h-5 w-5 text-green-600" />
-                    <h3 className="text-sm font-semibold text-green-800 dark:text-[#3c65f5]">Upload Complete!</h3>
+                    <h3 className="text-sm font-semibold text-green-800 dark:text-[#4d7cff]">Upload Complete!</h3>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="p-2 rounded-lg bg-muted/50 text-center">
                       <p className="text-lg font-bold">{uploadResult.totalProcessed}</p>
                       <p className="text-[10px] text-muted-foreground">Total Processed</p>
                     </div>
-                    <div className="p-2 rounded-lg bg-[#eff2fb] dark:bg-[#05264e]/20 text-center">
-                      <p className="text-lg font-bold text-green-700 dark:text-[#3c65f5]">{uploadResult.created}</p>
+                    <div className="p-2 rounded-lg bg-[#eff2fb] dark:bg-[#0E0E23]/20 text-center">
+                      <p className="text-lg font-bold text-green-700 dark:text-[#4d7cff]">{uploadResult.created}</p>
                       <p className="text-[10px] text-muted-foreground">Created</p>
                     </div>
                     <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-center">
@@ -2957,7 +2957,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                       <div className="max-h-[200px] overflow-y-auto space-y-1">
                         {uploadResult.results.map((r: any, idx: number) => (
                           <div key={idx} className={`flex items-center justify-between p-2 rounded text-xs ${
-                            r.status === 'created' ? 'bg-[#eff2fb] dark:bg-[#05264e]/10' :
+                            r.status === 'created' ? 'bg-[#eff2fb] dark:bg-[#0E0E23]/10' :
                             r.status === 'duplicate' ? 'bg-amber-50 dark:bg-amber-900/10' :
                             'bg-red-50 dark:bg-red-900/10'
                           }`}>
@@ -2970,7 +2970,7 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                             </div>
                             <div className="flex items-center gap-2">
                               {r.status === 'created' && r.tempPassword && (
-                                <Badge className="bg-blue-100 text-[#3c65f5] text-[9px]" variant="secondary">
+                                <Badge className="bg-blue-100 text-[#4d7cff] text-[9px]" variant="secondary">
                                   PW: {r.tempPassword}
                                 </Badge>
                               )}
@@ -3140,13 +3140,13 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
                 <SelectContent>
                   <SelectItem value="CANDIDATE_BUDDY">
                     <div className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5" style={{ color: '#05264e' }} />
+                      <Users className="h-3.5 w-3.5" style={{ color: '#0E0E23' }} />
                       Candidate Buddy
                     </div>
                   </SelectItem>
                   <SelectItem value="ADMIN_OUTREACH_COMPANY">
                     <div className="flex items-center gap-2">
-                      <Building2 className="h-3.5 w-3.5" style={{ color: '#3c65f5' }} />
+                      <Building2 className="h-3.5 w-3.5" style={{ color: '#4d7cff' }} />
                       Company Outreach
                     </div>
                   </SelectItem>
@@ -3210,9 +3210,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
               onClick={handleCreateAgent}
               disabled={!newAgent.name.trim()}
               className="text-white"
-              style={{ backgroundColor: '#05264e' }}
-              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+              style={{ backgroundColor: '#0E0E23' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
             >
               Create Agent
             </Button>
@@ -3290,9 +3290,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
             <Button
               onClick={handleUpdateAgent}
               className="text-white"
-              style={{ backgroundColor: '#05264e' }}
-              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+              style={{ backgroundColor: '#0E0E23' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
             >
               Save Changes
             </Button>
@@ -3416,9 +3416,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
               onClick={handleCreateTemplate}
               disabled={!newTemplate.name || !newTemplate.subject || !newTemplate.body}
               className="text-white"
-              style={{ backgroundColor: '#05264e' }}
-              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+              style={{ backgroundColor: '#0E0E23' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
             >
               Create Template
             </Button>
@@ -3507,9 +3507,9 @@ export function AIAgentDashboard({ defaultTab }: { defaultTab?: string }) {
               onClick={handleSendEmail}
               disabled={!emailForm.toEmail || !emailForm.subject || !emailForm.body}
               className="text-white"
-              style={{ backgroundColor: '#05264e' }}
-              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#3c65f5')}
-              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#05264e')}
+              style={{ backgroundColor: '#0E0E23' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#4d7cff')}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0E0E23')}
             >
               <Send className="h-4 w-4 mr-1" />
               Send Email

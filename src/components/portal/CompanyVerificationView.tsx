@@ -129,8 +129,8 @@ export function CompanyVerificationView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Company Verification</h2>
-          <p className="text-sm text-[#66789C]">{stats.total} companies · {stats.pending} pending · {stats.verified} verified</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Company Verification</h2>
+          <p className="text-sm text-[#7F839A]">{stats.total} companies · {stats.pending} pending · {stats.verified} verified</p>
         </div>
       </div>
 
@@ -138,18 +138,18 @@ export function CompanyVerificationView() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { label: 'Pending Review', value: stats.pending, color: '#ea5703', icon: Clock },
-          { label: 'Verified', value: stats.verified, color: '#05264e', icon: CheckCircle2 },
+          { label: 'Verified', value: stats.verified, color: '#0E0E23', icon: CheckCircle2 },
           { label: 'Total Companies', value: stats.total, color: theme.primary, icon: Building2 },
         ].map(item => (
-          <Card key={item.label} className="border-[#E4E8EC]">
+          <Card key={item.label} className="border-[#E4E7F0]">
             <CardContent className="p-4 flex items-center gap-3">
               <div className="h-9 w-9 rounded-lg flex items-center justify-center"
                 style={{ backgroundColor: `${item.color}12`, color: item.color }}>
                 <item.icon className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs text-[#66789C]">{item.label}</p>
-                <p className="text-lg font-bold text-[#05264e]">{item.value}</p>
+                <p className="text-xs text-[#7F839A]">{item.label}</p>
+                <p className="text-lg font-bold text-[#0E0E23]">{item.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -157,18 +157,18 @@ export function CompanyVerificationView() {
       </div>
 
       {/* Filters */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#66789C]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F839A]" />
               <Input placeholder="Search companies..." value={search} onChange={e => setSearch(e.target.value)}
-                className="pl-10 h-9 bg-[#F9FAFB] border-[#E4E8EC] text-sm rounded-lg"
+                className="pl-10 h-9 bg-[#F6F9FB] border-[#E4E7F0] text-sm rounded-lg"
                 onKeyDown={e => e.key === 'Enter' && fetchCompanies()} />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
-                <Filter className="h-3.5 w-3.5 mr-1 text-[#66789C]" /><SelectValue placeholder="Status" />
+              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
+                <Filter className="h-3.5 w-3.5 mr-1 text-[#7F839A]" /><SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
@@ -188,25 +188,25 @@ export function CompanyVerificationView() {
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin" style={{ color: theme.primary }} />
-          <span className="ml-2 text-sm text-[#66789C]">Loading companies...</span>
+          <span className="ml-2 text-sm text-[#7F839A]">Loading companies...</span>
         </div>
       ) : companies.length === 0 ? (
-        <Card className="border-[#E4E8EC]">
-          <CardContent className="p-8 text-center text-sm text-[#66789C]">
+        <Card className="border-[#E4E7F0]">
+          <CardContent className="p-8 text-center text-sm text-[#7F839A]">
             No companies found matching your filters
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
           {companies.map(company => (
-            <Card key={company.id} className="border-[#E4E8EC] hover:shadow-md transition-shadow">
+            <Card key={company.id} className="border-[#E4E7F0] hover:shadow-md transition-shadow">
               <CardContent className="p-4">
                 <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                   {/* Company Logo/Avatar */}
                   <div className="flex-shrink-0">
                     {company.companyLogo ? (
                       <img src={company.companyLogo} alt={company.companyName}
-                        className="h-12 w-12 rounded-lg object-cover border border-[#E4E8EC]" />
+                        className="h-12 w-12 rounded-lg object-cover border border-[#E4E7F0]" />
                     ) : (
                       <div className="h-12 w-12 rounded-lg flex items-center justify-center"
                         style={{ backgroundColor: `${theme.primary}12`, color: theme.primary }}>
@@ -219,7 +219,7 @@ export function CompanyVerificationView() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#05264e] flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-[#0E0E23] flex items-center gap-2">
                           {company.companyName}
                           {company.isVerified ? (
                             <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-blue-50 text-blue-700">
@@ -235,7 +235,7 @@ export function CompanyVerificationView() {
                             </Badge>
                           )}
                         </h3>
-                        <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-[#66789C]">
+                        <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-[#7F839A]">
                           {company.industry && <span className="flex items-center gap-1"><Building2 className="h-3 w-3" />{company.industry}</span>}
                           {company.companySize && <span className="flex items-center gap-1"><Users className="h-3 w-3" />{company.companySize}</span>}
                           {company.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{company.location}</span>}
@@ -248,7 +248,7 @@ export function CompanyVerificationView() {
                         {!company.isVerified && !isRejected(company) && (
                           <>
                             <Button size="sm" className="h-7 text-xs text-white rounded-md"
-                              style={{ backgroundColor: '#05264e' }}
+                              style={{ backgroundColor: '#0E0E23' }}
                               onClick={() => openAction(company, 'approve')}>
                               <CheckCircle2 className="h-3 w-3 mr-1" /> Approve
                             </Button>
@@ -256,7 +256,7 @@ export function CompanyVerificationView() {
                               onClick={() => openAction(company, 'reject')}>
                               <XCircle className="h-3 w-3 mr-1" /> Reject
                             </Button>
-                            <Button size="sm" variant="ghost" className="h-7 text-xs rounded-md text-[#66789C]"
+                            <Button size="sm" variant="ghost" className="h-7 text-xs rounded-md text-[#7F839A]"
                               onClick={() => openAction(company, 'request_info')}>
                               <MessageSquare className="h-3 w-3 mr-1" /> Request Info
                             </Button>
@@ -274,28 +274,28 @@ export function CompanyVerificationView() {
                     {/* Contact & Details */}
                     <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div className="space-y-1">
-                        <p className="text-[10px] font-semibold text-[#66789C] uppercase">Contact</p>
-                        <div className="flex items-center gap-1.5 text-[#05264e]">
+                        <p className="text-[10px] font-semibold text-[#7F839A] uppercase">Contact</p>
+                        <div className="flex items-center gap-1.5 text-[#0E0E23]">
                           <span className="font-medium">{company.user.name}</span>
-                          <span className="text-[#66789C]">({company.user.email})</span>
+                          <span className="text-[#7F839A]">({company.user.email})</span>
                         </div>
                         {(company.contactEmail || company.contactPhone) && (
-                          <div className="flex items-center gap-3 text-[#66789C]">
+                          <div className="flex items-center gap-3 text-[#7F839A]">
                             {company.contactEmail && <span className="flex items-center gap-1"><Mail className="h-3 w-3" />{company.contactEmail}</span>}
                             {company.contactPhone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{company.contactPhone}</span>}
                           </div>
                         )}
                       </div>
                       <div className="space-y-1">
-                        <p className="text-[10px] font-semibold text-[#66789C] uppercase">Online</p>
-                        <div className="flex items-center gap-3 text-[#66789C]">
+                        <p className="text-[10px] font-semibold text-[#7F839A] uppercase">Online</p>
+                        <div className="flex items-center gap-3 text-[#7F839A]">
                           {company.website && (
-                            <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#05264e]">
+                            <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#0E0E23]">
                               <Globe className="h-3 w-3" />Website <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
                           {company.linkedInUrl && (
-                            <a href={company.linkedInUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#05264e]">
+                            <a href={company.linkedInUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[#0E0E23]">
                               LinkedIn <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
@@ -305,16 +305,16 @@ export function CompanyVerificationView() {
 
                     {/* Jobs */}
                     {company.jobs.length > 0 && (
-                      <div className="mt-3 pt-2 border-t border-[#E4E8EC]">
-                        <p className="text-[10px] font-semibold text-[#66789C] uppercase mb-1">Recent Jobs ({company.jobs.length})</p>
+                      <div className="mt-3 pt-2 border-t border-[#E4E7F0]">
+                        <p className="text-[10px] font-semibold text-[#7F839A] uppercase mb-1">Recent Jobs ({company.jobs.length})</p>
                         <div className="flex flex-wrap gap-1.5">
                           {company.jobs.slice(0, 3).map(job => (
-                            <Badge key={job.id} variant="outline" className="text-[10px] px-2 py-0.5 border-[#E4E8EC] text-[#66789C]">
+                            <Badge key={job.id} variant="outline" className="text-[10px] px-2 py-0.5 border-[#E4E7F0] text-[#7F839A]">
                               {job.title}
                             </Badge>
                           ))}
                           {company.jobs.length > 3 && (
-                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-[#E4E8EC] text-[#66789C]">
+                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-[#E4E7F0] text-[#7F839A]">
                               +{company.jobs.length - 3} more
                             </Badge>
                           )}
@@ -341,33 +341,33 @@ export function CompanyVerificationView() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="p-3 rounded-lg bg-[#F9FAFB] border border-[#E4E8EC]">
-              <p className="text-sm font-medium text-[#05264e]">{selectedCompany?.companyName}</p>
-              <p className="text-xs text-[#66789C]">{selectedCompany?.industry} · {selectedCompany?.location}</p>
+            <div className="p-3 rounded-lg bg-[#F6F9FB] border border-[#E4E7F0]">
+              <p className="text-sm font-medium text-[#0E0E23]">{selectedCompany?.companyName}</p>
+              <p className="text-xs text-[#7F839A]">{selectedCompany?.industry} · {selectedCompany?.location}</p>
             </div>
 
             {actionType === 'reject' && (
               <div>
-                <Label className="text-xs font-medium text-[#05264e]">Rejection Reason *</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Rejection Reason *</Label>
                 <Textarea value={actionReason} onChange={e => setActionReason(e.target.value)}
                   placeholder="Provide a reason for rejection..."
-                  className="mt-1.5 min-h-[80px] text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                  className="mt-1.5 min-h-[80px] text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
               </div>
             )}
 
             <div>
-              <Label className="text-xs font-medium text-[#05264e]">
+              <Label className="text-xs font-medium text-[#0E0E23]">
                 {actionType === 'request_info' ? 'What information is needed?' : 'Admin Notes (optional)'}
               </Label>
               <Textarea value={actionNotes} onChange={e => setActionNotes(e.target.value)}
                 placeholder={actionType === 'request_info' ? 'Describe what additional information you need...' : 'Optional notes...'}
-                className="mt-1.5 min-h-[80px] text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                className="mt-1.5 min-h-[80px] text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
             </div>
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" className="text-sm rounded-lg" onClick={() => setActionDialogOpen(false)}>Cancel</Button>
             <Button className="text-white text-sm rounded-lg" disabled={submitting || (actionType === 'reject' && !actionReason)}
-              style={{ backgroundColor: actionType === 'reject' ? '#DC2626' : actionType === 'approve' ? '#05264e' : theme.primary }}
+              style={{ backgroundColor: actionType === 'reject' ? '#DC2626' : actionType === 'approve' ? '#0E0E23' : theme.primary }}
               onClick={handleAction}>
               {submitting && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
               {actionType === 'approve' ? 'Approve' : actionType === 'reject' ? 'Reject' : 'Send Request'}

@@ -24,19 +24,19 @@ import {
 
 // Job categories config
 const jobCategoriesConfig = [
-  { icon: Code, label: 'IT & Software', keywords: ['React', 'Node', 'Python', 'TypeScript', 'AWS', 'Docker'], color: 'bg-[#eff2fb] text-[#3c65f5] border-[#e0e6f7]' },
+  { icon: Code, label: 'IT & Software', keywords: ['React', 'Node', 'Python', 'TypeScript', 'AWS', 'Docker'], color: 'bg-[#eff2fb] text-[#4d7cff] border-[#e0e6f7]' },
   { icon: IndianRupee, label: 'Banking & Finance', keywords: ['CA', 'CFA', 'Accounting', 'Banking', 'Investment'], color: 'bg-amber-50 text-amber-700 border-amber-200' },
   { icon: Heart, label: 'Healthcare', keywords: ['Doctor', 'Nurse', 'Pharma', 'Medical', 'Clinical'], color: 'bg-red-50 text-red-700 border-red-200' },
   { icon: PenTool, label: 'Marketing', keywords: ['SEO', 'Content', 'Social Media', 'Brand', 'Growth'], color: 'bg-[#fff8eb] text-purple-700 border-[#ffecc8]' },
-  { icon: GraduationCap, label: 'Education', keywords: ['Teacher', 'Professor', 'Trainer', 'Curriculum'], color: 'bg-[#eff2fb] text-[#3c65f5] border-[#e0e6f7]' },
+  { icon: GraduationCap, label: 'Education', keywords: ['Teacher', 'Professor', 'Trainer', 'Curriculum'], color: 'bg-[#eff2fb] text-[#4d7cff] border-[#e0e6f7]' },
   { icon: TrendingUp, label: 'Sales', keywords: ['B2B', 'B2C', 'Enterprise', 'SaaS', 'Revenue'], color: 'bg-orange-50 text-orange-700 border-orange-200' },
   { icon: Building2, label: 'Engineering', keywords: ['Civil', 'Mechanical', 'Electrical', 'Project Mgmt'], color: 'bg-teal-50 text-teal-700 border-teal-200' },
-  { icon: Cpu, label: 'Data Science', keywords: ['ML', 'AI', 'Analytics', 'Python', 'Statistics'], color: 'bg-[#eff2fb] text-[#05264e] border-[#e0e6f7]' },
+  { icon: Cpu, label: 'Data Science', keywords: ['ML', 'AI', 'Analytics', 'Python', 'Statistics'], color: 'bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7]' },
 ]
 
 // Company colors
 const companyColors = [
-  'bg-[#05264e]', 'bg-[#3c65f5]', 'bg-[#3c65f5]', 'bg-[#d93025]',
+  'bg-[#0E0E23]', 'bg-[#4d7cff]', 'bg-[#4d7cff]', 'bg-[#d93025]',
   'bg-[#7c66ff]', 'bg-[#a55fff]', 'bg-[#00cc9a]', 'bg-[#2869fe]',
 ]
 
@@ -84,19 +84,19 @@ const testimonials: { name: string; role: string; text: string; rating: number; 
 
 // How it works steps
 const howItWorksSteps = [
-  { step: '01', icon: FileText, title: 'Create Your Profile', desc: 'Sign up and build your AI-powered resume. Our smart builder auto-suggests skills, formats, and keywords that recruiters search for most.', color: 'from-[#05264e] to-[#05264e]' },
-  { step: '02', icon: Brain, title: 'AI Matches You to Jobs', desc: 'Our intelligent engine analyzes your skills, experience, and preferences to surface the most relevant opportunities — no endless scrolling needed.', color: 'from-[#3c65f5] to-[#05264e]' },
-  { step: '03', icon: Target, title: 'Practice with AI Interviews', desc: 'Prepare with realistic AI mock interviews. Get instant feedback on communication, technical depth, and confidence before your real interview.', color: 'from-[#3c65f5] to-[#e9a000]' },
-  { step: '04', icon: Trophy, title: 'Get Hired Faster', desc: 'With AI-enhanced resumes, verified skills, and interview readiness, you stand out to employers and land your dream job significantly faster.', color: 'from-[#05264e] to-[#05264e]' },
+  { step: '01', icon: FileText, title: 'Create Your Profile', desc: 'Sign up and build your AI-powered resume. Our smart builder auto-suggests skills, formats, and keywords that recruiters search for most.', color: 'from-[#0E0E23] to-[#0E0E23]' },
+  { step: '02', icon: Brain, title: 'AI Matches You to Jobs', desc: 'Our intelligent engine analyzes your skills, experience, and preferences to surface the most relevant opportunities — no endless scrolling needed.', color: 'from-[#4d7cff] to-[#0E0E23]' },
+  { step: '03', icon: Target, title: 'Practice with AI Interviews', desc: 'Prepare with realistic AI mock interviews. Get instant feedback on communication, technical depth, and confidence before your real interview.', color: 'from-[#4d7cff] to-[#e9a000]' },
+  { step: '04', icon: Trophy, title: 'Get Hired Faster', desc: 'With AI-enhanced resumes, verified skills, and interview readiness, you stand out to employers and land your dream job significantly faster.', color: 'from-[#0E0E23] to-[#0E0E23]' },
 ]
 
 // Career journey steps
 const careerJourneySteps = [
-  { icon: BookOpen, title: 'Learn & Upskill', desc: 'Industry-aligned courses that auto-update your profile with verified skills and certifications', color: 'bg-[#05264e]' },
-  { icon: FileText, title: 'Build Smart Resume', desc: 'AI-powered resume builder that optimizes for ATS systems and highlights your strongest qualifications', color: 'bg-[#3c65f5]' },
-  { icon: Brain, title: 'Practice Interviews', desc: 'AI mock interviews with real-time feedback on communication, technical skills, and confidence levels', color: 'bg-[#3c65f5]' },
-  { icon: Target, title: 'Get Matched', desc: 'Intelligent job matching based on your complete profile — skills, experience, and career preferences', color: 'bg-[#05264e]' },
-  { icon: Trophy, title: 'Land Your Dream Job', desc: 'Stand out with AI-verified skills, polished resumes, and interview-ready confidence to get hired faster', color: 'bg-[#05264e]' },
+  { icon: BookOpen, title: 'Learn & Upskill', desc: 'Industry-aligned courses that auto-update your profile with verified skills and certifications', color: 'bg-[#0E0E23]' },
+  { icon: FileText, title: 'Build Smart Resume', desc: 'AI-powered resume builder that optimizes for ATS systems and highlights your strongest qualifications', color: 'bg-[#4d7cff]' },
+  { icon: Brain, title: 'Practice Interviews', desc: 'AI mock interviews with real-time feedback on communication, technical skills, and confidence levels', color: 'bg-[#4d7cff]' },
+  { icon: Target, title: 'Get Matched', desc: 'Intelligent job matching based on your complete profile — skills, experience, and career preferences', color: 'bg-[#0E0E23]' },
+  { icon: Trophy, title: 'Land Your Dream Job', desc: 'Stand out with AI-verified skills, polished resumes, and interview-ready confidence to get hired faster', color: 'bg-[#0E0E23]' },
 ]
 
 export function HomePage() {
@@ -187,7 +187,7 @@ export function HomePage() {
       <section className="relative bg-[#eff2fb] overflow-hidden">
         {/* soft decorative blobs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#3c65f5]/10 rounded-full blur-3xl" />
+          <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#4d7cff]/10 rounded-full blur-3xl" />
           <div className="absolute bottom-0 -right-24 w-[30rem] h-[30rem] bg-[#e0e6f7]/60 rounded-full blur-3xl" />
         </div>
 
@@ -197,12 +197,12 @@ export function HomePage() {
             <div>
               <motion.h1
                 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}
-                className="text-4xl sm:text-[44px] lg:text-[48px] lg:leading-[60px] font-bold text-[#05264e]"
+                className="text-4xl sm:text-[44px] lg:text-[48px] lg:leading-[60px] font-bold text-[#0E0E23]"
               >
                 Get The{' '}
                 <span className="relative inline-block">
-                  <span className="absolute left-0 bottom-1 w-full h-[16px] bg-[#3c65f5] opacity-10" aria-hidden />
-                  <span className="relative text-[#3c65f5]">Right Job</span>
+                  <span className="absolute left-0 bottom-1 w-full h-[16px] bg-[#4d7cff] opacity-10" aria-hidden />
+                  <span className="relative text-[#4d7cff]">Right Job</span>
                 </span>
                 <br className="hidden sm:block" /> You Deserve
               </motion.h1>
@@ -224,7 +224,7 @@ export function HomePage() {
                   <select
                     value={searchExp}
                     onChange={(e) => setSearchExp(e.target.value)}
-                    className="w-full h-11 pl-9 pr-7 rounded-md text-sm font-medium text-[#4f5e64] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#3c65f5] appearance-none cursor-pointer"
+                    className="w-full h-11 pl-9 pr-7 rounded-md text-sm font-medium text-[#4f5e64] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#4d7cff] appearance-none cursor-pointer"
                   >
                     <option value="">Experience</option>
                     <option>Fresher</option>
@@ -240,7 +240,7 @@ export function HomePage() {
                   <select
                     value={searchLocation}
                     onChange={(e) => setSearchLocation(e.target.value)}
-                    className="w-full h-11 pl-9 pr-7 rounded-md text-sm font-medium text-[#4f5e64] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#3c65f5] appearance-none cursor-pointer"
+                    className="w-full h-11 pl-9 pr-7 rounded-md text-sm font-medium text-[#4f5e64] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#4d7cff] appearance-none cursor-pointer"
                   >
                     <option value="">Location</option>
                     <option>All India</option>
@@ -262,12 +262,12 @@ export function HomePage() {
                     onChange={(e) => setSearchSkill(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                     placeholder="Your keyword..."
-                    className="w-full h-11 pl-9 pr-3 rounded-md text-sm text-[#05264e] placeholder:text-[#a0abb8] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#3c65f5]"
+                    className="w-full h-11 pl-9 pr-3 rounded-md text-sm text-[#0E0E23] placeholder:text-[#a0abb8] bg-gray-50 border-0 focus:outline-none focus:ring-2 focus:ring-[#4d7cff]"
                   />
                 </div>
                 <button
                   onClick={handleSearch}
-                  className="h-11 px-6 bg-[#3c65f5] hover:bg-[#05264e] text-white text-sm font-semibold rounded-md flex items-center justify-center gap-2 transition-colors flex-shrink-0"
+                  className="h-11 px-6 bg-[#4d7cff] hover:bg-[#0E0E23] text-white text-sm font-semibold rounded-md flex items-center justify-center gap-2 transition-colors flex-shrink-0"
                 >
                   <Search className="h-4 w-4" /> Search
                 </button>
@@ -276,14 +276,14 @@ export function HomePage() {
               {/* Popular searches — template style: gray label + underlined links */}
               <motion.p
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
-                className="mt-5 text-xs text-[#66789c]"
+                className="mt-5 text-xs text-[#7F839A]"
               >
                 Popular Searches:{' '}
                 {['Designer', 'Developer', 'Data Science', 'Marketing', 'Sales', 'Engineer'].map((t) => (
                   <button
                     key={t}
                     onClick={() => { setSearchSkill(t); setTimeout(handleSearch, 80) }}
-                    className="underline underline-offset-2 text-[#4f5e64] hover:text-[#3c65f5] mx-1 font-medium"
+                    className="underline underline-offset-2 text-[#4f5e64] hover:text-[#4d7cff] mx-1 font-medium"
                   >
                     {t}
                   </button>
@@ -317,8 +317,8 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
-            <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">The Meaning Behind Our Name</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Why <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">3 Boxes</span>?</h2>
+            <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">The Meaning Behind Our Name</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Why <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">3 Boxes</span>?</h2>
             <p className="text-gray-500 mt-3 text-sm max-w-2xl mx-auto leading-relaxed">
               The three boxes represent the three pillars of a successful career journey — Skills, Resume, and Career. Each box builds upon the previous one, creating a complete ecosystem where every action you take strengthens your path to your dream job.
             </p>
@@ -329,11 +329,11 @@ export function HomePage() {
             <div className="hidden md:block absolute top-1/3 left-0 right-0 pointer-events-none z-0">
               <svg className="w-full h-16" viewBox="0 0 900 64" fill="none" preserveAspectRatio="xMidYMid meet">
                 {/* Arrow from Box 1 to Box 2 */}
-                <path d="M180 32 C220 32, 240 20, 280 20 C320 20, 340 32, 380 32" stroke="#05264e" strokeWidth="2.5" strokeDasharray="8 4" fill="none" opacity="0.4" />
-                <polygon points="378,26 390,32 378,38" fill="#05264e" opacity="0.4" />
+                <path d="M180 32 C220 32, 240 20, 280 20 C320 20, 340 32, 380 32" stroke="#0E0E23" strokeWidth="2.5" strokeDasharray="8 4" fill="none" opacity="0.4" />
+                <polygon points="378,26 390,32 378,38" fill="#0E0E23" opacity="0.4" />
                 {/* Arrow from Box 2 to Box 3 */}
-                <path d="M480 32 C520 32, 540 44, 580 44 C620 44, 640 32, 680 32" stroke="#3c65f5" strokeWidth="2.5" strokeDasharray="8 4" fill="none" opacity="0.4" />
-                <polygon points="678,26 690,32 678,38" fill="#3c65f5" opacity="0.4" />
+                <path d="M480 32 C520 32, 540 44, 580 44 C620 44, 640 32, 680 32" stroke="#4d7cff" strokeWidth="2.5" strokeDasharray="8 4" fill="none" opacity="0.4" />
+                <polygon points="678,26 690,32 678,38" fill="#4d7cff" opacity="0.4" />
               </svg>
             </div>
 
@@ -342,7 +342,7 @@ export function HomePage() {
                 icon: BookOpen,
                 title: 'Box 1: Skills & Training',
                 desc: 'The foundation of your career. Our integrated training portal offers industry-aligned courses that automatically update your skill profile. Every course completed, every certificate earned, instantly reflects across your entire 3 Boxes presence.',
-                color: 'from-[#05264e] to-[#05264e]',
+                color: 'from-[#0E0E23] to-[#0E0E23]',
                 tag: 'Foundation',
                 items: ['Industry-aligned courses', 'Auto-updating skill profiles', 'Verified certificates'],
                 glowColor: 'shadow-green-200/50',
@@ -351,7 +351,7 @@ export function HomePage() {
                 icon: FileText,
                 title: 'Box 2: Smart Resume',
                 desc: 'Your professional identity, powered by AI. Our AI Resume Builder crafts ATS-optimized resumes that highlight your strongest qualifications. Skills auto-populate from training completions, ensuring your resume is always current and competitive.',
-                color: 'from-[#3c65f5] to-[#05264e]',
+                color: 'from-[#4d7cff] to-[#0E0E23]',
                 tag: 'Identity',
                 items: ['AI-powered resume builder', 'ATS-optimized formatting', 'Auto-populated skills'],
                 glowColor: 'shadow-blue-200/50',
@@ -360,7 +360,7 @@ export function HomePage() {
                 icon: Trophy,
                 title: 'Box 3: Career & Jobs',
                 desc: 'The destination — your dream career. AI-powered job matching connects your complete profile (skills + resume + interview readiness) with the perfect opportunities. Practice with AI mock interviews, get matched, and land your dream job faster.',
-                color: 'from-[#05264e] to-[#05264e]',
+                color: 'from-[#0E0E23] to-[#0E0E23]',
                 tag: 'Destination',
                 items: ['Smart job matching', 'AI mock interviews', 'Higher visibility to employers'],
                 glowColor: 'shadow-teal-200/50',
@@ -371,7 +371,7 @@ export function HomePage() {
                 transition={{ delay: i * 0.15 }} viewport={{ once: true }}
                 className="relative z-10"
               >
-                <Card className={`border-0 shadow-sm hover:shadow-xl ${box.glowColor} transition-all h-full group overflow-hidden hover:border-t-4 hover:border-t-[#05264e]`}>
+                <Card className={`border-0 shadow-sm hover:shadow-xl ${box.glowColor} transition-all h-full group overflow-hidden hover:border-t-4 hover:border-t-[#0E0E23]`}>
                   <div className={`bg-gradient-to-br ${box.color} p-6 text-center relative`}>
                     <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                     <Badge className="bg-white/20 text-white border-0 text-[10px] rounded-full px-3 py-0.5 font-semibold mb-3">{box.tag}</Badge>
@@ -385,7 +385,7 @@ export function HomePage() {
                     <div className="space-y-2">
                       {box.items.map((item, j) => (
                         <div key={j} className="flex items-center gap-2 text-sm">
-                          <CheckCircle2 className="h-4 w-4 text-[#05264e] flex-shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-[#0E0E23] flex-shrink-0" />
                           <span className="text-gray-700 font-medium">{item}</span>
                         </div>
                       ))}
@@ -400,30 +400,30 @@ export function HomePage() {
           <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-10 text-center">
             <div className="inline-flex items-center gap-4 bg-gradient-to-r from-[#eff2fb] via-white to-amber-50 rounded-full px-8 py-4 border border-green-100 shadow-sm">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#05264e] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#0E0E23] flex items-center justify-center">
                   <BookOpen className="h-4 w-4 text-white" />
                 </div>
-                <span className="text-sm font-bold text-[#05264e]">Skills</span>
+                <span className="text-sm font-bold text-[#0E0E23]">Skills</span>
               </div>
               <svg width="40" height="16" viewBox="0 0 40 16" fill="none">
-                <path d="M0 8 L12 8 L16 4 L20 8 L24 4 L28 8 L40 8" stroke="#05264e" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
-                <polygon points="36,4 42,8 36,12" fill="#05264e" opacity="0.5" />
+                <path d="M0 8 L12 8 L16 4 L20 8 L24 4 L28 8 L40 8" stroke="#0E0E23" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+                <polygon points="36,4 42,8 36,12" fill="#0E0E23" opacity="0.5" />
               </svg>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#3c65f5] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#4d7cff] flex items-center justify-center">
                   <FileText className="h-4 w-4 text-white" />
                 </div>
-                <span className="text-sm font-bold text-[#3c65f5]">Resume</span>
+                <span className="text-sm font-bold text-[#4d7cff]">Resume</span>
               </div>
               <svg width="40" height="16" viewBox="0 0 40 16" fill="none">
-                <path d="M0 8 L12 8 L16 4 L20 8 L24 4 L28 8 L40 8" stroke="#3c65f5" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
-                <polygon points="36,4 42,8 36,12" fill="#3c65f5" opacity="0.5" />
+                <path d="M0 8 L12 8 L16 4 L20 8 L24 4 L28 8 L40 8" stroke="#4d7cff" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+                <polygon points="36,4 42,8 36,12" fill="#4d7cff" opacity="0.5" />
               </svg>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#05264e] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#0E0E23] flex items-center justify-center">
                   <Trophy className="h-4 w-4 text-white" />
                 </div>
-                <span className="text-sm font-bold text-[#05264e]">Career</span>
+                <span className="text-sm font-bold text-[#0E0E23]">Career</span>
               </div>
             </div>
           </motion.div>
@@ -440,13 +440,13 @@ export function HomePage() {
       {/* ===== JOB CATEGORIES ===== */}
       <section className="py-12 bg-[#f9fafb] relative">
         {/* Decorative dots pattern */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.03]" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, #05264e 1px, transparent 0)', backgroundSize: '32px 32px'}} />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.03]" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, #0E0E23 1px, transparent 0)', backgroundSize: '32px 32px'}} />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">Browse Jobs by <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">Category</span></h2>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">Browse Jobs by <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">Category</span></h2>
             <Link href="/find-jobs">
-              <Button variant="ghost" className="text-[#05264e] text-sm font-semibold">
+              <Button variant="ghost" className="text-[#0E0E23] text-sm font-semibold">
                 View All <ChevronDown className="h-4 w-4 ml-1" />
               </Button>
             </Link>
@@ -476,8 +476,8 @@ export function HomePage() {
       <section className="py-16 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#05264e]">Latest Jobs Post</h2>
-            <p className="mt-2 text-sm sm:text-base text-[#66789c]">Explore the different types of available jobs to apply. Discover which job is right for you.</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0E0E23]">Latest Jobs Post</h2>
+            <p className="mt-2 text-sm sm:text-base text-[#7F839A]">Explore the different types of available jobs to apply. Discover which job is right for you.</p>
           </div>
 
           {/* Category pill tabs (template: first active with blue border) */}
@@ -486,8 +486,8 @@ export function HomePage() {
               onClick={() => setActiveCat('All')}
               className={`inline-flex items-center gap-2 border rounded-md px-4 py-2 text-xs font-semibold transition-all ${
                 activeCat === 'All'
-                  ? 'bg-[#eff2fb] border-[#3c65f5] text-[#05264e]'
-                  : 'bg-white border-[#e0e6f7] text-[#4f5e64] hover:border-[#3c65f5] hover:text-[#3c65f5]'
+                  ? 'bg-[#eff2fb] border-[#4d7cff] text-[#0E0E23]'
+                  : 'bg-white border-[#e0e6f7] text-[#4f5e64] hover:border-[#4d7cff] hover:text-[#4d7cff]'
               }`}
             >
               <Briefcase className="h-3.5 w-3.5" /> All
@@ -498,8 +498,8 @@ export function HomePage() {
                 onClick={() => setActiveCat(cat.label)}
                 className={`inline-flex items-center gap-2 border rounded-md px-4 py-2 text-xs font-semibold transition-all ${
                   activeCat === cat.label
-                    ? 'bg-[#eff2fb] border-[#3c65f5] text-[#05264e]'
-                    : 'bg-white border-[#e0e6f7] text-[#4f5e64] hover:border-[#3c65f5] hover:text-[#3c65f5]'
+                    ? 'bg-[#eff2fb] border-[#4d7cff] text-[#0E0E23]'
+                    : 'bg-white border-[#e0e6f7] text-[#4f5e64] hover:border-[#4d7cff] hover:text-[#4d7cff]'
                 }`}
               >
                 <cat.icon className="h-3.5 w-3.5" /> {cat.label}
@@ -525,8 +525,8 @@ export function HomePage() {
           ) : filteredJobs.length === 0 ? (
             <div className="text-center py-12 bg-[#f8faff] rounded-lg border border-[#e0e6f7]">
               <Briefcase className="h-12 w-12 mx-auto mb-3 text-[#e0e6f7]" />
-              <p className="text-lg font-semibold text-[#05264e]">No jobs available yet</p>
-              <p className="text-sm text-[#66789c] mt-1">Check back soon for new opportunities</p>
+              <p className="text-lg font-semibold text-[#0E0E23]">No jobs available yet</p>
+              <p className="text-sm text-[#7F839A] mt-1">Check back soon for new opportunities</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -547,31 +547,31 @@ export function HomePage() {
                       />
                       <span
                         className="absolute top-3 left-3 text-[10px] font-bold text-white px-2.5 py-1 rounded uppercase tracking-wide shadow-sm"
-                        style={{ backgroundColor: (job.jobType || '').toLowerCase().includes('free') ? '#198754' : '#3c65f5' }}
+                        style={{ backgroundColor: (job.jobType || '').toLowerCase().includes('free') ? '#198754' : '#4d7cff' }}
                       >
                         {job.jobType || 'Fulltime'}
                       </span>
                     </div>
                     <div className="p-5">
-                      <h3 className="font-bold text-[15px] text-[#05264e] leading-snug mb-2.5 line-clamp-2 group-hover:text-[#3c65f5] transition-colors">
+                      <h3 className="font-bold text-[15px] text-[#0E0E23] leading-snug mb-2.5 line-clamp-2 group-hover:text-[#4d7cff] transition-colors">
                         {job.title}
                       </h3>
                       <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                        <span className="inline-flex items-center gap-1 bg-[#e0e6f7] text-[#3c65f5] rounded px-2 py-1 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 bg-[#e0e6f7] text-[#4d7cff] rounded px-2 py-1 text-[10px] font-semibold">
                           <MapPin className="h-3 w-3" /> {job.location || 'Remote'}
                         </span>
                         {(job.skills || '').split(',').filter(Boolean).slice(0, 2).map((sk: string) => (
-                          <span key={sk} className="inline-flex items-center bg-[#e0e6f7] text-[#3c65f5] rounded px-2 py-1 text-[10px] font-semibold">
+                          <span key={sk} className="inline-flex items-center bg-[#e0e6f7] text-[#4d7cff] rounded px-2 py-1 text-[10px] font-semibold">
                             {sk.trim()}
                           </span>
                         ))}
                       </div>
-                      <p className="text-xs text-[#66789c] leading-relaxed line-clamp-2 mb-3">
+                      <p className="text-xs text-[#7F839A] leading-relaxed line-clamp-2 mb-3">
                         {job.description || 'Apply now and take the next step in your career.'}
                       </p>
                       <div className="flex items-center justify-between pt-3 border-t border-[#e0e6f7]">
-                        <span className="font-bold text-[#3c65f5] text-sm">{formatSalary(job.salaryMin, job.salaryMax)}</span>
-                        <span className="text-[11px] text-[#66789c]">{job.postedDate ? timeAgo(job.postedDate) : 'Recently'}</span>
+                        <span className="font-bold text-[#4d7cff] text-sm">{formatSalary(job.salaryMin, job.salaryMax)}</span>
+                        <span className="text-[11px] text-[#7F839A]">{job.postedDate ? timeAgo(job.postedDate) : 'Recently'}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -582,7 +582,7 @@ export function HomePage() {
 
           <div className="text-center mt-8">
             <Link href="/find-jobs">
-              <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold px-8 h-11 rounded-md shadow-sm">
+              <Button className="bg-[#4d7cff] hover:bg-[#0E0E23] text-white font-semibold px-8 h-11 rounded-md shadow-sm">
                 Browse All Jobs <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
             </Link>
@@ -602,8 +602,8 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
-            <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Hiring On 3 Boxes</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="relative inline-block">Hire Through Us<span className="absolute -bottom-1 left-0 right-0 h-1 bg-gradient-to-r from-[#05264e] to-[#3c65f5] rounded-full"></span></span></h2>
+            <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Hiring On 3 Boxes</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Companies That <span className="relative inline-block">Hire Through Us<span className="absolute -bottom-1 left-0 right-0 h-1 bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] rounded-full"></span></span></h2>
             <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Every company below is hiring on 3 Boxes right now — with AI-powered screening that delivers better candidates faster.</p>
           </motion.div>
 
@@ -614,7 +614,7 @@ export function HomePage() {
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-marquee whitespace-nowrap">
                 {[...liveCompanies, ...liveCompanies, ...liveCompanies].map((c, i) => (
-                  <div key={`${c}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white/80 backdrop-blur-sm hover:border-[#05264e]/30 hover:bg-[#eff2fb] hover:shadow-md transition-all group">
+                  <div key={`${c}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-white/80 backdrop-blur-sm hover:border-[#0E0E23]/30 hover:bg-[#eff2fb] hover:shadow-md transition-all group">
                     <div className="flex items-center gap-2">
                       <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
                         {getCompanyInitial(c)}
@@ -629,13 +629,13 @@ export function HomePage() {
      
           {/* Corporate Advantages */}
           <div className="mt-4">
-            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">Why Corporates Choose <span className="relative inline-block"><span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">3 Boxes</span><span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#05264e] to-[#3c65f5] rounded-full"></span></span></h3>
+            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">Why Corporates Choose <span className="relative inline-block"><span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">3 Boxes</span><span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] rounded-full"></span></span></h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
-                { step: '01', icon: Building2, title: 'Post Jobs Instantly', desc: 'Create job postings in minutes with AI-assisted job description generation. Reach thousands of qualified candidates immediately.', color: 'from-[#05264e] to-[#05264e]' },
-                { step: '02', icon: Target, title: 'AI Smart Matching', desc: 'Our AI engine analyzes skills, experience, and cultural fit to match you with the most relevant candidates — no sifting through irrelevant resumes.', color: 'from-[#3c65f5] to-[#05264e]' },
-                { step: '03', icon: Brain, title: 'AI Interview Insights', desc: 'Get AI-generated interview summaries, skill ratings, and culture-fit analysis before you even meet the candidate. Save 70% of screening time.', color: 'from-[#3c65f5] to-[#e9a000]' },
-                { step: '04', icon: BarChart3, title: 'Analytics Dashboard', desc: 'Real-time hiring analytics — track application funnels, time-to-hire, candidate quality scores, and ROI with actionable insights.', color: 'from-[#05264e] to-[#05264e]' },
+                { step: '01', icon: Building2, title: 'Post Jobs Instantly', desc: 'Create job postings in minutes with AI-assisted job description generation. Reach thousands of qualified candidates immediately.', color: 'from-[#0E0E23] to-[#0E0E23]' },
+                { step: '02', icon: Target, title: 'AI Smart Matching', desc: 'Our AI engine analyzes skills, experience, and cultural fit to match you with the most relevant candidates — no sifting through irrelevant resumes.', color: 'from-[#4d7cff] to-[#0E0E23]' },
+                { step: '03', icon: Brain, title: 'AI Interview Insights', desc: 'Get AI-generated interview summaries, skill ratings, and culture-fit analysis before you even meet the candidate. Save 70% of screening time.', color: 'from-[#4d7cff] to-[#e9a000]' },
+                { step: '04', icon: BarChart3, title: 'Analytics Dashboard', desc: 'Real-time hiring analytics — track application funnels, time-to-hire, candidate quality scores, and ROI with actionable insights.', color: 'from-[#0E0E23] to-[#0E0E23]' },
               ].map((item, i) => (
                 <motion.div key={item.step}
                   initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }}
@@ -645,18 +645,18 @@ export function HomePage() {
                   {i < 3 && (
                     <div className="hidden lg:block absolute top-12 -right-3 w-6">
                       <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                        <path d="M0 6L8 6L12 2L16 6L24 6" stroke="#05264e" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-                        <circle cx="24" cy="6" r="2" fill="#05264e" opacity="0.3" />
+                        <path d="M0 6L8 6L12 2L16 6L24 6" stroke="#0E0E23" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
+                        <circle cx="24" cy="6" r="2" fill="#0E0E23" opacity="0.3" />
                       </svg>
                     </div>
                   )}
-                  <Card className="border-0 shadow-sm hover:shadow-lg transition-all h-full group hover:border-t-4 hover:border-t-[#05264e]">
+                  <Card className="border-0 shadow-sm hover:shadow-lg transition-all h-full group hover:border-t-4 hover:border-t-[#0E0E23]">
                     <CardContent className="p-6">
                       <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} text-white font-bold text-lg mb-4 group-hover:scale-110 transition-transform shadow-md`}>
                         {item.step}
                       </div>
                       <div className="w-10 h-10 rounded-lg bg-[#eff2fb] flex items-center justify-center mb-3">
-                        <item.icon className="h-5 w-5 text-[#05264e]" />
+                        <item.icon className="h-5 w-5 text-[#0E0E23]" />
                       </div>
                       <h4 className="font-bold text-gray-900 text-base mb-2">{item.title}</h4>
                       <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
@@ -668,7 +668,7 @@ export function HomePage() {
 
             <div className="text-center mt-10">
               <Link href="/corporate">
-                <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-8 h-12 text-base rounded-xl shadow-md">
+                <Button className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold px-8 h-12 text-base rounded-xl shadow-md">
                   <Building2 className="h-5 w-5 mr-2" /> Register Your Company
                 </Button>
               </Link>
@@ -687,8 +687,8 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
-            <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">AI-Powered Platform</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Built-In <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">AI Features</span> for Every User</h2>
+            <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">AI-Powered Platform</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Built-In <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">AI Features</span> for Every User</h2>
             <p className="text-gray-500 mt-2 text-sm max-w-lg mx-auto">Not just a job board — 3 Boxes is an intelligent career platform with AI tools designed for job seekers, recruiters, HR managers, and interviewers.</p>
           </motion.div>
 
@@ -696,7 +696,7 @@ export function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Job Seekers */}
             <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ delay: 0 }} viewport={{ once: true }}>
-              <Card className="border-0 shadow-sm h-full overflow-hidden hover:shadow-xl hover:shadow-green-100/50 transition-all hover:border-t-4 hover:border-t-[#05264e]">
+              <Card className="border-0 shadow-sm h-full overflow-hidden hover:shadow-xl hover:shadow-green-100/50 transition-all hover:border-t-4 hover:border-t-[#0E0E23]">
                 <div className="relative h-40 overflow-hidden">
                   <Image
                     src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=600&h=300&fit=crop"
@@ -704,7 +704,7 @@ export function HomePage() {
                     fill
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#05264e] via-[#05264e]/60 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E23] via-[#0E0E23]/60 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4 text-center">
                     <Users className="h-7 w-7 text-white mx-auto mb-1" />
                     <h3 className="text-lg font-bold text-white">For Job Seekers</h3>
@@ -720,7 +720,7 @@ export function HomePage() {
                   ].map((feature, i) => (
                     <div key={i} className="flex gap-3">
                       <div className="w-9 h-9 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                        <feature.icon className="h-4 w-4 text-[#05264e]" />
+                        <feature.icon className="h-4 w-4 text-[#0E0E23]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 text-sm">{feature.title}</h4>
@@ -734,7 +734,7 @@ export function HomePage() {
 
             {/* Corporates & Recruiters */}
             <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} viewport={{ once: true }}>
-              <Card className="border-0 shadow-sm h-full overflow-hidden hover:shadow-xl hover:shadow-amber-100/50 transition-all hover:border-t-4 hover:border-t-[#3c65f5]">
+              <Card className="border-0 shadow-sm h-full overflow-hidden hover:shadow-xl hover:shadow-amber-100/50 transition-all hover:border-t-4 hover:border-t-[#4d7cff]">
                 <div className="relative h-40 overflow-hidden">
                   <Image
                     src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&h=300&fit=crop"
@@ -742,7 +742,7 @@ export function HomePage() {
                     fill
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#3c65f5] via-[#3c65f5]/60 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#4d7cff] via-[#4d7cff]/60 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4 text-center">
                     <Building2 className="h-7 w-7 text-white mx-auto mb-1" />
                     <h3 className="text-lg font-bold text-white">For Corporates & Recruiters</h3>
@@ -758,7 +758,7 @@ export function HomePage() {
                   ].map((feature, i) => (
                     <div key={i} className="flex gap-3">
                       <div className="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center flex-shrink-0">
-                        <feature.icon className="h-4 w-4 text-[#3c65f5]" />
+                        <feature.icon className="h-4 w-4 text-[#4d7cff]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 text-sm">{feature.title}</h4>
@@ -772,7 +772,7 @@ export function HomePage() {
 
             {/* Interviewers & Admins */}
             <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} viewport={{ once: true }}>
-              <Card className="border-0 shadow-sm h-full overflow-hidden hover:shadow-xl hover:shadow-teal-100/50 transition-all hover:border-t-4 hover:border-t-[#05264e]">
+              <Card className="border-0 shadow-sm h-full overflow-hidden hover:shadow-xl hover:shadow-teal-100/50 transition-all hover:border-t-4 hover:border-t-[#0E0E23]">
                 <div className="relative h-40 overflow-hidden">
                   <Image
                     src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&h=300&fit=crop"
@@ -780,7 +780,7 @@ export function HomePage() {
                     fill
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#05264e] via-[#05264e]/60 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E23] via-[#0E0E23]/60 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4 text-center">
                     <Shield className="h-7 w-7 text-white mx-auto mb-1" />
                     <h3 className="text-lg font-bold text-white">For Interviewers & Admins</h3>
@@ -796,7 +796,7 @@ export function HomePage() {
                   ].map((feature, i) => (
                     <div key={i} className="flex gap-3">
                       <div className="w-9 h-9 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                        <feature.icon className="h-4 w-4 text-[#05264e]" />
+                        <feature.icon className="h-4 w-4 text-[#0E0E23]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 text-sm">{feature.title}</h4>
@@ -811,14 +811,14 @@ export function HomePage() {
 
           {/* AI Workflow Infographic */}
           <div className="mt-12">
-            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">How <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">AI</span> Powers Your Hiring Journey</h3>
+            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">How <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">AI</span> Powers Your Hiring Journey</h3>
             <div className="flex flex-col lg:flex-row items-center gap-4 lg:gap-0">
               {[
-                { icon: FileText, label: 'AI Resume Scan', desc: 'Instant parsing & scoring', color: 'bg-[#05264e]', ringColor: 'ring-[#e0e6f7]' },
-                { icon: Target, label: 'Smart Matching', desc: 'Skill-fit algorithms', color: 'bg-[#3c65f5]', ringColor: 'ring-blue-200' },
-                { icon: Brain, label: 'AI Interview', desc: 'Automated screening', color: 'bg-[#3c65f5]', ringColor: 'ring-amber-200' },
-                { icon: BarChart3, label: 'Quality Score', desc: 'Data-driven ranking', color: 'bg-[#05264e]', ringColor: 'ring-teal-200' },
-                { icon: CheckCircle2, label: 'Hire the Best', desc: 'Confident decisions', color: 'bg-[#05264e]', ringColor: 'ring-[#b4c0e0]' },
+                { icon: FileText, label: 'AI Resume Scan', desc: 'Instant parsing & scoring', color: 'bg-[#0E0E23]', ringColor: 'ring-[#e0e6f7]' },
+                { icon: Target, label: 'Smart Matching', desc: 'Skill-fit algorithms', color: 'bg-[#4d7cff]', ringColor: 'ring-blue-200' },
+                { icon: Brain, label: 'AI Interview', desc: 'Automated screening', color: 'bg-[#4d7cff]', ringColor: 'ring-amber-200' },
+                { icon: BarChart3, label: 'Quality Score', desc: 'Data-driven ranking', color: 'bg-[#0E0E23]', ringColor: 'ring-teal-200' },
+                { icon: CheckCircle2, label: 'Hire the Best', desc: 'Confident decisions', color: 'bg-[#0E0E23]', ringColor: 'ring-[#b4c0e0]' },
               ].map((step, i) => (
                 <motion.div key={step.label} className="flex items-center"
                   initial={{ x: -20, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }}
@@ -834,8 +834,8 @@ export function HomePage() {
                   {i < 4 && (
                     <div className="hidden lg:flex items-center mx-2">
                       <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
-                        <path d="M0 6L12 6L16 2L20 6L24 2L28 6L40 6" stroke="#05264e" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
-                        <circle cx="40" cy="6" r="3" fill="#05264e" opacity="0.4" />
+                        <path d="M0 6L12 6L16 2L20 6L24 2L28 6L40 6" stroke="#0E0E23" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
+                        <circle cx="40" cy="6" r="3" fill="#0E0E23" opacity="0.4" />
                       </svg>
                     </div>
                   )}
@@ -846,7 +846,7 @@ export function HomePage() {
 
           <div className="text-center mt-10">
             <Link href="/ai-features">
-              <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-8 h-12 text-base rounded-xl shadow-md">
+              <Button className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold px-8 h-12 text-base rounded-xl shadow-md">
                 <Brain className="h-5 w-5 mr-2" /> Explore All AI Features
               </Button>
             </Link>
@@ -864,8 +864,8 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
-            <Badge className="bg-[#fff8eb] text-[#3c65f5] border-[#ffecc8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Your Complete Career Path</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Career <span className="bg-gradient-to-r from-[#05264e] to-[#7c66ff] bg-clip-text text-transparent">Journey</span> with 3 Boxes</h2>
+            <Badge className="bg-[#fff8eb] text-[#4d7cff] border-[#ffecc8] rounded-full px-4 py-1 text-xs font-semibold mb-3">Your Complete Career Path</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Career <span className="bg-gradient-to-r from-[#0E0E23] to-[#7c66ff] bg-clip-text text-transparent">Journey</span> with 3 Boxes</h2>
             <p className="text-gray-500 mt-3 text-sm max-w-2xl mx-auto leading-relaxed">
               Every step in your career journey is interconnected on our platform. Training updates your skills, skills enhance your resume, your resume drives job matches, and interviews seal the deal. It all works together seamlessly.
             </p>
@@ -886,16 +886,16 @@ export function HomePage() {
                         <step.icon className="h-6 w-6" />
                       </div>
                       <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center">
-                        <span className="text-[10px] font-bold text-[#05264e]">{i + 1}</span>
+                        <span className="text-[10px] font-bold text-[#0E0E23]">{i + 1}</span>
                       </div>
                     </div>
                     {i < careerJourneySteps.length - 1 && (
                       <div className="flex flex-col items-center mt-1">
-                        <div className="w-0.5 h-4 bg-gradient-to-b from-[#05264e]/30 to-transparent" />
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#05264e]/40" />
-                        <div className="w-0.5 h-4 bg-gradient-to-b from-[#05264e]/20 to-transparent" />
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#05264e]/30" />
-                        <div className="w-0.5 h-4 bg-gradient-to-b from-[#05264e]/10 to-transparent" />
+                        <div className="w-0.5 h-4 bg-gradient-to-b from-[#0E0E23]/30 to-transparent" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#0E0E23]/40" />
+                        <div className="w-0.5 h-4 bg-gradient-to-b from-[#0E0E23]/20 to-transparent" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#0E0E23]/30" />
+                        <div className="w-0.5 h-4 bg-gradient-to-b from-[#0E0E23]/10 to-transparent" />
                       </div>
                     )}
                   </div>
@@ -913,12 +913,12 @@ export function HomePage() {
       {/* ===== HOW IT WORKS ===== */}
       <section className="py-16 bg-gradient-to-b from-gray-50 to-[#eff2fb]/20 relative overflow-hidden">
         {/* Decorative dots */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.02]" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, #05264e 1px, transparent 0)', backgroundSize: '24px 24px'}} />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.02]" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, #0E0E23 1px, transparent 0)', backgroundSize: '24px 24px'}} />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
-            <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Simple & Powerful</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">How It <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">Works</span></h2>
+            <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Simple & Powerful</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">How It <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">Works</span></h2>
             <p className="text-gray-500 mt-3 text-sm max-w-2xl mx-auto leading-relaxed">
               Getting started with 3 Boxes is straightforward. In just four simple steps, you can transform your job search from a frustrating experience into an AI-powered journey that delivers real results faster than traditional methods.
             </p>
@@ -929,14 +929,14 @@ export function HomePage() {
             <div className="hidden lg:block absolute top-1/2 left-[22%] right-[5%] -translate-y-1/2 pointer-events-none z-0">
               <svg className="w-full" viewBox="0 0 800 16" fill="none" preserveAspectRatio="xMidYMid meet">
                 {/* Arrow between step 1 and 2 */}
-                <path d="M0 8 C60 8, 80 2, 140 2 C180 2, 200 8, 260 8" stroke="#05264e" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity="0.3" />
-                <polygon points="256,4 264,8 256,12" fill="#05264e" opacity="0.3" />
+                <path d="M0 8 C60 8, 80 2, 140 2 C180 2, 200 8, 260 8" stroke="#0E0E23" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity="0.3" />
+                <polygon points="256,4 264,8 256,12" fill="#0E0E23" opacity="0.3" />
                 {/* Arrow between step 2 and 3 */}
-                <path d="M260 8 C320 8, 340 14, 400 14 C440 14, 460 8, 520 8" stroke="#3c65f5" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity="0.3" />
-                <polygon points="516,4 524,8 516,12" fill="#3c65f5" opacity="0.3" />
+                <path d="M260 8 C320 8, 340 14, 400 14 C440 14, 460 8, 520 8" stroke="#4d7cff" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity="0.3" />
+                <polygon points="516,4 524,8 516,12" fill="#4d7cff" opacity="0.3" />
                 {/* Arrow between step 3 and 4 */}
-                <path d="M520 8 C560 8, 580 2, 640 2 C680 2, 700 8, 800 8" stroke="#3c65f5" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity="0.3" />
-                <polygon points="796,4 804,8 796,12" fill="#3c65f5" opacity="0.3" />
+                <path d="M520 8 C560 8, 580 2, 640 2 C680 2, 700 8, 800 8" stroke="#4d7cff" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity="0.3" />
+                <polygon points="796,4 804,8 796,12" fill="#4d7cff" opacity="0.3" />
               </svg>
             </div>
 
@@ -946,13 +946,13 @@ export function HomePage() {
                 transition={{ delay: i * 0.15 }} viewport={{ once: true }}
                 className="relative z-10"
               >
-                <Card className="border-0 shadow-sm hover:shadow-lg transition-all h-full text-center group hover:border-t-4 hover:border-t-[#05264e] bg-white/80 backdrop-blur-sm">
+                <Card className="border-0 shadow-sm hover:shadow-lg transition-all h-full text-center group hover:border-t-4 hover:border-t-[#0E0E23] bg-white/80 backdrop-blur-sm">
                   <CardContent className="p-6">
                     <div className={`inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br ${step.color} text-white font-bold text-xl mb-4 group-hover:scale-110 transition-transform shadow-lg`}>
                       {step.step}
                     </div>
                     <div className="w-12 h-12 rounded-xl bg-[#eff2fb] flex items-center justify-center mx-auto mb-3">
-                      <step.icon className="h-6 w-6 text-[#05264e]" />
+                      <step.icon className="h-6 w-6 text-[#0E0E23]" />
                     </div>
                     <h4 className="font-bold text-gray-900 text-base mb-2">{step.title}</h4>
                     <p className="text-sm text-gray-500 leading-relaxed">{step.desc}</p>
@@ -974,12 +974,12 @@ export function HomePage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left - Training Info */}
             <motion.div initial={{ x: -20, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Upskill & Get Hired Faster</Badge>
+              <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Upskill & Get Hired Faster</Badge>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
-                Training That <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">Auto-Updates</span> Your Profile
+                Training That <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">Auto-Updates</span> Your Profile
               </h2>
               <p className="text-gray-500 mt-4 text-sm leading-relaxed">
-                Our integrated training portal — <a href="https://marqaitrainers.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-[#05264e] font-semibold hover:underline">MarqAI Trainers</a> — offers industry-aligned courses designed to bridge the skill gap. Every course you complete automatically updates your skills across your 3 Boxes profile and resume, making you more visible to employers.
+                Our integrated training portal — <a href="https://marqaitrainers.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-[#0E0E23] font-semibold hover:underline">MarqAI Trainers</a> — offers industry-aligned courses designed to bridge the skill gap. Every course you complete automatically updates your skills across your 3 Boxes profile and resume, making you more visible to employers.
               </p>
 
               {/* Benefits */}
@@ -993,7 +993,7 @@ export function HomePage() {
                 ].map((benefit, i) => (
                   <div key={i} className="flex gap-3">
                     <div className="w-10 h-10 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                      <benefit.icon className="h-5 w-5 text-[#05264e]" />
+                      <benefit.icon className="h-5 w-5 text-[#0E0E23]" />
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900 text-sm">{benefit.title}</h4>
@@ -1006,12 +1006,12 @@ export function HomePage() {
               {/* CTA Buttons */}
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="https://marqaitrainers.vercel.app/" target="_blank" rel="noopener noreferrer">
-                  <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-6 h-11 rounded-xl shadow-md">
+                  <Button className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold px-6 h-11 rounded-xl shadow-md">
                     <GraduationCap className="h-5 w-5 mr-2" /> Explore Training Portal
                   </Button>
                 </a>
                 <Link href="/training">
-                  <Button variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#eff2fb] font-semibold px-6 h-11 rounded-xl">
+                  <Button variant="outline" className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#eff2fb] font-semibold px-6 h-11 rounded-xl">
                     <Rocket className="h-5 w-5 mr-2" /> View Training Hub
                   </Button>
                 </Link>
@@ -1022,10 +1022,10 @@ export function HomePage() {
             <motion.div initial={{ x: 20, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true }}>
               <Card className="border-0 shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
                 <CardContent className="p-0">
-                  <div className="bg-gradient-to-br from-[#05264e] to-[#05264e] p-6 text-center relative">
+                  <div className="bg-gradient-to-br from-[#0E0E23] to-[#0E0E23] p-6 text-center relative">
                     <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                     {/* Glow effect */}
-                    <div className="absolute -top-8 -right-8 w-24 h-24 bg-[#3c65f5]/20 rounded-full blur-2xl" />
+                    <div className="absolute -top-8 -right-8 w-24 h-24 bg-[#4d7cff]/20 rounded-full blur-2xl" />
                     <GraduationCap className="h-10 w-10 text-white mx-auto mb-2" />
                     <h3 className="text-lg font-bold text-white">Training → Profile → Job</h3>
                     <p className="text-[#e0e6f7]/80 text-xs mt-1">See how training transforms your career journey</p>
@@ -1033,11 +1033,11 @@ export function HomePage() {
 
                   <div className="p-6 space-y-0">
                     {[
-                      { step: '1', icon: BookOpen, title: 'Enroll in a Course', desc: 'Choose from industry-aligned courses on MarqAI Trainers', color: 'bg-[#05264e]', line: true },
-                      { step: '2', icon: Cpu, title: 'Learn & Complete', desc: 'Interactive lessons with hands-on projects and assessments', color: 'bg-[#3c65f5]', line: true },
-                      { step: '3', icon: Zap, title: 'Skills Auto-Update', desc: 'Your 3 Boxes profile & resume update automatically with new skills', color: 'bg-[#3c65f5]', line: true },
-                      { step: '4', icon: Target, title: 'Higher Match Scores', desc: 'AI re-calculates your job match scores — higher visibility to employers', color: 'bg-[#05264e]', line: true },
-                      { step: '5', icon: Trophy, title: 'Get Interview Calls', desc: 'More matches = more interviews = faster hiring', color: 'bg-[#05264e]', line: false },
+                      { step: '1', icon: BookOpen, title: 'Enroll in a Course', desc: 'Choose from industry-aligned courses on MarqAI Trainers', color: 'bg-[#0E0E23]', line: true },
+                      { step: '2', icon: Cpu, title: 'Learn & Complete', desc: 'Interactive lessons with hands-on projects and assessments', color: 'bg-[#4d7cff]', line: true },
+                      { step: '3', icon: Zap, title: 'Skills Auto-Update', desc: 'Your 3 Boxes profile & resume update automatically with new skills', color: 'bg-[#4d7cff]', line: true },
+                      { step: '4', icon: Target, title: 'Higher Match Scores', desc: 'AI re-calculates your job match scores — higher visibility to employers', color: 'bg-[#0E0E23]', line: true },
+                      { step: '5', icon: Trophy, title: 'Get Interview Calls', desc: 'More matches = more interviews = faster hiring', color: 'bg-[#0E0E23]', line: false },
                     ].map((item, i) => (
                       <div key={i}>
                         <div className="flex items-center gap-4">
@@ -1048,7 +1048,7 @@ export function HomePage() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <item.icon className="h-4 w-4 text-[#05264e]" />
+                              <item.icon className="h-4 w-4 text-[#0E0E23]" />
                               <h4 className="font-semibold text-gray-900 text-sm">{item.title}</h4>
                             </div>
                             <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
@@ -1056,7 +1056,7 @@ export function HomePage() {
                         </div>
                         {item.line && (
                           <div className="flex ml-[22px] my-2">
-                            <div className="w-0.5 h-6 bg-gradient-to-b from-[#05264e]/40 to-[#05264e]/10" />
+                            <div className="w-0.5 h-6 bg-gradient-to-b from-[#0E0E23]/40 to-[#0E0E23]/10" />
                           </div>
                         )}
                       </div>
@@ -1079,7 +1079,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
             <Badge className="bg-amber-50 text-amber-600 border-amber-200 rounded-full px-4 py-1 text-xs font-semibold mb-3">What People Say</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Trusted by <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">Thousands</span></h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Trusted by <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">Thousands</span></h2>
             <p className="text-gray-500 mt-3 text-sm max-w-lg mx-auto">Real stories from job seekers and employers who transformed their careers and hiring with 3 Boxes.</p>
           </motion.div>
 
@@ -1093,16 +1093,16 @@ export function HomePage() {
                   <CardContent className="p-6 relative">
                     {/* Colorful quote mark */}
                     <div className="absolute top-3 right-4 select-none" aria-hidden="true">
-                      <span className="text-6xl font-serif leading-none bg-gradient-to-br from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent opacity-15">&ldquo;</span>
+                      <span className="text-6xl font-serif leading-none bg-gradient-to-br from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent opacity-15">&ldquo;</span>
                     </div>
                     <div className="flex items-center gap-0.5 mb-4">
                       {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star key={j} className="h-4 w-4 fill-[#3c65f5] text-[#3c65f5]" />
+                        <Star key={j} className="h-4 w-4 fill-[#4d7cff] text-[#4d7cff]" />
                       ))}
                     </div>
                     <p className="text-sm text-gray-600 leading-relaxed mb-5 relative z-10">&ldquo;{t.text}&rdquo;</p>
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#05264e] via-[#3c65f5] to-[#3c65f5] flex items-center justify-center text-white font-bold text-sm shadow-md ring-2 ring-white">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0E0E23] via-[#4d7cff] to-[#4d7cff] flex items-center justify-center text-white font-bold text-sm shadow-md ring-2 ring-white">
                         {t.avatar}
                       </div>
                       <div>
@@ -1123,7 +1123,7 @@ export function HomePage() {
       <section className="py-16 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
-            <div className="bg-gradient-to-br from-[#05264e] via-[#05264e] to-[#05264e] rounded-3xl p-10 sm:p-14 relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#0E0E23] via-[#0E0E23] to-[#0E0E23] rounded-3xl p-10 sm:p-14 relative overflow-hidden">
               {/* Background image with overlay */}
               <div className="absolute inset-0 opacity-15">
                 <Image
@@ -1147,7 +1147,7 @@ export function HomePage() {
               </div>
               <div className="relative text-center z-10">
                 <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 mb-5">
-                  <Rocket className="h-4 w-4 text-[#3c65f5]" />
+                  <Rocket className="h-4 w-4 text-[#4d7cff]" />
                   <span className="text-sm text-[#e0e6f7] font-medium">Start Your Journey Today</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mb-4 leading-tight">
@@ -1158,12 +1158,12 @@ export function HomePage() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-4">
                   <Link href="/find-jobs">
-                    <Button className="bg-white text-[#05264e] hover:bg-gray-50 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+                    <Button className="bg-white text-[#0E0E23] hover:bg-gray-50 font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                       <Search className="h-5 w-5 mr-2" /> Find Jobs Now
                     </Button>
                   </Link>
                   <Link href="/corporate">
-                    <Button className="bg-[#3c65f5] hover:bg-[#e9a000] text-[#202124] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
+                    <Button className="bg-[#4d7cff] hover:bg-[#e9a000] text-[#202124] font-bold px-8 h-12 text-base rounded-xl shadow-lg">
                       <Building2 className="h-5 w-5 mr-2" /> Hire Talent
                     </Button>
                   </Link>
@@ -1179,17 +1179,17 @@ export function HomePage() {
       <section className="py-16 bg-gradient-to-b from-[#eff2fb] to-white relative overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-72 h-72 bg-[#e0e6f7]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-48 h-48 bg-[#3c65f5]/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-48 h-48 bg-[#4d7cff]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left - App Info */}
             <motion.div initial={{ x: -20, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">
+              <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">
                 <Download className="h-3 w-3 mr-1" /> Free Download
               </Badge>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
-                Get Jobs on the Go with <span className="bg-gradient-to-r from-[#05264e] to-[#3c65f5] bg-clip-text text-transparent">3 Boxes App</span>
+                Get Jobs on the Go with <span className="bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] bg-clip-text text-transparent">3 Boxes App</span>
               </h2>
               <p className="text-gray-500 mt-4 text-sm leading-relaxed">
                 Access your AI-powered career dashboard anywhere. Get instant job alerts, practice AI mock interviews on your phone, update your resume on the go, and never miss an opportunity. Our mobile app puts your entire career journey in your pocket.
@@ -1204,7 +1204,7 @@ export function HomePage() {
                 ].map((feature, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                      <feature.icon className="h-4 w-4 text-[#05264e]" />
+                      <feature.icon className="h-4 w-4 text-[#0E0E23]" />
                     </div>
                     <span className="text-sm text-gray-600">{feature.text}</span>
                   </div>
@@ -1217,7 +1217,7 @@ export function HomePage() {
                 <a
                   href="/3boxes-jobs-app-v8.apk"
                   download
-                  className="inline-flex items-center justify-center bg-gradient-to-r from-[#05264e] to-[#3c65f5] hover:from-[#05264e] hover:to-[#055519] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#3c65f5]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
+                  className="inline-flex items-center justify-center bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] hover:from-[#0E0E23] hover:to-[#055519] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#4d7cff]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
                 >
                   <Download className="h-5 w-5 mr-2" /> Download Android App
                 </a>
@@ -1235,7 +1235,7 @@ export function HomePage() {
                       toast.info('Add this site to your home screen for app-like experience! Use your browser menu → "Add to Home Screen"', { duration: 5000 });
                     }
                   }}
-                  className="inline-flex items-center justify-center bg-gradient-to-r from-[#3c65f5] to-[#3c65f5] hover:from-[#3c65f5] hover:to-[#3c65f5] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#3c65f5]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
+                  className="inline-flex items-center justify-center bg-gradient-to-r from-[#4d7cff] to-[#4d7cff] hover:from-[#4d7cff] hover:to-[#4d7cff] text-white font-semibold px-6 h-12 rounded-xl shadow-lg shadow-[#4d7cff]/20 transition-all hover:shadow-xl hover:scale-[1.02]"
                 >
                   <Smartphone className="h-5 w-5 mr-2" /> Install as Web App
                 </a>
@@ -1266,7 +1266,7 @@ export function HomePage() {
                 <div className="w-[280px] h-[560px] bg-gray-900 rounded-[3rem] p-3 shadow-2xl relative">
                   {/* Notch */}
                   <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-gray-900 rounded-b-2xl z-20" />
-                  <div className="w-full h-full bg-gradient-to-br from-[#05264e] to-[#3c65f5] rounded-[2.4rem] overflow-hidden relative">
+                  <div className="w-full h-full bg-gradient-to-br from-[#0E0E23] to-[#4d7cff] rounded-[2.4rem] overflow-hidden relative">
                     {/* Status bar */}
                     <div className="flex items-center justify-between px-6 pt-4 pb-2">
                       <span className="text-xs text-white/70 font-medium">9:41</span>
@@ -1331,7 +1331,7 @@ export function HomePage() {
                           { icon: Brain, active: false },
                           { icon: User, active: false },
                         ].map((nav, i) => (
-                          <nav.icon key={i} className={`h-4 w-4 ${nav.active ? 'text-[#3c65f5]' : 'text-white/50'}`} />
+                          <nav.icon key={i} className={`h-4 w-4 ${nav.active ? 'text-[#4d7cff]' : 'text-white/50'}`} />
                         ))}
                       </div>
                     </div>
@@ -1354,22 +1354,22 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center mb-10">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">Explore <span className="bg-gradient-to-r from-[#05264e] to-[#7c66ff] bg-clip-text text-transparent">More</span></h2>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">Explore <span className="bg-gradient-to-r from-[#0E0E23] to-[#7c66ff] bg-clip-text text-transparent">More</span></h2>
             <p className="text-gray-500 text-sm mt-1 max-w-md mx-auto">Discover AI features, corporate partnerships, and training opportunities</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Link href="/corporate">
-              <Card className="border-0 shadow-sm hover:shadow-xl hover:shadow-green-100/50 transition-all group h-full cursor-pointer overflow-hidden hover:border-t-4 hover:border-t-[#05264e]">
-                <div className="bg-gradient-to-br from-[#05264e] to-[#05264e] p-6 text-center relative">
+              <Card className="border-0 shadow-sm hover:shadow-xl hover:shadow-green-100/50 transition-all group h-full cursor-pointer overflow-hidden hover:border-t-4 hover:border-t-[#0E0E23]">
+                <div className="bg-gradient-to-br from-[#0E0E23] to-[#0E0E23] p-6 text-center relative">
                   <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                   {/* Glow effect */}
-                  <div className="absolute -top-8 -right-8 w-20 h-20 bg-[#3c65f5]/20 rounded-full blur-2xl" />
+                  <div className="absolute -top-8 -right-8 w-20 h-20 bg-[#4d7cff]/20 rounded-full blur-2xl" />
                   <Building2 className="h-8 w-8 text-white mx-auto mb-2 group-hover:scale-110 transition-transform" />
                   <h3 className="font-bold text-white text-lg">Corporate Partners</h3>
                 </div>
                 <CardContent className="p-5 text-center">
                   <p className="text-sm text-gray-500">See companies hiring through 3 Boxes Jobs and learn about AI-powered recruitment advantages.</p>
-                  <span className="inline-flex items-center text-[#05264e] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
+                  <span className="inline-flex items-center text-[#0E0E23] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
                     Explore <ArrowRight className="h-4 w-4 ml-1" />
                   </span>
                 </CardContent>
@@ -1377,8 +1377,8 @@ export function HomePage() {
             </Link>
 
             <Link href="/ai-features">
-              <Card className="border-0 shadow-sm hover:shadow-xl hover:shadow-amber-100/50 transition-all group h-full cursor-pointer overflow-hidden hover:border-t-4 hover:border-t-[#3c65f5]">
-                <div className="bg-gradient-to-br from-[#3c65f5] to-[#e9a000] p-6 text-center relative">
+              <Card className="border-0 shadow-sm hover:shadow-xl hover:shadow-amber-100/50 transition-all group h-full cursor-pointer overflow-hidden hover:border-t-4 hover:border-t-[#4d7cff]">
+                <div className="bg-gradient-to-br from-[#4d7cff] to-[#e9a000] p-6 text-center relative">
                   <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                   {/* Glow effect */}
                   <div className="absolute -top-8 -right-8 w-20 h-20 bg-amber-300/20 rounded-full blur-2xl" />
@@ -1387,7 +1387,7 @@ export function HomePage() {
                 </div>
                 <CardContent className="p-5 text-center">
                   <p className="text-sm text-gray-500">Discover built-in AI tools for resume building, job matching, mock interviews, and skill auto-updates.</p>
-                  <span className="inline-flex items-center text-[#05264e] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
+                  <span className="inline-flex items-center text-[#0E0E23] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
                     Explore <ArrowRight className="h-4 w-4 ml-1" />
                   </span>
                 </CardContent>
@@ -1395,8 +1395,8 @@ export function HomePage() {
             </Link>
 
             <Link href="/training">
-              <Card className="border-0 shadow-sm hover:shadow-xl hover:shadow-teal-100/50 transition-all group h-full cursor-pointer overflow-hidden hover:border-t-4 hover:border-t-[#05264e]">
-                <div className="bg-gradient-to-br from-[#05264e] to-[#05264e] p-6 text-center relative">
+              <Card className="border-0 shadow-sm hover:shadow-xl hover:shadow-teal-100/50 transition-all group h-full cursor-pointer overflow-hidden hover:border-t-4 hover:border-t-[#0E0E23]">
+                <div className="bg-gradient-to-br from-[#0E0E23] to-[#0E0E23] p-6 text-center relative">
                   <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                   {/* Glow effect */}
                   <div className="absolute -top-8 -right-8 w-20 h-20 bg-teal-300/20 rounded-full blur-2xl" />
@@ -1405,7 +1405,7 @@ export function HomePage() {
                 </div>
                 <CardContent className="p-5 text-center">
                   <p className="text-sm text-gray-500">Upskill with industry-aligned courses that auto-update your profile and boost your match scores.</p>
-                  <span className="inline-flex items-center text-[#05264e] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
+                  <span className="inline-flex items-center text-[#0E0E23] font-semibold text-sm mt-3 group-hover:gap-2 transition-all">
                     Explore <ArrowRight className="h-4 w-4 ml-1" />
                   </span>
                 </CardContent>

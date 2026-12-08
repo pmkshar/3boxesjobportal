@@ -38,7 +38,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#05264e",
+  themeColor: "#0E0E23",
 };
 
 // Google Search Console ownership tag (optional): set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code from the HTML-tag method.
@@ -104,7 +104,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="msapplication-TileColor" content="#05264e" />
+        <meta name="msapplication-TileColor" content="#0E0E23" />
         <meta name="msapplication-tap-highlight" content="no" />
         <script
           type="application/ld+json"

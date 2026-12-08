@@ -55,12 +55,12 @@ function Field({ id, label, hint, error, children, className = '' }: {
 }) {
   return (
     <div className={`space-y-2 ${className}`}>
-      <Label htmlFor={id} className="text-sm font-medium text-[#05264e]">{label}</Label>
+      <Label htmlFor={id} className="text-sm font-medium text-[#0E0E23]">{label}</Label>
       {children}
       {error ? (
         <p className="text-xs text-rose-600" role="alert">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-[#66789C]">{hint}</p>
+        <p className="text-xs text-[#7F839A]">{hint}</p>
       ) : null}
     </div>
   )
@@ -263,10 +263,10 @@ export function EmailSettingsView() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Email &amp; Google</h2>
-          <p className="text-sm text-[#66789C]">Outgoing mail server, sender address and Google Analytics — editable here, effective immediately.</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Email &amp; Google</h2>
+          <p className="text-sm text-[#7F839A]">Outgoing mail server, sender address and Google Analytics — editable here, effective immediately.</p>
         </div>
-        <Link href="/analytics" className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#E4E8EC] px-3 py-1.5 text-sm font-medium text-[#05264e] hover:bg-[#05264e]/10">
+        <Link href="/analytics" className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#E4E7F0] px-3 py-1.5 text-sm font-medium text-[#0E0E23] hover:bg-[#0E0E23]/10">
           <BarChart3 className="h-4 w-4" /> Open Analytics page
         </Link>
       </div>
@@ -282,12 +282,12 @@ export function EmailSettingsView() {
           <DeliveryBanner provider={delivery.provider} from={delivery.from} host={form.smtpHost ? `${form.smtpHost}:${form.smtpPort}` : ''} />
 
           {/* Outgoing email server */}
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
-                <MailCheck className="h-4 w-4 text-[#05264e]" /> Outgoing email (SMTP)
+              <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+                <MailCheck className="h-4 w-4 text-[#0E0E23]" /> Outgoing email (SMTP)
               </CardTitle>
-              <CardDescription className="text-xs text-[#66789C]">
+              <CardDescription className="text-xs text-[#7F839A]">
                 Details are supplied by your email provider for the mailbox that sends the portal's alerts.
               </CardDescription>
             </CardHeader>
@@ -295,22 +295,22 @@ export function EmailSettingsView() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Field id="smtp-host" label="SMTP server (host)" error={errorFor('smtpHost')} className="sm:col-span-2"
                   hint="For example smtp.your-provider.com. Without a host no email is sent.">
-                  <Input id="smtp-host" value={form.smtpHost} onChange={set('smtpHost')} placeholder="smtp.example.com" className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="off" />
+                  <Input id="smtp-host" value={form.smtpHost} onChange={set('smtpHost')} placeholder="smtp.example.com" className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="off" />
                 </Field>
                 <Field id="smtp-port" label="Port" error={errorFor('smtpPort')} hint="587 (STARTTLS) or 465 (SSL).">
-                  <Input id="smtp-port" value={form.smtpPort} onChange={set('smtpPort')} inputMode="numeric" className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="off" />
+                  <Input id="smtp-port" value={form.smtpPort} onChange={set('smtpPort')} inputMode="numeric" className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="off" />
                 </Field>
               </div>
-              <div className="flex items-start justify-between gap-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] p-3">
+              <div className="flex items-start justify-between gap-4 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] p-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#05264e]">Encrypt the whole connection (SSL/TLS)</p>
-                  <p className="text-xs text-[#66789C]">On for port 465. Leave off for 587 and 25: the connection is upgraded to TLS automatically and never falls back to plain text.</p>
+                  <p className="text-sm font-medium text-[#0E0E23]">Encrypt the whole connection (SSL/TLS)</p>
+                  <p className="text-xs text-[#7F839A]">On for port 465. Leave off for 587 and 25: the connection is upgraded to TLS automatically and never falls back to plain text.</p>
                 </div>
                 <Switch checked={smtpSecure} onCheckedChange={setSmtpSecure} aria-label="Encrypt the whole connection (SSL/TLS)" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field id="smtp-user" label="SMTP username" error={errorFor('smtpUser')} hint="Usually the sending mailbox. Leave empty only if the server needs no sign-in.">
-                  <Input id="smtp-user" value={form.smtpUser} onChange={set('smtpUser')} placeholder="noreply@3boxeshrms.com" className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="off" />
+                  <Input id="smtp-user" value={form.smtpUser} onChange={set('smtpUser')} placeholder="noreply@3boxeshrms.com" className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="off" />
                 </Field>
                 <Field id="smtp-password" label="SMTP password / app password" error={errorFor('smtpPassword')}
                   hint={
@@ -320,8 +320,8 @@ export function EmailSettingsView() {
                   }>
                   <div className="flex gap-2">
                     <Input id="smtp-password" type={showPassword ? 'text' : 'password'} value={form.smtpPassword} onChange={set('smtpPassword')}
-                      placeholder={meta.smtpPasswordSet ? '•••••••• (kept)' : 'Enter password'} className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="new-password" />
-                    <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0 text-[#66789C]" aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      placeholder={meta.smtpPasswordSet ? '•••••••• (kept)' : 'Enter password'} className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="new-password" />
+                    <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0 text-[#7F839A]" aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword((value) => !value)}>
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
@@ -337,31 +337,31 @@ export function EmailSettingsView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field id="smtp-from-name" label="Sender name" error={errorFor('smtpFromName')} hint="Shown before the address in the inbox.">
-                  <Input id="smtp-from-name" value={form.smtpFromName} onChange={set('smtpFromName')} placeholder="3 Boxes Jobs" maxLength={80} className="h-9 text-sm bg-white border-[#E4E8EC]" />
+                  <Input id="smtp-from-name" value={form.smtpFromName} onChange={set('smtpFromName')} placeholder="3 Boxes Jobs" maxLength={80} className="h-9 text-sm bg-white border-[#E4E7F0]" />
                 </Field>
                 <Field id="smtp-from-email" label="Sender email address" error={errorFor('smtpFromEmail')}
                   hint="Alerts are sent from this address. Use one on your own domain (3boxeshrms.com) so the messages pass spam filters.">
-                  <Input id="smtp-from-email" type="email" value={form.smtpFromEmail} onChange={set('smtpFromEmail')} placeholder="noreply@3boxeshrms.com" className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="off" />
+                  <Input id="smtp-from-email" type="email" value={form.smtpFromEmail} onChange={set('smtpFromEmail')} placeholder="noreply@3boxeshrms.com" className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="off" />
                 </Field>
               </div>
               <Field id="smtp-reply-to" label="Reply-to address (optional)" error={errorFor('smtpReplyTo')} className="sm:max-w-md"
                 hint="Where replies go when a user answers an alert. Empty means replies are not redirected.">
-                <Input id="smtp-reply-to" type="email" value={form.smtpReplyTo} onChange={set('smtpReplyTo')} placeholder="support@3boxeshrms.com" className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="off" />
+                <Input id="smtp-reply-to" type="email" value={form.smtpReplyTo} onChange={set('smtpReplyTo')} placeholder="support@3boxeshrms.com" className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="off" />
               </Field>
 
-              <div className="flex items-start justify-between gap-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] p-3">
+              <div className="flex items-start justify-between gap-4 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] p-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#05264e]">Only email verified addresses</p>
-                  <p className="text-xs text-[#66789C]">Skip users who have not verified their email address. Off by default, so no alert is silently dropped.</p>
+                  <p className="text-sm font-medium text-[#0E0E23]">Only email verified addresses</p>
+                  <p className="text-xs text-[#7F839A]">Skip users who have not verified their email address. Off by default, so no alert is silently dropped.</p>
                 </div>
                 <Switch checked={emailRequireVerified} onCheckedChange={setEmailRequireVerified} aria-label="Only email verified addresses" />
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-                <p className="text-xs text-[#66789C]">
-                  Emails will be sent as <span className="font-semibold text-[#05264e]">{fromPreview}</span>
+                <p className="text-xs text-[#7F839A]">
+                  Emails will be sent as <span className="font-semibold text-[#0E0E23]">{fromPreview}</span>
                 </p>
-                <Button className="text-white text-sm bg-[#05264e] hover:bg-[#3c65f5] self-start sm:self-auto" disabled={saving !== null} onClick={() => void save('smtp')}>
+                <Button className="text-white text-sm bg-[#0E0E23] hover:bg-[#4d7cff] self-start sm:self-auto" disabled={saving !== null} onClick={() => void save('smtp')}>
                   {saving === 'smtp' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />} Save email settings
                 </Button>
               </div>
@@ -369,12 +369,12 @@ export function EmailSettingsView() {
           </Card>
 
           {/* Test email */}
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
-                <Send className="h-4 w-4 text-[#05264e]" /> Send a test email
+              <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+                <Send className="h-4 w-4 text-[#0E0E23]" /> Send a test email
               </CardTitle>
-              <CardDescription className="text-xs text-[#66789C]">
+              <CardDescription className="text-xs text-[#7F839A]">
                 Saves the form above, opens a connection to the server and delivers one message, so a mistake shows up here instead of in a user's inbox.
               </CardDescription>
             </CardHeader>
@@ -383,9 +383,9 @@ export function EmailSettingsView() {
                 <div className="flex-1">
                   <Label htmlFor="test-to" className="sr-only">Send the test email to</Label>
                   <Input id="test-to" type="email" value={testTo} onChange={(event) => setTestTo(event.target.value)} placeholder="you@example.com"
-                    className="h-9 text-sm bg-white border-[#E4E8EC]" autoComplete="off" />
+                    className="h-9 text-sm bg-white border-[#E4E7F0]" autoComplete="off" />
                 </div>
-                <Button className="text-white text-sm bg-[#05264e] hover:bg-[#3c65f5]" disabled={testing || saving !== null || !form.smtpHost.trim()} onClick={() => void sendTest()}>
+                <Button className="text-white text-sm bg-[#0E0E23] hover:bg-[#4d7cff]" disabled={testing || saving !== null || !form.smtpHost.trim()} onClick={() => void sendTest()}>
                   {testing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />} Save &amp; send test email
                 </Button>
               </div>
@@ -400,38 +400,38 @@ export function EmailSettingsView() {
           </Card>
 
           {/* Google Analytics + Search Console verification */}
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-[#05264e]" /> Google Analytics &amp; Search Console
+              <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-[#0E0E23]" /> Google Analytics &amp; Search Console
               </CardTitle>
-              <CardDescription className="text-xs text-[#66789C]">
+              <CardDescription className="text-xs text-[#7F839A]">
                 The Google tag (GTM-…) or Measurement ID (G-…) adds Google Analytics to every public page — one of the two is enough, they are aliases of the same tag. The property ID and service account let the Analytics page read your Google Analytics figures.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-wrap gap-2 text-xs">
-                <Badge className={`${meta.gaMeasurementId || meta.gaGoogleTagId ? 'bg-blue-50 text-blue-700' : 'bg-[#F3F4F6] text-[#66789C]'} border-0 rounded-full`}>
+                <Badge className={`${meta.gaMeasurementId || meta.gaGoogleTagId ? 'bg-blue-50 text-blue-700' : 'bg-[#F3F4F6] text-[#7F839A]'} border-0 rounded-full`}>
                   {meta.gaMeasurementId || meta.gaGoogleTagId
                     ? `Website tracking on (${String(meta.gaGoogleTagId || meta.gaMeasurementId)})`
                     : 'Website tracking off — no Measurement ID or Google tag ID saved'}
                 </Badge>
-                <Badge className={`${meta.gaPropertyId && meta.gaServiceAccountJsonSet ? 'bg-blue-50 text-blue-700' : 'bg-[#F3F4F6] text-[#66789C]'} border-0 rounded-full`}>
+                <Badge className={`${meta.gaPropertyId && meta.gaServiceAccountJsonSet ? 'bg-blue-50 text-blue-700' : 'bg-[#F3F4F6] text-[#7F839A]'} border-0 rounded-full`}>
                   {meta.gaPropertyId && meta.gaServiceAccountJsonSet ? 'Analytics page can read Google Analytics data' : 'Analytics page shows portal figures only'}
                 </Badge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field id="ga-measurement-id" label="Google Analytics Measurement ID" error={errorFor('gaMeasurementId')}
                   hint="Looks like G-XXXXXXXXXX (Google Analytics → Admin → Data streams). Saves add the tracking code to every page.">
-                  <Input id="ga-measurement-id" value={form.gaMeasurementId} onChange={set('gaMeasurementId')} placeholder="G-XXXXXXXXXX" className="h-9 text-sm bg-white border-[#E4E8EC] font-mono" autoComplete="off" />
+                  <Input id="ga-measurement-id" value={form.gaMeasurementId} onChange={set('gaMeasurementId')} placeholder="G-XXXXXXXXXX" className="h-9 text-sm bg-white border-[#E4E7F0] font-mono" autoComplete="off" />
                 </Field>
                 <Field id="ga-google-tag-id" label="Google tag ID (optional)" error={errorFor('gaGoogleTagId')}
                   hint="The GTM-XXXXXXX code Google shows under “Google tag” in your Analytics install instructions. When saved, the site loads this tag; leave empty to use the Measurement ID only.">
-                  <Input id="ga-google-tag-id" value={form.gaGoogleTagId} onChange={set('gaGoogleTagId')} placeholder="GTM-XXXXXXX" className="h-9 text-sm bg-white border-[#E4E8EC] font-mono" autoComplete="off" />
+                  <Input id="ga-google-tag-id" value={form.gaGoogleTagId} onChange={set('gaGoogleTagId')} placeholder="GTM-XXXXXXX" className="h-9 text-sm bg-white border-[#E4E7F0] font-mono" autoComplete="off" />
                 </Field>
                 <Field id="ga-property-id" label="GA4 property ID" error={errorFor('gaPropertyId')}
                   hint="Digits only (Google Analytics → Admin → Property settings). Needed for the Analytics page.">
-                  <Input id="ga-property-id" value={form.gaPropertyId} onChange={set('gaPropertyId')} placeholder="123456789" inputMode="numeric" className="h-9 text-sm bg-white border-[#E4E8EC] font-mono" autoComplete="off" />
+                  <Input id="ga-property-id" value={form.gaPropertyId} onChange={set('gaPropertyId')} placeholder="123456789" inputMode="numeric" className="h-9 text-sm bg-white border-[#E4E7F0] font-mono" autoComplete="off" />
                 </Field>
               </div>
               <Field id="ga-service-account" label="Google service-account key (JSON)" error={errorFor('gaServiceAccountJson')}
@@ -443,7 +443,7 @@ export function EmailSettingsView() {
                 <div className="flex gap-2">
                   <Textarea id="ga-service-account" value={form.gaServiceAccountJson} onChange={set('gaServiceAccountJson')} rows={4}
                     placeholder={meta.gaServiceAccountJsonSet ? '{ … } (kept)' : '{ "type": "service_account", "client_email": "…", "private_key": "…" }'}
-                    className="text-xs font-mono bg-white border-[#E4E8EC]" autoComplete="off" spellCheck={false} />
+                    className="text-xs font-mono bg-white border-[#E4E7F0]" autoComplete="off" spellCheck={false} />
                   {meta.gaServiceAccountJsonSet && (
                     <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0 text-rose-600 hover:text-rose-700" aria-label="Remove stored service-account key" title="Remove stored service-account key"
                       disabled={clearing === 'gaServiceAccountJson'} onClick={() => void clearSecret('gaServiceAccountJson', 'Service-account key')}>
@@ -454,10 +454,10 @@ export function EmailSettingsView() {
               </Field>
               <Field id="google-site-verification" label="Google site verification (optional)" error={errorFor('googleSiteVerification')} className="sm:max-w-md"
                 hint="The content value of the meta tag Google Search Console gives you, or the whole tag.">
-                <Input id="google-site-verification" value={form.googleSiteVerification} onChange={set('googleSiteVerification')} className="h-9 text-sm bg-white border-[#E4E8EC] font-mono" autoComplete="off" />
+                <Input id="google-site-verification" value={form.googleSiteVerification} onChange={set('googleSiteVerification')} className="h-9 text-sm bg-white border-[#E4E7F0] font-mono" autoComplete="off" />
               </Field>
 
-              <ol className="space-y-2 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] p-4 text-xs text-[#05264e] list-decimal pl-8">
+              <ol className="space-y-2 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] p-4 text-xs text-[#0E0E23] list-decimal pl-8">
                 <li>In Google Cloud: create a project and enable the <span className="font-semibold">Google Analytics Data API</span>.</li>
                 <li>Create a service account and download its JSON key file.</li>
                 <li>In Google Analytics → Admin → Property access management, add the service account's email as <span className="font-semibold">Viewer</span>.</li>
@@ -465,7 +465,7 @@ export function EmailSettingsView() {
               </ol>
 
               <div className="flex justify-end">
-                <Button className="text-white text-sm bg-[#05264e] hover:bg-[#3c65f5]" disabled={saving !== null} onClick={() => void save('ga')}>
+                <Button className="text-white text-sm bg-[#0E0E23] hover:bg-[#4d7cff]" disabled={saving !== null} onClick={() => void save('ga')}>
                   {saving === 'ga' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />} Save Google settings
                 </Button>
               </div>

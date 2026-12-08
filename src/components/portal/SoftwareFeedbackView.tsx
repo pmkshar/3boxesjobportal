@@ -51,13 +51,13 @@ function ResponseBadge({ liked }: { liked: boolean }) {
 
 function Kpi({ label, value, note, icon: Icon, color }: { label: string; value: number; note: string; icon: typeof ThumbsUp; color: string }) {
   return (
-    <Card className="border-[#E4E8EC]">
+    <Card className="border-[#E4E7F0]">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium text-[#66789C] uppercase tracking-wide">{label}</p>
-            <p className="text-2xl font-bold text-[#05264e] mt-1">{value.toLocaleString()}</p>
-            <p className="text-xs text-[#66789C] mt-1.5">{note}</p>
+            <p className="text-xs font-medium text-[#7F839A] uppercase tracking-wide">{label}</p>
+            <p className="text-2xl font-bold text-[#0E0E23] mt-1">{value.toLocaleString()}</p>
+            <p className="text-xs text-[#7F839A] mt-1.5">{note}</p>
           </div>
           <div className="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${color}14`, color }}>
             <Icon className="h-5 w-5" />
@@ -116,12 +116,12 @@ export function SoftwareFeedbackView() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Software Feedback</h2>
-          <p className="text-sm text-[#66789C]">
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Software Feedback</h2>
+          <p className="text-sm text-[#7F839A]">
             Answers from the “How is your experience?” popup users see after logging in.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} className="border-[#E4E8EC] text-[#05264e]">
+        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} className="border-[#E4E7F0] text-[#0E0E23]">
           {loading ? <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5 mr-1.5" />} Refresh
         </Button>
       </div>
@@ -140,28 +140,28 @@ export function SoftwareFeedbackView() {
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Kpi label="Responses" value={summary.total} note="users who answered" icon={MessageSquareHeart} color="#05264e" />
+            <Kpi label="Responses" value={summary.total} note="users who answered" icon={MessageSquareHeart} color="#0E0E23" />
             <Kpi label="Happy users" value={summary.liked} note={`${likedPercent}% of all answers`} icon={ThumbsUp} color="#0D9488" />
-            <Kpi label="Needs improvement" value={summary.needsImprovement} note="answered “No”" icon={ThumbsDown} color="#3c65f5" />
+            <Kpi label="Needs improvement" value={summary.needsImprovement} note="answered “No”" icon={ThumbsDown} color="#4d7cff" />
             <Kpi label="With comments" value={summary.withComment} note="written feedback" icon={CheckCircle2} color="#2563EB" />
           </div>
 
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <CardTitle className="text-base font-semibold text-[#05264e]">All answers ({rows.length})</CardTitle>
+                <CardTitle className="text-base font-semibold text-[#0E0E23]">All answers ({rows.length})</CardTitle>
                 <div className="flex flex-wrap gap-2">
                   {FILTERS.map((option) => (
                     <button key={option} type="button" onClick={() => setFilter(option)}
                       className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                        filter === option ? 'bg-[#05264e] text-white' : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
+                        filter === option ? 'bg-[#0E0E23] text-white' : 'bg-white text-[#7F839A] hover:text-[#0E0E23] border border-[#E4E7F0]'
                       }`}>
                       {FILTER_LABELS[option]}
                     </button>
                   ))}
                   {roles.length > 0 && (
                     <Select value={roleFilter} onValueChange={setRoleFilter}>
-                      <SelectTrigger className="w-[170px] h-9 text-sm bg-white border-[#E4E8EC] rounded-lg">
+                      <SelectTrigger className="w-[170px] h-9 text-sm bg-white border-[#E4E7F0] rounded-lg">
                         <SelectValue placeholder="All roles" />
                       </SelectTrigger>
                       <SelectContent>
@@ -174,35 +174,35 @@ export function SoftwareFeedbackView() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto rounded-lg border border-[#E4E8EC]">
+              <div className="overflow-x-auto rounded-lg border border-[#E4E7F0]">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-xs font-semibold text-[#66789C] uppercase">User</TableHead>
-                      <TableHead className="text-xs font-semibold text-[#66789C] uppercase">Role</TableHead>
-                      <TableHead className="text-xs font-semibold text-[#66789C] uppercase">Answer</TableHead>
-                      <TableHead className="text-xs font-semibold text-[#66789C] uppercase min-w-[260px]">Comment</TableHead>
-                      <TableHead className="text-xs font-semibold text-[#66789C] uppercase">Date</TableHead>
+                      <TableHead className="text-xs font-semibold text-[#7F839A] uppercase">User</TableHead>
+                      <TableHead className="text-xs font-semibold text-[#7F839A] uppercase">Role</TableHead>
+                      <TableHead className="text-xs font-semibold text-[#7F839A] uppercase">Answer</TableHead>
+                      <TableHead className="text-xs font-semibold text-[#7F839A] uppercase min-w-[260px]">Comment</TableHead>
+                      <TableHead className="text-xs font-semibold text-[#7F839A] uppercase">Date</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {rows.map((row) => (
                       <TableRow key={row.id}>
                         <TableCell className="text-sm">
-                          <p className="font-medium text-[#05264e]">{row.user?.name || 'Deleted user'}</p>
-                          <p className="text-xs text-[#66789C]">{row.user?.email || '—'}</p>
+                          <p className="font-medium text-[#0E0E23]">{row.user?.name || 'Deleted user'}</p>
+                          <p className="text-xs text-[#7F839A]">{row.user?.email || '—'}</p>
                         </TableCell>
-                        <TableCell className="text-sm text-[#66789C]">{row.user ? getRoleLabel(row.user.role) : '—'}</TableCell>
+                        <TableCell className="text-sm text-[#7F839A]">{row.user ? getRoleLabel(row.user.role) : '—'}</TableCell>
                         <TableCell><ResponseBadge liked={row.liked} /></TableCell>
-                        <TableCell className="text-sm text-[#05264e]">
-                          {row.comment ? row.comment : <span className="text-[#66789C]">{row.liked ? '—' : 'No comment given'}</span>}
+                        <TableCell className="text-sm text-[#0E0E23]">
+                          {row.comment ? row.comment : <span className="text-[#7F839A]">{row.liked ? '—' : 'No comment given'}</span>}
                         </TableCell>
-                        <TableCell className="text-sm text-[#66789C] whitespace-nowrap">{formatDate(row.updatedAt)}</TableCell>
+                        <TableCell className="text-sm text-[#7F839A] whitespace-nowrap">{formatDate(row.updatedAt)}</TableCell>
                       </TableRow>
                     ))}
                     {rows.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-sm text-[#66789C]">
+                        <TableCell colSpan={5} className="text-center py-8 text-sm text-[#7F839A]">
                           No answers yet. The popup appears for users after they log in.
                         </TableCell>
                       </TableRow>

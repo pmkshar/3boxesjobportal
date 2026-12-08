@@ -23,10 +23,10 @@ import {
 // Application statuses in Kanban order
 const kanbanColumns = [
   { id: 'saved', label: 'Saved', icon: Bookmark, color: '#6B7280' },
-  { id: 'applied', label: 'Applied', icon: FileCheck, color: '#3c65f5' },
+  { id: 'applied', label: 'Applied', icon: FileCheck, color: '#4d7cff' },
   { id: 'phone_screen', label: 'Phone Screen', icon: Phone, color: '#fdba64' },
   { id: 'interview', label: 'Interview', icon: MessageSquare, color: '#F59E0B' },
-  { id: 'offer', label: 'Offer', icon: Award, color: '#3c65f5' },
+  { id: 'offer', label: 'Offer', icon: Award, color: '#4d7cff' },
   { id: 'rejected', label: 'Rejected', icon: XCircle, color: '#EF4444' },
 ] as const
 
@@ -58,7 +58,7 @@ function Bookmark(props: React.SVGProps<SVGSVGElement>) {
 function statusBadgeClass(status: AppStatus): string {
   switch (status) {
     case 'saved': return 'bg-gray-100 text-gray-700 border-gray-200'
-    case 'applied': return 'bg-blue-100 text-[#3c65f5] border-[#e0e6f7]'
+    case 'applied': return 'bg-blue-100 text-[#4d7cff] border-[#e0e6f7]'
     case 'phone_screen': return 'bg-violet-100 text-violet-700 border-violet-200'
     case 'interview': return 'bg-amber-100 text-amber-700 border-amber-200'
     case 'offer': return 'bg-blue-100 text-blue-700 border-blue-200'
@@ -391,10 +391,10 @@ export function ApplicationTracker() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
           { label: 'Total Tracked', value: stats.total, icon: Briefcase, color: theme.primary },
-          { label: 'Applied', value: stats.applied, icon: FileCheck, color: '#3c65f5' },
+          { label: 'Applied', value: stats.applied, icon: FileCheck, color: '#4d7cff' },
           { label: 'Response Rate', value: `${stats.responseRate}%`, icon: TrendingUp, color: '#fdba64' },
           { label: 'Interview Rate', value: `${stats.interviewRate}%`, icon: MessageSquare, color: '#F59E0B' },
-          { label: 'Offers', value: stats.offers, icon: Award, color: '#3c65f5' },
+          { label: 'Offers', value: stats.offers, icon: Award, color: '#4d7cff' },
           { label: 'Rejected', value: stats.rejected, icon: XCircle, color: '#EF4444' },
         ].map(stat => (
           <Card key={stat.label}>

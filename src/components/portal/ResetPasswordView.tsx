@@ -90,33 +90,33 @@ export function ResetPasswordView() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      <header className="border-b border-[#E4E8EC]">
+      <header className="border-b border-[#E4E7F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           <Link href="/" aria-label="3 Boxes Jobs home" className="flex items-center">
             <ThreeBoxesLogo size={190} />
           </Link>
-          <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#05264e] hover:text-[#3c65f5]">
+          <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#0E0E23] hover:text-[#4d7cff]">
             Back to website
           </Link>
         </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center p-6">
-        <Card className="w-full max-w-md border-[#E4E8EC] shadow-lg">
+        <Card className="w-full max-w-md border-[#E4E7F0] shadow-lg">
           <CardContent className="p-6 sm:p-8">
             {tokenState === 'checking' && (
-              <p className="text-sm text-[#66789C] text-center py-6">Checking your reset link…</p>
+              <p className="text-sm text-[#7F839A] text-center py-6">Checking your reset link…</p>
             )}
 
             {tokenState === 'missing' && (
               <div className="space-y-4 text-center py-4">
                 <XCircle className="h-10 w-10 text-red-500 mx-auto" />
-                <h1 className="text-lg font-semibold text-[#05264e]">This link is missing its token</h1>
-                <p className="text-sm text-[#66789C]">
+                <h1 className="text-lg font-semibold text-[#0E0E23]">This link is missing its token</h1>
+                <p className="text-sm text-[#7F839A]">
                   Password-reset links must be opened exactly as they were emailed. Request a fresh link from the sign-in page.
                 </p>
                 <Link href="/login">
-                  <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]">Go to sign in</Button>
+                  <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]">Go to sign in</Button>
                 </Link>
               </div>
             )}
@@ -127,11 +127,11 @@ export function ResetPasswordView() {
                   <CheckCircle2 className="h-6 w-6 text-green-600" />
                 </div>
                 <div>
-                  <h1 className="text-lg font-semibold text-[#05264e]">Password updated</h1>
-                  <p className="text-sm text-[#66789C] mt-1">Your password has been changed. Sign in with the new password.</p>
+                  <h1 className="text-lg font-semibold text-[#0E0E23]">Password updated</h1>
+                  <p className="text-sm text-[#7F839A] mt-1">Your password has been changed. Sign in with the new password.</p>
                 </div>
                 <Link href="/login">
-                  <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]">Sign In <ChevronRight className="ml-1 h-4 w-4" /></Button>
+                  <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]">Sign In <ChevronRight className="ml-1 h-4 w-4" /></Button>
                 </Link>
               </div>
             )}
@@ -139,12 +139,12 @@ export function ResetPasswordView() {
             {tokenState === 'ready' && !done && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
-                    <Lock className="h-5 w-5 text-[#05264e]" />
+                  <div className="w-10 h-10 rounded-lg bg-[#0E0E23]/10 flex items-center justify-center">
+                    <Lock className="h-5 w-5 text-[#0E0E23]" />
                   </div>
                   <div>
-                    <h1 className="text-lg font-semibold text-[#05264e]">Choose a new password</h1>
-                    <p className="text-xs text-[#66789C]">This link can be used once and expires 60 minutes after it was issued.</p>
+                    <h1 className="text-lg font-semibold text-[#0E0E23]">Choose a new password</h1>
+                    <p className="text-xs text-[#7F839A]">This link can be used once and expires 60 minutes after it was issued.</p>
                   </div>
                 </div>
 
@@ -201,7 +201,7 @@ export function ResetPasswordView() {
 
                 {error && <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>}
 
-                <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={submit} disabled={loading}>
+                <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={submit} disabled={loading}>
                   {loading ? 'Updating...' : 'Update password'} <ChevronRight className="ml-1 h-4 w-4" />
                 </Button>
               </div>

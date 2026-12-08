@@ -129,37 +129,37 @@ export function AdminReportsView() {
   }
 
   const renderLiveStrip = () => (
-    <Card className="border-[#E4E8EC]">
+    <Card className="border-[#E4E7F0]">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#05264e]">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#0E0E23]">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             Today, live{live?.date ? ` — ${live.date}` : ''}
           </CardTitle>
-          <span className="text-xs text-[#66789C]">updates every minute · as of {updatedAt || '…'}</span>
+          <span className="text-xs text-[#7F839A]">updates every minute · as of {updatedAt || '…'}</span>
         </div>
       </CardHeader>
       <CardContent>
         {live?.error && !live.summary ? (
-          <p className="text-sm text-[#66789C]">Live counters are unavailable right now — they will come back automatically.</p>
+          <p className="text-sm text-[#7F839A]">Live counters are unavailable right now — they will come back automatically.</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {LIVE_CARDS.map(({ key, label, icon: Icon }) => {
               const value = live?.summary?.[key]
               const display = value == null || (typeof value === 'number' && value < 0) ? '—' : value.toLocaleString()
               return (
-                <div key={key} className="rounded-xl border border-[#E4E8EC] bg-[#F9FAFB] p-3">
+                <div key={key} className="rounded-xl border border-[#E4E7F0] bg-[#F6F9FB] p-3">
                   <div className="flex items-center gap-2">
                     <div className="h-7 w-7 rounded-lg flex items-center justify-center"
                       style={{ backgroundColor: `${theme.primary}12`, color: theme.primary }}>
                       <Icon className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] text-[#66789C]">{label}</p>
-                      <p className="text-sm font-bold text-[#05264e]">{display}</p>
+                      <p className="text-[11px] text-[#7F839A]">{label}</p>
+                      <p className="text-sm font-bold text-[#0E0E23]">{display}</p>
                     </div>
                   </div>
                 </div>
@@ -180,11 +180,11 @@ export function AdminReportsView() {
           const pct = (val / maxVal) * 100
           return (
             <div key={i} className="flex items-center gap-3">
-              <span className="text-xs text-[#66789C] w-20 text-right flex-shrink-0 truncate">{d[labelKey]}</span>
-              <div className="flex-1 h-6 bg-[#F9FAFB] rounded-md overflow-hidden relative">
+              <span className="text-xs text-[#7F839A] w-20 text-right flex-shrink-0 truncate">{d[labelKey]}</span>
+              <div className="flex-1 h-6 bg-[#F6F9FB] rounded-md overflow-hidden relative">
                 <div className="h-full rounded-md transition-all duration-500"
                   style={{ width: `${pct}%`, backgroundColor: color }} />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-[#05264e]">
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-[#0E0E23]">
                   {typeof val === 'number' ? val.toLocaleString() : val}
                 </span>
               </div>
@@ -207,15 +207,15 @@ export function AdminReportsView() {
           const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
           const displayVal = typeof value === 'number' ? value.toLocaleString() : String(value)
           return (
-            <Card key={key} className="border-[#E4E8EC]">
+            <Card key={key} className="border-[#E4E7F0]">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="h-9 w-9 rounded-lg flex items-center justify-center"
                   style={{ backgroundColor: `${theme.primary}12`, color: theme.primary }}>
                   <Icon className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-[#66789C]">{label}</p>
-                  <p className="text-sm font-bold text-[#05264e]">{displayVal}</p>
+                  <p className="text-xs text-[#7F839A]">{label}</p>
+                  <p className="text-sm font-bold text-[#0E0E23]">{displayVal}</p>
                 </div>
               </CardContent>
             </Card>
@@ -228,14 +228,14 @@ export function AdminReportsView() {
   const renderDataTable = (data: any[]) => {
     const columns = Object.keys(data[0])
     return (
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
+                <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
                   {columns.map((col) => (
-                    <TableHead key={col} className="text-xs font-semibold text-[#66789C]">
+                    <TableHead key={col} className="text-xs font-semibold text-[#7F839A]">
                       {col.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())}
                     </TableHead>
                   ))}
@@ -243,9 +243,9 @@ export function AdminReportsView() {
               </TableHeader>
               <TableBody>
                 {data.map((row: any, i: number) => (
-                  <TableRow key={i} className="hover:bg-[#F9FAFB]">
+                  <TableRow key={i} className="hover:bg-[#F6F9FB]">
                     {columns.map((col) => (
-                      <TableCell key={col} className="text-sm text-[#05264e]">
+                      <TableCell key={col} className="text-sm text-[#0E0E23]">
                         {typeof row[col] === 'number' ? row[col].toLocaleString() : String(row[col] ?? '')}
                       </TableCell>
                     ))}
@@ -265,21 +265,21 @@ export function AdminReportsView() {
 
     if (type === 'revenue' || type === 'growth' || type === 'user-activity' || type === 'company-activity') {
       if (!Array.isArray(data) || data.length === 0) {
-        return <p className="text-sm text-[#66789C] text-center py-8">No data available for this report yet — figures appear as the platform is used.</p>
+        return <p className="text-sm text-[#7F839A] text-center py-8">No data available for this report yet — figures appear as the platform is used.</p>
       }
 
       const columns = Object.keys(data[0])
       const chartValueKeys = columns.filter((k) => k !== 'label' && typeof data[0][k] === 'number')
-      const colors = [theme.primary, '#05264e', '#ea5703', '#0D9488', '#D97706']
+      const colors = [theme.primary, '#0E0E23', '#ea5703', '#0D9488', '#D97706']
 
       return (
         <div className="space-y-6">
           {chartValueKeys.map((key) => {
             const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
             return (
-              <Card key={key} className="border-[#E4E8EC]">
+              <Card key={key} className="border-[#E4E7F0]">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold text-[#05264e]">{label}</CardTitle>
+                  <CardTitle className="text-sm font-semibold text-[#0E0E23]">{label}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {renderBarChart(data, 'label', key, colors[chartValueKeys.indexOf(key) % colors.length])}
@@ -294,7 +294,7 @@ export function AdminReportsView() {
 
     if (type === 'recruiter-performance') {
       if (!Array.isArray(data) || data.length === 0) {
-        return <p className="text-sm text-[#66789C] text-center py-8">No recruiter data available yet.</p>
+        return <p className="text-sm text-[#7F839A] text-center py-8">No recruiter data available yet.</p>
       }
       return renderDataTable(data)
     }
@@ -303,14 +303,14 @@ export function AdminReportsView() {
       return (
         <div className="space-y-3">
           {Array.isArray(data) && data.map((item: any, i: number) => (
-            <Card key={i} className="border-[#E4E8EC]">
+            <Card key={i} className="border-[#E4E7F0]">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#05264e]">{item.metric}</span>
+                  <span className="text-sm font-medium text-[#0E0E23]">{item.metric}</span>
                   <span className="text-lg font-bold" style={{ color: theme.primary }}>{item.value}{item.max ? `/${item.max}` : ''}</span>
                 </div>
                 {item.max && (
-                  <div className="mt-2 h-2 bg-[#F9FAFB] rounded-full overflow-hidden">
+                  <div className="mt-2 h-2 bg-[#F6F9FB] rounded-full overflow-hidden">
                     <div className="h-full rounded-full transition-all duration-500"
                       style={{ width: `${(parseFloat(item.value) / item.max) * 100}%`, backgroundColor: theme.primary }} />
                   </div>
@@ -333,8 +333,8 @@ export function AdminReportsView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Reports &amp; Analytics</h2>
-          <p className="text-sm text-[#66789C]">
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Reports &amp; Analytics</h2>
+          <p className="text-sm text-[#7F839A]">
             {reportLabel} · live from the database
             {updatedAt ? ` · updated ${updatedAt}` : ''}
           </p>
@@ -363,11 +363,11 @@ export function AdminReportsView() {
       {renderLiveStrip()}
 
       {/* Report Type Selector + Date Range */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <Select value={reportType} onValueChange={(v) => setReportType(v as ReportType)}>
-              <SelectTrigger className="w-full sm:w-[220px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+              <SelectTrigger className="w-full sm:w-[220px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
                 <SelectValue placeholder="Report Type" />
               </SelectTrigger>
               <SelectContent>
@@ -377,7 +377,7 @@ export function AdminReportsView() {
               </SelectContent>
             </Select>
             <Select value={months} onValueChange={setMonths}>
-              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
                 <SelectValue placeholder="Time Range" />
               </SelectTrigger>
               <SelectContent>
@@ -398,7 +398,7 @@ export function AdminReportsView() {
       {loading && !reportData ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin" style={{ color: theme.primary }} />
-          <span className="ml-2 text-sm text-[#66789C]">Generating report...</span>
+          <span className="ml-2 text-sm text-[#7F839A]">Generating report...</span>
         </div>
       ) : (
         renderReportContent()

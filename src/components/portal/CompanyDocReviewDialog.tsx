@@ -122,35 +122,35 @@ export function CompanyDocReviewDialog({
       <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
         <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-[#05264e]">Verification review — {plainText(company.companyName)}</DialogTitle>
+            <DialogTitle className="text-[#0E0E23]">Verification review — {plainText(company.companyName)}</DialogTitle>
             <DialogDescription>
               Open each document, then approve or reject the company. Rejected companies can re-upload and are reviewed again.
             </DialogDescription>
           </DialogHeader>
           {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
-          <div className="rounded-lg border px-3 py-2 text-xs" style={{ borderColor: '#E4E8EC' }}>
-            <span className="mr-2 font-semibold" style={{ color: '#05264e' }}>Status:</span>
+          <div className="rounded-lg border px-3 py-2 text-xs" style={{ borderColor: '#E4E7F0' }}>
+            <span className="mr-2 font-semibold" style={{ color: '#0E0E23' }}>Status:</span>
             <VerificationChip status={status} />
             {company.verificationSubmittedAt && (
-              <span className="ml-2" style={{ color: '#66789C' }}>
+              <span className="ml-2" style={{ color: '#7F839A' }}>
                 submitted {new Date(company.verificationSubmittedAt).toLocaleString()}
               </span>
             )}
           </div>
 
           {(docs.length === 0) ? (
-            <p className="rounded-lg border p-3 text-sm" style={{ borderColor: '#E4E8EC', color: '#66789C' }}>
+            <p className="rounded-lg border p-3 text-sm" style={{ borderColor: '#E4E7F0', color: '#7F839A' }}>
               No documents uploaded yet — the company has not submitted its verification.
             </p>
           ) : (
             <div className="space-y-1.5">
               {docs.map((doc) => (
-                <div key={doc.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: '#E4E8EC' }}>
-                  <FileText className="h-4 w-4 shrink-0" style={{ color: '#3c65f5' }} />
+                <div key={doc.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: '#E4E7F0' }}>
+                  <FileText className="h-4 w-4 shrink-0" style={{ color: '#4d7cff' }} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium" style={{ color: '#05264e' }}>{DOC_TYPE_LABELS[doc.docType] || doc.docType}</p>
-                    <p className="truncate text-xs" style={{ color: '#66789C' }}>
+                    <p className="truncate font-medium" style={{ color: '#0E0E23' }}>{DOC_TYPE_LABELS[doc.docType] || doc.docType}</p>
+                    <p className="truncate text-xs" style={{ color: '#7F839A' }}>
                       {doc.fileName} · {formatFileSize(doc.fileSize)} · {new Date(doc.createdAt).toLocaleDateString()}
                       {doc.status === 'REJECTED' && doc.rejectionNote ? ` · ${doc.rejectionNote}` : ''}
                     </p>
@@ -158,7 +158,7 @@ export function CompanyDocReviewDialog({
                   {doc.status === 'APPROVED' && <Badge className="border-0 bg-emerald-50 text-emerald-700">Approved</Badge>}
                   {doc.status === 'REJECTED' && <Badge className="border-0 bg-red-50 text-red-600">Rejected</Badge>}
                   {doc.status === 'PENDING' && <Badge className="border-0 bg-amber-50 text-amber-700">Pending</Badge>}
-                  <Button size="sm" variant="outline" className="h-7 shrink-0 border-[#E4E8EC] text-xs" onClick={() => viewDoc(doc)} disabled={openingId === doc.id}>
+                  <Button size="sm" variant="outline" className="h-7 shrink-0 border-[#E4E7F0] text-xs" onClick={() => viewDoc(doc)} disabled={openingId === doc.id}>
                     {openingId === doc.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />} View
                   </Button>
                 </div>
@@ -167,7 +167,7 @@ export function CompanyDocReviewDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">
+            <Label className="text-xs font-medium text-[#0E0E23]">
               {action === 'reject' ? 'Rejection reason *' : 'Admin note (optional)'}
             </Label>
             <Textarea

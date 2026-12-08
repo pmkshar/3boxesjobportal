@@ -28,13 +28,13 @@ const CG = {
   100: '#e0e6f7',
   200: '#b4c0e0',
   300: '#7ec07e',
-  400: '#3c65f5',
-  500: '#3c65f5',
-  600: '#05264e',
-  700: '#3c65f5',
-  800: '#05264e',
-  900: '#05264e',
-  dark: '#05264e',
+  400: '#4d7cff',
+  500: '#4d7cff',
+  600: '#0E0E23',
+  700: '#4d7cff',
+  800: '#0E0E23',
+  900: '#0E0E23',
+  dark: '#0E0E23',
 }
 // Brand Accent Orange (from Logo)
 const CA = {
@@ -43,7 +43,7 @@ const CA = {
   200: '#ffd699',
   300: '#fdba64',
   400: '#fda01a',
-  500: '#3c65f5',
+  500: '#4d7cff',
   600: '#f76305',
   700: '#ea5703',
   800: '#c2410c',
@@ -200,7 +200,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
   const getCompanyInitial = (name?: string) => name ? name.charAt(0).toUpperCase() : 'C'
 
   const companyColors = [
-    'bg-[#05264e]', 'bg-[#3c65f5]', 'bg-[#3c65f5]', 'bg-[#d93025]',
+    'bg-[#0E0E23]', 'bg-[#4d7cff]', 'bg-[#4d7cff]', 'bg-[#d93025]',
     'bg-[#7c66ff]', 'bg-[#a55fff]', 'bg-[#00cc9a]', 'bg-[#2869fe]',
   ]
 
@@ -288,18 +288,18 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
               <ThreeBoxesLogo3D size={400} className="h-12 lg:h-[52px] w-auto" />
             </div>
             {/* Center: Navigation links */}
-            <div className="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#05264e]">
-              <a href="#jobs" className="hover:text-[#3c65f5] transition-colors">Find Jobs</a>
-              <a href="#companies" className="hover:text-[#3c65f5] transition-colors">Companies</a>
-              <a href="#ai-features" className="hover:text-[#3c65f5] transition-colors">AI Features</a>
-              <a href="#training" className="hover:text-[#3c65f5] transition-colors">Training</a>
+            <div className="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#0E0E23]">
+              <a href="#jobs" className="hover:text-[#4d7cff] transition-colors">Find Jobs</a>
+              <a href="#companies" className="hover:text-[#4d7cff] transition-colors">Companies</a>
+              <a href="#ai-features" className="hover:text-[#4d7cff] transition-colors">AI Features</a>
+              <a href="#training" className="hover:text-[#4d7cff] transition-colors">Training</a>
             </div>
             {/* Right: Auth buttons */}
             <div className="flex items-center gap-3">
-              <Button variant="ghost" className="text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb] font-semibold" onClick={openLogin}>
+              <Button variant="ghost" className="text-[#0E0E23] hover:text-[#4d7cff] hover:bg-[#eff2fb] font-semibold" onClick={openLogin}>
                 Login
               </Button>
-              <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform" onClick={openRegister}>
+              <Button className="bg-[#4d7cff] hover:bg-[#0E0E23] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform" onClick={openRegister}>
                 Register Free
               </Button>
             </div>
@@ -330,8 +330,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
               {/* Panel Header */}
               <div className="sticky top-0 bg-white z-10 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
-                    <Briefcase className="h-4 w-4 text-[#05264e]" />
+                  <div className="w-8 h-8 rounded-lg bg-[#0E0E23]/10 flex items-center justify-center">
+                    <Briefcase className="h-4 w-4 text-[#0E0E23]" />
                   </div>
                   <span className="font-bold text-gray-900">
                     {authView === 'login' ? 'Sign In' : 'Create Account'}
@@ -364,7 +364,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                     <div>
                       <div className="flex items-center justify-between">
                         <Label className="text-sm font-medium text-gray-700">Password</Label>
-                        <button className="text-xs font-medium text-[#05264e] hover:underline">Forgot password?</button>
+                        <button className="text-xs font-medium text-[#0E0E23] hover:underline">Forgot password?</button>
                       </div>
                       <div className="relative mt-1.5">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -374,7 +374,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       </div>
                     </div>
 
-                    <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold rounded-xl text-sm"
+                    <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold rounded-xl text-sm"
                       onClick={handleLogin} disabled={loginLoading}>
                       {loginLoading ? (
                         <span className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
 
                     <div className="text-center text-sm text-gray-500 mt-4">
                       Don&apos;t have an account?{' '}
-                      <button onClick={() => setAuthView('register')} className="font-semibold text-[#05264e] hover:underline">Sign up free</button>
+                      <button onClick={() => setAuthView('register')} className="font-semibold text-[#0E0E23] hover:underline">Sign up free</button>
                     </div>
                   </div>
                 ) : (
@@ -412,11 +412,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         ].map((role) => (
                           <Card key={role.value}
                             className={`cursor-pointer transition-all ${regRole === role.value ? 'border-2 bg-[#eff2fb]/50 shadow-sm' : 'border-gray-200 hover:border-gray-300'}`}
-                            style={{ borderColor: regRole === role.value ? '#3c65f5' : undefined }}
+                            style={{ borderColor: regRole === role.value ? '#4d7cff' : undefined }}
                             onClick={() => setRegRole(role.value)}>
                             <CardContent className="p-3 text-center">
-                              <role.icon className={`h-5 w-5 mx-auto mb-1 ${regRole === role.value ? 'text-[#05264e]' : 'text-gray-400'}`} />
-                              <div className={`text-xs font-medium ${regRole === role.value ? 'text-[#05264e]' : 'text-gray-600'}`}>{role.label}</div>
+                              <role.icon className={`h-5 w-5 mx-auto mb-1 ${regRole === role.value ? 'text-[#0E0E23]' : 'text-gray-400'}`} />
+                              <div className={`text-xs font-medium ${regRole === role.value ? 'text-[#0E0E23]' : 'text-gray-600'}`}>{role.label}</div>
                             </CardContent>
                           </Card>
                         ))}
@@ -496,7 +496,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       </div>
                     )}
 
-                    <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold rounded-xl text-sm"
+                    <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold rounded-xl text-sm"
                       onClick={handleRegister} disabled={regLoading}>
                       {regLoading ? (
                         <span className="flex items-center gap-2">
@@ -514,7 +514,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
 
                     <div className="text-center text-sm text-gray-500">
                       Already have an account?{' '}
-                      <button onClick={() => setAuthView('login')} className="font-semibold text-[#05264e] hover:underline">Sign in</button>
+                      <button onClick={() => setAuthView('login')} className="font-semibold text-[#0E0E23] hover:underline">Sign in</button>
                     </div>
                   </div>
                 )}
@@ -528,7 +528,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
       <section className="relative bg-[#eff2fb] pb-16 sm:pb-20 pt-10 lg:pt-14 overflow-hidden">
         {/* Soft decorative blobs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#3c65f5]/10 rounded-full blur-3xl" />
+          <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#4d7cff]/10 rounded-full blur-3xl" />
           <div className="absolute top-1/3 -right-32 w-[28rem] h-[28rem] bg-[#e0e6f7]/70 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-white/70 rounded-full blur-3xl" />
         </div>
@@ -541,17 +541,17 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                 initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.4 }}
                 className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-1.5 mb-5 shadow-sm border border-[#e0e6f7]"
               >
-                <Sparkles className="h-4 w-4 text-[#3c65f5]" />
-                <span className="text-sm text-[#05264e] font-semibold">India&apos;s #1 AI-Powered Job Portal</span>
+                <Sparkles className="h-4 w-4 text-[#4d7cff]" />
+                <span className="text-sm text-[#0E0E23] font-semibold">India&apos;s #1 AI-Powered Job Portal</span>
               </motion.div>
               <motion.h1
                 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}
-                className="text-4xl sm:text-5xl lg:text-[48px] lg:leading-[60px] font-bold text-[#05264e]"
+                className="text-4xl sm:text-5xl lg:text-[48px] lg:leading-[60px] font-bold text-[#0E0E23]"
               >
                 Find Your{' '}
                 <span className="relative inline-block">
-                  <span className="absolute left-0 bottom-0.5 w-full h-[16px] bg-[#3c65f5] opacity-10" aria-hidden />
-                  <span className="relative text-[#3c65f5]">Dream Job</span>
+                  <span className="absolute left-0 bottom-0.5 w-full h-[16px] bg-[#4d7cff] opacity-10" aria-hidden />
+                  <span className="relative text-[#4d7cff]">Dream Job</span>
                 </span>{' '}
                 with AI-Powered Precision
               </motion.h1>
@@ -598,7 +598,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         className="pl-10 h-12 border-0 focus-visible:ring-0 text-base bg-gray-50 rounded-xl"
                       />
                     </div>
-                    <Button className="h-12 px-8 bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold text-base rounded-xl whitespace-nowrap shadow-md"
+                    <Button className="h-12 px-8 bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold text-base rounded-xl whitespace-nowrap shadow-md"
                       onClick={handleSearch}>
                       <Search className="h-5 w-5 mr-2" /> {searching ? 'Searching...' : 'Search'}
                     </Button>
@@ -606,7 +606,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 justify-start">
                   {['React', 'Python', 'AWS', 'Data Science', 'DevOps', 'Product Manager'].map(tag => (
-                    <button key={tag} className="px-3 py-1 text-xs font-semibold bg-[#e0e6f7] text-[#3c65f5] rounded-md hover:bg-[#3c65f5] hover:text-white transition-colors"
+                    <button key={tag} className="px-3 py-1 text-xs font-semibold bg-[#e0e6f7] text-[#4d7cff] rounded-md hover:bg-[#4d7cff] hover:text-white transition-colors"
                       onClick={() => { setSearchSkill(tag); setTimeout(() => handleSearch(), 100) }}>
                       {tag}
                     </button>
@@ -627,9 +627,9 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   { label: 'AI Interviews', value: stats.aiInterviews, icon: Brain },
                 ].map(stat => (
                   <div key={stat.label} className="text-center flex flex-col items-center bg-white border border-[#e0e6f7] rounded-2xl px-5 py-3 min-w-[120px] shadow-sm">
-                    <stat.icon className="h-5 w-5 text-[#3c65f5] mb-1" />
-                    <div className="text-xl sm:text-2xl font-extrabold text-[#05264e]">{stat.value.toLocaleString()}</div>
-                    <div className="text-xs sm:text-sm text-[#66789c]">{stat.label}</div>
+                    <stat.icon className="h-5 w-5 text-[#4d7cff] mb-1" />
+                    <div className="text-xl sm:text-2xl font-extrabold text-[#0E0E23]">{stat.value.toLocaleString()}</div>
+                    <div className="text-xs sm:text-sm text-[#7F839A]">{stat.label}</div>
                   </div>
                 ))}
               </motion.div>
@@ -643,8 +643,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             >
               <div className="relative">
                 {/* Decorative background circles */}
-                <div className="absolute -top-8 -left-8 w-72 h-72 bg-[#3c65f5]/20 rounded-full blur-3xl" />
-                <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-[#3c65f5]/10 rounded-full blur-3xl" />
+                <div className="absolute -top-8 -left-8 w-72 h-72 bg-[#4d7cff]/20 rounded-full blur-3xl" />
+                <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-[#4d7cff]/10 rounded-full blur-3xl" />
 
                 {/* Main image with rounded frame */}
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
@@ -660,7 +660,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   <div className="absolute bottom-6 left-6 right-6">
                     <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-xl">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#05264e] flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-[#0E0E23] flex items-center justify-center flex-shrink-0">
                           <CheckCircle2 className="h-5 w-5 text-white" />
                         </div>
                         <div>
@@ -679,8 +679,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   className="absolute -top-4 -right-4 bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-xl border border-white/20"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#3c65f5]/15 flex items-center justify-center">
-                      <Trophy className="h-5 w-5 text-[#3c65f5]" />
+                    <div className="w-10 h-10 rounded-xl bg-[#4d7cff]/15 flex items-center justify-center">
+                      <Trophy className="h-5 w-5 text-[#4d7cff]" />
                     </div>
                     <div>
                       <p className="text-lg font-extrabold text-gray-900">94%</p>
@@ -696,8 +696,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   className="absolute -bottom-4 -left-4 bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-xl border border-white/20"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#05264e]/15 flex items-center justify-center">
-                      <Brain className="h-5 w-5 text-[#05264e]" />
+                    <div className="w-10 h-10 rounded-xl bg-[#0E0E23]/15 flex items-center justify-center">
+                      <Brain className="h-5 w-5 text-[#0E0E23]" />
                     </div>
                     <div>
                       <p className="text-sm font-bold text-gray-900">AI Mock Interviews</p>
@@ -722,8 +722,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
       <section id="jobs" className="py-14 bg-[#eff2fb]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#05264e]">Browse Jobs by Category</h2>
-            <p className="mt-2 text-base text-[#66789c]">Find the job that&apos;s perfect for you</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0E0E23]">Browse Jobs by Category</h2>
+            <p className="mt-2 text-base text-[#7F839A]">Find the job that&apos;s perfect for you</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {jobCategoriesConfig.map((cat, i) => {
@@ -742,7 +742,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                     onClick={() => { setSearchSkill(cat.keywords[0]); handleSearch() }}>
                     <CardContent className="p-4 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
-                        <cat.icon className="h-5 w-5 text-[#05264e]" />
+                        <cat.icon className="h-5 w-5 text-[#0E0E23]" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-sm text-gray-900 truncate">{cat.label}</p>
@@ -763,7 +763,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">
-                Search Results {searchResults.length > 0 && <span className="text-[#05264e]">({searchResults.length})</span>}
+                Search Results {searchResults.length > 0 && <span className="text-[#0E0E23]">({searchResults.length})</span>}
               </h2>
               <Button variant="ghost" className="text-gray-500 text-sm" onClick={() => { setShowSearchResults(false); setSelectedJob(null) }}>
                 <X className="h-4 w-4 mr-1" /> Clear
@@ -785,7 +785,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {searchResults.map((job: any, i: number) => (
                   <motion.div key={job.id} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.04 }}>
-                    <Card className={`hover:shadow-lg transition-all cursor-pointer border-gray-100 group ${selectedJob?.id === job.id ? 'ring-[#05264e] border-[#05264e]' : 'hover:border-blue-200'}`}
+                    <Card className={`hover:shadow-lg transition-all cursor-pointer border-gray-100 group ${selectedJob?.id === job.id ? 'ring-[#0E0E23] border-[#0E0E23]' : 'hover:border-blue-200'}`}
                       onClick={() => setSelectedJob(job)}>
                       <CardContent className="p-4">
                         <div className="flex items-start gap-3 mb-3">
@@ -793,7 +793,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                             {getCompanyInitial(job.corporate?.companyName)}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-gray-900 text-sm leading-tight group-hover:text-[#05264e] transition-colors line-clamp-2">{job.title}</h3>
+                            <h3 className="font-bold text-gray-900 text-sm leading-tight group-hover:text-[#0E0E23] transition-colors line-clamp-2">{job.title}</h3>
                             <p className="text-xs text-gray-500 mt-0.5 truncate">{job.corporate?.companyName}</p>
                           </div>
                         </div>
@@ -805,7 +805,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                           </div>
                           <div className="flex items-center gap-1.5 text-xs text-gray-600">
                             <IndianRupee className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                            <span className="font-medium text-[#05264e]">{formatSalary(job.salaryMin, job.salaryMax)}</span>
+                            <span className="font-medium text-[#0E0E23]">{formatSalary(job.salaryMin, job.salaryMax)}</span>
                           </div>
                           {job.experienceMin && (
                             <div className="flex items-center gap-1.5 text-xs text-gray-600">
@@ -828,7 +828,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-gray-50">
                           <Badge variant="outline" className="text-[10px] text-gray-500 border-gray-200">{job.jobType || 'Full Time'}</Badge>
-                          <span className="text-xs font-medium text-[#05264e] flex items-center gap-0.5 group-hover:text-blue-700">
+                          <span className="text-xs font-medium text-[#0E0E23] flex items-center gap-0.5 group-hover:text-blue-700">
                             View <ChevronRight className="h-3 w-3" />
                           </span>
                         </div>
@@ -847,10 +847,10 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#05264e]">Featured Jobs</h2>
-              <p className="text-sm text-[#66789c] mt-1">Hand-picked jobs for you</p>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0E0E23]">Featured Jobs</h2>
+              <p className="text-sm text-[#7F839A] mt-1">Hand-picked jobs for you</p>
             </div>
-            <Button variant="ghost" className="text-[#05264e] text-sm font-semibold" onClick={isAuthenticated ? undefined : openLogin}>
+            <Button variant="ghost" className="text-[#0E0E23] text-sm font-semibold" onClick={isAuthenticated ? undefined : openLogin}>
               View All <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </div>
@@ -882,7 +882,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                           {getCompanyInitial(job.corporate?.companyName)}
                         </span>
                         {job.isRemote && (
-                          <label className="absolute top-3 left-3 bg-[#3c65f5] text-white text-[9px] font-semibold px-2 py-0.5 rounded-md uppercase tracking-wide shadow-sm">
+                          <label className="absolute top-3 left-3 bg-[#4d7cff] text-white text-[9px] font-semibold px-2 py-0.5 rounded-md uppercase tracking-wide shadow-sm">
                             Remote
                           </label>
                         )}
@@ -908,24 +908,24 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                             {job.jobType || 'Full Time'}
                           </Badge>
                         </div>
-                        <h5 className="font-semibold text-gray-900 text-sm leading-snug group-hover:text-[#05264e] transition-colors line-clamp-2 mb-2">
+                        <h5 className="font-semibold text-gray-900 text-sm leading-snug group-hover:text-[#0E0E23] transition-colors line-clamp-2 mb-2">
                           {job.title}
                         </h5>
                         <div className="flex items-center gap-3 text-[11px] text-gray-500 mb-3">
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3 text-[#05264e]" />
+                            <Clock className="h-3 w-3 text-[#0E0E23]" />
                             {job.postedDate ? timeAgo(job.postedDate) : 'Recently'}
                           </span>
                           <span className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3 text-[#05264e]" />
+                            <MapPin className="h-3 w-3 text-[#0E0E23]" />
                             {job.location || 'Remote'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                          <span className="font-semibold text-[#05264e] text-sm">
+                          <span className="font-semibold text-[#0E0E23] text-sm">
                             {formatSalary(job.salaryMin, job.salaryMax)}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-[#05264e] group-hover:translate-x-0.5 transition-all" />
+                          <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-[#0E0E23] group-hover:translate-x-0.5 transition-all" />
                         </div>
                       </div>
                     </CardContent>
@@ -941,13 +941,13 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
       {selectedJob && (
         <div className="fixed inset-0 z-50 bg-white overflow-y-auto">
           {/* Sticky top action bar */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-[#05264e] to-[#3c65f5] py-3 px-4 sm:px-6 shadow-lg">
+          <div className="sticky top-0 z-10 bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] py-3 px-4 sm:px-6 shadow-lg">
             <div className="max-w-7xl mx-auto flex items-center gap-3">
               <button onClick={() => setSelectedJob(null)} className="flex items-center gap-2 text-white/90 hover:text-white text-sm transition-colors group bg-white/10 hover:bg-white/20 rounded-lg px-3 py-2">
                 <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" /> Back to Jobs
               </button>
               <div className="flex-1" />
-              <Button className="bg-[#3c65f5] hover:bg-[#e85a05] text-[#202124] font-semibold h-9 px-5 shadow-md" onClick={() => {
+              <Button className="bg-[#4d7cff] hover:bg-[#e85a05] text-[#202124] font-semibold h-9 px-5 shadow-md" onClick={() => {
                 if (!isAuthenticated) { openLogin() } else { toast.success('Application feature available in dashboard') }
               }}>
                 Apply Now
@@ -959,7 +959,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           </div>
 
           {/* Hero Header - Green banner */}
-          <section className="relative bg-gradient-to-r from-[#05264e] to-[#3c65f5] pb-8 pt-4 overflow-hidden">
+          <section className="relative bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] pb-8 pt-4 overflow-hidden">
             <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'}} />
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -1007,7 +1007,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         <ul className="space-y-2.5">
                           {selectedJob.responsibilities.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
                             <li key={i} className="flex items-start gap-2.5 text-[#5f6368] text-[15px] leading-[22px]">
-                              <CheckCircle2 className="h-5 w-5 text-[#05264e] flex-shrink-0 mt-0.5" />
+                              <CheckCircle2 className="h-5 w-5 text-[#0E0E23] flex-shrink-0 mt-0.5" />
                               <span>{line.replace(/^[-•*]\s*/, '')}</span>
                             </li>
                           ))}
@@ -1023,7 +1023,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         <ul className="space-y-2.5">
                           {selectedJob.requirements.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
                             <li key={i} className="flex items-start gap-2.5 text-[#5f6368] text-[15px] leading-[22px]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#05264e] flex-shrink-0 mt-2" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E23] flex-shrink-0 mt-2" />
                               <span>{line.replace(/^[-•*]\s*/, '')}</span>
                             </li>
                           ))}
@@ -1037,9 +1037,9 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                     <CardContent className="p-6">
                       <h4 className="font-semibold text-[#202124] text-lg mb-4">Share This Job</h4>
                       <div className="flex gap-3">
-                        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#05264e] text-white text-sm font-medium hover:opacity-90 transition-opacity"><Facebook className="h-4 w-4" /> Facebook</button>
-                        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity"><Twitter className="h-4 w-4" /> Twitter</button>
-                        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity"><Linkedin className="h-4 w-4" /> LinkedIn</button>
+                        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0E0E23] text-white text-sm font-medium hover:opacity-90 transition-opacity"><Facebook className="h-4 w-4" /> Facebook</button>
+                        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4d7cff] text-white text-sm font-medium hover:opacity-90 transition-opacity"><Twitter className="h-4 w-4" /> Twitter</button>
+                        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4d7cff] text-white text-sm font-medium hover:opacity-90 transition-opacity"><Linkedin className="h-4 w-4" /> LinkedIn</button>
                       </div>
                     </CardContent>
                   </Card>
@@ -1053,12 +1053,12 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       <h4 className="font-semibold text-[#202124] mb-4">Job Overview</h4>
                       <div className="space-y-4">
                         {[
-                          { icon: CalendarDays, label: 'Date Posted', value: selectedJob.postedDate ? timeAgo(selectedJob.postedDate) : 'Recently', color: 'text-[#05264e]' },
+                          { icon: CalendarDays, label: 'Date Posted', value: selectedJob.postedDate ? timeAgo(selectedJob.postedDate) : 'Recently', color: 'text-[#0E0E23]' },
                           { icon: Clock, label: 'Expiration', value: selectedJob.closingDate ? daysUntil(selectedJob.closingDate) : 'Rolling', color: 'text-[#d93025]' },
-                          { icon: MapPin, label: 'Location', value: selectedJob.location || 'Remote', color: 'text-[#3c65f5]' },
-                          { icon: Briefcase, label: 'Job Title', value: selectedJob.title, color: 'text-[#05264e]' },
-                          { icon: Clock, label: 'Hours', value: selectedJob.jobType === 'part-time' ? 'Part Time' : 'Full Time', color: 'text-[#3c65f5]' },
-                          { icon: IndianRupee, label: 'Salary', value: formatSalary(selectedJob.salaryMin, selectedJob.salaryMax), color: 'text-[#3c65f5]' },
+                          { icon: MapPin, label: 'Location', value: selectedJob.location || 'Remote', color: 'text-[#4d7cff]' },
+                          { icon: Briefcase, label: 'Job Title', value: selectedJob.title, color: 'text-[#0E0E23]' },
+                          { icon: Clock, label: 'Hours', value: selectedJob.jobType === 'part-time' ? 'Part Time' : 'Full Time', color: 'text-[#4d7cff]' },
+                          { icon: IndianRupee, label: 'Salary', value: formatSalary(selectedJob.salaryMin, selectedJob.salaryMax), color: 'text-[#4d7cff]' },
                         ].map((item, i) => (
                           <div key={i} className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-lg bg-[#f5f7fc] flex items-center justify-center flex-shrink-0">
@@ -1081,7 +1081,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         <h4 className="font-semibold text-[#202124] mb-4">Job Skills</h4>
                         <div className="flex flex-wrap gap-2">
                           {selectedJob.skills.split(',').map((s: string) => (
-                            <Badge key={s.trim()} className="bg-[#f5f7fc] text-[#5f6368] border border-[#ecedf2] hover:bg-[#eff2fb] hover:text-[#05264e] rounded-md px-3 py-1.5 text-sm font-normal transition-colors">{s.trim()}</Badge>
+                            <Badge key={s.trim()} className="bg-[#f5f7fc] text-[#5f6368] border border-[#ecedf2] hover:bg-[#eff2fb] hover:text-[#0E0E23] rounded-md px-3 py-1.5 text-sm font-normal transition-colors">{s.trim()}</Badge>
                           ))}
                         </div>
                       </CardContent>
@@ -1098,7 +1098,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         </div>
                         <div>
                           <p className="font-semibold text-[#202124]">{selectedJob.corporate?.companyName}</p>
-                          <button className="text-sm text-[#05264e] hover:underline">View company profile</button>
+                          <button className="text-sm text-[#0E0E23] hover:underline">View company profile</button>
                         </div>
                       </div>
                       <div className="space-y-3">
@@ -1115,21 +1115,21 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                           </div>
                         ))}
                         <div className="flex items-center gap-2 pt-2">
-                          <button className="w-8 h-8 rounded-full bg-[#05264e] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Facebook className="h-3.5 w-3.5" /></button>
-                          <button className="w-8 h-8 rounded-full bg-[#3c65f5] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Twitter className="h-3.5 w-3.5" /></button>
-                          <button className="w-8 h-8 rounded-full bg-[#3c65f5] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Linkedin className="h-3.5 w-3.5" /></button>
-                          <button className="w-8 h-8 rounded-full bg-[#05264e] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Globe className="h-3.5 w-3.5" /></button>
+                          <button className="w-8 h-8 rounded-full bg-[#0E0E23] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Facebook className="h-3.5 w-3.5" /></button>
+                          <button className="w-8 h-8 rounded-full bg-[#4d7cff] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Twitter className="h-3.5 w-3.5" /></button>
+                          <button className="w-8 h-8 rounded-full bg-[#4d7cff] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Linkedin className="h-3.5 w-3.5" /></button>
+                          <button className="w-8 h-8 rounded-full bg-[#0E0E23] flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Globe className="h-3.5 w-3.5" /></button>
                         </div>
                       </div>
                     </CardContent>
                   </Card>
 
                   {/* Apply CTA Card */}
-                  <Card className="border-[#ecedf2] bg-gradient-to-br from-[#05264e] to-[#3c65f5]">
+                  <Card className="border-[#ecedf2] bg-gradient-to-br from-[#0E0E23] to-[#4d7cff]">
                     <CardContent className="p-5 text-center">
                       <h4 className="font-semibold text-white mb-2">Interested in this job?</h4>
                       <p className="text-white/70 text-sm mb-4">Apply now and get a response within 48 hours</p>
-                      <Button className="w-full bg-[#3c65f5] hover:bg-[#e85a05] text-[#202124] font-semibold h-11 shadow-md" onClick={() => {
+                      <Button className="w-full bg-[#4d7cff] hover:bg-[#e85a05] text-[#202124] font-semibold h-11 shadow-md" onClick={() => {
                         if (!isAuthenticated) { openLogin() } else { toast.success('Application feature available in dashboard') }
                       }}>
                         Apply For This Job
@@ -1151,9 +1151,9 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Hiring On 3 Boxes</Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#05264e]">Companies That <span className="text-[#3c65f5]">Hire Through Us</span></h2>
-              <p className="text-[#66789c] mt-2 text-sm max-w-lg mx-auto">Every company below is hiring on 3 Boxes right now — with AI-powered screening that delivers better candidates faster.</p>
+              <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Hiring On 3 Boxes</Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0E0E23]">Companies That <span className="text-[#4d7cff]">Hire Through Us</span></h2>
+              <p className="text-[#7F839A] mt-2 text-sm max-w-lg mx-auto">Every company below is hiring on 3 Boxes right now — with AI-powered screening that delivers better candidates faster.</p>
             </motion.div>
           </div>
 
@@ -1165,7 +1165,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-marquee whitespace-nowrap">
                 {[...liveCompanies, ...liveCompanies, ...liveCompanies].map((c, i) => (
-                  <div key={`${c}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-gray-50 hover:border-[#05264e]/30 hover:bg-[#eff2fb] transition-all group">
+                  <div key={`${c}-${i}`} className="flex-shrink-0 w-[130px] h-[70px] flex items-center justify-center rounded-xl border border-gray-100 bg-gray-50 hover:border-[#0E0E23]/30 hover:bg-[#eff2fb] transition-all group">
                     <div className="flex items-center gap-2">
                       <div className={`w-10 h-10 rounded-lg ${getCompanyColor(c)} flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform`}>
                         {getCompanyInitial(c)}
@@ -1179,7 +1179,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
 
           {/* Corporate Advantages - Infographic Workflow */}
           <div className="mt-4">
-            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">Why Corporates Choose <span className="text-[#05264e]">3 Boxes</span></h3>
+            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">Why Corporates Choose <span className="text-[#0E0E23]">3 Boxes</span></h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
                 {
@@ -1187,28 +1187,28 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   icon: Building2,
                   title: 'Post Jobs Instantly',
                   desc: 'Create job postings in minutes with AI-assisted job description generation. Reach thousands of qualified candidates immediately across our platform.',
-                  color: 'from-[#05264e] to-[#3c65f5]',
+                  color: 'from-[#0E0E23] to-[#4d7cff]',
                 },
                 {
                   step: '02',
                   icon: Target,
                   title: 'AI Smart Matching',
                   desc: 'Our AI engine analyzes skills, experience, and cultural fit to match you with the most relevant candidates — no more sifting through hundreds of irrelevant resumes.',
-                  color: 'from-[#3c65f5] to-[#05264e]',
+                  color: 'from-[#4d7cff] to-[#0E0E23]',
                 },
                 {
                   step: '03',
                   icon: Brain,
                   title: 'AI Interview Insights',
                   desc: 'Get AI-generated interview summaries, skill ratings, and culture-fit analysis before you even meet the candidate. Save 70% of screening time.',
-                  color: 'from-[#3c65f5] to-[#e85a05]',
+                  color: 'from-[#4d7cff] to-[#e85a05]',
                 },
                 {
                   step: '04',
                   icon: BarChart3,
                   title: 'Analytics Dashboard',
                   desc: 'Real-time hiring analytics — track application funnels, time-to-hire, candidate quality scores, and ROI on your job postings with actionable insights.',
-                  color: 'from-[#3c65f5] to-[#05264e]',
+                  color: 'from-[#4d7cff] to-[#0E0E23]',
                 },
               ].map((item, i) => (
                 <motion.div key={item.step}
@@ -1222,8 +1222,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   {i < 3 && (
                     <div className="hidden lg:block absolute top-12 -right-3 w-6">
                       <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                        <path d="M0 6L8 6L12 2L16 6L24 6" stroke="#05264e" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-                        <circle cx="24" cy="6" r="2" fill="#05264e" opacity="0.3" />
+                        <path d="M0 6L8 6L12 2L16 6L24 6" stroke="#0E0E23" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
+                        <circle cx="24" cy="6" r="2" fill="#0E0E23" opacity="0.3" />
                       </svg>
                     </div>
                   )}
@@ -1235,7 +1235,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                       </div>
                       {/* Icon */}
                       <div className="w-10 h-10 rounded-lg bg-[#eff2fb] flex items-center justify-center mb-3">
-                        <item.icon className="h-5 w-5 text-[#05264e]" />
+                        <item.icon className="h-5 w-5 text-[#0E0E23]" />
                       </div>
                       <h4 className="font-bold text-gray-900 text-base mb-2">{item.title}</h4>
                       <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
@@ -1247,7 +1247,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
 
             {/* Corporate CTA */}
             <div className="text-center mt-10">
-              <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-8 h-12 text-base rounded-xl shadow-md" onClick={openRegister}>
+              <Button className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold px-8 h-12 text-base rounded-xl shadow-md" onClick={openRegister}>
                 <Building2 className="h-5 w-5 mr-2" /> Register Your Company
               </Button>
               <p className="text-xs text-gray-400 mt-2">Free to post. Pay only when you hire.</p>
@@ -1262,9 +1262,9 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <motion.div initial={{ y: 10, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">AI-Powered Platform</Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#05264e]">Built-In <span className="text-[#3c65f5]">AI Features</span> for Every User</h2>
-              <p className="text-[#66789c] mt-2 text-sm max-w-lg mx-auto">Not just a job board — 3 Boxes is an intelligent career platform with AI tools designed for job seekers, recruiters, HR managers, and interviewers.</p>
+              <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">AI-Powered Platform</Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0E0E23]">Built-In <span className="text-[#4d7cff]">AI Features</span> for Every User</h2>
+              <p className="text-[#7F839A] mt-2 text-sm max-w-lg mx-auto">Not just a job board — 3 Boxes is an intelligent career platform with AI tools designed for job seekers, recruiters, HR managers, and interviewers.</p>
             </motion.div>
           </div>
 
@@ -1273,7 +1273,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             {/* Job Seekers */}
             <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ delay: 0 }} viewport={{ once: true }}>
               <Card className="border-0 shadow-sm h-full overflow-hidden">
-                <div className="bg-gradient-to-br from-[#05264e] to-[#3c65f5] p-6 text-center relative">
+                <div className="bg-gradient-to-br from-[#0E0E23] to-[#4d7cff] p-6 text-center relative">
                   <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                   <Users className="h-8 w-8 text-white mx-auto mb-2" />
                   <h3 className="text-lg font-bold text-white">For Job Seekers</h3>
@@ -1288,7 +1288,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   ].map((feature, i) => (
                     <div key={i} className="flex gap-3">
                       <div className="w-9 h-9 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                        <feature.icon className="h-4 w-4 text-[#05264e]" />
+                        <feature.icon className="h-4 w-4 text-[#0E0E23]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 text-sm">{feature.title}</h4>
@@ -1303,7 +1303,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             {/* Corporates & Recruiters */}
             <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} viewport={{ once: true }}>
               <Card className="border-0 shadow-sm h-full overflow-hidden">
-                <div className="bg-gradient-to-br from-[#3c65f5] to-[#e85a05] p-6 text-center relative">
+                <div className="bg-gradient-to-br from-[#4d7cff] to-[#e85a05] p-6 text-center relative">
                   <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                   <Building2 className="h-8 w-8 text-white mx-auto mb-2" />
                   <h3 className="text-lg font-bold text-white">For Corporates & Recruiters</h3>
@@ -1318,7 +1318,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   ].map((feature, i) => (
                     <div key={i} className="flex gap-3">
                       <div className="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center flex-shrink-0">
-                        <feature.icon className="h-4 w-4 text-[#3c65f5]" />
+                        <feature.icon className="h-4 w-4 text-[#4d7cff]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 text-sm">{feature.title}</h4>
@@ -1333,7 +1333,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
             {/* Interviewers & Admins */}
             <motion.div initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} viewport={{ once: true }}>
               <Card className="border-0 shadow-sm h-full overflow-hidden">
-                <div className="bg-gradient-to-br from-[#3c65f5] to-[#05264e] p-6 text-center relative">
+                <div className="bg-gradient-to-br from-[#4d7cff] to-[#0E0E23] p-6 text-center relative">
                   <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                   <Shield className="h-8 w-8 text-white mx-auto mb-2" />
                   <h3 className="text-lg font-bold text-white">For Interviewers & Admins</h3>
@@ -1348,7 +1348,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   ].map((feature, i) => (
                     <div key={i} className="flex gap-3">
                       <div className="w-9 h-9 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                        <feature.icon className="h-4 w-4 text-[#05264e]" />
+                        <feature.icon className="h-4 w-4 text-[#0E0E23]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 text-sm">{feature.title}</h4>
@@ -1363,14 +1363,14 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
 
           {/* AI Workflow Infographic */}
           <div className="mt-12">
-            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">How <span className="text-[#05264e]">AI</span> Powers Your Hiring Journey</h3>
+            <h3 className="text-xl font-bold text-gray-900 text-center mb-8">How <span className="text-[#0E0E23]">AI</span> Powers Your Hiring Journey</h3>
             <div className="flex flex-col lg:flex-row items-center gap-4 lg:gap-0">
               {[
-                { icon: FileText, label: 'AI Resume Scan', desc: 'Instant parsing & scoring', color: 'bg-[#05264e]' },
-                { icon: Target, label: 'Smart Matching', desc: 'Skill-fit algorithms', color: 'bg-[#3c65f5]' },
-                { icon: Brain, label: 'AI Interview', desc: 'Automated screening', color: 'bg-[#3c65f5]' },
-                { icon: BarChart3, label: 'Quality Score', desc: 'Data-driven ranking', color: 'bg-[#3c65f5]' },
-                { icon: CheckCircle2, label: 'Hire the Best', desc: 'Confident decisions', color: 'bg-[#05264e]' },
+                { icon: FileText, label: 'AI Resume Scan', desc: 'Instant parsing & scoring', color: 'bg-[#0E0E23]' },
+                { icon: Target, label: 'Smart Matching', desc: 'Skill-fit algorithms', color: 'bg-[#4d7cff]' },
+                { icon: Brain, label: 'AI Interview', desc: 'Automated screening', color: 'bg-[#4d7cff]' },
+                { icon: BarChart3, label: 'Quality Score', desc: 'Data-driven ranking', color: 'bg-[#4d7cff]' },
+                { icon: CheckCircle2, label: 'Hire the Best', desc: 'Confident decisions', color: 'bg-[#0E0E23]' },
               ].map((step, i) => (
                 <motion.div key={step.label} className="flex items-center"
                   initial={{ x: -20, opacity: 0 }}
@@ -1388,8 +1388,8 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   {i < 4 && (
                     <div className="hidden lg:flex items-center mx-2">
                       <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
-                        <path d="M0 6L12 6L16 2L20 6L24 2L28 6L40 6" stroke="#05264e" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
-                        <circle cx="40" cy="6" r="3" fill="#05264e" opacity="0.4" />
+                        <path d="M0 6L12 6L16 2L20 6L24 2L28 6L40 6" stroke="#0E0E23" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
+                        <circle cx="40" cy="6" r="3" fill="#0E0E23" opacity="0.4" />
                       </svg>
                     </div>
                   )}
@@ -1406,12 +1406,12 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left - Training Info */}
             <motion.div initial={{ x: -20, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true }}>
-              <Badge className="bg-[#eff2fb] text-[#05264e] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Upskill & Get Hired Faster</Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#05264e] leading-tight">
-                Training That <span className="text-[#3c65f5]">Auto-Updates</span> Your Profile
+              <Badge className="bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7] rounded-full px-4 py-1 text-xs font-semibold mb-3">Upskill & Get Hired Faster</Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0E0E23] leading-tight">
+                Training That <span className="text-[#4d7cff]">Auto-Updates</span> Your Profile
               </h2>
-              <p className="text-[#66789c] mt-4 text-sm leading-relaxed">
-                Our integrated training portal — <a href="https://marqaitrainers.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-[#3c65f5] font-semibold hover:underline">MarqAI Trainers</a> — offers industry-aligned courses designed to bridge the skill gap. Every course you complete automatically updates your skills across your 3 Boxes profile and resume, making you more visible to employers.
+              <p className="text-[#7F839A] mt-4 text-sm leading-relaxed">
+                Our integrated training portal — <a href="https://marqaitrainers.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-[#4d7cff] font-semibold hover:underline">MarqAI Trainers</a> — offers industry-aligned courses designed to bridge the skill gap. Every course you complete automatically updates your skills across your 3 Boxes profile and resume, making you more visible to employers.
               </p>
 
               {/* Benefits */}
@@ -1425,7 +1425,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                 ].map((benefit, i) => (
                   <div key={i} className="flex gap-3">
                     <div className="w-10 h-10 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                      <benefit.icon className="h-5 w-5 text-[#05264e]" />
+                      <benefit.icon className="h-5 w-5 text-[#0E0E23]" />
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900 text-sm">{benefit.title}</h4>
@@ -1438,11 +1438,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
               {/* CTA Buttons */}
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="https://marqaitrainers.vercel.app/" target="_blank" rel="noopener noreferrer">
-                  <Button className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold px-6 h-11 rounded-xl shadow-md">
+                  <Button className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold px-6 h-11 rounded-xl shadow-md">
                     <GraduationCap className="h-5 w-5 mr-2" /> Explore Training Portal
                   </Button>
                 </a>
-                <Button variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#eff2fb] font-semibold px-6 h-11 rounded-xl" onClick={openRegister}>
+                <Button variant="outline" className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#eff2fb] font-semibold px-6 h-11 rounded-xl" onClick={openRegister}>
                   <Rocket className="h-5 w-5 mr-2" /> Sign Up Free
                 </Button>
               </div>
@@ -1453,7 +1453,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
               <Card className="border-0 shadow-lg overflow-hidden">
                 <CardContent className="p-0">
                   {/* Header */}
-                  <div className="bg-gradient-to-br from-[#05264e] to-[#3c65f5] p-6 text-center relative">
+                  <div className="bg-gradient-to-br from-[#0E0E23] to-[#4d7cff] p-6 text-center relative">
                     <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.3\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1.5\'/%3E%3C/g%3E%3C/svg%3E")'}} />
                     <GraduationCap className="h-10 w-10 text-white mx-auto mb-2" />
                     <h3 className="text-lg font-bold text-white">Training → Profile → Job</h3>
@@ -1463,11 +1463,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                   {/* Workflow Steps */}
                   <div className="p-6 space-y-0">
                     {[
-                      { step: '1', icon: BookOpen, title: 'Enroll in a Course', desc: 'Choose from industry-aligned courses on MarqAI Trainers', color: 'bg-[#05264e]', line: true },
-                      { step: '2', icon: Cpu, title: 'Learn & Complete', desc: 'Interactive lessons with hands-on projects and assessments', color: 'bg-[#3c65f5]', line: true },
-                      { step: '3', icon: Zap, title: 'Skills Auto-Update', desc: 'Your 3 Boxes profile & resume update automatically with new skills', color: 'bg-[#3c65f5]', line: true },
-                      { step: '4', icon: Target, title: 'Higher Match Scores', desc: 'AI re-calculates your job match scores — higher visibility to employers', color: 'bg-[#3c65f5]', line: true },
-                      { step: '5', icon: Trophy, title: 'Get Interview Calls', desc: 'More matches = more interviews = faster hiring', color: 'bg-[#05264e]', line: false },
+                      { step: '1', icon: BookOpen, title: 'Enroll in a Course', desc: 'Choose from industry-aligned courses on MarqAI Trainers', color: 'bg-[#0E0E23]', line: true },
+                      { step: '2', icon: Cpu, title: 'Learn & Complete', desc: 'Interactive lessons with hands-on projects and assessments', color: 'bg-[#4d7cff]', line: true },
+                      { step: '3', icon: Zap, title: 'Skills Auto-Update', desc: 'Your 3 Boxes profile & resume update automatically with new skills', color: 'bg-[#4d7cff]', line: true },
+                      { step: '4', icon: Target, title: 'Higher Match Scores', desc: 'AI re-calculates your job match scores — higher visibility to employers', color: 'bg-[#4d7cff]', line: true },
+                      { step: '5', icon: Trophy, title: 'Get Interview Calls', desc: 'More matches = more interviews = faster hiring', color: 'bg-[#0E0E23]', line: false },
                     ].map((item, i) => (
                       <div key={i}>
                         <div className="flex items-center gap-4">
@@ -1478,7 +1478,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <item.icon className="h-4 w-4 text-[#05264e]" />
+                              <item.icon className="h-4 w-4 text-[#0E0E23]" />
                               <h4 className="font-semibold text-gray-900 text-sm">{item.title}</h4>
                             </div>
                             <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
@@ -1486,7 +1486,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                         </div>
                         {item.line && (
                           <div className="flex ml-[22px] my-2">
-                            <div className="w-0.5 h-6 bg-gradient-to-b from-[#05264e]/40 to-[#05264e]/10" />
+                            <div className="w-0.5 h-6 bg-gradient-to-b from-[#0E0E23]/40 to-[#0E0E23]/10" />
                           </div>
                         )}
                       </div>
@@ -1508,42 +1508,42 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: string) => void
                 <ThreeBoxesLogo3D size={500} className="h-[78px] sm:h-[88px] w-auto" />
               </div>
               <p className="text-sm leading-relaxed max-w-sm">India&apos;s first AI-powered career platform with smart resume building, AI mock interviews, skill auto-updates, and intelligent job matching. The three boxes represent the complete career journey.</p>
-              <div className="mt-4 flex items-center gap-2 text-xs text-[#66789c]">
+              <div className="mt-4 flex items-center gap-2 text-xs text-[#7F839A]">
                 <Shield className="h-3.5 w-3.5" /> Your data is secure and private
               </div>
             </div>
             <div>
-              <h4 className="font-semibold text-[#05264e] mb-3 text-sm">For Job Seekers</h4>
+              <h4 className="font-semibold text-[#0E0E23] mb-3 text-sm">For Job Seekers</h4>
               <ul className="space-y-2 text-sm">
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">AI Resume Builder</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Smart Job Search</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">AI Mock Interviews</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Training Hub</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Skill Auto-Update</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">AI Resume Builder</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Smart Job Search</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">AI Mock Interviews</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Training Hub</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Skill Auto-Update</li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-[#05264e] mb-3 text-sm">For Employers</h4>
+              <h4 className="font-semibold text-[#0E0E23] mb-3 text-sm">For Employers</h4>
               <ul className="space-y-2 text-sm">
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Post Jobs</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">AI Candidate Matching</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Recruiter Tools</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Analytics Dashboard</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Pricing Plans</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Post Jobs</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">AI Candidate Matching</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Recruiter Tools</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Analytics Dashboard</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Pricing Plans</li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-[#05264e] mb-3 text-sm">Company</h4>
+              <h4 className="font-semibold text-[#0E0E23] mb-3 text-sm">Company</h4>
               <ul className="space-y-2 text-sm">
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">About Us</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Contact</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Privacy Policy</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Terms of Service</li>
-                <li className="hover:text-[#3c65f5] cursor-pointer transition-colors">Blog</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">About Us</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Contact</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Privacy Policy</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Terms of Service</li>
+                <li className="hover:text-[#4d7cff] cursor-pointer transition-colors">Blog</li>
               </ul>
             </div>
           </div>
-          <div className="border-t border-[#e0e6f7] mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#66789c]">
+          <div className="border-t border-[#e0e6f7] mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7F839A]">
             <span>&copy; 2025 3 Boxes Jobs. All rights reserved. Powered by AI.</span>
           </div>
         </div>

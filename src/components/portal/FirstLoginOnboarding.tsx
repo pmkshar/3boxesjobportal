@@ -197,7 +197,7 @@ export function FirstLoginOnboarding() {
   const canClose = !required && !savingPassword && !sendingFeedback
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 bg-[#05264e]/70">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 bg-[#0E0E23]/70">
       <div
         role="dialog"
         aria-modal="true"
@@ -206,7 +206,7 @@ export function FirstLoginOnboarding() {
       >
         {/* On the password steps a light card overlaps the band; the other steps start with plain text, */}
         {/* which must stay below the band to remain readable. */}
-        <div className={`bg-[#05264e] px-6 pt-5 text-white ${onPasswordStep ? 'pb-10' : 'pb-6'}`}>
+        <div className={`bg-[#0E0E23] px-6 pt-5 text-white ${onPasswordStep ? 'pb-10' : 'pb-6'}`}>
           {canClose && (
             <button
               type="button"
@@ -281,7 +281,7 @@ export function FirstLoginOnboarding() {
 
                 <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   {rules.map((rule) => (
-                    <li key={rule.label} className={`flex items-center gap-1.5 ${rule.ok ? 'text-green-700' : 'text-[#66789C]'}`}>
+                    <li key={rule.label} className={`flex items-center gap-1.5 ${rule.ok ? 'text-green-700' : 'text-[#7F839A]'}`}>
                       <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${rule.ok ? 'bg-green-600 text-white' : 'border border-[#cbd5e1]'}`}>
                         {rule.ok && <Check className="h-3 w-3" />}
                       </span>
@@ -304,15 +304,15 @@ export function FirstLoginOnboarding() {
 
                 <div className="flex items-center gap-3 pt-1">
                   {required ? (
-                    <Button type="button" variant="ghost" className="text-[#66789C]" onClick={signOut} disabled={savingPassword}>
+                    <Button type="button" variant="ghost" className="text-[#7F839A]" onClick={signOut} disabled={savingPassword}>
                       <LogOut className="h-4 w-4" /> Sign out
                     </Button>
                   ) : (
-                    <Button type="button" variant="ghost" className="text-[#66789C]" onClick={() => setStep('welcome')} disabled={savingPassword}>
+                    <Button type="button" variant="ghost" className="text-[#7F839A]" onClick={() => setStep('welcome')} disabled={savingPassword}>
                       <ArrowLeft className="h-4 w-4" /> Back
                     </Button>
                   )}
-                  <Button type="submit" className="ml-auto text-white bg-[#3c65f5] hover:bg-[#2f52d9]" disabled={!passwordReady || savingPassword}>
+                  <Button type="submit" className="ml-auto text-white bg-[#4d7cff] hover:bg-[#2f52d9]" disabled={!passwordReady || savingPassword}>
                     {savingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
                     Save new password
                   </Button>
@@ -322,7 +322,7 @@ export function FirstLoginOnboarding() {
               <button
                 type="button"
                 onClick={openAssistant}
-                className="flex items-center gap-2 text-sm text-[#3c65f5] hover:underline"
+                className="flex items-center gap-2 text-sm text-[#4d7cff] hover:underline"
               >
                 <MessageCircle className="h-4 w-4" /> Need help? Chat with {ASSISTANT_NAME}
               </button>
@@ -341,12 +341,12 @@ export function FirstLoginOnboarding() {
                     <button
                       type="button"
                       onClick={() => setStep('set-password')}
-                      className="w-full rounded-xl border border-[#e0e6f7] bg-[#f4f6fb] hover:border-[#3c65f5] transition-colors p-4 text-left"
+                      className="w-full rounded-xl border border-[#e0e6f7] bg-[#f4f6fb] hover:border-[#4d7cff] transition-colors p-4 text-left"
                     >
-                      <span className="flex items-center gap-2 text-sm font-semibold text-[#05264e]">
-                        <KeyRound className="h-4 w-4 text-[#3c65f5]" /> Set your own password
+                      <span className="flex items-center gap-2 text-sm font-semibold text-[#0E0E23]">
+                        <KeyRound className="h-4 w-4 text-[#4d7cff]" /> Set your own password
                       </span>
-                      <span className="mt-1 block text-xs text-[#66789C]">
+                      <span className="mt-1 block text-xs text-[#7F839A]">
                         Replace the password you were given with one only you know.
                       </span>
                     </button>
@@ -359,12 +359,12 @@ export function FirstLoginOnboarding() {
               )}
 
               <Button
-                className="w-full text-white bg-[#05264e] hover:bg-[#3c65f5]"
+                className="w-full text-white bg-[#0E0E23] hover:bg-[#4d7cff]"
                 onClick={() => setStep('feedback')}
               >
                 Continue
               </Button>
-              <button type="button" onClick={close} className="mx-auto block text-xs text-[#66789C] hover:underline">
+              <button type="button" onClick={close} className="mx-auto block text-xs text-[#7F839A] hover:underline">
                 Not now
               </button>
             </>
@@ -406,11 +406,11 @@ export function FirstLoginOnboarding() {
                     rows={4}
                     maxLength={2000}
                     placeholder="For example: the password from the e-mail did not work, or a page did not load."
-                    className="text-sm bg-white border-[#E4E8EC]"
+                    className="text-sm bg-white border-[#E4E7F0]"
                     autoFocus
                   />
                   <Button
-                    className="w-full text-white bg-[#3c65f5] hover:bg-[#2f52d9]"
+                    className="w-full text-white bg-[#4d7cff] hover:bg-[#2f52d9]"
                     disabled={sendingFeedback}
                     onClick={() => void sendFeedback(false, comment.trim())}
                   >
@@ -425,11 +425,11 @@ export function FirstLoginOnboarding() {
               <button
                 type="button"
                 onClick={() => { close(); openAssistant() }}
-                className="flex items-center gap-2 text-sm text-[#3c65f5] hover:underline"
+                className="flex items-center gap-2 text-sm text-[#4d7cff] hover:underline"
               >
                 <MessageCircle className="h-4 w-4" /> Rather chat? Ask {ASSISTANT_NAME}
               </button>
-              <button type="button" onClick={close} className="mx-auto block text-xs text-[#66789C] hover:underline">
+              <button type="button" onClick={close} className="mx-auto block text-xs text-[#7F839A] hover:underline">
                 Skip
               </button>
             </>
@@ -438,20 +438,20 @@ export function FirstLoginOnboarding() {
           {step === 'thanks' && (
             <div className="flex flex-col items-center gap-3 py-1 text-center">
               <CheckCircle2 className="h-10 w-10 text-green-600" />
-              <p className="text-base font-semibold text-[#05264e]">
+              <p className="text-base font-semibold text-[#0E0E23]">
                 {reportedIssue ? 'We received your message' : 'Your feedback has been recorded'}
               </p>
-              <p className="text-sm text-[#66789C]">
+              <p className="text-sm text-[#7F839A]">
                 {reportedIssue
                   ? 'The team will look into it and reach you by e-mail. You are all set to use the portal.'
                   : 'You are all set — enjoy the portal.'}
               </p>
               {reportedIssue && (
-                <Button variant="outline" className="border-[#3c65f5] text-[#3c65f5]" onClick={() => { close(); openAssistant() }}>
+                <Button variant="outline" className="border-[#4d7cff] text-[#4d7cff]" onClick={() => { close(); openAssistant() }}>
                   <MessageCircle className="h-4 w-4" /> Chat with {ASSISTANT_NAME}
                 </Button>
               )}
-              <Button className="text-white bg-[#05264e] hover:bg-[#3c65f5]" onClick={close}>Done</Button>
+              <Button className="text-white bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={close}>Done</Button>
             </div>
           )}
         </div>

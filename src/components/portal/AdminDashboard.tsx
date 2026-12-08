@@ -272,9 +272,9 @@ function RoleBadge({ role }: { role: UserRole }) {
   const colors: Record<string, string> = {
     SUPER_ADMIN: '#DC2626',
     ADMIN: '#ea5703',
-    CORPORATE: '#05264e',
-    RECRUITER: '#05264e',
-    JOB_SEEKER: '#3c65f5',
+    CORPORATE: '#0E0E23',
+    RECRUITER: '#0E0E23',
+    JOB_SEEKER: '#4d7cff',
     HR_MANAGER: '#0D9488',
     INTERVIEWER: '#D97706',
   }
@@ -289,7 +289,7 @@ function RoleBadge({ role }: { role: UserRole }) {
 
 function StatusBadge({ status }: { status: string }) {
   const cfg: Record<string, { bg: string; text: string; icon: any }> = {
-    active: { bg: '#eff2fb', text: '#05264e', icon: CheckCircle2 },
+    active: { bg: '#eff2fb', text: '#0E0E23', icon: CheckCircle2 },
     inactive: { bg: '#F3F4F6', text: '#6B7280', icon: XCircle },
     suspended: { bg: '#FEF2F2', text: '#DC2626', icon: AlertTriangle },
   }
@@ -308,17 +308,17 @@ function StatCard({ title, value, icon: Icon, change, changeDir, color }: {
 }) {
   const { theme } = useTheme()
   return (
-    <Card className="border-[#E4E8EC] hover:shadow-md transition-shadow">
+    <Card className="border-[#E4E7F0] hover:shadow-md transition-shadow">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium text-[#66789C] uppercase tracking-wide">{title}</p>
-            <p className="text-2xl font-bold text-[#05264e] mt-1">{value}</p>
+            <p className="text-xs font-medium text-[#7F839A] uppercase tracking-wide">{title}</p>
+            <p className="text-2xl font-bold text-[#0E0E23] mt-1">{value}</p>
             {change && (
               <div className="flex items-center gap-1 mt-1.5">
                 {changeDir === 'up' ? <ArrowUpRight className="h-3 w-3 text-blue-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
                 <span className={`text-xs font-medium ${changeDir === 'up' ? 'text-blue-600' : 'text-red-600'}`}>{change}</span>
-                <span className="text-[10px] text-[#66789C]">vs last month</span>
+                <span className="text-[10px] text-[#7F839A]">vs last month</span>
               </div>
             )}
           </div>
@@ -353,8 +353,8 @@ function PieChartVisual({ data }: { data: { label: string; value: number; color:
       <div className="relative w-32 h-32 rounded-full flex-shrink-0" style={{ background: conicGradient }}>
         <div className="absolute inset-4 bg-white rounded-full flex items-center justify-center">
           <div className="text-center">
-            <p className="text-lg font-bold text-[#05264e]">{total}</p>
-            <p className="text-[9px] text-[#66789C]">Total</p>
+            <p className="text-lg font-bold text-[#0E0E23]">{total}</p>
+            <p className="text-[9px] text-[#7F839A]">Total</p>
           </div>
         </div>
       </div>
@@ -362,9 +362,9 @@ function PieChartVisual({ data }: { data: { label: string; value: number; color:
         {data.map((d) => (
           <div key={d.label} className="flex items-center gap-2 text-sm">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: d.color }} />
-            <span className="text-[#05264e] font-medium">{d.label}</span>
-            <span className="text-[#66789C] text-xs ml-auto">{d.value}</span>
-            <span className="text-[10px] text-[#66789C]">({Math.round((d.value / total) * 100)}%)</span>
+            <span className="text-[#0E0E23] font-medium">{d.label}</span>
+            <span className="text-[#7F839A] text-xs ml-auto">{d.value}</span>
+            <span className="text-[10px] text-[#7F839A]">({Math.round((d.value / total) * 100)}%)</span>
           </div>
         ))}
       </div>
@@ -584,8 +584,8 @@ export function AdminDashboard() {
     const counts: Record<string, number> = {}
     users.forEach(u => { counts[u.role] = (counts[u.role] || 0) + 1 })
     const colors: Record<string, string> = {
-      SUPER_ADMIN: '#DC2626', ADMIN: '#ea5703', CORPORATE: '#05264e',
-      RECRUITER: '#05264e', JOB_SEEKER: '#3c65f5', HR_MANAGER: '#0D9488', INTERVIEWER: '#D97706',
+      SUPER_ADMIN: '#DC2626', ADMIN: '#ea5703', CORPORATE: '#0E0E23',
+      RECRUITER: '#0E0E23', JOB_SEEKER: '#4d7cff', HR_MANAGER: '#0D9488', INTERVIEWER: '#D97706',
     }
     return Object.entries(counts).map(([role, count]) => ({
       label: role.replace(/_/g, ' '), value: count, color: colors[role] || theme.primary,
@@ -731,24 +731,24 @@ export function AdminDashboard() {
       {/* JobBox-style stat cards — every value is a real DB count */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { title: 'Total Users', value: users.length, icon: Users, color: '#05264e' },
-          { title: 'Jobs Posted', value: realStats?.jobs ?? 0, icon: Briefcase, color: '#3c65f5' },
+          { title: 'Total Users', value: users.length, icon: Users, color: '#0E0E23' },
+          { title: 'Jobs Posted', value: realStats?.jobs ?? 0, icon: Briefcase, color: '#4d7cff' },
           { title: 'Active Jobs', value: realStats?.activeJobs ?? 0, icon: ClipboardList, color: '#0D9488' },
           { title: 'Companies', value: realStats?.companies ?? 0, icon: Building2, color: '#F26405' },
           { title: 'Candidates', value: users.filter(u => u.role === 'JOB_SEEKER').length, icon: GraduationCap, color: '#7C5CFC' },
           { title: 'Applications', value: analyticsSummary?.totalApplications ?? '…', icon: FileText, color: '#06A77D' },
           { title: 'Interviews', value: analyticsSummary?.interviewsCompleted ?? '…', icon: Calendar, color: '#EF476F' },
-          { title: 'System Health', value: systemHealthLabel, icon: Server, color: '#05264e' },
+          { title: 'System Health', value: systemHealthLabel, icon: Server, color: '#0E0E23' },
         ].map(item => (
-          <Card key={item.title} className="border-[#E4E8EC] hover:shadow-md transition-shadow">
+          <Card key={item.title} className="border-[#E4E7F0] hover:shadow-md transition-shadow">
             <CardContent className="p-4 flex items-center gap-3">
               <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: `${item.color}14`, color: item.color }}>
                 <item.icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-lg font-bold text-[#05264e] leading-tight">{item.value}</p>
-                <p className="text-xs text-[#66789C] truncate">{item.title}</p>
+                <p className="text-2xl font-bold text-[#0E0E23] leading-tight">{item.value}</p>
+                <p className="text-xs text-[#7F839A] truncate">{item.title}</p>
               </div>
             </CardContent>
           </Card>
@@ -756,17 +756,17 @@ export function AdminDashboard() {
       </div>
 
       {/* Vacancy Stats — real applications per month from /api/admin/analytics */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center justify-between">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center justify-between">
             <span className="flex items-center gap-2"><BarChart3 className="h-4 w-4" style={{ color: theme.primary }} /> Vacancy Stats</span>
-            <span className="text-xs font-normal text-[#66789C]">Applications per month · live data</span>
+            <span className="text-xs font-normal text-[#7F839A]">Applications per month · live data</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-72">
             {chartData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-[#66789C]">
+              <div className="h-full flex items-center justify-center text-sm text-[#7F839A]">
                 No application activity recorded yet — the chart fills in as candidates apply.
               </div>
             ) : (
@@ -774,15 +774,15 @@ export function AdminDashboard() {
                 <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="vacancyFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3c65f5" stopOpacity={0.45} />
-                      <stop offset="100%" stopColor="#3c65f5" stopOpacity={0.05} />
+                      <stop offset="0%" stopColor="#4d7cff" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="#4d7cff" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E8EC" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#66789C' }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#66789C' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E7F0" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#7F839A' }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#7F839A' }} tickLine={false} axisLine={false} allowDecimals={false} />
                   <ReTooltip />
-                  <Area type="monotone" dataKey="count" stroke="#3c65f5" strokeWidth={2} fill="url(#vacancyFill)" />
+                  <Area type="monotone" dataKey="count" stroke="#4d7cff" strokeWidth={2} fill="url(#vacancyFill)" />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -792,25 +792,25 @@ export function AdminDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Activity — the real audit trail */}
-        <Card className="lg:col-span-2 border-[#E4E8EC]">
+        <Card className="lg:col-span-2 border-[#E4E7F0]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
               <Activity className="h-4 w-4" style={{ color: theme.primary }} /> Recent Activity
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 max-h-96 overflow-y-auto pr-2">
             {auditLoading ? (
-              <div className="flex items-center justify-center py-8 text-sm text-[#66789C]">Loading audit trail…</div>
+              <div className="flex items-center justify-center py-8 text-sm text-[#7F839A]">Loading audit trail…</div>
             ) : auditLog.length === 0 ? (
-              <div className="flex items-center justify-center py-8 text-sm text-[#66789C]">
+              <div className="flex items-center justify-center py-8 text-sm text-[#7F839A]">
                 No activity recorded yet — logins and changes will appear here.
               </div>
             ) : auditLog.slice(0, 8).map((entry) => {
               const typeColors: Record<string, string> = {
-                create: '#05264e', update: '#05264e', delete: '#DC2626', login: '#3c65f5', config: '#ea5703',
+                create: '#0E0E23', update: '#0E0E23', delete: '#DC2626', login: '#4d7cff', config: '#ea5703',
               }
               return (
-                <div key={entry.id} className="flex items-start gap-3 p-3 rounded-lg bg-[#F9FAFB] hover:bg-[#F3F4F6] transition-colors">
+                <div key={entry.id} className="flex items-start gap-3 p-3 rounded-lg bg-[#F6F9FB] hover:bg-[#F3F4F6] transition-colors">
                   <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
                     style={{ backgroundColor: `${typeColors[entry.type] || theme.primary}15`, color: typeColors[entry.type] || theme.primary }}>
                     {entry.type === 'create' ? <Plus className="h-4 w-4" /> :
@@ -820,12 +820,12 @@ export function AdminDashboard() {
                      <Settings className="h-4 w-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[#05264e]">
+                    <p className="text-sm text-[#0E0E23]">
                       <span className="font-semibold">{entry.user}</span> — {entry.action}
                     </p>
-                    <p className="text-xs text-[#66789C] truncate">{entry.target}</p>
+                    <p className="text-xs text-[#7F839A] truncate">{entry.target}</p>
                   </div>
-                  <span className="text-[10px] text-[#66789C] flex-shrink-0 mt-0.5">
+                  <span className="text-[10px] text-[#7F839A] flex-shrink-0 mt-0.5">
                     {new Date(entry.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -835,9 +835,9 @@ export function AdminDashboard() {
         </Card>
 
         {/* User Distribution */}
-        <Card className="border-[#E4E8EC]">
+        <Card className="border-[#E4E7F0]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
               <PieChart className="h-4 w-4" style={{ color: theme.primary }} /> Users by Role
             </CardTitle>
           </CardHeader>
@@ -849,13 +849,13 @@ export function AdminDashboard() {
 
       {/* Top Candidates + Top Recruiters — live records, JobBox-style panels */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border-[#E4E8EC]">
+        <Card className="border-[#E4E7F0]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#05264e]">Top Candidates</CardTitle>
+            <CardTitle className="text-base font-semibold text-[#0E0E23]">Top Candidates</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {users.filter(u => u.role === 'JOB_SEEKER').slice(0, 5).map(c => (
-              <div key={c.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F9FAFB] transition-colors">
+              <div key={c.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F6F9FB] transition-colors">
                 <Avatar className="h-9 w-9">
                   <AvatarFallback className="text-[10px] font-semibold"
                     style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
@@ -863,27 +863,27 @@ export function AdminDashboard() {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#05264e] truncate">{c.name}</p>
-                  <p className="text-[11px] text-[#66789C] truncate">{c.headline || c.department || c.email}</p>
+                  <p className="text-sm font-semibold text-[#0E0E23] truncate">{c.name}</p>
+                  <p className="text-[11px] text-[#7F839A] truncate">{c.headline || c.department || c.email}</p>
                 </div>
-                <span className="text-[11px] text-[#66789C] flex items-center gap-1 flex-shrink-0">
+                <span className="text-[11px] text-[#7F839A] flex items-center gap-1 flex-shrink-0">
                   <MapPin className="h-3 w-3" /> {c.location || '—'}
                 </span>
               </div>
             ))}
             {users.filter(u => u.role === 'JOB_SEEKER').length === 0 && (
-              <p className="text-sm text-[#66789C] py-6 text-center">No candidates registered yet.</p>
+              <p className="text-sm text-[#7F839A] py-6 text-center">No candidates registered yet.</p>
             )}
           </CardContent>
         </Card>
 
-        <Card className="border-[#E4E8EC]">
+        <Card className="border-[#E4E7F0]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#05264e]">Top Recruiters</CardTitle>
+            <CardTitle className="text-base font-semibold text-[#0E0E23]">Top Recruiters</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {companies.slice(0, 5).map((c, i) => (
-              <div key={`${c.companyName}-${i}`} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F9FAFB] transition-colors">
+              <div key={`${c.companyName}-${i}`} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F6F9FB] transition-colors">
                 <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold"
                   style={{ backgroundColor: '#F2640515', color: '#F26405' }}>
                   {(c.companyLogo && c.companyLogo.startsWith('http'))
@@ -891,8 +891,8 @@ export function AdminDashboard() {
                     : c.companyName.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#05264e] truncate">{c.companyName}</p>
-                  <p className="text-[11px] text-[#66789C] truncate">{c.industry || c.location || 'Recruiter'}</p>
+                  <p className="text-sm font-semibold text-[#0E0E23] truncate">{c.companyName}</p>
+                  <p className="text-[11px] text-[#7F839A] truncate">{c.industry || c.location || 'Recruiter'}</p>
                 </div>
                 {c.isVerified && (
                   <span className="text-[10px] font-semibold text-[#06A77D] bg-[#06A77D15] px-2 py-0.5 rounded-full flex-shrink-0">Verified</span>
@@ -900,7 +900,7 @@ export function AdminDashboard() {
               </div>
             ))}
             {companies.length === 0 && (
-              <p className="text-sm text-[#66789C] py-6 text-center">No recruiter companies yet.</p>
+              <p className="text-sm text-[#7F839A] py-6 text-center">No recruiter companies yet.</p>
             )}
           </CardContent>
         </Card>
@@ -909,20 +909,20 @@ export function AdminDashboard() {
       {/* System Health Quick View — shows real DB availability instead of fake "99.97%" / "12ms" */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#05264e' : '#F59E0B' },
-          { label: 'Resend Email', value: 'Configured', icon: Mail, color: '#05264e' },
-          { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#05264e' },
+          { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#0E0E23' : '#F59E0B' },
+          { label: 'Resend Email', value: 'Configured', icon: Mail, color: '#0E0E23' },
+          { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#0E0E23' },
           { label: 'Portal Status', value: 'Live', icon: Monitor, color: '#0D9488' },
         ].map(item => (
-          <Card key={item.label} className="border-[#E4E8EC]">
+          <Card key={item.label} className="border-[#E4E7F0]">
             <CardContent className="p-4 flex items-center gap-3">
               <div className="h-9 w-9 rounded-lg flex items-center justify-center"
                 style={{ backgroundColor: `${item.color}12`, color: item.color }}>
                 <item.icon className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs text-[#66789C]">{item.label}</p>
-                <p className="text-sm font-bold text-[#05264e]">{item.value}</p>
+                <p className="text-xs text-[#7F839A]">{item.label}</p>
+                <p className="text-sm font-bold text-[#0E0E23]">{item.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -937,8 +937,8 @@ export function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">User Management</h2>
-          <p className="text-sm text-[#66789C]">{users.length} total users · {users.filter(u => u.status === 'active').length} active</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">User Management</h2>
+          <p className="text-sm text-[#7F839A]">{users.length} total users · {users.filter(u => u.status === 'active').length} active</p>
         </div>
         <Button className="text-white text-sm rounded-lg"
           style={{ backgroundColor: theme.primary }}
@@ -950,17 +950,17 @@ export function AdminDashboard() {
       </div>
 
       {/* Filters */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#66789C]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F839A]" />
               <Input placeholder="Search by name or email..." value={userSearch} onChange={e => setUserSearch(e.target.value)}
-                className="pl-10 h-9 bg-[#F9FAFB] border-[#E4E8EC] text-sm rounded-lg" />
+                className="pl-10 h-9 bg-[#F6F9FB] border-[#E4E7F0] text-sm rounded-lg" />
             </div>
             <Select value={userRoleFilter} onValueChange={setUserRoleFilter}>
-              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
-                <Filter className="h-3.5 w-3.5 mr-1 text-[#66789C]" /><SelectValue placeholder="Filter Role" />
+              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
+                <Filter className="h-3.5 w-3.5 mr-1 text-[#7F839A]" /><SelectValue placeholder="Filter Role" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Roles</SelectItem>
@@ -968,7 +968,7 @@ export function AdminDashboard() {
               </SelectContent>
             </Select>
             <Select value={userStatusFilter} onValueChange={setUserStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[140px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+              <SelectTrigger className="w-full sm:w-[140px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -983,23 +983,23 @@ export function AdminDashboard() {
       </Card>
 
       {/* Users Table */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
-                  <TableHead className="text-xs font-semibold text-[#66789C]">User</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C]">Role</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C] hidden md:table-cell">Department</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C]">Status</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C] hidden lg:table-cell">Last Login</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C] text-right">Actions</TableHead>
+                <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">User</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Role</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Department</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Status</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden lg:table-cell">Last Login</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredUsers.map(u => (
-                  <TableRow key={u.id} className="hover:bg-[#F9FAFB]">
+                  <TableRow key={u.id} className="hover:bg-[#F6F9FB]">
                     <TableCell>
                       <div className="flex items-center gap-2.5">
                         <Avatar className="h-8 w-8">
@@ -1009,32 +1009,32 @@ export function AdminDashboard() {
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#05264e] truncate">{u.name}</p>
-                          <p className="text-[11px] text-[#66789C] truncate">{u.email}</p>
+                          <p className="text-sm font-medium text-[#0E0E23] truncate">{u.name}</p>
+                          <p className="text-[11px] text-[#7F839A] truncate">{u.email}</p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell><RoleBadge role={u.role} /></TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-[#66789C]">{u.department || '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell text-sm text-[#7F839A]">{u.department || '—'}</TableCell>
                     <TableCell><StatusBadge status={u.status} /></TableCell>
-                    <TableCell className="hidden lg:table-cell text-xs text-[#66789C]">
+                    <TableCell className="hidden lg:table-cell text-xs text-[#7F839A]">
                       {u.lastLogin === '-' ? 'Never' : new Date(u.lastLogin).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]"
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]"
                           onClick={() => setViewingUser(u)} title="View">
                           <Eye className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]"
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]"
                           onClick={() => openEditUser(u)} title="Edit">
                           <Edit className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C]"
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A]"
                           onClick={() => toggleUserStatus(u.id)} title={u.status === 'active' ? 'Deactivate' : 'Activate'}>
                           {u.status === 'active' ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />}
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-red-500"
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-red-500"
                           onClick={() => deleteUser(u.id)} title="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -1044,7 +1044,7 @@ export function AdminDashboard() {
                 ))}
                 {filteredUsers.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-sm text-[#66789C]">
+                    <TableCell colSpan={6} className="text-center py-8 text-sm text-[#7F839A]">
                       No users found matching your filters
                     </TableCell>
                   </TableRow>
@@ -1059,8 +1059,8 @@ export function AdminDashboard() {
       <Dialog open={userDialogOpen} onOpenChange={(open) => { if (!open) closeUserDialog(); else setUserDialogOpen(true) }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-[#05264e]">{editingUser ? 'Edit User' : 'Create New User'}</DialogTitle>
-            <DialogDescription className="text-[#66789C]">
+            <DialogTitle className="text-[#0E0E23]">{editingUser ? 'Edit User' : 'Create New User'}</DialogTitle>
+            <DialogDescription className="text-[#7F839A]">
               {editingUser
                 ? 'Update user details and role assignment.'
                 : createdResult
@@ -1082,16 +1082,16 @@ export function AdminDashboard() {
                   </p>
                 </div>
               </div>
-              <div className="space-y-2 rounded-xl border border-[#E4E8EC] bg-[#F9FAFB] p-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-[#66789C]">Temporary password</p>
+              <div className="space-y-2 rounded-xl border border-[#E4E7F0] bg-[#F6F9FB] p-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-[#7F839A]">Temporary password</p>
                 <div className="flex items-center justify-between gap-3">
-                  <code className="rounded-lg bg-white border border-[#E4E8EC] px-3 py-1.5 text-sm font-mono">{createdResult.tempPassword}</code>
+                  <code className="rounded-lg bg-white border border-[#E4E7F0] px-3 py-1.5 text-sm font-mono">{createdResult.tempPassword}</code>
                   <Button type="button" variant="outline" size="sm"
                     onClick={() => { void navigator.clipboard?.writeText(createdResult.tempPassword); toast.success('Password copied') }}>
                     Copy
                   </Button>
                 </div>
-                <p className="text-xs text-[#66789C]">They will be asked to choose a new password on first login.</p>
+                <p className="text-xs text-[#7F839A]">They will be asked to choose a new password on first login.</p>
                 {!createdResult.emailSent && createdResult.emailError && (
                   <p className="text-xs text-rose-600">Email error: {createdResult.emailError}</p>
                 )}
@@ -1100,18 +1100,18 @@ export function AdminDashboard() {
           ) : (
             <div className="space-y-4 py-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e]">Full Name</Label>
+                <Label className="text-sm font-medium text-[#0E0E23]">Full Name</Label>
                 <Input value={userForm.name} onChange={e => setUserForm(p => ({ ...p, name: e.target.value }))}
                   placeholder="Enter full name" className="h-9 text-sm" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e]">Email</Label>
+                <Label className="text-sm font-medium text-[#0E0E23]">Email</Label>
                 <Input type="email" value={userForm.email} onChange={e => setUserForm(p => ({ ...p, email: e.target.value }))}
                   placeholder="Enter email address" className="h-9 text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e]">Role</Label>
+                  <Label className="text-sm font-medium text-[#0E0E23]">Role</Label>
                   <Select value={userForm.role} onValueChange={v => setUserForm(p => ({ ...p, role: v as UserRole }))}>
                     <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -1120,7 +1120,7 @@ export function AdminDashboard() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e]">Status</Label>
+                  <Label className="text-sm font-medium text-[#0E0E23]">Status</Label>
                   <Select value={userForm.status} onValueChange={v => setUserForm(p => ({ ...p, status: v as ManagedUser['status'] }))}>
                     <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -1132,7 +1132,7 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e]">{userForm.role === 'CORPORATE' ? 'Company Name' : 'Department'}</Label>
+                <Label className="text-sm font-medium text-[#0E0E23]">{userForm.role === 'CORPORATE' ? 'Company Name' : 'Department'}</Label>
                 <Input value={userForm.department} onChange={e => setUserForm(p => ({ ...p, department: e.target.value }))}
                   placeholder={userForm.role === 'CORPORATE' ? 'Company name (optional)' : 'Enter department (optional)'} className="h-9 text-sm" />
               </div>
@@ -1165,7 +1165,7 @@ export function AdminDashboard() {
       <Dialog open={!!viewingUser} onOpenChange={() => setViewingUser(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-[#05264e]">User Details</DialogTitle>
+            <DialogTitle className="text-[#0E0E23]">User Details</DialogTitle>
           </DialogHeader>
           {viewingUser && (
             <div className="space-y-4 py-2">
@@ -1177,8 +1177,8 @@ export function AdminDashboard() {
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-lg font-semibold text-[#05264e]">{viewingUser.name}</p>
-                  <p className="text-sm text-[#66789C]">{viewingUser.email}</p>
+                  <p className="text-lg font-semibold text-[#0E0E23]">{viewingUser.name}</p>
+                  <p className="text-sm text-[#7F839A]">{viewingUser.email}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <RoleBadge role={viewingUser.role} />
                     <StatusBadge status={viewingUser.status} />
@@ -1187,22 +1187,22 @@ export function AdminDashboard() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-4">
-                <div><p className="text-xs text-[#66789C]">Department</p><p className="text-sm font-medium text-[#05264e]">{viewingUser.department || 'N/A'}</p></div>
-                <div><p className="text-xs text-[#66789C]">Created</p><p className="text-sm font-medium text-[#05264e]">{new Date(viewingUser.createdAt).toLocaleDateString()}</p></div>
-                <div><p className="text-xs text-[#66789C]">Last Login</p><p className="text-sm font-medium text-[#05264e]">{viewingUser.lastLogin === '-' ? 'Never' : new Date(viewingUser.lastLogin).toLocaleString()}</p></div>
-                <div><p className="text-xs text-[#66789C]">User ID</p><p className="text-sm font-medium text-[#05264e] font-mono">#{viewingUser.id}</p></div>
-                {(viewingUser as any).phone && <div><p className="text-xs text-[#66789C]">Phone</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).phone}</p></div>}
-                {(viewingUser as any).location && <div><p className="text-xs text-[#66789C]">Location</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).location}</p></div>}
-                {(viewingUser as any).headline && <div className="col-span-2"><p className="text-xs text-[#66789C]">Headline</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).headline}</p></div>}
-                {(viewingUser as any).experienceYears > 0 && <div><p className="text-xs text-[#66789C]">Experience</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).experienceYears} years</p></div>}
-                {(viewingUser as any).education && <div><p className="text-xs text-[#66789C]">Education</p><p className="text-sm font-medium text-[#05264e]">{(viewingUser as any).education}</p></div>}
+                <div><p className="text-xs text-[#7F839A]">Department</p><p className="text-sm font-medium text-[#0E0E23]">{viewingUser.department || 'N/A'}</p></div>
+                <div><p className="text-xs text-[#7F839A]">Created</p><p className="text-sm font-medium text-[#0E0E23]">{new Date(viewingUser.createdAt).toLocaleDateString()}</p></div>
+                <div><p className="text-xs text-[#7F839A]">Last Login</p><p className="text-sm font-medium text-[#0E0E23]">{viewingUser.lastLogin === '-' ? 'Never' : new Date(viewingUser.lastLogin).toLocaleString()}</p></div>
+                <div><p className="text-xs text-[#7F839A]">User ID</p><p className="text-sm font-medium text-[#0E0E23] font-mono">#{viewingUser.id}</p></div>
+                {(viewingUser as any).phone && <div><p className="text-xs text-[#7F839A]">Phone</p><p className="text-sm font-medium text-[#0E0E23]">{(viewingUser as any).phone}</p></div>}
+                {(viewingUser as any).location && <div><p className="text-xs text-[#7F839A]">Location</p><p className="text-sm font-medium text-[#0E0E23]">{(viewingUser as any).location}</p></div>}
+                {(viewingUser as any).headline && <div className="col-span-2"><p className="text-xs text-[#7F839A]">Headline</p><p className="text-sm font-medium text-[#0E0E23]">{(viewingUser as any).headline}</p></div>}
+                {(viewingUser as any).experienceYears > 0 && <div><p className="text-xs text-[#7F839A]">Experience</p><p className="text-sm font-medium text-[#0E0E23]">{(viewingUser as any).experienceYears} years</p></div>}
+                {(viewingUser as any).education && <div><p className="text-xs text-[#7F839A]">Education</p><p className="text-sm font-medium text-[#0E0E23]">{(viewingUser as any).education}</p></div>}
               </div>
               {(viewingUser as any).skills && (
                 <div>
-                  <p className="text-xs text-[#66789C] mb-1">Skills</p>
+                  <p className="text-xs text-[#7F839A] mb-1">Skills</p>
                   <div className="flex flex-wrap gap-1">
                     {(viewingUser as any).skills.split(',').map((s: string, i: number) => (
-                      <Badge key={i} variant="outline" className="text-[10px] h-5 bg-[#F0F2F5] border-0 text-[#66789C]">{s.trim()}</Badge>
+                      <Badge key={i} variant="outline" className="text-[10px] h-5 bg-[#EAEDF7] border-0 text-[#7F839A]">{s.trim()}</Badge>
                     ))}
                   </div>
                 </div>
@@ -1228,8 +1228,8 @@ export function AdminDashboard() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Candidates</h2>
-          <p className="text-sm text-[#66789C]">{candidateUsers.length} total candidates · {candidateUsers.filter(c => c.status === 'active').length} active</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Candidates</h2>
+          <p className="text-sm text-[#7F839A]">{candidateUsers.length} total candidates · {candidateUsers.filter(c => c.status === 'active').length} active</p>
         </div>
         <Button className="text-white text-sm rounded-lg"
           style={{ backgroundColor: theme.primary }}
@@ -1239,12 +1239,12 @@ export function AdminDashboard() {
       </div>
 
       {/* JobBox-style A–Z quick filter */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-3">
           <div className="flex flex-wrap gap-1.5">
             <button
               onClick={() => setCandidateLetter('all')}
-              className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors ' + (candidateLetter === 'all' ? 'text-white' : 'text-[#05264e] bg-[#F9FAFB] hover:bg-[#EEF2FF]')}
+              className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors ' + (candidateLetter === 'all' ? 'text-white' : 'text-[#0E0E23] bg-[#F6F9FB] hover:bg-[#EEF2FF]')}
               style={candidateLetter === 'all' ? { backgroundColor: theme.primary } : undefined}
             >All</button>
             {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => {
@@ -1254,7 +1254,7 @@ export function AdminDashboard() {
                   key={letter}
                   disabled={count === 0}
                   onClick={() => setCandidateLetter(letter)}
-                  className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors disabled:opacity-30 disabled:cursor-not-allowed ' + (candidateLetter === letter ? 'text-white' : 'text-[#05264e] bg-[#F9FAFB] hover:bg-[#EEF2FF]')}
+                  className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors disabled:opacity-30 disabled:cursor-not-allowed ' + (candidateLetter === letter ? 'text-white' : 'text-[#0E0E23] bg-[#F6F9FB] hover:bg-[#EEF2FF]')}
                   style={candidateLetter === letter ? { backgroundColor: theme.primary } : undefined}
                 >{letter}</button>
               )
@@ -1266,12 +1266,12 @@ export function AdminDashboard() {
       {candidateUsers.length === 0 ? (
         <div className="text-center py-12">
           <GraduationCap className="h-12 w-12 mx-auto text-[#D0D5DD] mb-3" />
-          <p className="text-[#66789C]">No candidates found. Upload resumes via the AI Agents Data Entry tab.</p>
+          <p className="text-[#7F839A]">No candidates found. Upload resumes via the AI Agents Data Entry tab.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
           {candidateUsers.filter(c => candidateLetter === 'all' || (c.name || '').toUpperCase().startsWith(candidateLetter)).map(c => (
-            <div key={c.id} className="bg-white rounded-xl border border-[#E4E8EC] p-4 hover:shadow-md transition-shadow cursor-pointer"
+            <div key={c.id} className="bg-white rounded-xl border border-[#E4E7F0] p-4 hover:shadow-md transition-shadow cursor-pointer"
               onClick={() => setDetailCandidateId(c.id)}>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -1282,8 +1282,8 @@ export function AdminDashboard() {
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-semibold text-[#05264e]">{c.name}</p>
-                    <p className="text-[11px] text-[#66789C]">{(c as any).headline || (c as any).currentRole || c.email}</p>
+                    <p className="text-sm font-semibold text-[#0E0E23]">{c.name}</p>
+                    <p className="text-[11px] text-[#7F839A]">{(c as any).headline || (c as any).currentRole || c.email}</p>
                   </div>
                 </div>
                 <StatusBadge status={c.status} />
@@ -1291,17 +1291,17 @@ export function AdminDashboard() {
               {(c as any).skills && (
                 <div className="flex flex-wrap gap-1 mt-3">
                   {(c as any).skills.split(',').slice(0, 4).map((s: string, i: number) => (
-                    <Badge key={i} variant="outline" className="text-[10px] h-5 bg-[#F0F2F5] border-0 text-[#66789C]">{s.trim()}</Badge>
+                    <Badge key={i} variant="outline" className="text-[10px] h-5 bg-[#EAEDF7] border-0 text-[#7F839A]">{s.trim()}</Badge>
                   ))}
-                  {(c as any).skills.split(',').length > 4 && <Badge variant="outline" className="text-[10px] h-5 bg-[#F0F2F5] border-0 text-[#66789C]">+{(c as any).skills.split(',').length - 4}</Badge>}
+                  {(c as any).skills.split(',').length > 4 && <Badge variant="outline" className="text-[10px] h-5 bg-[#EAEDF7] border-0 text-[#7F839A]">+{(c as any).skills.split(',').length - 4}</Badge>}
                 </div>
               )}
-              <div className="flex items-center gap-3 mt-2 text-xs text-[#66789C]">
+              <div className="flex items-center gap-3 mt-2 text-xs text-[#7F839A]">
                 {(c as any).location && <span><MapPin className="h-3 w-3 inline mr-0.5" />{(c as any).location}</span>}
                 {(c as any).experienceYears > 0 && <span><Clock className="h-3 w-3 inline mr-0.5" />{(c as any).experienceYears} yrs</span>}
                 {(c as any).education && <span><GraduationCap className="h-3 w-3 inline mr-0.5" />{(c as any).education.split('-')[0].trim()}</span>}
               </div>
-              <div className="mt-2 text-xs text-[#66789C]">
+              <div className="mt-2 text-xs text-[#7F839A]">
                 {(c as any).phone && <span className="mr-3">{(c as any).phone}</span>}
                 <span>{c.email}</span>
               </div>
@@ -1325,8 +1325,8 @@ export function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Role & Access Management</h2>
-          <p className="text-sm text-[#66789C]">{roles.length} roles configured · {roles.filter(r => r.isDefault).length} default · {roles.filter(r => !r.isDefault).length} custom</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Role & Access Management</h2>
+          <p className="text-sm text-[#7F839A]">{roles.length} roles configured · {roles.filter(r => r.isDefault).length} default · {roles.filter(r => !r.isDefault).length} custom</p>
         </div>
         <Dialog open={roleDialogOpen} onOpenChange={setRoleDialogOpen}>
           <DialogTrigger asChild>
@@ -1339,22 +1339,22 @@ export function AdminDashboard() {
           </DialogTrigger>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-[#05264e]">Create Custom Role</DialogTitle>
-              <DialogDescription className="text-[#66789C]">Define a new role with custom permissions.</DialogDescription>
+              <DialogTitle className="text-[#0E0E23]">Create Custom Role</DialogTitle>
+              <DialogDescription className="text-[#7F839A]">Define a new role with custom permissions.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e]">Role Name (internal)</Label>
+                <Label className="text-sm font-medium text-[#0E0E23]">Role Name (internal)</Label>
                 <Input value={newRoleName} onChange={e => setNewRoleName(e.target.value)}
                   placeholder="e.g., SENIOR_RECRUITER" className="h-9 text-sm" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e]">Display Label</Label>
+                <Label className="text-sm font-medium text-[#0E0E23]">Display Label</Label>
                 <Input value={newRoleLabel} onChange={e => setNewRoleLabel(e.target.value)}
                   placeholder="e.g., Senior Recruiter" className="h-9 text-sm" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e]">Access Level Preset</Label>
+                <Label className="text-sm font-medium text-[#0E0E23]">Access Level Preset</Label>
                 <Select value={rolePreset} onValueChange={v => setRolePreset(v as 'full' | 'readonly' | 'none')}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -1379,11 +1379,11 @@ export function AdminDashboard() {
       </div>
 
       {/* Role Selector & Info */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex-1">
-              <Label className="text-xs font-semibold text-[#66789C] uppercase tracking-wide mb-2 block">Select Role to Edit</Label>
+              <Label className="text-xs font-semibold text-[#7F839A] uppercase tracking-wide mb-2 block">Select Role to Edit</Label>
               <div className="flex flex-wrap gap-2">
                 {roles.map(r => (
                   <button key={r.id}
@@ -1391,7 +1391,7 @@ export function AdminDashboard() {
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
                       selectedRoleId === r.id
                         ? 'text-white shadow-sm'
-                        : 'bg-[#F3F4F6] text-[#66789C] hover:bg-[#E4E8EC]'
+                        : 'bg-[#F3F4F6] text-[#7F839A] hover:bg-[#E4E7F0]'
                     }`}
                     style={selectedRoleId === r.id ? { backgroundColor: theme.primary } : {}}>
                     <Shield className="h-3 w-3" />
@@ -1403,7 +1403,7 @@ export function AdminDashboard() {
             </div>
             {selectedRole && (
               <div className="flex items-center gap-2 flex-shrink-0">
-                <Label className="text-xs font-semibold text-[#66789C] uppercase tracking-wide">Presets:</Label>
+                <Label className="text-xs font-semibold text-[#7F839A] uppercase tracking-wide">Presets:</Label>
                 <Button size="sm" variant="outline" className="text-xs h-7"
                   onClick={() => applyPreset('full', selectedRoleId)}>Full Access</Button>
                 <Button size="sm" variant="outline" className="text-xs h-7"
@@ -1424,14 +1424,14 @@ export function AdminDashboard() {
 
       {/* Permission Matrix */}
       {selectedRole && (
-        <Card className="border-[#E4E8EC]">
+        <Card className="border-[#E4E7F0]">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base font-semibold text-[#05264e]">
+                <CardTitle className="text-base font-semibold text-[#0E0E23]">
                   Permission Matrix — {selectedRole.label}
                 </CardTitle>
-                <CardDescription className="text-xs text-[#66789C] mt-0.5">
+                <CardDescription className="text-xs text-[#7F839A] mt-0.5">
                   {selectedRole.isDefault ? 'Default role — permissions are editable' : 'Custom role — can be deleted'}
                 </CardDescription>
               </div>
@@ -1445,10 +1445,10 @@ export function AdminDashboard() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
-                    <TableHead className="text-xs font-semibold text-[#66789C] min-w-[140px] sticky left-0 bg-[#F9FAFB] z-10">Module</TableHead>
+                  <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
+                    <TableHead className="text-xs font-semibold text-[#7F839A] min-w-[140px] sticky left-0 bg-[#F6F9FB] z-10">Module</TableHead>
                     {['View', 'Create', 'Edit', 'Delete', 'Approve'].map(a => (
-                      <TableHead key={a} className="text-xs font-semibold text-[#66789C] text-center min-w-[70px]">{a}</TableHead>
+                      <TableHead key={a} className="text-xs font-semibold text-[#7F839A] text-center min-w-[70px]">{a}</TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
@@ -1457,19 +1457,19 @@ export function AdminDashboard() {
                     const moduleActions = mod.actions.map(a => a.key)
                     const rolePerms = selectedRole.permissions[mod.module] || []
                     return (
-                      <TableRow key={mod.module} className="hover:bg-[#F9FAFB]">
-                        <TableCell className="text-sm font-medium text-[#05264e] capitalize sticky left-0 bg-white z-10">
+                      <TableRow key={mod.module} className="hover:bg-[#F6F9FB]">
+                        <TableCell className="text-sm font-medium text-[#0E0E23] capitalize sticky left-0 bg-white z-10">
                           <div className="flex items-center gap-2">
-                            {mod.module === 'dashboard' && <LayoutDashboard className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'jobs' && <Briefcase className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'applications' && <ClipboardList className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'interviews' && <UserCheck className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'training' && <GraduationCap className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'analytics' && <BarChart3 className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'users' && <Users className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'roles' && <Shield className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'settings' && <Settings className="h-3.5 w-3.5 text-[#66789C]" />}
-                            {mod.module === 'reports' && <FileText className="h-3.5 w-3.5 text-[#66789C]" />}
+                            {mod.module === 'dashboard' && <LayoutDashboard className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'jobs' && <Briefcase className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'applications' && <ClipboardList className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'interviews' && <UserCheck className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'training' && <GraduationCap className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'analytics' && <BarChart3 className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'users' && <Users className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'roles' && <Shield className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'settings' && <Settings className="h-3.5 w-3.5 text-[#7F839A]" />}
+                            {mod.module === 'reports' && <FileText className="h-3.5 w-3.5 text-[#7F839A]" />}
                             {mod.module}
                           </div>
                         </TableCell>
@@ -1503,29 +1503,29 @@ export function AdminDashboard() {
       )}
 
       {/* Assign Roles to Users Quick View */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
             <Key className="h-4 w-4" style={{ color: theme.primary }} /> Role Assignments
           </CardTitle>
-          <CardDescription className="text-xs text-[#66789C]">Quick overview of users per role</CardDescription>
+          <CardDescription className="text-xs text-[#7F839A]">Quick overview of users per role</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {roles.map(r => {
               const usersInRole = users.filter(u => u.role === r.name)
               return (
-                <div key={r.id} className="p-3 rounded-lg border border-[#E4E8EC] hover:border-[var(--theme-primary)] transition-colors">
+                <div key={r.id} className="p-3 rounded-lg border border-[#E4E7F0] hover:border-[var(--theme-primary)] transition-colors">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Shield className="h-4 w-4" style={{ color: theme.primary }} />
-                      <span className="text-sm font-medium text-[#05264e]">{r.label}</span>
+                      <span className="text-sm font-medium text-[#0E0E23]">{r.label}</span>
                     </div>
-                    <Badge className="text-[10px] border-0 bg-[#F3F4F6] text-[#66789C]">{usersInRole.length}</Badge>
+                    <Badge className="text-[10px] border-0 bg-[#F3F4F6] text-[#7F839A]">{usersInRole.length}</Badge>
                   </div>
                   <div className="space-y-1 max-h-20 overflow-y-auto">
                     {usersInRole.slice(0, 3).map(u => (
-                      <div key={u.id} className="flex items-center gap-1.5 text-xs text-[#66789C]">
+                      <div key={u.id} className="flex items-center gap-1.5 text-xs text-[#7F839A]">
                         <Avatar className="h-4 w-4">
                           <AvatarFallback className="text-[7px]"
                             style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
@@ -1536,7 +1536,7 @@ export function AdminDashboard() {
                       </div>
                     ))}
                     {usersInRole.length > 3 && (
-                      <p className="text-[10px] text-[#66789C] pl-5.5">+{usersInRole.length - 3} more</p>
+                      <p className="text-[10px] text-[#7F839A] pl-5.5">+{usersInRole.length - 3} more</p>
                     )}
                     {usersInRole.length === 0 && (
                       <p className="text-[10px] text-[#D1D5DB]">No users assigned</p>
@@ -1555,8 +1555,8 @@ export function AdminDashboard() {
   const renderInterviewConfig = () => (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-[#05264e]">AI Interview Configuration</h2>
-        <p className="text-sm text-[#66789C]">Configure AI interview parameters, scoring, and model settings.</p>
+        <h2 className="text-lg font-semibold text-[#0E0E23]">AI Interview Configuration</h2>
+        <p className="text-sm text-[#7F839A]">Configure AI interview parameters, scoring, and model settings.</p>
       </div>
 
       <Tabs defaultValue="categories" className="space-y-4">
@@ -1577,12 +1577,12 @@ export function AdminDashboard() {
 
         {/* Categories Tab */}
         <TabsContent value="categories">
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold text-[#05264e]">Question Categories & Weights</CardTitle>
-                  <CardDescription className="text-xs text-[#66789C] mt-0.5">
+                  <CardTitle className="text-base font-semibold text-[#0E0E23]">Question Categories & Weights</CardTitle>
+                  <CardDescription className="text-xs text-[#7F839A] mt-0.5">
                     Total weight: {interviewConfig.categories.reduce((s, c) => s + c.weight, 0)}%
                     {interviewConfig.categories.reduce((s, c) => s + c.weight, 0) !== 100 && (
                       <span className="text-red-500 ml-1">(must equal 100%)</span>
@@ -1600,7 +1600,7 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent className="space-y-3">
               {interviewConfig.categories.map((cat, idx) => (
-                <div key={cat.id} className="flex items-center gap-3 p-3 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB]">
+                <div key={cat.id} className="flex items-center gap-3 p-3 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB]">
                   <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0"
                     style={{ backgroundColor: `${theme.primary}12`, color: theme.primary }}>
                     <BookOpen className="h-4 w-4" />
@@ -1617,7 +1617,7 @@ export function AdminDashboard() {
                         cats[idx] = { ...cats[idx], weight: Number(e.target.value) }
                         setInterviewConfig(prev => ({ ...prev, categories: cats }))
                       }} className="h-8 text-sm w-20" min={0} max={100} />
-                      <span className="text-xs text-[#66789C]">%</span>
+                      <span className="text-xs text-[#7F839A]">%</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Input type="number" value={cat.questions} onChange={e => {
@@ -1625,10 +1625,10 @@ export function AdminDashboard() {
                         cats[idx] = { ...cats[idx], questions: Number(e.target.value) }
                         setInterviewConfig(prev => ({ ...prev, categories: cats }))
                       }} className="h-8 text-sm w-20" min={1} max={20} />
-                      <span className="text-xs text-[#66789C]">questions</span>
+                      <span className="text-xs text-[#7F839A]">questions</span>
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-red-500 flex-shrink-0"
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-red-500 flex-shrink-0"
                     onClick={() => setInterviewConfig(prev => ({
                       ...prev,
                       categories: prev.categories.filter(c => c.id !== cat.id),
@@ -1643,12 +1643,12 @@ export function AdminDashboard() {
 
         {/* Scoring Tab */}
         <TabsContent value="scoring">
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold text-[#05264e]">Scoring Rubrics</CardTitle>
-                  <CardDescription className="text-xs text-[#66789C] mt-0.5">
+                  <CardTitle className="text-base font-semibold text-[#0E0E23]">Scoring Rubrics</CardTitle>
+                  <CardDescription className="text-xs text-[#7F839A] mt-0.5">
                     Define scoring criteria for each competency (1-{interviewConfig.scoring[0]?.maxScore || 10})
                   </CardDescription>
                 </div>
@@ -1663,7 +1663,7 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent className="space-y-3">
               {interviewConfig.scoring.map((s, idx) => (
-                <div key={idx} className="p-4 rounded-lg border border-[#E4E8EC] space-y-2">
+                <div key={idx} className="p-4 rounded-lg border border-[#E4E7F0] space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 flex-1">
                       <Award className="h-4 w-4 flex-shrink-0" style={{ color: theme.primary }} />
@@ -1674,13 +1674,13 @@ export function AdminDashboard() {
                       }} className="h-8 text-sm font-medium" />
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                      <span className="text-xs text-[#66789C]">Max Score:</span>
+                      <span className="text-xs text-[#7F839A]">Max Score:</span>
                       <Input type="number" value={s.maxScore} onChange={e => {
                         const scoring = [...interviewConfig.scoring]
                         scoring[idx] = { ...scoring[idx], maxScore: Number(e.target.value) }
                         setInterviewConfig(prev => ({ ...prev, scoring }))
                       }} className="h-8 text-sm w-16" min={1} max={100} />
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-red-500"
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-red-500"
                         onClick={() => setInterviewConfig(prev => ({
                           ...prev, scoring: prev.scoring.filter((_, i) => i !== idx),
                         }))}>
@@ -1701,16 +1701,16 @@ export function AdminDashboard() {
 
         {/* Duration Tab */}
         <TabsContent value="duration">
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#05264e]">Interview Duration Limits</CardTitle>
-              <CardDescription className="text-xs text-[#66789C] mt-0.5">Set time boundaries for AI interview sessions.</CardDescription>
+              <CardTitle className="text-base font-semibold text-[#0E0E23]">Interview Duration Limits</CardTitle>
+              <CardDescription className="text-xs text-[#7F839A] mt-0.5">Set time boundaries for AI interview sessions.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-[#66789C]" /> Minimum (min)
+                  <Label className="text-sm font-medium text-[#0E0E23] flex items-center gap-1.5">
+                    <Clock className="h-4 w-4 text-[#7F839A]" /> Minimum (min)
                   </Label>
                   <Input type="number" value={interviewConfig.duration.min}
                     onChange={e => setInterviewConfig(prev => ({
@@ -1719,8 +1719,8 @@ export function AdminDashboard() {
                     className="h-9 text-sm" min={5} max={120} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
-                    <Timer className="h-4 w-4 text-[#66789C]" /> Default (min)
+                  <Label className="text-sm font-medium text-[#0E0E23] flex items-center gap-1.5">
+                    <Timer className="h-4 w-4 text-[#7F839A]" /> Default (min)
                   </Label>
                   <Input type="number" value={interviewConfig.duration.default}
                     onChange={e => setInterviewConfig(prev => ({
@@ -1729,8 +1729,8 @@ export function AdminDashboard() {
                     className="h-9 text-sm" min={5} max={120} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-[#66789C]" /> Maximum (min)
+                  <Label className="text-sm font-medium text-[#0E0E23] flex items-center gap-1.5">
+                    <Clock className="h-4 w-4 text-[#7F839A]" /> Maximum (min)
                   </Label>
                   <Input type="number" value={interviewConfig.duration.max}
                     onChange={e => setInterviewConfig(prev => ({
@@ -1739,9 +1739,9 @@ export function AdminDashboard() {
                     className="h-9 text-sm" min={5} max={180} />
                 </div>
               </div>
-              <div className="p-4 rounded-lg bg-[#F9FAFB] border border-[#E4E8EC]">
-                <p className="text-sm text-[#05264e] font-medium">Current Configuration</p>
-                <p className="text-xs text-[#66789C] mt-1">
+              <div className="p-4 rounded-lg bg-[#F6F9FB] border border-[#E4E7F0]">
+                <p className="text-sm text-[#0E0E23] font-medium">Current Configuration</p>
+                <p className="text-xs text-[#7F839A] mt-1">
                   Interviews will last between <span className="font-semibold">{interviewConfig.duration.min}</span> and{' '}
                   <span className="font-semibold">{interviewConfig.duration.max}</span> minutes,
                   with a default of <span className="font-semibold">{interviewConfig.duration.default}</span> minutes.
@@ -1753,15 +1753,15 @@ export function AdminDashboard() {
 
         {/* AI Model Tab */}
         <TabsContent value="model">
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#05264e]">AI Model Settings</CardTitle>
-              <CardDescription className="text-xs text-[#66789C] mt-0.5">Configure the AI provider and model parameters.</CardDescription>
+              <CardTitle className="text-base font-semibold text-[#0E0E23]">AI Model Settings</CardTitle>
+              <CardDescription className="text-xs text-[#7F839A] mt-0.5">Configure the AI provider and model parameters.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e]">AI Provider</Label>
+                  <Label className="text-sm font-medium text-[#0E0E23]">AI Provider</Label>
                   <Select value={interviewConfig.aiModel.provider}
                     onValueChange={v => setInterviewConfig(prev => ({
                       ...prev, aiModel: { ...prev.aiModel, provider: v },
@@ -1776,7 +1776,7 @@ export function AdminDashboard() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#05264e]">Model</Label>
+                  <Label className="text-sm font-medium text-[#0E0E23]">Model</Label>
                   <Select value={interviewConfig.aiModel.model}
                     onValueChange={v => setInterviewConfig(prev => ({
                       ...prev, aiModel: { ...prev.aiModel, model: v },
@@ -1810,12 +1810,12 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#05264e] flex items-center gap-1.5">
-                  <Thermometer className="h-4 w-4 text-[#66789C]" />
+                <Label className="text-sm font-medium text-[#0E0E23] flex items-center gap-1.5">
+                  <Thermometer className="h-4 w-4 text-[#7F839A]" />
                   Temperature: {interviewConfig.aiModel.temperature}
                 </Label>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-[#66789C]">0 (Precise)</span>
+                  <span className="text-xs text-[#7F839A]">0 (Precise)</span>
                   <input type="range" min={0} max={2} step={0.1}
                     value={interviewConfig.aiModel.temperature}
                     onChange={e => setInterviewConfig(prev => ({
@@ -1823,9 +1823,9 @@ export function AdminDashboard() {
                     }))}
                     className="flex-1 accent-[var(--theme-primary)]"
                   />
-                  <span className="text-xs text-[#66789C]">2 (Creative)</span>
+                  <span className="text-xs text-[#7F839A]">2 (Creative)</span>
                 </div>
-                <p className="text-[10px] text-[#66789C]">
+                <p className="text-[10px] text-[#7F839A]">
                   Lower values produce more consistent, factual responses. Higher values increase creativity and variation.
                 </p>
               </div>
@@ -1840,8 +1840,8 @@ export function AdminDashboard() {
   const renderSettings = () => (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-[#05264e]">System Settings</h2>
-        <p className="text-sm text-[#66789C]">Email delivery, Google Analytics and production data.</p>
+        <h2 className="text-lg font-semibold text-[#0E0E23]">System Settings</h2>
+        <p className="text-sm text-[#7F839A]">Email delivery, Google Analytics and production data.</p>
       </div>
 
       <Tabs defaultValue="email" className="space-y-4">
@@ -1865,20 +1865,20 @@ export function AdminDashboard() {
           <TabsContent value="data-refresh">
             <div className="space-y-4">
               {/* Header */}
-              <Card className="border-[#E4E8EC]">
+              <Card className="border-[#E4E7F0]">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
                     <Database className="h-4 w-4" style={{ color: theme.primary }} /> Production Data Refresh
                   </CardTitle>
-                  <CardDescription className="text-xs text-[#66789C]">
+                  <CardDescription className="text-xs text-[#7F839A]">
                     Refresh the production database with live job data. This re-activates expired jobs, adds new companies and listings from the live dataset, and ensures all data is up to date.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* Current Status */}
                   {refreshData && (
-                    <div className="p-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] space-y-3">
-                      <h4 className="text-sm font-semibold text-[#05264e] flex items-center gap-2">
+                    <div className="p-4 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] space-y-3">
+                      <h4 className="text-sm font-semibold text-[#0E0E23] flex items-center gap-2">
                         <Server className="h-4 w-4" style={{ color: theme.primary }} />
                         Current Database Status
                         {refreshData.canRefresh && (
@@ -1887,17 +1887,17 @@ export function AdminDashboard() {
                       </h4>
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         {[
-                          { label: 'Users', value: refreshData.stats?.users || 0, icon: Users, color: '#05264e' },
+                          { label: 'Users', value: refreshData.stats?.users || 0, icon: Users, color: '#0E0E23' },
                           { label: 'Companies', value: refreshData.stats?.companies || 0, icon: Briefcase, color: '#ea5703' },
-                          { label: 'Total Jobs', value: refreshData.stats?.jobs || 0, icon: ClipboardList, color: '#3c65f5' },
-                          { label: 'Active Jobs', value: refreshData.stats?.activeJobs || 0, icon: CheckCircle2, color: '#05264e' },
+                          { label: 'Total Jobs', value: refreshData.stats?.jobs || 0, icon: ClipboardList, color: '#4d7cff' },
+                          { label: 'Active Jobs', value: refreshData.stats?.activeJobs || 0, icon: CheckCircle2, color: '#0E0E23' },
                           { label: 'Courses', value: refreshData.stats?.trainingCourses || 0, icon: BookOpen, color: '#0D9488' },
-                          { label: 'Stale Jobs', value: refreshData.health?.staleJobs || 0, icon: AlertTriangle, color: refreshData.health?.staleJobs > 0 ? '#DC2626' : '#05264e' },
+                          { label: 'Stale Jobs', value: refreshData.health?.staleJobs || 0, icon: AlertTriangle, color: refreshData.health?.staleJobs > 0 ? '#DC2626' : '#0E0E23' },
                         ].map(stat => (
-                          <div key={stat.label} className="text-center p-2 rounded-lg bg-white border border-[#E4E8EC]">
+                          <div key={stat.label} className="text-center p-2 rounded-lg bg-white border border-[#E4E7F0]">
                             <stat.icon className="h-4 w-4 mx-auto mb-1" style={{ color: stat.color }} />
-                            <p className="text-lg font-bold text-[#05264e]">{stat.value}</p>
-                            <p className="text-[10px] text-[#66789C]">{stat.label}</p>
+                            <p className="text-lg font-bold text-[#0E0E23]">{stat.value}</p>
+                            <p className="text-[10px] text-[#7F839A]">{stat.label}</p>
                           </div>
                         ))}
                       </div>
@@ -1916,7 +1916,7 @@ export function AdminDashboard() {
                   {lastRefreshResult && (
                     <div className={`p-4 rounded-lg border ${lastRefreshResult.success ? 'border-blue-200 bg-blue-50' : 'border-red-200 bg-red-50'}`}>
                       <h4 className="text-sm font-semibold flex items-center gap-2 mb-2"
-                        style={{ color: lastRefreshResult.success ? '#05264e' : '#DC2626' }}>
+                        style={{ color: lastRefreshResult.success ? '#0E0E23' : '#DC2626' }}>
                         {lastRefreshResult.success
                           ? <><CheckCircle className="h-4 w-4" /> Refresh Successful</>
                           : <><XCircleIcon className="h-4 w-4" /> Refresh Failed</>
@@ -1924,7 +1924,7 @@ export function AdminDashboard() {
                       </h4>
                       {lastRefreshResult.success ? (
                         <div className="space-y-2">
-                          <p className="text-xs text-[#05264e]">
+                          <p className="text-xs text-[#0E0E23]">
                             {lastRefreshResult.message} • Completed at {new Date(lastRefreshResult.completedAt).toLocaleString()}
                           </p>
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
@@ -1942,7 +1942,7 @@ export function AdminDashboard() {
                             </div>
                           </div>
                           {lastRefreshResult.after && (
-                            <div className="flex gap-4 mt-2 text-xs text-[#66789C]">
+                            <div className="flex gap-4 mt-2 text-xs text-[#7F839A]">
                               <span>After: {lastRefreshResult.after.activeJobs} active jobs, {lastRefreshResult.after.companies} companies, {lastRefreshResult.after.trainingCourses} courses</span>
                             </div>
                           )}
@@ -2082,15 +2082,15 @@ export function AdminDashboard() {
 
                   {/* Last Refresh Time */}
                   {lastRefreshTime && (
-                    <div className="flex items-center gap-2 text-xs text-[#66789C]">
+                    <div className="flex items-center gap-2 text-xs text-[#7F839A]">
                       <Clock className="h-3.5 w-3.5" />
                       <span>Last refresh: {lastRefreshTime}</span>
                     </div>
                   )}
 
                   {/* Vercel Token Status */}
-                  <div className="p-4 rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] space-y-3">
-                    <h4 className="text-sm font-semibold text-[#05264e] flex items-center gap-2">
+                  <div className="p-4 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] space-y-3">
+                    <h4 className="text-sm font-semibold text-[#0E0E23] flex items-center gap-2">
                       <Key className="h-4 w-4" style={{ color: theme.primary }} /> Authentication & Vercel Token
                     </h4>
                     <div className="space-y-2">
@@ -2107,12 +2107,12 @@ export function AdminDashboard() {
                           </>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#66789C]">
+                      <p className="text-[11px] text-[#7F839A]">
                         <strong>For UI access:</strong> Your Super Admin login session is used for authentication — no extra setup needed.
                       </p>
-                      <p className="text-[11px] text-[#66789C]">
-                        <strong>For cron/external access:</strong> Set <code className="bg-white px-1 py-0.5 rounded text-[10px] font-mono border border-[#E4E8EC]">VERCEL_TOKEN</code> in Vercel Dashboard → Settings → Environment Variables. Then call:{' '}
-                        <code className="bg-white px-1 py-0.5 rounded text-[10px] font-mono border border-[#E4E8EC]">
+                      <p className="text-[11px] text-[#7F839A]">
+                        <strong>For cron/external access:</strong> Set <code className="bg-white px-1 py-0.5 rounded text-[10px] font-mono border border-[#E4E7F0]">VERCEL_TOKEN</code> in Vercel Dashboard → Settings → Environment Variables. Then call:{' '}
+                        <code className="bg-white px-1 py-0.5 rounded text-[10px] font-mono border border-[#E4E7F0]">
                           curl -X POST https://3boxesjobs.com/api/data-refresh -H "Authorization: Bearer $VERCEL_TOKEN"
                         </code>
                       </p>
@@ -2132,8 +2132,8 @@ export function AdminDashboard() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Audit Logs</h2>
-          <p className="text-sm text-[#66789C]">{filteredAudit.length} log entries</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Audit Logs</h2>
+          <p className="text-sm text-[#7F839A]">{filteredAudit.length} log entries</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" className="text-sm rounded-lg" onClick={fetchAuditLog} disabled={auditLoading}>
@@ -2146,11 +2146,11 @@ export function AdminDashboard() {
       </div>
 
       {/* Filters */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <Select value={auditUserFilter} onValueChange={setAuditUserFilter}>
-              <SelectTrigger className="w-full sm:w-[180px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+              <SelectTrigger className="w-full sm:w-[180px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
                 <SelectValue placeholder="Filter User" />
               </SelectTrigger>
               <SelectContent>
@@ -2161,7 +2161,7 @@ export function AdminDashboard() {
               </SelectContent>
             </Select>
             <Select value={auditTypeFilter} onValueChange={setAuditTypeFilter}>
-              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
                 <SelectValue placeholder="Action Type" />
               </SelectTrigger>
               <SelectContent>
@@ -2174,43 +2174,43 @@ export function AdminDashboard() {
               </SelectContent>
             </Select>
             <Input type="date" value={auditDateFilter} onChange={e => setAuditDateFilter(e.target.value)}
-              className="w-full sm:w-[160px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+              className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
           </div>
         </CardContent>
       </Card>
 
       {/* Audit Table */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
-                  <TableHead className="text-xs font-semibold text-[#66789C]">Timestamp</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C]">User</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C]">Action</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C] hidden md:table-cell">Target</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#66789C]">Type</TableHead>
+                <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Timestamp</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">User</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Action</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Target</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Type</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredAudit.map(entry => {
                   const typeColors: Record<string, { bg: string; text: string }> = {
-                    create: { bg: '#eff2fb', text: '#05264e' },
-                    update: { bg: '#EFF6FF', text: '#05264e' },
+                    create: { bg: '#eff2fb', text: '#0E0E23' },
+                    update: { bg: '#EFF6FF', text: '#0E0E23' },
                     delete: { bg: '#FEF2F2', text: '#DC2626' },
-                    login: { bg: '#F5F3FF', text: '#3c65f5' },
+                    login: { bg: '#F5F3FF', text: '#4d7cff' },
                     config: { bg: '#FFF7ED', text: '#ea5703' },
                   }
                   const tc = typeColors[entry.type] || typeColors.update
                   return (
-                    <TableRow key={entry.id} className="hover:bg-[#F9FAFB]">
-                      <TableCell className="text-xs text-[#66789C] whitespace-nowrap">
+                    <TableRow key={entry.id} className="hover:bg-[#F6F9FB]">
+                      <TableCell className="text-xs text-[#7F839A] whitespace-nowrap">
                         {new Date(entry.timestamp).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </TableCell>
-                      <TableCell className="text-sm font-medium text-[#05264e]">{entry.user}</TableCell>
-                      <TableCell className="text-sm text-[#05264e]">{entry.action}</TableCell>
-                      <TableCell className="text-sm text-[#66789C] hidden md:table-cell truncate max-w-[200px]">{entry.target}</TableCell>
+                      <TableCell className="text-sm font-medium text-[#0E0E23]">{entry.user}</TableCell>
+                      <TableCell className="text-sm text-[#0E0E23]">{entry.action}</TableCell>
+                      <TableCell className="text-sm text-[#7F839A] hidden md:table-cell truncate max-w-[200px]">{entry.target}</TableCell>
                       <TableCell>
                         <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 capitalize"
                           style={{ backgroundColor: tc.bg, color: tc.text }}>
@@ -2222,7 +2222,7 @@ export function AdminDashboard() {
                 })}
                 {filteredAudit.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-sm text-[#66789C]">
+                    <TableCell colSpan={5} className="text-center py-8 text-sm text-[#7F839A]">
                       No audit entries found matching your filters
                     </TableCell>
                   </TableRow>
@@ -2269,11 +2269,11 @@ export function AdminDashboard() {
   // ═══════════════════════════════════════════════════════════════════
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB]">
+    <div className="min-h-screen bg-[#EAEDF7]">
       <Navbar />
       <div className="flex">
         {/* ─── Desktop Sidebar ──────────────────────────────────── */}
-        <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r-0`}>
+        <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r border-[#E4E7F0] border-r border-[#E4E7F0]`}>
           {/* Collapse toggle */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -2287,9 +2287,9 @@ export function AdminDashboard() {
             <div className="px-5 pt-5 pb-2">
               <div className="flex items-center gap-2">
                 <Shield className="h-5 w-5" style={{ color: 'var(--theme-sidebar-active)' }} />
-                <span className="text-white font-bold text-sm">{getRoleLabel(user?.role)} Panel</span>
+                <span className="text-[#0E0E23] font-bold text-sm">{getRoleLabel(user?.role)} Panel</span>
               </div>
-              <p className="text-[10px] text-[#6B8AB8] mt-0.5 ml-7 truncate">{user?.email}</p>
+              <p className="text-[10px] text-[#A1A4B5] mt-0.5 ml-7 truncate">{user?.email}</p>
             </div>
           )}
 
@@ -2302,8 +2302,8 @@ export function AdminDashboard() {
                 title={sidebarOpen ? undefined : item.label}
                 className={`sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   activeView === item.id
-                    ? 'active bg-[var(--theme-sidebar-hover)] text-white font-medium'
-                    : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
+                    ? 'active bg-[var(--theme-primary-light)] text-[var(--theme-primary-hover)] font-semibold'
+                    : 'text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23]'
                 }`}>
                 <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
@@ -2317,17 +2317,17 @@ export function AdminDashboard() {
               <>
                 <ThemeSwitcher />
                 <Link href="/"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
                   <ExternalLink className="h-[18px] w-[18px]" />
                   <span>Back to Website</span>
                 </Link>
                 <Link href={hrefFor('settings')}
                   onClick={(e) => handleLinkClick(e, () => navigate('settings'))}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
                   <Settings className="h-[18px] w-[18px]" />
                   <span>Settings</span>
                 </Link>
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-red-400 transition-colors"
+                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#B42318] transition-colors"
                   onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" />
                   <span>Logout</span>
@@ -2335,7 +2335,7 @@ export function AdminDashboard() {
               </>
             ) : (
               <Link href="/" title="Back to website (home page)" aria-label="Back to website"
-                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
                 <ExternalLink className="h-[18px] w-[18px]" />
               </Link>
             )}
@@ -2350,16 +2350,16 @@ export function AdminDashboard() {
               <div className="flex items-center justify-between px-4 h-16 border-b border-[var(--theme-sidebar-hover)]">
                 <div className="flex items-center gap-2">
                   <Shield className="h-5 w-5" style={{ color: 'var(--theme-sidebar-active)' }} />
-                  <span className="text-white font-bold">{getRoleLabel(user?.role)} Panel</span>
+                  <span className="text-[#0E0E23] font-bold">{getRoleLabel(user?.role)} Panel</span>
                 </div>
-                <button onClick={() => setMobileMenuOpen(false)} className="text-[#A3B8D0]"><X className="h-5 w-5" /></button>
+                <button onClick={() => setMobileMenuOpen(false)} className="text-[#0E0E23]/60"><X className="h-5 w-5" /></button>
               </div>
               <nav className="flex-1 px-3 pt-4 space-y-1">
                 {navItems.map((item) => (
                   <Link key={item.id} href={hrefFor(item.id)}
                     onClick={(e) => handleLinkClick(e, () => { navigate(item.id); setMobileMenuOpen(false) })}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
-                      activeView === item.id ? 'bg-[var(--theme-sidebar-hover)] text-white font-medium' : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
+                      activeView === item.id ? 'bg-[var(--theme-primary-light)] text-[var(--theme-primary-hover)] font-semibold' : 'text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23]'
                     }`}>
                     <item.icon className="h-[18px] w-[18px]" />
                     <span>{item.label}</span>
@@ -2368,10 +2368,10 @@ export function AdminDashboard() {
               </nav>
               <div className="px-3 pb-4 space-y-1">
                 <ThemeSwitcher />
-                <Link href="/" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-white">
+                <Link href="/" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#0E0E23]/75 hover:text-[#0E0E23]">
                   <ExternalLink className="h-[18px] w-[18px]" /><span>Back to Website</span>
                 </Link>
-                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#A3B8D0] hover:text-red-400"
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#0E0E23]/75 hover:text-[#B42318]"
                   onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
                 </button>
@@ -2390,18 +2390,18 @@ export function AdminDashboard() {
                 <Link key={item.id} href={hrefFor(item.id)}
                   onClick={(e) => handleLinkClick(e, () => navigate(item.id))}
                   className={`flex flex-col items-center py-1 px-2 text-xs rounded-lg transition-colors ${
-                    activeView === item.id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
+                    activeView === item.id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#7F839A]'
                   }`}>
                   <item.icon className="h-5 w-5 mb-0.5" />
                   <span className="truncate max-w-[64px] text-[10px]">{item.label.split(' ')[0]}</span>
                 </Link>
               )
             })}
-            <Link href="/" className="flex flex-col items-center py-1 px-2 text-xs text-[#66789C]">
+            <Link href="/" className="flex flex-col items-center py-1 px-2 text-xs text-[#7F839A]">
               <Home className="h-5 w-5 mb-0.5" />
               <span className="text-[10px]">Home</span>
             </Link>
-            <button className="flex flex-col items-center py-1 px-2 text-xs text-[#66789C]" onClick={() => setMobileMenuOpen(true)}>
+            <button className="flex flex-col items-center py-1 px-2 text-xs text-[#7F839A]" onClick={() => setMobileMenuOpen(true)}>
               <Menu className="h-5 w-5 mb-0.5" />
               <span className="text-[10px]">More</span>
             </button>
@@ -2413,23 +2413,23 @@ export function AdminDashboard() {
           {/* Breadcrumb */}
           <div className="px-4 lg:px-8 pt-5 pb-0">
             <div className="flex items-center justify-between">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#66789C] flex-wrap">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#7F839A] flex-wrap">
                 <Link href="/" className="flex items-center gap-1.5 hover:text-[var(--theme-primary)]">
                   <Home className="h-3.5 w-3.5" />
                   <span>Home</span>
                 </Link>
                 <ChevronRight className="h-3 w-3" />
                 {activeView === 'dashboard' ? (
-                  <span className="text-[#05264e] font-medium">Admin Dashboard</span>
+                  <span className="text-[#0E0E23] font-medium">Admin Dashboard</span>
                 ) : (
                   <>
                     <Link href="/admin" className="hover:text-[var(--theme-primary)]">Admin</Link>
                     <ChevronRight className="h-3 w-3" />
-                    <span className="text-[#05264e] font-medium" aria-current="page">{viewLabels[activeView]}</span>
+                    <span className="text-[#0E0E23] font-medium" aria-current="page">{viewLabels[activeView]}</span>
                   </>
                 )}
               </nav>
-              <div className="hidden sm:flex items-center gap-2 text-xs text-[#66789C]">
+              <div className="hidden sm:flex items-center gap-2 text-xs text-[#7F839A]">
                 <Calendar className="h-3.5 w-3.5" />
                 {new Date().toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
               </div>

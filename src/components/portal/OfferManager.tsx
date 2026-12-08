@@ -82,7 +82,7 @@ function ExpiryCountdown({ expiryDate }: { expiryDate: string }) {
   }, [expiryDate])
 
   return (
-    <span className={`text-[10px] font-medium flex items-center gap-1 ${isUrgent ? 'text-red-500' : 'text-[#66789C]'}`}>
+    <span className={`text-[10px] font-medium flex items-center gap-1 ${isUrgent ? 'text-red-500' : 'text-[#7F839A]'}`}>
       <Timer className="h-2.5 w-2.5" />
       {timeLeft}
     </span>
@@ -230,10 +230,10 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
   const getStatusConfig = (status: string) => {
     const configs: Record<string, { bg: string; text: string; label: string; icon: any }> = {
       pending: { bg: '#FFFBEB', text: '#F59E0B', label: 'Pending', icon: Clock },
-      accepted: { bg: '#F0FDF4', text: '#3c65f5', label: 'Accepted', icon: CheckCircle2 },
+      accepted: { bg: '#F0FDF4', text: '#4d7cff', label: 'Accepted', icon: CheckCircle2 },
       rejected: { bg: '#FEF2F2', text: '#EF4444', label: 'Rejected', icon: XCircle },
       withdrawn: { bg: '#F5F3FF', text: '#8B5CF6', label: 'Withdrawn', icon: AlertTriangle },
-      expired: { bg: '#F9FAFB', text: '#66789C', label: 'Expired', icon: Timer },
+      expired: { bg: '#F6F9FB', text: '#7F839A', label: 'Expired', icon: Timer },
     }
     return configs[status] || configs.pending
   }
@@ -245,8 +245,8 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#05264e]">Offer Management</h2>
-          <p className="text-xs text-[#66789C] mt-1">
+          <h2 className="text-xl font-bold text-[#0E0E23]">Offer Management</h2>
+          <p className="text-xs text-[#7F839A] mt-1">
             {candidateView ? 'Review and respond to your offers' : 'Create and manage offers for candidates'}
           </p>
         </div>
@@ -259,15 +259,15 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
             </DialogTrigger>
             <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="text-lg font-bold text-[#05264e]">Create Offer</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-[#0E0E23]">Create Offer</DialogTitle>
               </DialogHeader>
 
               <div className="space-y-4 mt-2">
                 {/* Application Selection */}
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Select Application *</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Select Application *</Label>
                   <Select value={selectedAppId} onValueChange={setSelectedAppId}>
-                    <SelectTrigger className="mt-1.5 border-[#E4E8EC]">
+                    <SelectTrigger className="mt-1.5 border-[#E4E7F0]">
                       <SelectValue placeholder="Choose an application..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -282,54 +282,54 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
                 {/* Position */}
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Position *</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Position *</Label>
                   <Input value={position} onChange={e => setPosition(e.target.value)}
                     placeholder="e.g., Senior Software Engineer"
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                 </div>
 
                 {/* Salary */}
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Compensation *</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Compensation *</Label>
                   <Input value={salary} onChange={e => setSalary(e.target.value)}
                     placeholder="e.g., ₹15,00,000 CTC"
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                 </div>
 
                 {/* Start Date & Expiry */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-[#05264e] font-medium text-sm">Start Date *</Label>
+                    <Label className="text-[#0E0E23] font-medium text-sm">Start Date *</Label>
                     <Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)}
-                      className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                      className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                   </div>
                   <div>
-                    <Label className="text-[#05264e] font-medium text-sm">Offer Expiry *</Label>
+                    <Label className="text-[#0E0E23] font-medium text-sm">Offer Expiry *</Label>
                     <Input type="date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)}
-                      className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                      className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                   </div>
                 </div>
 
                 {/* Benefits */}
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Benefits</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Benefits</Label>
                   <Textarea value={benefits} onChange={e => setBenefits(e.target.value)}
                     placeholder="Health insurance, 401k, remote work, etc."
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)] min-h-[70px]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)] min-h-[70px]" />
                 </div>
 
                 {/* Conditions */}
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Conditions</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Conditions</Label>
                   <Textarea value={conditions} onChange={e => setConditions(e.target.value)}
                     placeholder="Background check, reference check, etc."
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)] min-h-[70px]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)] min-h-[70px]" />
                 </div>
 
                 {/* Submit */}
                 <div className="flex justify-end gap-3 pt-2">
                   <Button variant="outline" onClick={() => setShowCreateDialog(false)}
-                    className="border-[#E4E8EC] text-[#66789C]">Cancel</Button>
+                    className="border-[#E4E7F0] text-[#7F839A]">Cancel</Button>
                   <Button onClick={handleCreateOffer}
                     disabled={creating || !selectedAppId || !position || !salary || !startDate || !expiryDate}
                     className="bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white font-semibold rounded-lg">
@@ -347,14 +347,14 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
         {[
           { label: 'Total Offers', value: stats.total, icon: FileText, color: '#06B6D4', bg: '#ECFEFF' },
           { label: 'Pending', value: stats.pending, icon: Clock, color: '#F59E0B', bg: '#FFFBEB' },
-          { label: 'Accepted', value: stats.accepted, icon: CheckCircle2, color: '#3c65f5', bg: '#F0FDF4' },
+          { label: 'Accepted', value: stats.accepted, icon: CheckCircle2, color: '#4d7cff', bg: '#F0FDF4' },
           { label: 'Rejected', value: stats.rejected, icon: XCircle, color: '#EF4444', bg: '#FEF2F2' },
         ].map(s => (
-          <div key={s.label} className="bg-white rounded-xl p-3 border border-[#E4E8EC]">
+          <div key={s.label} className="bg-white rounded-xl p-3 border border-[#E4E7F0]">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p>
-                <p className="text-xl font-bold text-[#05264e] mt-0.5">{s.value}</p>
+                <p className="text-[10px] uppercase tracking-wider text-[#7F839A] font-medium">{s.label}</p>
+                <p className="text-xl font-bold text-[#0E0E23] mt-0.5">{s.value}</p>
               </div>
               <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: s.bg }}>
                 <s.icon className="h-4 w-4" style={{ color: s.color }} />
@@ -371,7 +371,7 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               statusFilter === s
                 ? 'bg-[var(--theme-primary)] text-white'
-                : 'bg-white border border-[#E4E8EC] text-[#66789C] hover:border-[#CBD5E1]'
+                : 'bg-white border border-[#E4E7F0] text-[#7F839A] hover:border-[#CBD5E1]'
             }`}
             style={statusFilter === s ? { backgroundColor: theme.primary } : undefined}>
             {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
@@ -386,18 +386,18 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
-            <div key={i} className="bg-white rounded-xl p-4 border border-[#E4E8EC] animate-pulse">
-              <div className="h-4 bg-[#F0F2F5] rounded w-1/3 mb-2" />
-              <div className="h-3 bg-[#F0F2F5] rounded w-2/3" />
+            <div key={i} className="bg-white rounded-xl p-4 border border-[#E4E7F0] animate-pulse">
+              <div className="h-4 bg-[#EAEDF7] rounded w-1/3 mb-2" />
+              <div className="h-3 bg-[#EAEDF7] rounded w-2/3" />
             </div>
           ))}
         </div>
       ) : filteredOffers.length === 0 ? (
-        <div className="bg-white rounded-xl p-8 text-center border border-[#E4E8EC]">
+        <div className="bg-white rounded-xl p-8 text-center border border-[#E4E7F0]">
           <DollarSign className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-          <p className="text-sm text-[#66789C]">No offers found</p>
+          <p className="text-sm text-[#7F839A]">No offers found</p>
           {!candidateView && (
-            <p className="text-xs text-[#66789C] mt-1">Create an offer to get started</p>
+            <p className="text-xs text-[#7F839A] mt-1">Create an offer to get started</p>
           )}
         </div>
       ) : (
@@ -409,22 +409,22 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
             const jobTitle = offer.application?.job?.title
 
             return (
-              <div key={offer.id} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
+              <div key={offer.id} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E7F0]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-[#E4E8EC] flex-shrink-0"
-                      style={{ background: offer.status === 'accepted' ? '#F0FDF4' : offer.status === 'pending' ? '#FFFBEB' : '#F9FAFB' }}>
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-[#E4E7F0] flex-shrink-0"
+                      style={{ background: offer.status === 'accepted' ? '#F0FDF4' : offer.status === 'pending' ? '#FFFBEB' : '#F6F9FB' }}>
                       <DollarSign className="h-5 w-5"
-                        style={{ color: offer.status === 'accepted' ? '#3c65f5' : offer.status === 'pending' ? '#F59E0B' : '#66789C' }} />
+                        style={{ color: offer.status === 'accepted' ? '#4d7cff' : offer.status === 'pending' ? '#F59E0B' : '#7F839A' }} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-[#05264e] text-sm truncate">{offer.position}</h3>
-                      <p className="text-[10px] text-[#66789C] truncate">
+                      <h3 className="font-semibold text-[#0E0E23] text-sm truncate">{offer.position}</h3>
+                      <p className="text-[10px] text-[#7F839A] truncate">
                         {candidate ? `${candidate.name}` : 'Candidate'} &bull; {company?.companyName || 'Company'}
                       </p>
                       <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-                        <span className="text-xs font-semibold text-[#05264e]">{offer.salary}</span>
-                        <span className="text-[10px] text-[#66789C] flex items-center gap-1">
+                        <span className="text-xs font-semibold text-[#0E0E23]">{offer.salary}</span>
+                        <span className="text-[10px] text-[#7F839A] flex items-center gap-1">
                           <Calendar className="h-2.5 w-2.5" />
                           Start: {new Date(offer.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
@@ -455,9 +455,9 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
                 {/* Candidate Action Buttons (for candidate view) */}
                 {candidateView && offer.status === 'pending' && (
-                  <div className="flex gap-2 mt-3 pt-3 border-t border-[#F0F2F5]">
+                  <div className="flex gap-2 mt-3 pt-3 border-t border-[#EAEDF7]">
                     <Button size="sm"
-                      className="bg-[#3c65f5] hover:bg-[#3c65f5] text-white text-xs rounded-lg h-8"
+                      className="bg-[#4d7cff] hover:bg-[#4d7cff] text-white text-xs rounded-lg h-8"
                       onClick={() => handleOfferAction(offer.id, 'accepted')}>
                       <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Accept Offer
                     </Button>
@@ -471,9 +471,9 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
                 {/* Company Action Buttons (withdraw pending offer) */}
                 {!candidateView && offer.status === 'pending' && (
-                  <div className="flex justify-end mt-3 pt-3 border-t border-[#F0F2F5]">
+                  <div className="flex justify-end mt-3 pt-3 border-t border-[#EAEDF7]">
                     <Button size="sm" variant="outline"
-                      className="border-[#E4E8EC] text-[#66789C] text-[10px] h-7"
+                      className="border-[#E4E7F0] text-[#7F839A] text-[10px] h-7"
                       onClick={() => handleOfferAction(offer.id, 'withdrawn')}>
                       Withdraw Offer
                     </Button>
@@ -489,42 +489,42 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
       <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#05264e]">Offer Details</DialogTitle>
+            <DialogTitle className="text-lg font-bold text-[#0E0E23]">Offer Details</DialogTitle>
           </DialogHeader>
           {selectedOffer && (
             <div className="space-y-4 mt-2">
               {/* Offer Letter Preview */}
-              <div className="bg-[#F9FAFB] rounded-xl p-5 border border-[#E4E8EC]">
+              <div className="bg-[#F6F9FB] rounded-xl p-5 border border-[#E4E7F0]">
                 <div className="text-center mb-4">
-                  <h3 className="text-lg font-bold text-[#05264e]">Offer Letter</h3>
-                  <p className="text-[10px] text-[#66789C]">
+                  <h3 className="text-lg font-bold text-[#0E0E23]">Offer Letter</h3>
+                  <p className="text-[10px] text-[#7F839A]">
                     {selectedOffer.application?.job?.corporate?.companyName || 'Company'}
                   </p>
                 </div>
 
-                <div className="space-y-3 text-sm text-[#05264e]">
+                <div className="space-y-3 text-sm text-[#0E0E23]">
                   <p>Dear <strong>{selectedOffer.application?.user?.name || 'Candidate'}</strong>,</p>
                   <p>We are pleased to offer you the position of <strong>{selectedOffer.position}</strong> at our organization.</p>
 
-                  <Separator className="bg-[#E4E8EC]" />
+                  <Separator className="bg-[#E4E7F0]" />
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <p className="text-[10px] text-[#66789C] uppercase tracking-wider">Position</p>
+                      <p className="text-[10px] text-[#7F839A] uppercase tracking-wider">Position</p>
                       <p className="font-semibold text-xs">{selectedOffer.position}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#66789C] uppercase tracking-wider">Compensation</p>
+                      <p className="text-[10px] text-[#7F839A] uppercase tracking-wider">Compensation</p>
                       <p className="font-semibold text-xs">{selectedOffer.salary}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#66789C] uppercase tracking-wider">Start Date</p>
+                      <p className="text-[10px] text-[#7F839A] uppercase tracking-wider">Start Date</p>
                       <p className="font-semibold text-xs">
                         {new Date(selectedOffer.startDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#66789C] uppercase tracking-wider">Offer Expires</p>
+                      <p className="text-[10px] text-[#7F839A] uppercase tracking-wider">Offer Expires</p>
                       <p className="font-semibold text-xs text-red-500">
                         {new Date(selectedOffer.expiryDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                       </p>
@@ -533,9 +533,9 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
                   {selectedOffer.benefits && (
                     <>
-                      <Separator className="bg-[#E4E8EC]" />
+                      <Separator className="bg-[#E4E7F0]" />
                       <div>
-                        <p className="text-[10px] text-[#66789C] uppercase tracking-wider mb-1">Benefits</p>
+                        <p className="text-[10px] text-[#7F839A] uppercase tracking-wider mb-1">Benefits</p>
                         <p className="text-xs whitespace-pre-wrap">{selectedOffer.benefits}</p>
                       </div>
                     </>
@@ -543,7 +543,7 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
                   {selectedOffer.conditions && (
                     <div>
-                      <p className="text-[10px] text-[#66789C] uppercase tracking-wider mb-1">Conditions</p>
+                      <p className="text-[10px] text-[#7F839A] uppercase tracking-wider mb-1">Conditions</p>
                       <p className="text-xs whitespace-pre-wrap">{selectedOffer.conditions}</p>
                     </div>
                   )}
@@ -556,11 +556,11 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
 
               {/* Candidate Response */}
               {selectedOffer.candidateResponse && (
-                <div className="bg-[#F9FAFB] rounded-xl p-3 border border-[#E4E8EC]">
-                  <p className="text-[10px] text-[#66789C] font-medium mb-1">Candidate Response</p>
-                  <p className="text-xs text-[#05264e]">{selectedOffer.candidateResponse}</p>
+                <div className="bg-[#F6F9FB] rounded-xl p-3 border border-[#E4E7F0]">
+                  <p className="text-[10px] text-[#7F839A] font-medium mb-1">Candidate Response</p>
+                  <p className="text-xs text-[#0E0E23]">{selectedOffer.candidateResponse}</p>
                   {selectedOffer.respondedAt && (
-                    <p className="text-[10px] text-[#66789C] mt-1">
+                    <p className="text-[10px] text-[#7F839A] mt-1">
                       Responded on {new Date(selectedOffer.respondedAt).toLocaleDateString()}
                     </p>
                   )}
@@ -576,19 +576,19 @@ export function OfferManager({ candidateView = false }: { candidateView?: boolea
                       <XCircle className="h-3.5 w-3.5 mr-1" /> Decline
                     </Button>
                     <Button onClick={() => handleOfferAction(selectedOffer.id, 'accepted')}
-                      className="bg-[#3c65f5] hover:bg-[#3c65f5] text-white font-semibold">
+                      className="bg-[#4d7cff] hover:bg-[#4d7cff] text-white font-semibold">
                       <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Accept Offer
                     </Button>
                   </>
                 )}
                 {!candidateView && selectedOffer.status === 'pending' && (
                   <Button variant="outline" onClick={() => handleOfferAction(selectedOffer.id, 'withdrawn')}
-                    className="border-[#E4E8EC] text-[#66789C]">
+                    className="border-[#E4E7F0] text-[#7F839A]">
                     Withdraw Offer
                   </Button>
                 )}
                 <Button variant="ghost" onClick={() => setShowDetailDialog(false)}
-                  className="text-[#66789C]">Close</Button>
+                  className="text-[#7F839A]">Close</Button>
               </div>
             </div>
           )}

@@ -97,7 +97,7 @@ export function SoftwareFeedbackPopup() {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) dismiss() }}>
       <DialogContent className="max-w-md p-0 overflow-hidden gap-0">
-        <div className="h-28 sm:h-32 w-full relative bg-[#05264e]">
+        <div className="h-28 sm:h-32 w-full relative bg-[#0E0E23]">
           {/* Fallback colour block; the card image loads on top when reachable. */}
           <img
             src="/images/welcome-card.jpg"
@@ -114,10 +114,10 @@ export function SoftwareFeedbackPopup() {
           {step === 'asking' && (
             <>
               <DialogHeader className="space-y-1.5 text-left">
-                <DialogTitle className="flex items-center gap-2 text-lg text-[#05264e]">
-                  <MessageSquareHeart className="h-5 w-5 text-[#05264e]" /> How is your experience using the software?
+                <DialogTitle className="flex items-center gap-2 text-lg text-[#0E0E23]">
+                  <MessageSquareHeart className="h-5 w-5 text-[#0E0E23]" /> How is your experience using the software?
                 </DialogTitle>
-                <DialogDescription className="text-sm text-[#66789C]">
+                <DialogDescription className="text-sm text-[#7F839A]">
                   Your answer helps us make 3 Boxes Jobs better for you.
                 </DialogDescription>
               </DialogHeader>
@@ -148,8 +148,8 @@ export function SoftwareFeedbackPopup() {
           {step === 'comment' && (
             <>
               <DialogHeader className="space-y-1.5 text-left">
-                <DialogTitle className="text-lg text-[#05264e]">Sorry to hear that — what should we improve?</DialogTitle>
-                <DialogDescription className="text-sm text-[#66789C]">
+                <DialogTitle className="text-lg text-[#0E0E23]">Sorry to hear that — what should we improve?</DialogTitle>
+                <DialogDescription className="text-sm text-[#7F839A]">
                   A sentence or two is plenty. We read every comment.
                 </DialogDescription>
               </DialogHeader>
@@ -159,15 +159,15 @@ export function SoftwareFeedbackPopup() {
                 rows={4}
                 maxLength={2000}
                 placeholder="What is not working well for you?"
-                className="text-sm bg-white border-[#E4E8EC]"
+                className="text-sm bg-white border-[#E4E7F0]"
                 autoFocus
               />
               {error && <p className="text-xs text-rose-600">{error}</p>}
               <div className="flex items-center justify-between gap-3">
-                <Button variant="link" className="text-xs text-[#66789C] px-0" onClick={dismiss}>Not now</Button>
+                <Button variant="link" className="text-xs text-[#7F839A] px-0" onClick={dismiss}>Not now</Button>
                 <Button
                   className="text-white"
-                  style={{ backgroundColor: '#05264e' }}
+                  style={{ backgroundColor: '#0E0E23' }}
                   disabled={comment.trim().length < 3 || submitting}
                   onClick={() => void submit(false, comment.trim())}
                 >
@@ -181,8 +181,8 @@ export function SoftwareFeedbackPopup() {
           {step === 'thanks' && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">
               <CheckCircle2 className="h-10 w-10 text-blue-600" />
-              <p className="text-base font-semibold text-[#05264e]">Thank you!</p>
-              <p className="text-sm text-[#66789C]">Your feedback has been recorded.</p>
+              <p className="text-base font-semibold text-[#0E0E23]">Thank you!</p>
+              <p className="text-sm text-[#7F839A]">Your feedback has been recorded.</p>
             </div>
           )}
         </div>

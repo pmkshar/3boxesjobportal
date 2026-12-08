@@ -203,10 +203,10 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
     <>
       <Dialog open={!!userId} onOpenChange={(open) => { if (!open) onClose() }}>
         <DialogContent className="max-w-3xl p-0">
-          <DialogHeader className="border-b px-6 pb-3 pt-4" style={{ borderColor: '#E4E8EC' }}>
+          <DialogHeader className="border-b px-6 pb-3 pt-4" style={{ borderColor: '#E4E7F0' }}>
             <div className="flex items-center justify-between pr-6">
-              <DialogTitle className="truncate text-base font-semibold" style={{ color: '#05264e' }}>Candidate Profile</DialogTitle>
-              <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 hover:bg-[#F0F2F5]" style={{ color: '#66789C' }}>
+              <DialogTitle className="truncate text-base font-semibold" style={{ color: '#0E0E23' }}>Candidate Profile</DialogTitle>
+              <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 hover:bg-[#EAEDF7]" style={{ color: '#7F839A' }}>
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -214,7 +214,7 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
 
           <ScrollArea className="max-h-[66vh] px-6 py-4">
             {loading && (
-              <div className="flex items-center justify-center gap-2 py-14 text-sm" style={{ color: '#66789C' }}>
+              <div className="flex items-center justify-center gap-2 py-14 text-sm" style={{ color: '#7F839A' }}>
                 <Loader2 className="h-5 w-5 animate-spin" /> Loading the candidate…
               </div>
             )}
@@ -230,17 +230,17 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
 
                 {/* Applications */}
                 <div>
-                  <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide" style={{ color: '#66789C' }}>
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide" style={{ color: '#7F839A' }}>
                     Applications
-                    <span className="rounded-full bg-[#F0F2F5] px-1.5 text-[10px] font-bold" style={{ color: '#05264e' }}>{detail.counts?.applications ?? detail.applications?.length ?? 0}</span>
+                    <span className="rounded-full bg-[#EAEDF7] px-1.5 text-[10px] font-bold" style={{ color: '#0E0E23' }}>{detail.counts?.applications ?? detail.applications?.length ?? 0}</span>
                   </p>
                   {(detail.applications?.length ?? 0) === 0 ? (
-                    <p className="rounded-xl border p-3 text-sm" style={{ borderColor: '#E4E8EC', color: '#66789C' }}>No job applications yet.</p>
+                    <p className="rounded-xl border p-3 text-sm" style={{ borderColor: '#E4E7F0', color: '#7F839A' }}>No job applications yet.</p>
                   ) : (
-                    <div className="overflow-hidden rounded-xl border" style={{ borderColor: '#E4E8EC' }}>
+                    <div className="overflow-hidden rounded-xl border" style={{ borderColor: '#E4E7F0' }}>
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="bg-[#F9FAFB] text-[10px] uppercase tracking-wide" style={{ color: '#66789C' }}>
+                          <tr className="bg-[#F6F9FB] text-[10px] uppercase tracking-wide" style={{ color: '#7F839A' }}>
                             <th className="px-3 py-2 text-left font-semibold">Role</th>
                             <th className="px-3 py-2 text-left font-semibold">Status</th>
                             <th className="px-3 py-2 text-right font-semibold">Applied</th>
@@ -248,10 +248,10 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
                         </thead>
                         <tbody>
                           {detail.applications!.map((application) => (
-                            <tr key={application.id} className="border-t hover:bg-[#F9FAFB]" style={{ borderColor: '#E4E8EC' }}>
+                            <tr key={application.id} className="border-t hover:bg-[#F6F9FB]" style={{ borderColor: '#E4E7F0' }}>
                               <td className="max-w-0 px-3 py-2.5">
-                                <p className="truncate font-medium" style={{ color: '#05264e' }}>{plainText(application.job.title)}</p>
-                                <p className="truncate text-xs" style={{ color: '#66789C' }}>
+                                <p className="truncate font-medium" style={{ color: '#0E0E23' }}>{plainText(application.job.title)}</p>
+                                <p className="truncate text-xs" style={{ color: '#7F839A' }}>
                                   {plainText(application.job.corporate?.companyName) || '—'}
                                   {application.aiMatchScore != null ? ` · ${Math.round(application.aiMatchScore)}% match` : ''}
                                 </p>
@@ -261,7 +261,7 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
                                   {application.status.replace(/_/g, ' ').toLowerCase()}
                                 </span>
                               </td>
-                              <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs" style={{ color: '#66789C' }}>
+                              <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs" style={{ color: '#7F839A' }}>
                                 {prettyDate(application.appliedDate)}
                               </td>
                             </tr>
@@ -274,12 +274,12 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
 
                 {/* Resumes */}
                 <div>
-                  <p className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wide" style={{ color: '#66789C' }}>
+                  <p className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wide" style={{ color: '#7F839A' }}>
                     <span className="flex items-center gap-1.5">
                       Resumes
-                      <span className="rounded-full bg-[#F0F2F5] px-1.5 text-[10px] font-bold" style={{ color: '#05264e' }}>{detail.counts?.resumes ?? detail.adminResumes?.length ?? 0}</span>
+                      <span className="rounded-full bg-[#EAEDF7] px-1.5 text-[10px] font-bold" style={{ color: '#0E0E23' }}>{detail.counts?.resumes ?? detail.adminResumes?.length ?? 0}</span>
                     </span>
-                    <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold normal-case" style={{ color: '#3c65f5' }}>
+                    <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold normal-case" style={{ color: '#4d7cff' }}>
                       {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                       {uploading ? 'Uploading…' : 'Upload resume (PDF)'}
                       <input
@@ -293,18 +293,18 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
                     </label>
                   </p>
                   {(detail.adminResumes?.length ?? 0) === 0 ? (
-                    <p className="rounded-xl border p-3 text-sm" style={{ borderColor: '#E4E8EC', color: '#66789C' }}>No resumes uploaded yet.</p>
+                    <p className="rounded-xl border p-3 text-sm" style={{ borderColor: '#E4E7F0', color: '#7F839A' }}>No resumes uploaded yet.</p>
                   ) : (
                     <div className="space-y-1.5">
                       {detail.adminResumes!.map((resume) => (
-                        <div key={resume.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: '#E4E8EC' }}>
-                          <FileText className="h-4 w-4 shrink-0" style={{ color: '#3c65f5' }} />
-                          <span className="min-w-0 flex-1 truncate font-medium" style={{ color: '#05264e' }}>{plainText(resume.title)}</span>
-                          <span className="hidden shrink-0 text-xs sm:inline" style={{ color: '#66789C' }}>updated {prettyDate(resume.updatedAt)}</span>
+                        <div key={resume.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: '#E4E7F0' }}>
+                          <FileText className="h-4 w-4 shrink-0" style={{ color: '#4d7cff' }} />
+                          <span className="min-w-0 flex-1 truncate font-medium" style={{ color: '#0E0E23' }}>{plainText(resume.title)}</span>
+                          <span className="hidden shrink-0 text-xs sm:inline" style={{ color: '#7F839A' }}>updated {prettyDate(resume.updatedAt)}</span>
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 shrink-0 border-[#E4E8EC] text-xs"
+                            className="h-7 shrink-0 border-[#E4E7F0] text-xs"
                             onClick={() => setViewer({ fileRoute: `/api/resumes/${resume.id}/file`, title: plainText(resume.title) || 'Resume' })}
                           >
                             View
@@ -318,13 +318,13 @@ export function CandidateDetailDialog({ userId, onClose, onEditUser }: Candidate
             )}
           </ScrollArea>
 
-          <DialogFooter className="border-t px-6 py-3" style={{ borderColor: '#E4E8EC' }}>
+          <DialogFooter className="border-t px-6 py-3" style={{ borderColor: '#E4E7F0' }}>
             <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
             {detail && (
               <Button
                 size="sm"
                 className="text-white"
-                style={{ backgroundColor: '#3c65f5' }}
+                style={{ backgroundColor: '#4d7cff' }}
                 onClick={() => { onEditUser?.(buildEditableUser()); onClose() }}
               >
                 <Pencil className="h-4 w-4" /> Edit user

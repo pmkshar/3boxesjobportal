@@ -137,11 +137,11 @@ export function JobSeekerDashboard() {
   const profileComplete = 75
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB]">
+    <div className="min-h-screen bg-[#EAEDF7]">
       <Navbar />
       <div className="flex">
         {/* Sidebar - JobBox style dark navy */}
-        <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r-0`}>
+        <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r border-[#E4E7F0] border-r border-[#E4E7F0]`}>
           {/* Collapse toggle */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -159,8 +159,8 @@ export function JobSeekerDashboard() {
                 title={sidebarOpen ? undefined : item.label}
                 className={`sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   activeView === item.id
-                    ? 'active bg-[var(--theme-sidebar-hover)] text-white font-medium'
-                    : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
+                    ? 'active bg-[var(--theme-primary-light)] text-[var(--theme-primary-hover)] font-semibold'
+                    : 'text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23]'
                 }`}>
                 <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
@@ -184,8 +184,8 @@ export function JobSeekerDashboard() {
                       {profileComplete}%
                     </span>
                   </div>
-                  <p className="text-xs text-[#A3B8D0] font-medium">Profile Completed</p>
-                  <p className="text-[10px] text-[#6B8AB8] mt-1 leading-tight">Add details to boost your career visibility</p>
+                  <p className="text-xs text-[#A1A4B5] font-medium">Profile Completed</p>
+                  <p className="text-[10px] text-[#A1A4B5] mt-1 leading-tight">Add details to boost your career visibility</p>
                 </div>
                 <Button size="sm" className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs rounded-lg h-8"
                   onClick={() => navigate('profile')}>
@@ -198,11 +198,11 @@ export function JobSeekerDashboard() {
           {/* Sidebar hiring banner */}
           {sidebarOpen && (
             <div className="px-4 pb-4">
-              <div className="bg-gradient-to-br from-[var(--theme-sidebar)] to-[var(--theme-sidebar-hover)] rounded-xl p-4 text-center">
-                <span className="text-[#A3B8D0] text-[10px] uppercase tracking-wider font-semibold">We Are</span>
+              <div className="banner-gradient rounded-xl p-4 text-center">
+                <span className="text-[#A1A4B5] text-[10px] uppercase tracking-wider font-semibold">We Are</span>
                 <span className="block text-xl font-bold text-white -mt-1">HIRING</span>
                 <p className="text-[9px] text-[#8BA6C4] mt-1 leading-tight">Explore thousands of job opportunities</p>
-                <Button size="sm" variant="outline" className="w-full mt-3 text-xs h-7 border-[var(--theme-primary)] text-[var(--theme-sidebar-active)] hover:bg-white/10"
+                <Button size="sm" variant="outline" className="w-full mt-3 text-xs h-7 border-white/40 text-white hover:bg-white/10"
                   onClick={() => navigate('jobs')}>
                   Know More
                 </Button>
@@ -216,11 +216,11 @@ export function JobSeekerDashboard() {
               <>
                 <ThemeSwitcher />
                 <Link href="/"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
                   <Globe className="h-[18px] w-[18px]" />
                   <span>Back to Website</span>
                 </Link>
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-red-400 transition-colors"
+                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#B42318] transition-colors"
                   onClick={handleLogout}>
                   <LogOut className="h-[18px] w-[18px]" />
                   <span>Logout</span>
@@ -228,7 +228,7 @@ export function JobSeekerDashboard() {
               </>
             ) : (
               <Link href="/" title="Back to website (home page)" aria-label="Back to website"
-                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white transition-colors">
+                className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
                 <Globe className="h-[18px] w-[18px]" />
               </Link>
             )}
@@ -242,14 +242,14 @@ export function JobSeekerDashboard() {
             <div className="absolute left-0 top-0 bottom-0 w-[280px] bg-[var(--theme-sidebar)] flex flex-col overflow-y-auto -webkit-overflow-scrolling-touch">
               <div className="flex items-center justify-between px-4 h-16 border-b border-[var(--theme-sidebar-hover)]">
                 <span className="text-white font-bold">3 Boxes Jobs</span>
-                <button onClick={() => setMobileMenuOpen(false)} className="text-[#A3B8D0]"><X className="h-5 w-5" /></button>
+                <button onClick={() => setMobileMenuOpen(false)} className="text-[#0E0E23]/60"><X className="h-5 w-5" /></button>
               </div>
               <nav className="flex-1 px-3 pt-4 space-y-1 pb-4">
                 {navItems.map((item) => (
                   <Link key={item.id} href={hrefFor(item.id)}
                     onClick={(e) => handleLinkClick(e, () => { navigate(item.id); setMobileMenuOpen(false) })}
                     className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-all ${
-                      activeView === item.id ? 'bg-[var(--theme-sidebar-hover)] text-white font-medium' : 'text-[#A3B8D0] hover:bg-[var(--theme-sidebar-hover)] hover:text-white'
+                      activeView === item.id ? 'bg-[var(--theme-primary-light)] text-[var(--theme-primary-hover)] font-semibold' : 'text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23]'
                     }`}>
                     <item.icon className="h-5 w-5" />
                     <span>{item.label}</span>
@@ -258,10 +258,10 @@ export function JobSeekerDashboard() {
               </nav>
               <div className="px-3 pb-6 space-y-1 border-t border-[var(--theme-sidebar-hover)] pt-3">
                 <ThemeSwitcher />
-                <Link href="/" className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-[#A3B8D0] hover:text-white">
+                <Link href="/" className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-[#0E0E23]/75 hover:text-[#0E0E23]">
                   <Globe className="h-5 w-5" /><span>Back to Website</span>
                 </Link>
-                <button className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-[#A3B8D0] hover:text-red-400"
+                <button className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-[#0E0E23]/75 hover:text-[#B42318]"
                   onClick={handleLogout}>
                   <LogOut className="h-5 w-5" /><span>Logout</span>
                 </button>
@@ -281,14 +281,14 @@ export function JobSeekerDashboard() {
                 <Link key={id} href={hrefFor(id)}
                   onClick={(e) => handleLinkClick(e, () => navigate(id))}
                   className={`flex flex-col items-center py-1 px-1.5 rounded-lg transition-colors min-w-0 ${
-                    activeView === id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#66789C]'
+                    activeView === id ? 'text-[var(--theme-primary)] font-medium' : 'text-[#7F839A]'
                   }`}>
                   <Icon className="h-5 w-5" />
                   <span className="text-[9px] mt-0.5 truncate">{shortLabel}</span>
                 </Link>
               )
             })}
-            <button className="flex flex-col items-center py-1 px-1.5 rounded-lg text-[#66789C] min-w-0" onClick={() => setMobileMenuOpen(true)}>
+            <button className="flex flex-col items-center py-1 px-1.5 rounded-lg text-[#7F839A] min-w-0" onClick={() => setMobileMenuOpen(true)}>
               <Menu className="h-5 w-5" />
               <span className="text-[9px] mt-0.5">More</span>
             </button>
@@ -300,23 +300,23 @@ export function JobSeekerDashboard() {
           {/* Breadcrumb - JobBox style */}
           <div className="px-4 lg:px-8 pt-5 pb-0">
             <div className="flex items-center justify-between">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#66789C] flex-wrap">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#7F839A] flex-wrap">
                 <Link href="/" className="flex items-center gap-1.5 hover:text-[var(--theme-primary)]">
                   <Home className="h-3.5 w-3.5" />
                   <span>Home</span>
                 </Link>
                 <ChevronRight className="h-3 w-3" />
                 {activeView === 'dashboard' ? (
-                  <span className="text-[#05264e] font-medium">Job Seeker Dashboard</span>
+                  <span className="text-[#0E0E23] font-medium">Job Seeker Dashboard</span>
                 ) : (
                   <>
                     <Link href="/candidate" className="hover:text-[var(--theme-primary)]">Job Seeker Portal</Link>
                     <ChevronRight className="h-3 w-3" />
-                    <span className="text-[#05264e] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
+                    <span className="text-[#0E0E23] font-medium" aria-current="page">{VIEW_TITLES[activeView]}</span>
                   </>
                 )}
               </nav>
-              <div className="hidden sm:flex items-center gap-2 text-xs text-[#66789C]">
+              <div className="hidden sm:flex items-center gap-2 text-xs text-[#7F839A]">
                 <Calendar className="h-3.5 w-3.5" />
                 {new Date().toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
               </div>
@@ -346,9 +346,9 @@ function BankIcon() {
   return (
     <svg width="40" height="40" viewBox="0 0 40 40" fill="none" className="flex-shrink-0">
       <rect x="4" y="4" width="32" height="32" rx="8" fill="#eff2fb"/>
-      <path d="M12 24h16M12 20h16M12 16h16" stroke="#3c65f5" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="20" cy="12" r="2" fill="#3c65f5"/>
-      <path d="M14 28v-4M20 28v-4M26 28v-4" stroke="#3c65f5" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M12 24h16M12 20h16M12 16h16" stroke="#4d7cff" strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="20" cy="12" r="2" fill="#4d7cff"/>
+      <path d="M14 28v-4M20 28v-4M26 28v-4" stroke="#4d7cff" strokeWidth="2" strokeLinecap="round"/>
     </svg>
   )
 }
@@ -401,7 +401,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
 
   // Every card is a real count from /api/analytics — no fabricated trends or placeholders.
   const statCards = [
-    { label: 'Applied Jobs', value: stats?.totalApplications || 0, icon: BankIcon, color: '#3c65f5', bg: '#eff2fb' },
+    { label: 'Applied Jobs', value: stats?.totalApplications || 0, icon: BankIcon, color: '#4d7cff', bg: '#eff2fb' },
     { label: 'Interview Sessions', value: stats?.interviewsCompleted || 0, icon: ComputerIcon, color: 'var(--theme-primary)', bg: 'var(--theme-primary-light)' },
     { label: 'Trainings Completed', value: stats?.trainingsCompleted || 0, icon: LampIcon, color: '#F59E0B', bg: '#FFFBEB' },
     { label: 'Saved Jobs', value: stats?.savedJobCount || 0, icon: LookIcon, color: '#06B6D4', bg: '#ECFEFF' },
@@ -424,16 +424,16 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
   return (
     <div className="space-y-6">
       {/* Welcome Banner - JobBox style */}
-      <div className="bg-gradient-to-r from-[var(--theme-sidebar)] to-[var(--theme-sidebar-hover)] rounded-xl p-6 lg:p-8 text-white relative overflow-hidden">
+      <div className="banner-gradient rounded-xl p-6 lg:p-8 text-white relative overflow-hidden">
         <div className="relative z-10">
           <h1 className="text-2xl lg:text-3xl font-bold">Welcome back, {user?.name?.split(' ')[0]}! 👋</h1>
-          <p className="text-[#A3B8D0] mt-2 text-sm lg:text-base">Here&apos;s what&apos;s happening with your job search today.</p>
+          <p className="text-white/75 mt-2 text-sm lg:text-base">Here&apos;s what&apos;s happening with your job search today.</p>
           <div className="flex flex-wrap gap-3 mt-4">
-            <Button size="sm" className="bg-white text-[#05264e] hover:bg-gray-100 font-semibold text-xs rounded-lg px-4 h-9"
+            <Button size="sm" className="bg-white text-[#0E0E23] hover:bg-gray-100 font-semibold text-xs rounded-lg px-4 h-9"
               onClick={() => onNavigate('jobs')}>
               <Search className="h-3.5 w-3.5 mr-1.5" /> Find Jobs
             </Button>
-            <Button size="sm" variant="outline" className="border-[var(--theme-primary)] text-[var(--theme-sidebar-active)] hover:bg-white/10 font-semibold text-xs rounded-lg px-4 h-9"
+            <Button size="sm" variant="outline" className="border-white/40 text-white hover:bg-white/10 font-semibold text-xs rounded-lg px-4 h-9"
               onClick={() => onNavigate('resume')}>
               <FileText className="h-3.5 w-3.5 mr-1.5" /> Build Resume
             </Button>
@@ -448,9 +448,9 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
       <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
         {[
           { id: 'interview' as View, icon: Brain, label: 'AI Interview', color: 'bg-[#fff8eb] text-purple-700 border-[#ffecc8]' },
-          { id: 'resume' as View, icon: FileText, label: 'CV Manager', color: 'bg-[#eff2fb] text-[#3c65f5] border-[#e0e6f7]' },
+          { id: 'resume' as View, icon: FileText, label: 'CV Manager', color: 'bg-[#eff2fb] text-[#4d7cff] border-[#e0e6f7]' },
           { id: 'tracker' as View, icon: FileCheck, label: 'Applications Tracker', color: 'bg-[#eff2fb] text-green-700 border-[#e0e6f7]' },
-          { id: 'ai-buddy' as View, icon: Bot, label: 'AI Buddy', color: 'bg-[#eff2fb] text-[#05264e] border-[#e0e6f7]' },
+          { id: 'ai-buddy' as View, icon: Bot, label: 'AI Buddy', color: 'bg-[#eff2fb] text-[#0E0E23] border-[#e0e6f7]' },
           { id: 'skill-gap' as View, icon: Target, label: 'Skill Gap', color: 'bg-amber-50 text-amber-700 border-amber-200' },
           { id: 'job-fit' as View, icon: Target, label: 'Job Fit', color: 'bg-teal-50 text-teal-700 border-teal-200' },
           { id: 'training' as View, icon: GraduationCap, label: 'Training', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
@@ -474,7 +474,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
         {statCards.slice(0, 8).map((s) => {
           const IconComp = 'icon' in s && typeof s.icon === 'function' ? s.icon : null
           return (
-            <div key={s.label} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC] cursor-pointer"
+            <div key={s.label} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E7F0] cursor-pointer"
               onClick={() => {
                 if (s.label === 'Applied Jobs' || s.label === 'Application Sent') onNavigate('applications')
                 else if (s.label === 'Interview Sessions') onNavigate('interview')
@@ -484,13 +484,13 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
               }}>
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-[#66789C] font-medium">{s.label}</p>
-                  <p className="text-2xl font-bold text-[#05264e] mt-1">{typeof s.value === 'number' ? s.value.toLocaleString() : s.value}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#7F839A] font-medium">{s.label}</p>
+                  <p className="text-2xl font-bold text-[#0E0E23] mt-1">{typeof s.value === 'number' ? s.value.toLocaleString() : s.value}</p>
                 </div>
                 {IconComp ? <IconComp /> : null}
               </div>
               <div className="flex items-center gap-1 mt-2">
-                <span className="text-xs text-[#66789C]">live count from your account</span>
+                <span className="text-xs text-[#7F839A]">live count from your account</span>
               </div>
             </div>
           )
@@ -504,21 +504,21 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
           {/* Vacancy Stats Chart - JobBox style with real chart */}
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#05264e]">Vacancy Stats</h3>
+              <h3 className="text-base font-semibold text-[#0E0E23]">Vacancy Stats</h3>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="text-[10px] text-[#66789C] border-[#E4E8EC]">Monthly</Badge>
+                <Badge variant="outline" className="text-[10px] text-[#7F839A] border-[#E4E7F0]">Monthly</Badge>
               </div>
             </div>
             {/* Chart area */}
             <div className="relative h-56">
               {/* Y-axis labels */}
-              <div className="absolute left-0 top-0 bottom-6 w-8 flex flex-col justify-between text-[9px] text-[#66789C]">
+              <div className="absolute left-0 top-0 bottom-6 w-8 flex flex-col justify-between text-[9px] text-[#7F839A]">
                 <span>100</span><span>75</span><span>50</span><span>25</span><span>0</span>
               </div>
               {/* Grid lines */}
               <div className="absolute left-8 right-0 top-0 bottom-6 flex flex-col justify-between">
                 {[0,1,2,3,4].map(i => (
-                  <div key={i} className="border-t border-[#F0F2F5]" />
+                  <div key={i} className="border-t border-[#EAEDF7]" />
                 ))}
               </div>
               {/* Bars */}
@@ -531,7 +531,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
                         style={{ height: `${(v / maxVal) * 100}%`, background: 'linear-gradient(180deg, var(--theme-primary) 0%, var(--theme-primary-ring) 100%)' }}
                       />
                       {/* Tooltip on hover */}
-                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#05264e] text-white text-[9px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#0E0E23] text-white text-[9px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                         {v} vacancies
                       </div>
                     </div>
@@ -541,19 +541,19 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
               {/* X-axis labels */}
               <div className="absolute left-10 right-0 bottom-0 flex justify-around px-2">
                 {chartMonths.map((m) => (
-                  <span key={m} className="text-[9px] text-[#66789C] flex-1 text-center">{m}</span>
+                  <span key={m} className="text-[9px] text-[#7F839A] flex-1 text-center">{m}</span>
                 ))}
               </div>
             </div>
             {/* Legend */}
-            <div className="flex items-center gap-4 mt-4 pt-3 border-t border-[#F0F2F5]">
+            <div className="flex items-center gap-4 mt-4 pt-3 border-t border-[#EAEDF7]">
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-sm bg-[var(--theme-primary)]" />
-                <span className="text-[10px] text-[#66789C]">Open Positions</span>
+                <span className="text-[10px] text-[#7F839A]">Open Positions</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-sm bg-[var(--theme-primary-ring)]" />
-                <span className="text-[10px] text-[#66789C]">Filled Positions</span>
+                <span className="text-[10px] text-[#7F839A]">Filled Positions</span>
               </div>
             </div>
           </div>
@@ -561,7 +561,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
           {/* Latest Jobs - JobBox card style */}
           <div className="panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#05264e]">Latest Jobs</h3>
+              <h3 className="text-base font-semibold text-[#0E0E23]">Latest Jobs</h3>
               <Button variant="ghost" size="sm" className="text-[var(--theme-primary)] text-xs font-medium hover:bg-[var(--theme-primary-light)]"
                 onClick={() => onNavigate('jobs')}>
                 View All <ChevronRight className="h-3 w-3 ml-1" />
@@ -569,23 +569,23 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
             </div>
             <div className="space-y-0">
               {recentJobs.length === 0 ? (
-                <div className="text-center py-8 text-[#66789C]">
+                <div className="text-center py-8 text-[#7F839A]">
                   <Briefcase className="h-8 w-8 mx-auto mb-2 text-gray-300" />
                   <p className="text-sm">No jobs available right now</p>
                 </div>
               ) : recentJobs.map((job, idx) => (
-                <div key={job.id} className={`flex items-center justify-between py-3.5 ${idx < recentJobs.length - 1 ? 'border-b border-[#F0F2F5]' : ''} group hover:bg-[#F9FAFB] -mx-2 px-2 rounded-lg transition-colors cursor-pointer`}>
+                <div key={job.id} className={`flex items-center justify-between py-3.5 ${idx < recentJobs.length - 1 ? 'border-b border-[#EAEDF7]' : ''} group hover:bg-[#F6F9FB] -mx-2 px-2 rounded-lg transition-colors cursor-pointer`}>
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     {/* Company logo placeholder */}
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--theme-primary-light)] to-purple-50 flex items-center justify-center flex-shrink-0 border border-[#E4E8EC]">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--theme-primary-light)] to-purple-50 flex items-center justify-center flex-shrink-0 border border-[#E4E7F0]">
                       <Briefcase className="h-5 w-5 text-[var(--theme-primary)]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-semibold text-[#05264e] truncate group-hover:text-[var(--theme-primary)] transition-colors">{job.title}</h4>
+                      <h4 className="text-sm font-semibold text-[#0E0E23] truncate group-hover:text-[var(--theme-primary)] transition-colors">{job.title}</h4>
                       <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                         <Badge variant="secondary" className="text-[10px] h-4 px-1.5 bg-[var(--theme-primary-light)] text-[var(--theme-primary)] border-0 font-medium">{job.jobType}</Badge>
-                        <span className="text-[10px] text-[#66789C] flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" />Just now</span>
-                        {job.location && <span className="text-[10px] text-[#66789C] flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{job.location}</span>}
+                        <span className="text-[10px] text-[#7F839A] flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" />Just now</span>
+                        {job.location && <span className="text-[10px] text-[#7F839A] flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{job.location}</span>}
                       </div>
                     </div>
                   </div>
@@ -593,11 +593,11 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
                     {/* Skill tags */}
                     <div className="hidden md:flex gap-1">
                       {job.skills?.split(',').slice(0, 2).map((s: string) => (
-                        <Badge key={s.trim()} variant="outline" className="text-[10px] h-5 px-1.5 border-[#E4E8EC] text-[#66789C] rounded-md">{s.trim()}</Badge>
+                        <Badge key={s.trim()} variant="outline" className="text-[10px] h-5 px-1.5 border-[#E4E7F0] text-[#7F839A] rounded-md">{s.trim()}</Badge>
                       ))}
                     </div>
                     {/* Salary */}
-                    <span className="text-sm font-bold text-[#05264e] whitespace-nowrap">{formatSalary(job.salaryMin, job.salaryMax)}</span>
+                    <span className="text-sm font-bold text-[#0E0E23] whitespace-nowrap">{formatSalary(job.salaryMin, job.salaryMax)}</span>
                   </div>
                 </div>
               ))}
@@ -608,7 +608,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
         {/* Right column (1/3) */}
         <div className="space-y-6">
           {/* AI Career Insights - JobBox hiring-style card */}
-          <div className="bg-gradient-to-br from-[var(--theme-sidebar)] to-[var(--theme-sidebar-hover)] rounded-xl p-5 text-white relative overflow-hidden">
+          <div className="banner-gradient rounded-xl p-5 text-white relative overflow-hidden">
             <div className="absolute right-0 bottom-0 w-24 h-24 bg-[var(--theme-primary-light)] rounded-full -mr-8 -mb-8" />
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-3">
@@ -617,7 +617,7 @@ function DashboardHome({ stats, recentJobs, onNavigate }: { stats: any; recentJo
                 </div>
                 <h3 className="text-sm font-semibold">AI Career Insights</h3>
               </div>
-              <ul className="space-y-2.5 text-xs text-[#A3B8D0] leading-relaxed">
+              <ul className="space-y-2.5 text-xs text-white/75 leading-relaxed">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399] mt-0.5 flex-shrink-0" />
                   <span>Complete your profile to increase visibility by <strong className="text-white">80%</strong></span>

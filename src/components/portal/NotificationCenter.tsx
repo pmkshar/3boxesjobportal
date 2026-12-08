@@ -14,7 +14,7 @@ import { onNewNotification, useNotifications, type NotificationItem } from '@/li
 const SHOWN = 8
 
 const TYPE_DOT: Record<string, string> = {
-  info: 'bg-[#05264e]',
+  info: 'bg-[#0E0E23]',
   success: 'bg-blue-500',
   warning: 'bg-amber-500',
   error: 'bg-rose-500',
@@ -93,12 +93,12 @@ export function NotificationCenter() {
         <button
           type="button"
           aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#66789C] hover:bg-[#F9FAFB] hover:text-[#05264e] transition-colors"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#7F839A] hover:bg-[#F6F9FB] hover:text-[#0E0E23] transition-colors"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span
-              className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#05264e] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
+              className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0E0E23] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
               aria-hidden="true"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -106,17 +106,17 @@ export function NotificationCenter() {
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-[min(92vw,380px)] p-0 border-[#E4E8EC] rounded-xl shadow-lg">
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#E4E8EC]">
+      <PopoverContent align="end" sideOffset={8} className="w-[min(92vw,380px)] p-0 border-[#E4E7F0] rounded-xl shadow-lg">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#E4E7F0]">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#05264e]">Notifications</p>
-            <p className="text-xs text-[#66789C]">{unreadCount > 0 ? `${unreadCount} unread` : 'You are up to date'}</p>
+            <p className="text-sm font-semibold text-[#0E0E23]">Notifications</p>
+            <p className="text-xs text-[#7F839A]">{unreadCount > 0 ? `${unreadCount} unread` : 'You are up to date'}</p>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#66789C]" aria-label="Refresh notifications" onClick={handleRefresh}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#7F839A]" aria-label="Refresh notifications" onClick={handleRefresh}>
               {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#66789C]" aria-label="Mark all as read" onClick={handleMarkAll} disabled={unreadCount === 0}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#7F839A]" aria-label="Mark all as read" onClick={handleMarkAll} disabled={unreadCount === 0}>
               <CheckCheck className="h-4 w-4" />
             </Button>
           </div>
@@ -124,14 +124,14 @@ export function NotificationCenter() {
 
         <div className="max-h-[min(60vh,420px)] overflow-y-auto">
           {loading ? (
-            <p className="px-4 py-8 text-center text-sm text-[#66789C]">Loading notifications…</p>
+            <p className="px-4 py-8 text-center text-sm text-[#7F839A]">Loading notifications…</p>
           ) : error && visible.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-rose-600">{error}</p>
           ) : visible.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <Inbox className="mx-auto mb-2 h-8 w-8 text-gray-300" />
-              <p className="text-sm text-[#05264e]">No notifications yet</p>
-              <p className="mt-1 text-xs text-[#66789C]">Application updates, interviews and offers will show up here.</p>
+              <p className="text-sm text-[#0E0E23]">No notifications yet</p>
+              <p className="mt-1 text-xs text-[#7F839A]">Application updates, interviews and offers will show up here.</p>
             </div>
           ) : (
             <ul>
@@ -140,20 +140,20 @@ export function NotificationCenter() {
                   <button
                     type="button"
                     onClick={() => openItem(item)}
-                    className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[#F9FAFB] transition-colors ${
-                      item.isRead ? '' : 'bg-[#05264e]/[0.04]'
+                    className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[#F6F9FB] transition-colors ${
+                      item.isRead ? '' : 'bg-[#0E0E23]/[0.04]'
                     }`}
                   >
                     <span
                       className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                        item.isRead ? 'border border-[#E4E8EC] bg-transparent' : TYPE_DOT[item.type] || TYPE_DOT.info
+                        item.isRead ? 'border border-[#E4E7F0] bg-transparent' : TYPE_DOT[item.type] || TYPE_DOT.info
                       }`}
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-[#05264e] truncate">{item.title}</span>
-                      <span className="block text-xs text-[#66789C] line-clamp-2">{item.message}</span>
-                      <span className="mt-1 block text-[11px] text-[#66789C]">
+                      <span className="block text-sm font-semibold text-[#0E0E23] truncate">{item.title}</span>
+                      <span className="block text-xs text-[#7F839A] line-clamp-2">{item.message}</span>
+                      <span className="mt-1 block text-[11px] text-[#7F839A]">
                         {item.createdAt ? formatDistanceToNow(new Date(item.createdAt), { addSuffix: true }) : ''}
                       </span>
                     </span>
@@ -165,10 +165,10 @@ export function NotificationCenter() {
           {error && visible.length > 0 && <p className="px-4 py-2 text-xs text-rose-600">{error}</p>}
         </div>
 
-        <div className="p-2 border-t border-[#E4E8EC]">
+        <div className="p-2 border-t border-[#E4E7F0]">
           <Button
             variant="ghost"
-            className="w-full text-sm font-medium text-[#05264e] hover:bg-[#05264e]/10"
+            className="w-full text-sm font-medium text-[#0E0E23] hover:bg-[#0E0E23]/10"
             onClick={() => { setOpen(false); if (pathname !== viewAllPath) router.push(viewAllPath) }}
           >
             View all notifications

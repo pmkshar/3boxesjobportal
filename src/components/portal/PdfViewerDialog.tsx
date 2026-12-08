@@ -39,27 +39,27 @@ export function PdfViewerDialog({ target, onClose }: { target: PdfViewerTarget |
   return (
     <Dialog open={!!target} onOpenChange={(open) => { if (!open) onClose() }}>
       <DialogContent className="max-w-3xl p-0">
-        <DialogHeader className="flex flex-row items-center justify-between border-b px-5 py-3" style={{ borderColor: '#E4E8EC' }}>
-          <DialogTitle className="flex items-center gap-2 truncate text-base font-semibold" style={{ color: '#05264e' }}>
-            <FileText className="h-4 w-4 shrink-0" style={{ color: '#3c65f5' }} />
+        <DialogHeader className="flex flex-row items-center justify-between border-b px-5 py-3" style={{ borderColor: '#E4E7F0' }}>
+          <DialogTitle className="flex items-center gap-2 truncate text-base font-semibold" style={{ color: '#0E0E23' }}>
+            <FileText className="h-4 w-4 shrink-0" style={{ color: '#4d7cff' }} />
             <span className="truncate">{target?.title || 'Document'}</span>
           </DialogTitle>
           <div className="flex items-center gap-1.5">
             {url && (
               <a href={url} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium hover:bg-[#F5F7FC]"
-                style={{ borderColor: '#E4E8EC', color: '#05264e' }}>
+                className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium hover:bg-[#F6F9FB]"
+                style={{ borderColor: '#E4E7F0', color: '#0E0E23' }}>
                 Open in new tab <ExternalLink className="h-3 w-3" />
               </a>
             )}
-            <button onClick={onClose} aria-label="Close" className="rounded-md p-1 hover:bg-[#F0F2F5]" style={{ color: '#66789C' }}>
+            <button onClick={onClose} aria-label="Close" className="rounded-md p-1 hover:bg-[#EAEDF7]" style={{ color: '#7F839A' }}>
               <X className="h-4 w-4" />
             </button>
           </div>
         </DialogHeader>
         <div className="p-4">
           {loading && (
-            <div className="flex items-center justify-center gap-2 py-16 text-sm" style={{ color: '#66789C' }}>
+            <div className="flex items-center justify-center gap-2 py-16 text-sm" style={{ color: '#7F839A' }}>
               <Loader2 className="h-5 w-5 animate-spin" /> Opening the document…
             </div>
           )}
@@ -70,7 +70,7 @@ export function PdfViewerDialog({ target, onClose }: { target: PdfViewerTarget |
             </div>
           )}
           {!loading && !error && url && (
-            <iframe src={url} title={target?.title || 'Document'} className="h-[70vh] w-full rounded-lg border" style={{ borderColor: '#E4E8EC' }} />
+            <iframe src={url} title={target?.title || 'Document'} className="h-[70vh] w-full rounded-lg border" style={{ borderColor: '#E4E7F0' }} />
           )}
         </div>
       </DialogContent>

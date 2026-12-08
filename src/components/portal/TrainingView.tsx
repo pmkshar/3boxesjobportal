@@ -121,7 +121,7 @@ export function TrainingView() {
       {/* MarqAI Courses Banner */}
       <Card className="bg-gradient-to-r from-blue-50 to-[#eff2fb] border-blue-200">
         <CardContent className="p-4 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#05264e] to-[#3c65f5] flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0E0E23] to-[#4d7cff] flex items-center justify-center flex-shrink-0">
             <GraduationCap className="h-6 w-6 text-white" />
           </div>
           <div className="flex-1 min-w-0">
@@ -129,7 +129,7 @@ export function TrainingView() {
             <p className="text-xs text-blue-600 mt-0.5">AI voice tutoring in 5+ Indian languages, graded quizzes, video walkthroughs & verified certificates</p>
           </div>
           <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer">
-            <Button size="sm" className="bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold rounded-lg text-xs">
+            <Button size="sm" className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold rounded-lg text-xs">
               <ExternalLink className="h-3 w-3 mr-1" /> Visit Site
             </Button>
           </a>
@@ -139,10 +139,10 @@ export function TrainingView() {
       {/* AI Skills Auto-Update Notice */}
       <Card className="bg-[#eff2fb] border-[#e0e6f7]">
         <CardContent className="p-3 flex items-center gap-3">
-          <Sparkles className="h-5 w-5 text-[#05264e] flex-shrink-0" />
+          <Sparkles className="h-5 w-5 text-[#0E0E23] flex-shrink-0" />
           <div>
             <p className="text-sm font-medium text-blue-800">AI Skill Auto-Update</p>
-            <p className="text-xs text-[#05264e]">When you complete a training course, your skills and resume are automatically updated across the platform.</p>
+            <p className="text-xs text-[#0E0E23]">When you complete a training course, your skills and resume are automatically updated across the platform.</p>
           </div>
         </CardContent>
       </Card>
@@ -160,7 +160,7 @@ export function TrainingView() {
             <p className="text-base font-semibold text-gray-900">No courses published yet</p>
             <p className="text-sm text-gray-500 mt-1">
               In-portal courses are being curated. Meanwhile, explore career-track courses on{' '}
-              <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="text-[#05264e] font-semibold hover:underline">
+              <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="text-[#0E0E23] font-semibold hover:underline">
                 marqaicourses.com
               </a>
               .
@@ -213,7 +213,7 @@ export function TrainingView() {
 
                     {/* MarqAI Courses link */}
                     <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="mt-auto">
-                      <Button size="sm" className="w-full bg-[#05264e] hover:bg-[#3c65f5] text-white font-semibold rounded-lg text-xs">
+                      <Button size="sm" className="w-full bg-[#0E0E23] hover:bg-[#4d7cff] text-white font-semibold rounded-lg text-xs">
                         <ExternalLink className="h-3 w-3 mr-1" /> View on MarqAI Courses
                       </Button>
                     </a>
@@ -227,7 +227,7 @@ export function TrainingView() {
 
       {/* Bottom link to marqaicourses.com */}
       <div className="text-center pt-4">
-        <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#05264e] hover:text-[#3c65f5] font-semibold text-sm">
+        <a href={MARQAICOURSES_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#0E0E23] hover:text-[#4d7cff] font-semibold text-sm">
           <GraduationCap className="h-4 w-4" /> Browse all courses on marqaicourses.com <ExternalLink className="h-3 w-3" />
         </a>
       </div>

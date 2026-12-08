@@ -205,18 +205,18 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
     return (
       <div className="space-y-5 mt-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
-            <Shield className="h-5 w-5 text-[#05264e]" />
+          <div className="w-10 h-10 rounded-lg bg-[#0E0E23]/10 flex items-center justify-center">
+            <Shield className="h-5 w-5 text-[#0E0E23]" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#05264e]">Two-Factor Authentication</h2>
-            <p className="text-xs text-[#66789C]">Verify it is you</p>
+            <h2 className="text-lg font-semibold text-[#0E0E23]">Two-Factor Authentication</h2>
+            <p className="text-xs text-[#7F839A]">Verify it is you</p>
           </div>
         </div>
 
         <div className="bg-[#eff2fb] border border-[#e0e6f7] rounded-lg p-3 text-sm">
-          <span className="flex items-center gap-2 font-medium text-[#3c65f5]"><Smartphone className="h-4 w-4" /> Enter your authenticator code</span>
-          <p className="mt-1 text-[#05264e]">Open your authenticator app (Google Authenticator, Authy, 1Password) and enter the 6-digit verification code.</p>
+          <span className="flex items-center gap-2 font-medium text-[#4d7cff]"><Smartphone className="h-4 w-4" /> Enter your authenticator code</span>
+          <p className="mt-1 text-[#0E0E23]">Open your authenticator app (Google Authenticator, Authy, 1Password) and enter the 6-digit verification code.</p>
         </div>
 
         <div className="flex justify-center gap-2">
@@ -231,7 +231,7 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
               value={digit}
               onChange={e => handleOtpChange(index, e.target.value)}
               onKeyDown={e => handleOtpKeyDown(index, e)}
-              className="w-11 h-12 text-center text-lg font-bold border-2 focus:border-[#05264e] rounded-lg"
+              className="w-11 h-12 text-center text-lg font-bold border-2 focus:border-[#0E0E23] rounded-lg"
               autoFocus={index === 0}
             />
           ))}
@@ -239,7 +239,7 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
 
         {error && <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>}
 
-        <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handle2FAVerification} disabled={loading}>
+        <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={handle2FAVerification} disabled={loading}>
           {loading ? 'Verifying...' : 'Verify & Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
 
@@ -293,13 +293,13 @@ function LoginForm({ initialEmail }: { initialEmail: string }) {
         <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>
       )}
 
-      <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleLogin} disabled={loading}>
+      <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={handleLogin} disabled={loading}>
         {loading ? 'Signing in...' : 'Sign In'} <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
 
       <button
         onClick={() => { setView('forgot'); setError(null) }}
-        className="text-sm font-medium text-[#3c65f5] hover:text-[#05264e] w-full text-center"
+        className="text-sm font-medium text-[#4d7cff] hover:text-[#0E0E23] w-full text-center"
       >
         Forgot password?
       </button>
@@ -358,19 +358,19 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      <header className="border-b border-[#E4E8EC]">
+      <header className="border-b border-[#E4E7F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           <Link href="/" aria-label="3 Boxes Jobs home" className="flex items-center">
             <ThreeBoxesLogo size={190} />
           </Link>
-          <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#05264e] hover:text-[#3c65f5]">
+          <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-[#0E0E23] hover:text-[#4d7cff]">
             <ArrowLeft className="h-4 w-4" /> Back to website
           </Link>
         </div>
       </header>
 
       <main className="flex-1 grid lg:grid-cols-2">
-        <section className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#05264e] to-[#3c65f5] text-white p-12">
+        <section className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#0E0E23] to-[#4d7cff] text-white p-12">
           <div>
             <p className="text-sm font-medium uppercase tracking-wider text-white/70">3 Boxes Jobs</p>
             <h1 className="mt-3 text-4xl font-bold leading-tight">
@@ -395,7 +395,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
         <section className="flex items-center justify-center p-6 sm:p-10">
           <div className="w-full max-w-md">
-            <Card className="border-[#E4E8EC] shadow-lg">
+            <Card className="border-[#E4E7F0] shadow-lg">
               <CardContent className="p-6 sm:p-8">
                 <Tabs value={mode} onValueChange={value => switchMode(value as AuthMode)}>
                   <TabsList className="grid w-full grid-cols-2">
@@ -410,9 +410,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
             <p className="mt-6 text-center text-sm text-gray-500">
               {isLogin ? (
-                <>Don&apos;t have an account? <button className="text-[#05264e] font-semibold hover:underline" onClick={() => switchMode('register')}>Register Free</button></>
+                <>Don&apos;t have an account? <button className="text-[#0E0E23] font-semibold hover:underline" onClick={() => switchMode('register')}>Register Free</button></>
               ) : (
-                <>Already have an account? <button className="text-[#05264e] font-semibold hover:underline" onClick={() => switchMode('login')}>Sign In</button></>
+                <>Already have an account? <button className="text-[#0E0E23] font-semibold hover:underline" onClick={() => switchMode('login')}>Sign In</button></>
               )}
             </p>
           </div>

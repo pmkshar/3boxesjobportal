@@ -179,8 +179,8 @@ export function AdManagerView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Ad Manager</h2>
-          <p className="text-sm text-[#66789C]">{stats.total} ads · {stats.active} active</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Ad Manager</h2>
+          <p className="text-sm text-[#7F839A]">{stats.total} ads · {stats.active} active</p>
         </div>
         <Button className="text-white text-sm rounded-lg"
           style={{ backgroundColor: theme.primary }}
@@ -195,19 +195,19 @@ export function AdManagerView() {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         {[
           { label: 'Total Ads', value: stats.total, icon: Megaphone, color: theme.primary },
-          { label: 'Active', value: stats.active, icon: CheckCircle2, color: '#05264e' },
+          { label: 'Active', value: stats.active, icon: CheckCircle2, color: '#0E0E23' },
           { label: 'Impressions', value: stats.totalImpressions.toLocaleString(), icon: Eye, color: '#ea5703' },
           { label: 'Clicks', value: stats.totalClicks.toLocaleString(), icon: MousePointer, color: '#0D9488' },
         ].map(item => (
-          <Card key={item.label} className="border-[#E4E8EC]">
+          <Card key={item.label} className="border-[#E4E7F0]">
             <CardContent className="p-4 flex items-center gap-3">
               <div className="h-9 w-9 rounded-lg flex items-center justify-center"
                 style={{ backgroundColor: `${item.color}12`, color: item.color }}>
                 <item.icon className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs text-[#66789C]">{item.label}</p>
-                <p className="text-sm font-bold text-[#05264e]">{item.value}</p>
+                <p className="text-xs text-[#7F839A]">{item.label}</p>
+                <p className="text-sm font-bold text-[#0E0E23]">{item.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -215,10 +215,10 @@ export function AdManagerView() {
       </div>
 
       {/* Filter */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-4">
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-full sm:w-[200px] h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+            <SelectTrigger className="w-full sm:w-[200px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
               <SelectValue placeholder="Filter Type" />
             </SelectTrigger>
             <SelectContent>
@@ -231,7 +231,7 @@ export function AdManagerView() {
       </Card>
 
       {/* Ads Table */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center justify-center py-12">
@@ -241,28 +241,28 @@ export function AdManagerView() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
-                    <TableHead className="text-xs font-semibold text-[#66789C]">Ad</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C]">Type</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C]">Status</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C] hidden md:table-cell">Period</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C] hidden md:table-cell">Impressions</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C] hidden md:table-cell">Clicks</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C] hidden lg:table-cell">CTR</TableHead>
-                    <TableHead className="text-xs font-semibold text-[#66789C] text-right">Actions</TableHead>
+                  <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
+                    <TableHead className="text-xs font-semibold text-[#7F839A]">Ad</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A]">Type</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A]">Status</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Period</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Impressions</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Clicks</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A] hidden lg:table-cell">CTR</TableHead>
+                    <TableHead className="text-xs font-semibold text-[#7F839A] text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {ads.map(ad => (
-                    <TableRow key={ad.id} className="hover:bg-[#F9FAFB]">
+                    <TableRow key={ad.id} className="hover:bg-[#F6F9FB]">
                       <TableCell>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#05264e] truncate max-w-[200px]">{ad.title}</p>
-                          {ad.targetUrl && <p className="text-[10px] text-[#66789C] truncate max-w-[200px]">{ad.targetUrl}</p>}
+                          <p className="text-sm font-medium text-[#0E0E23] truncate max-w-[200px]">{ad.title}</p>
+                          {ad.targetUrl && <p className="text-[10px] text-[#7F839A] truncate max-w-[200px]">{ad.targetUrl}</p>}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-[#E4E8EC] text-[#66789C]">
+                        <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-[#E4E7F0] text-[#7F839A]">
                           {typeLabel(ad.type)}
                         </Badge>
                       </TableCell>
@@ -273,21 +273,21 @@ export function AdManagerView() {
                           <Badge className="text-[10px] border-0 rounded-full px-2 py-0.5 bg-gray-100 text-gray-600">Inactive</Badge>
                         )}
                       </TableCell>
-                      <TableCell className="hidden md:table-cell text-xs text-[#66789C] whitespace-nowrap">
+                      <TableCell className="hidden md:table-cell text-xs text-[#7F839A] whitespace-nowrap">
                         {new Date(ad.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - {new Date(ad.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </TableCell>
-                      <TableCell className="hidden md:table-cell text-sm text-[#05264e] font-medium">{ad.impressions.toLocaleString()}</TableCell>
-                      <TableCell className="hidden md:table-cell text-sm text-[#05264e] font-medium">{ad.clicks.toLocaleString()}</TableCell>
-                      <TableCell className="hidden lg:table-cell text-sm text-[#05264e] font-medium">{ctr(ad)}%</TableCell>
+                      <TableCell className="hidden md:table-cell text-sm text-[#0E0E23] font-medium">{ad.impressions.toLocaleString()}</TableCell>
+                      <TableCell className="hidden md:table-cell text-sm text-[#0E0E23] font-medium">{ad.clicks.toLocaleString()}</TableCell>
+                      <TableCell className="hidden lg:table-cell text-sm text-[#0E0E23] font-medium">{ctr(ad)}%</TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toggleActive(ad)} title={ad.isActive ? 'Deactivate' : 'Activate'}>
                             {ad.isActive ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />}
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-[#05264e]" onClick={() => openEdit(ad)}>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]" onClick={() => openEdit(ad)}>
                             <Edit className="h-3.5 w-3.5" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-[#66789C] hover:text-red-500" onClick={() => setDeleteConfirm(ad.id)}>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-red-500" onClick={() => setDeleteConfirm(ad.id)}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -296,7 +296,7 @@ export function AdManagerView() {
                   ))}
                   {ads.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={8} className="text-center py-8 text-sm text-[#66789C]">
+                      <TableCell colSpan={8} className="text-center py-8 text-sm text-[#7F839A]">
                         No ads found. Create your first ad!
                       </TableCell>
                     </TableRow>
@@ -316,15 +316,15 @@ export function AdManagerView() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Title *</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Title *</Label>
               <Input value={form.title} onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="Ad title" className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                placeholder="Ad title" className="h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Type *</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Type *</Label>
                 <Select value={form.type} onValueChange={v => setForm(prev => ({ ...prev, type: v }))}>
-                  <SelectTrigger className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg">
+                  <SelectTrigger className="h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -335,36 +335,36 @@ export function AdManagerView() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Target URL</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Target URL</Label>
                 <Input value={form.targetUrl} onChange={e => setForm(prev => ({ ...prev, targetUrl: e.target.value }))}
-                  placeholder="https://..." className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                  placeholder="https://..." className="h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Image URL</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Image URL</Label>
               <Input value={form.imageUrl} onChange={e => setForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                placeholder="https://example.com/image.jpg" className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                placeholder="https://example.com/image.jpg" className="h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Ad Text</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Ad Text</Label>
               <Textarea value={form.text} onChange={e => setForm(prev => ({ ...prev, text: e.target.value }))}
-                placeholder="Ad description text..." className="min-h-[60px] text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                placeholder="Ad description text..." className="min-h-[60px] text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Start Date *</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Start Date *</Label>
                 <Input type="date" value={form.startDate} onChange={e => setForm(prev => ({ ...prev, startDate: e.target.value }))}
-                  className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                  className="h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">End Date *</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">End Date *</Label>
                 <Input type="date" value={form.endDate} onChange={e => setForm(prev => ({ ...prev, endDate: e.target.value }))}
-                  className="h-9 text-sm bg-[#F9FAFB] border-[#E4E8EC] rounded-lg" />
+                  className="h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg" />
               </div>
             </div>
             <div className="flex items-center gap-3">
               <Switch checked={form.isActive} onCheckedChange={v => setForm(prev => ({ ...prev, isActive: v }))} />
-              <Label className="text-sm text-[#05264e]">{form.isActive ? 'Active' : 'Inactive'}</Label>
+              <Label className="text-sm text-[#0E0E23]">{form.isActive ? 'Active' : 'Inactive'}</Label>
             </div>
           </div>
           <DialogFooter className="gap-2">
@@ -384,7 +384,7 @@ export function AdManagerView() {
           <DialogHeader>
             <DialogTitle>Delete Ad?</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-[#66789C]">This ad will be permanently deleted.</p>
+          <p className="text-sm text-[#7F839A]">This ad will be permanently deleted.</p>
           <DialogFooter className="gap-2">
             <Button variant="outline" className="text-sm rounded-lg" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button className="text-white text-sm rounded-lg" style={{ backgroundColor: '#DC2626' }}

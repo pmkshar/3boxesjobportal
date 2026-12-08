@@ -141,12 +141,12 @@ export function RegisterForm() {
             return (
               <Card
                 key={role.value}
-                className={`cursor-pointer transition-all ${selected ? 'border-[#05264e] bg-[#05264e]/5 ring-1 ring-[#05264e]' : 'border-gray-200 hover:border-gray-300'}`}
+                className={`cursor-pointer transition-all ${selected ? 'border-[#0E0E23] bg-[#0E0E23]/5 ring-1 ring-[#0E0E23]' : 'border-gray-200 hover:border-gray-300'}`}
                 onClick={() => setSelectedRole(role.value)}
               >
                 <CardContent className="p-3 text-center">
-                  <Icon className={`h-6 w-6 mx-auto mb-1 ${selected ? 'text-[#05264e]' : 'text-gray-400'}`} />
-                  <div className={`text-xs font-medium ${selected ? 'text-[#05264e]' : 'text-gray-600'}`}>{role.label}</div>
+                  <Icon className={`h-6 w-6 mx-auto mb-1 ${selected ? 'text-[#0E0E23]' : 'text-gray-400'}`} />
+                  <div className={`text-xs font-medium ${selected ? 'text-[#0E0E23]' : 'text-gray-600'}`}>{role.label}</div>
                 </CardContent>
               </Card>
             )
@@ -240,7 +240,7 @@ export function RegisterForm() {
         </div>
       )}
 
-      <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={handleSubmit} disabled={loading}>
+      <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={handleSubmit} disabled={loading}>
         {loading ? 'Creating account...' : 'Create Account'} <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
     </div>

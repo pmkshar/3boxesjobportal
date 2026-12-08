@@ -9,10 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FileCheck, Building2, MapPin, Clock, TrendingUp, BarChart3 } from 'lucide-react'
 
 const statusColors: Record<string, string> = {
-  APPLIED: 'bg-blue-100 text-[#3c65f5]',
+  APPLIED: 'bg-blue-100 text-[#4d7cff]',
   SCREENING: 'bg-yellow-100 text-yellow-700',
   SHORTLISTED: 'bg-purple-100 text-purple-700',
-  INTERVIEW_SCHEDULED: 'bg-indigo-100 text-[#05264e]',
+  INTERVIEW_SCHEDULED: 'bg-indigo-100 text-[#0E0E23]',
   INTERVIEWED: 'bg-cyan-100 text-cyan-700',
   OFFERED: 'bg-blue-100 text-blue-700',
   HIRED: 'bg-[#e0e6f7] text-green-800',

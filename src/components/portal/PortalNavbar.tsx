@@ -62,8 +62,8 @@ export function PortalNavbar() {
   const linkClass = (href: string) =>
     `px-3 py-1.5 rounded-md font-semibold text-sm transition-colors ${
       isActive(href)
-        ? 'bg-[#eff2fb] text-[#3c65f5]'
-        : 'text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb]'
+        ? 'bg-[#eff2fb] text-[#4d7cff]'
+        : 'text-[#0E0E23] hover:text-[#4d7cff] hover:bg-[#eff2fb]'
     }`
 
   return (
@@ -86,7 +86,7 @@ export function PortalNavbar() {
             <div className="hidden sm:flex items-center gap-2 sm:gap-3">
             {isAuthenticated && user ? (
               <>
-                <Badge className="hidden sm:inline-flex bg-[#05264e]/15 text-[#05264e] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
+                <Badge className="hidden sm:inline-flex bg-[#0E0E23]/15 text-[#0E0E23] border-0 rounded-full px-3 py-0.5 text-xs font-medium">
                   {getRoleLabel(user.role)}
                 </Badge>
                 <NotificationCenter />
@@ -98,18 +98,18 @@ export function PortalNavbar() {
                     onClick={() => setUserMenuOpen(v => !v)}
                     aria-label="Account menu"
                     aria-expanded={userMenuOpen}
-                    className="h-10 w-10 rounded-full bg-[#05264e] text-white text-sm font-bold flex items-center justify-center hover:bg-[#3c65f5]"
+                    className="h-10 w-10 rounded-full bg-[#0E0E23] text-white text-sm font-bold flex items-center justify-center hover:bg-[#4d7cff]"
                   >
                     {(user.name || user.email || '?').charAt(0).toUpperCase()}
                   </button>
                   {userMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl border border-[#E4E8EC] shadow-lg py-2 z-50">
-                      <div className="px-4 py-2 border-b border-[#E4E8EC]">
-                        <p className="text-sm font-semibold text-[#05264e] truncate">{user.name}</p>
-                        <p className="text-xs text-[#66789C] truncate">{user.email}</p>
+                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl border border-[#E4E7F0] shadow-lg py-2 z-50">
+                      <div className="px-4 py-2 border-b border-[#E4E7F0]">
+                        <p className="text-sm font-semibold text-[#0E0E23] truncate">{user.name}</p>
+                        <p className="text-xs text-[#7F839A] truncate">{user.email}</p>
                       </div>
-                      <Link href={portalPath(user.role, 'profile')} className="block px-4 py-2 text-sm text-[#05264e] hover:bg-[#F9FAFB]">My Profile</Link>
-                      <Link href={portalPath(user.role, 'notifications')} className="block px-4 py-2 text-sm text-[#05264e] hover:bg-[#F9FAFB]">Notifications</Link>
+                      <Link href={portalPath(user.role, 'profile')} className="block px-4 py-2 text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">My Profile</Link>
+                      <Link href={portalPath(user.role, 'notifications')} className="block px-4 py-2 text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">Notifications</Link>
                       <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
                         <LogOut className="h-4 w-4" /> Sign Out
                       </button>
@@ -120,12 +120,12 @@ export function PortalNavbar() {
             ) : (
               <>
                 <Link href={authLink('login')}>
-                  <Button variant="ghost" className="text-[#05264e] hover:text-[#3c65f5] hover:bg-[#eff2fb] font-semibold px-2.5 sm:px-4 text-sm">
+                  <Button variant="ghost" className="text-[#0E0E23] hover:text-[#4d7cff] hover:bg-[#eff2fb] font-semibold px-2.5 sm:px-4 text-sm">
                     Login
                   </Button>
                 </Link>
                 <Link href={authLink('register')}>
-                  <Button className="bg-[#3c65f5] hover:bg-[#05264e] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform px-3 sm:px-5 text-sm">
+                  <Button className="bg-[#4d7cff] hover:bg-[#0E0E23] text-white font-semibold shadow-sm hover:-translate-y-0.5 transition-transform px-3 sm:px-5 text-sm">
                     Register Free
                   </Button>
                 </Link>
@@ -134,7 +134,7 @@ export function PortalNavbar() {
             </div>
 
             <button
-              className="lg:hidden text-[#05264e] p-2"
+              className="lg:hidden text-[#0E0E23] p-2"
               onClick={() => setMobileMenuOpen(v => !v)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
@@ -163,10 +163,10 @@ export function PortalNavbar() {
               ) : (
                 <div className="flex gap-2 mt-2">
                   <Link href={authLink('login')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                    <Button variant="outline" className="w-full border-[#05264e] text-[#05264e]">Login</Button>
+                    <Button variant="outline" className="w-full border-[#0E0E23] text-[#0E0E23]">Login</Button>
                   </Link>
                 <Link href={authLink('register')} onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                  <Button className="w-full bg-[#3c65f5] hover:bg-[#05264e] text-white">Register Free</Button>
+                  <Button className="w-full bg-[#4d7cff] hover:bg-[#0E0E23] text-white">Register Free</Button>
                 </Link>
                 </div>
               )}

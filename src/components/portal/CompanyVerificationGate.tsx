@@ -46,10 +46,10 @@ export interface CompanyVerificationState {
   delivery: { emailConfigured: boolean; smsConfigured: boolean }
 }
 
-const DARK = '#05264e'
-const MUTED = '#66789C'
-const BORDER = '#E4E8EC'
-const ACCENT = '#3c65f5'
+const DARK = '#0E0E23'
+const MUTED = '#7F839A'
+const BORDER = '#E4E7F0'
+const ACCENT = '#4d7cff'
 
 /** One e-mail/phone OTP row — also embedded in the Post Job form. */
 export function OtpVerificationCard({
@@ -129,7 +129,7 @@ export function OtpVerificationCard({
       {!verified && (
         <div className="flex shrink-0 items-center gap-2">
           {!codeSent ? (
-            <Button size="sm" variant="outline" onClick={send} disabled={sending || !address} className="border-[#E4E8EC] text-xs" style={{ color: DARK }}>
+            <Button size="sm" variant="outline" onClick={send} disabled={sending || !address} className="border-[#E4E7F0] text-xs" style={{ color: DARK }}>
               {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
               Send code
             </Button>
@@ -162,7 +162,7 @@ function DocUploadButton({ docType, hasDocs, busy, onPick }: { docType: string; 
       <Button
         size="sm"
         variant="outline"
-        className="shrink-0 border-[#E4E8EC] text-xs"
+        className="shrink-0 border-[#E4E7F0] text-xs"
         style={{ color: ACCENT }}
         disabled={busy}
         onClick={() => inputRef.current?.click()}
@@ -258,7 +258,7 @@ export function CompanyVerificationGate({ state, onUpdated }: { state: CompanyVe
       )
     }
     return (
-      <div className="rounded-xl border p-4" style={{ borderColor: BORDER, backgroundColor: '#F5F7FC' }}>
+      <div className="rounded-xl border p-4" style={{ borderColor: BORDER, backgroundColor: '#F6F9FB' }}>
         <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: DARK }}>
           <Info className="h-4 w-4" style={{ color: ACCENT }} /> Your company account is not verified yet
         </p>
@@ -319,7 +319,7 @@ export function CompanyVerificationGate({ state, onUpdated }: { state: CompanyVe
                       {docType.label}
                       {docType.required
                         ? <Badge className="border-0 bg-blue-50 text-blue-700">Required</Badge>
-                        : <Badge variant="outline" className="border-[#E4E8EC]" style={{ color: MUTED }}>Optional</Badge>}
+                        : <Badge variant="outline" className="border-[#E4E7F0]" style={{ color: MUTED }}>Optional</Badge>}
                     </p>
                     <p className="text-xs" style={{ color: MUTED }}>{docType.hint} · PDF, PNG or JPG up to 5 MB</p>
                   </div>
@@ -333,7 +333,7 @@ export function CompanyVerificationGate({ state, onUpdated }: { state: CompanyVe
                   )}
                 </div>
                 {uploaded.length > 0 && (
-                  <div className="mt-2 space-y-1.5 border-t pt-2" style={{ borderColor: '#F0F2F5' }}>
+                  <div className="mt-2 space-y-1.5 border-t pt-2" style={{ borderColor: '#EAEDF7' }}>
                     {uploaded.map((doc) => (
                       <div key={doc.id} className="flex items-center gap-2 text-xs">
                         <FileText className="h-3.5 w-3.5 shrink-0" style={{ color: ACCENT }} />
@@ -344,7 +344,7 @@ export function CompanyVerificationGate({ state, onUpdated }: { state: CompanyVe
                           <span title={doc.rejectionNote || ''}><Badge className="border-0 bg-red-50 text-red-600">Rejected</Badge></span>
                         )}
                         {doc.status === 'PENDING' && <Badge className="border-0 bg-amber-50 text-amber-700">Pending</Badge>}
-                        <button onClick={() => viewDoc(doc)} className="shrink-0 rounded p-1 hover:bg-[#F5F7FC]" title="View document" style={{ color: ACCENT }}>
+                        <button onClick={() => viewDoc(doc)} className="shrink-0 rounded p-1 hover:bg-[#F6F9FB]" title="View document" style={{ color: ACCENT }}>
                           <Eye className="h-3.5 w-3.5" />
                         </button>
                         {canEdit && doc.status === 'PENDING' && (
@@ -361,7 +361,7 @@ export function CompanyVerificationGate({ state, onUpdated }: { state: CompanyVe
           })}
         </div>
         {docsUploaded && state.status !== 'PENDING' && state.status !== 'APPROVED' && (
-          <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-[#F5F7FC] p-2.5 text-xs" style={{ color: MUTED }}>
+          <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-[#F6F9FB] p-2.5 text-xs" style={{ color: MUTED }}>
             <CheckCircle2 className="h-3.5 w-3.5" style={{ color: '#0a7d43' }} />
             Documents uploaded — they are submitted for review automatically.
           </p>

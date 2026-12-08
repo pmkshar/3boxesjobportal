@@ -137,8 +137,8 @@ export function DataSourcingView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#05264e]">Data Sourcing</h1>
-        <p className="text-sm text-[#66789C] mt-1">
+        <h1 className="text-2xl font-bold text-[#0E0E23]">Data Sourcing</h1>
+        <p className="text-sm text-[#7F839A] mt-1">
           Turn job posts shared on Instagram, Facebook, LinkedIn or any site into company &amp; recruiter
           accounts with a live job — and resumes into job-seeker accounts. Posts whose details live inside
           the picture can be uploaded as an image — a vision model reads them. No post or file at hand? Type
@@ -147,7 +147,7 @@ export function DataSourcingView() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="bg-white border border-[#E4E8EC]">
+        <TabsList className="bg-white border border-[#E4E7F0]">
           <TabsTrigger value="jobs" className="flex items-center gap-2"><Building2 className="h-4 w-4" />Job Posts</TabsTrigger>
           <TabsTrigger value="resumes" className="flex items-center gap-2"><GraduationCap className="h-4 w-4" />Resumes</TabsTrigger>
         </TabsList>
@@ -373,7 +373,7 @@ function JobPostsTab() {
 
   const field = (label: string, key: keyof ExtractedJob, placeholder = '', type = 'text') => (
     <div className="space-y-1.5">
-      <Label className="text-xs font-medium text-[#05264e]">
+      <Label className="text-xs font-medium text-[#0E0E23]">
         {label}
         {extracted?.found.includes(key) && <span className="ml-1.5 text-[10px] text-emerald-600 font-semibold">auto</span>}
       </Label>
@@ -406,7 +406,7 @@ function JobPostsTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#05264e]"><Globe className="h-5 w-5" />Source a job post</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-[#0E0E23]"><Globe className="h-5 w-5" />Source a job post</CardTitle>
           <CardDescription>
             Paste a link (Instagram, Facebook, LinkedIn, careers page…). If the platform hides the post behind a
             login wall, copy the post text and extract from it instead — that always works.
@@ -419,43 +419,43 @@ function JobPostsTab() {
               placeholder="https://www.linkedin.com/posts/… or https://instagram.com/p/…"
               className="text-sm flex-1"
             />
-            <Button onClick={extractFromUrl} disabled={extracting} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+            <Button onClick={extractFromUrl} disabled={extracting} className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
               {extracting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Wand2 className="h-4 w-4 mr-2" />}
               Fetch &amp; Extract
             </Button>
           </div>
           <div className="space-y-2">
-            <Label className="text-xs font-medium text-[#05264e]">…or paste the post text</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">…or paste the post text</Label>
             <Textarea
               value={pasteText} onChange={e => setPasteText(e.target.value)}
               placeholder={'Hiring: React Developer (2-4 years)\nCompany: Acme Technologies, Pune\nContact: Ramesh Kumar — 9876543210, hr@acme.com\n…'}
               className="min-h-[120px] text-sm"
             />
-            <Button onClick={extractFromText} disabled={extracting} variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+            <Button onClick={extractFromText} disabled={extracting} variant="outline" className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#0E0E23]/5">
               {extracting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Wand2 className="h-4 w-4 mr-2" />}
               Extract from Text
             </Button>
           </div>
           <div className="space-y-2">
-            <Label className="text-xs font-medium text-[#05264e]">…or upload the post image — Instagram posts often carry the details inside the picture</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">…or upload the post image — Instagram posts often carry the details inside the picture</Label>
             <input
               ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif"
               onChange={e => extractFromImage(e.target.files)} className="hidden"
             />
             <button
               type="button" onClick={() => imageInput.current?.click()} disabled={extracting || extractingImage}
-              className="w-full rounded-xl border-2 border-dashed border-[#C7D2E5] bg-[#F5F7FC] hover:border-[#3c65f5] hover:bg-[#eef2fb] transition-colors py-6 flex flex-col items-center justify-center gap-2 text-[#05264e]"
+              className="w-full rounded-xl border-2 border-dashed border-[#C7D2E5] bg-[#F6F9FB] hover:border-[#4d7cff] hover:bg-[#eef2fb] transition-colors py-6 flex flex-col items-center justify-center gap-2 text-[#0E0E23]"
             >
               {extractingImage ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImagePlus className="h-6 w-6" />}
               <span className="text-sm font-medium">{extractingImage ? 'Reading the image…' : 'Click to choose the post image'}</span>
-              <span className="text-xs text-[#66789C]">A vision model reads the details from the screenshot — review them below, then save the lead</span>
+              <span className="text-xs text-[#7F839A]">A vision model reads the details from the screenshot — review them below, then save the lead</span>
             </button>
           </div>
-          <div className="flex justify-center border-t border-[#E4E8EC] pt-3">
+          <div className="flex justify-center border-t border-[#E4E7F0] pt-3">
             <Button
               variant="outline" size="sm" disabled={extracting || extractingImage}
               onClick={() => { setExtracted({ ...emptyExtracted }); setPlatform('manual'); setSourceUrl(''); setRawText(''); setWarnings([]); setMessage(null); setRowError(null) }}
-              className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5"
+              className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#0E0E23]/5"
             >
               <Pencil className="h-4 w-4 mr-2" />
               Or type the details manually — no post needed
@@ -474,7 +474,7 @@ function JobPostsTab() {
       {extracted && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#05264e]"><Building2 className="h-5 w-5" />{platform === 'manual' ? 'Manual entry — type the details' : 'Extracted details — review & correct'}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-[#0E0E23]"><Building2 className="h-5 w-5" />{platform === 'manual' ? 'Manual entry — type the details' : 'Extracted details — review & correct'}</CardTitle>
             <CardDescription>
               {platform === 'manual'
                 ? 'Type the company, contact e-mail, number and requirement yourself, then save it as a lead — conversion works the same way.'
@@ -495,7 +495,7 @@ function JobPostsTab() {
             </div>
             {field('Requirement description', 'jobDescription', 'The full requirement text…')}
             <div className="flex justify-end">
-              <Button onClick={saveLead} disabled={saving} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+              <Button onClick={saveLead} disabled={saving} className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
                 {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
                 Save as Lead
               </Button>
@@ -507,47 +507,47 @@ function JobPostsTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2 text-[#05264e]"><Building2 className="h-5 w-5" />Saved job leads</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-[#0E0E23]"><Building2 className="h-5 w-5" />Saved job leads</CardTitle>
             <CardDescription>Convert a lead to create the corporate + recruiter accounts and the live job.</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={scrapeBoards} disabled={scraping}
-              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]"
+              className="border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]"
               title="Fetch live postings from the free job boards (Arbeitnow + Remotive) into the leads table">
               {scraping ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Globe className="h-4 w-4 mr-1" />}
               Fetch from job boards
             </Button>
-            <Button variant="outline" size="sm" onClick={loadLeads} className="border-[#E4E8EC]">
+            <Button variant="outline" size="sm" onClick={loadLeads} className="border-[#E4E7F0]">
               <RefreshCw className={`h-4 w-4 ${loadingLeads ? 'animate-spin' : ''}`} />
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           {selectedIds.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E8EC] bg-[#F5F7FC] px-3 py-2">
-              <span className="text-sm font-medium text-[#05264e]">{selectedIds.length} selected</span>
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] px-3 py-2">
+              <span className="text-sm font-medium text-[#0E0E23]">{selectedIds.length} selected</span>
               <Button size="sm" onClick={() => runBulk('bulk-convert')} disabled={bulkBusy}
-                className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
                 {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
                 Convert selected
               </Button>
               <Button size="sm" variant="outline" onClick={() => runBulk('bulk-email')} disabled={bulkBusy}
-                className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#0E0E23]/5">
                 {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
                 Send emails selected
               </Button>
-              <button onClick={() => setSelectedIds([])} className="text-xs text-[#66789C] underline">Clear selection</button>
+              <button onClick={() => setSelectedIds([])} className="text-xs text-[#7F839A] underline">Clear selection</button>
             </div>
           )}
           {leads.length === 0 && !loadingLeads ? (
-            <p className="text-sm text-[#66789C] py-6 text-center">No job leads yet — source the first post above or fetch from the job boards.</p>
+            <p className="text-sm text-[#7F839A] py-6 text-center">No job leads yet — source the first post above or fetch from the job boards.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-8">
-                      <input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all job leads" className="h-3.5 w-3.5 accent-[#05264e]" />
+                      <input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all job leads" className="h-3.5 w-3.5 accent-[#0E0E23]" />
                     </TableHead>
                     <TableHead>Company</TableHead>
                     <TableHead>Role(s)</TableHead>
@@ -563,44 +563,44 @@ function JobPostsTab() {
                       <TableRow>
                       <TableCell>
                         <input type="checkbox" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelect(lead.id)}
-                          aria-label={`Select the lead from ${lead.companyName || lead.contactEmail || 'unknown'}`} className="h-3.5 w-3.5 accent-[#05264e]" />
+                          aria-label={`Select the lead from ${lead.companyName || lead.contactEmail || 'unknown'}`} className="h-3.5 w-3.5 accent-[#0E0E23]" />
                       </TableCell>
-                        <TableCell className="text-sm font-medium text-[#05264e]">
+                        <TableCell className="text-sm font-medium text-[#0E0E23]">
                           {lead.companyName || '—'}
                           {lead.sourceUrl && (
-                            <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#3c65f5] underline truncate max-w-[180px]">{lead.sourceUrl}</a>
+                            <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#4d7cff] underline truncate max-w-[180px]">{lead.sourceUrl}</a>
                           )}
                         </TableCell>
                         <TableCell className="text-sm">{lead.jobRoles || '—'}</TableCell>
                         <TableCell className="text-sm">
                           <div>{lead.contactPerson || '—'}</div>
-                          <div className="text-xs text-[#66789C]">{lead.contactEmail || 'no e-mail'}</div>
-                          <div className="text-xs text-[#66789C]">{lead.contactPhone || ''}</div>
+                          <div className="text-xs text-[#7F839A]">{lead.contactEmail || 'no e-mail'}</div>
+                          <div className="text-xs text-[#7F839A]">{lead.contactPhone || ''}</div>
                         </TableCell>
                         <TableCell className="text-sm">{lead.experienceMin ?? '—'}{lead.experienceMax != null ? `–${lead.experienceMax}` : ''}</TableCell>
                         <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
                         <TableCell className="text-right space-x-2">
                           {(lead.status === 'pending' || lead.status === 'converted') && (
                             <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
-                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              className="border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]">
                               <Pencil className="h-3 w-3 mr-1" />Edit
                             </Button>
                           )}
                           {lead.status === 'converted' && (
                             <Button size="sm" variant="outline" onClick={() => setViewing(lead)}
-                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              className="border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]">
                               <Eye className="h-3 w-3 mr-1" />View
                             </Button>
                           )}
                           {lead.status === 'pending' ? (
                             <Button size="sm" onClick={() => convertLead(lead)} disabled={convertingId === lead.id}
-                              className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                              className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
                               {convertingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
                               Convert
                             </Button>
                           ) : lead.status === 'converted' ? (
                             <Button size="sm" onClick={() => sendEmail(lead, 'company')} disabled={mailingId === lead.id}
-                              variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                              variant="outline" className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#0E0E23]/5">
                               {mailingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
                               Send Email
                             </Button>
@@ -830,7 +830,7 @@ function ResumesTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#05264e]"><Upload className="h-5 w-5" />Upload resumes</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-[#0E0E23]"><Upload className="h-5 w-5" />Upload resumes</CardTitle>
           <CardDescription>
             .docx, .txt, .csv, text-layer .pdf, legacy .doc, resume images (.png/.jpg — Instagram posts, photos of CVs)
             — or a .zip of those (up to 50 files, 4 MB each). Each resume is parsed for the candidate&apos;s name,
@@ -844,19 +844,19 @@ function ResumesTab() {
           />
           <button
             type="button" onClick={() => fileInput.current?.click()} disabled={uploading}
-            className="w-full rounded-xl border-2 border-dashed border-[#C7D2E5] bg-[#F5F7FC] hover:border-[#3c65f5] hover:bg-[#eef2fb] transition-colors py-10 flex flex-col items-center justify-center gap-3 text-[#05264e]"
+            className="w-full rounded-xl border-2 border-dashed border-[#C7D2E5] bg-[#F6F9FB] hover:border-[#4d7cff] hover:bg-[#eef2fb] transition-colors py-10 flex flex-col items-center justify-center gap-3 text-[#0E0E23]"
           >
             {uploading ? <Loader2 className="h-8 w-8 animate-spin" /> : <Upload className="h-8 w-8" />}
             <span className="text-sm font-medium">{uploading ? 'Parsing resumes…' : 'Click to choose resume files'}</span>
-            <span className="text-xs text-[#66789C]">Parsed candidates appear below — review, add anything that is missing with Edit, then create their accounts</span>
+            <span className="text-xs text-[#7F839A]">Parsed candidates appear below — review, add anything that is missing with Edit, then create their accounts</span>
           </button>
           {results.length > 0 && (
             <div className="mt-4 space-y-2">
               {results.map((r, i) => (
-                <div key={i} className="flex items-center justify-between rounded-lg border border-[#E4E8EC] bg-white px-4 py-2.5 text-sm">
+                <div key={i} className="flex items-center justify-between rounded-lg border border-[#E4E7F0] bg-white px-4 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="font-medium text-[#05264e] truncate">{r.name || r.fileName}</p>
-                    <p className="text-xs text-[#66789C] truncate">{r.email || r.error || r.fileName}</p>
+                    <p className="font-medium text-[#0E0E23] truncate">{r.name || r.fileName}</p>
+                    <p className="text-xs text-[#7F839A] truncate">{r.email || r.error || r.fileName}</p>
                   </div>
                   <StatusBadge status={r.status} />
                 </div>
@@ -868,7 +868,7 @@ function ResumesTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#05264e]"><Pencil className="h-5 w-5" />Or type the candidate manually</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-[#0E0E23]"><Pencil className="h-5 w-5" />Or type the candidate manually</CardTitle>
           <CardDescription>
             No file? Type the name, e-mail and number yourself — the skills and experience are optional and
             land on the candidate&apos;s profile when you convert the lead.
@@ -877,50 +877,50 @@ function ResumesTab() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Candidate name</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Candidate name</Label>
               <Input value={manualResume.candidateName} onChange={e => setManualResume(p => ({ ...p, candidateName: e.target.value }))} placeholder="Priya Sharma" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">E-mail <span className="text-red-500">*</span></Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">E-mail <span className="text-red-500">*</span></Label>
               <Input type="email" value={manualResume.contactEmail} onChange={e => setManualResume(p => ({ ...p, contactEmail: e.target.value }))} placeholder="priya@example.com" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Contact number</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Contact number</Label>
               <Input value={manualResume.contactPhone} onChange={e => setManualResume(p => ({ ...p, contactPhone: e.target.value }))} placeholder="+91 98765 43210" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Location</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Location</Label>
               <Input value={manualResume.location} onChange={e => setManualResume(p => ({ ...p, location: e.target.value }))} placeholder="Hyderabad" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Current role / headline</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Current role / headline</Label>
               <Input value={manualResume.title} onChange={e => setManualResume(p => ({ ...p, title: e.target.value }))} placeholder="React Developer" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Current company</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Current company</Label>
               <Input value={manualResume.currentCompany} onChange={e => setManualResume(p => ({ ...p, currentCompany: e.target.value }))} placeholder="Acme Technologies" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Skills (comma-separated)</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Skills (comma-separated)</Label>
               <Input value={manualResume.skills} onChange={e => setManualResume(p => ({ ...p, skills: e.target.value }))} placeholder="React, TypeScript, Node.js" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Education</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Education</Label>
               <Input value={manualResume.education} onChange={e => setManualResume(p => ({ ...p, education: e.target.value }))} placeholder="B.Tech CSE, JNTU 2021" className="text-sm" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Experience (years)</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Experience (years)</Label>
               <Input type="number" min="0" max="60" value={manualResume.experienceYears} onChange={e => setManualResume(p => ({ ...p, experienceYears: e.target.value }))} placeholder="3" className="text-sm" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Summary (optional)</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Summary (optional)</Label>
             <Textarea value={manualResume.summary} onChange={e => setManualResume(p => ({ ...p, summary: e.target.value }))} placeholder="Frontend developer with 3 years of experience in e-commerce products…" className="min-h-[70px] text-sm" />
           </div>
           <div className="flex justify-end">
             <Button
               onClick={saveManualResume} disabled={savingManual || !manualResume.contactEmail.trim()}
-              className="bg-[#05264e] hover:bg-[#05264e]/90 text-white"
+              className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white"
             >
               {savingManual ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
               Save as Lead
@@ -932,39 +932,39 @@ function ResumesTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2 text-[#05264e]"><GraduationCap className="h-5 w-5" />Resume leads</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-[#0E0E23]"><GraduationCap className="h-5 w-5" />Resume leads</CardTitle>
             <CardDescription>Create the job-seeker account, then send the welcome e-mail.</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={loadLeads} className="border-[#E4E8EC]">
+          <Button variant="outline" size="sm" onClick={loadLeads} className="border-[#E4E7F0]">
             <RefreshCw className={`h-4 w-4 ${loadingLeads ? 'animate-spin' : ''}`} />
           </Button>
         </CardHeader>
         <CardContent>
           {selectedIds.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E8EC] bg-[#F5F7FC] px-3 py-2">
-              <span className="text-sm font-medium text-[#05264e]">{selectedIds.length} selected</span>
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] px-3 py-2">
+              <span className="text-sm font-medium text-[#0E0E23]">{selectedIds.length} selected</span>
               <Button size="sm" onClick={() => runBulk('bulk-convert')} disabled={bulkBusy}
-                className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
                 {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
                 Convert selected
               </Button>
               <Button size="sm" variant="outline" onClick={() => runBulk('bulk-email')} disabled={bulkBusy}
-                className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#0E0E23]/5">
                 {bulkBusy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
                 Send emails selected
               </Button>
-              <button onClick={() => setSelectedIds([])} className="text-xs text-[#66789C] underline">Clear selection</button>
+              <button onClick={() => setSelectedIds([])} className="text-xs text-[#7F839A] underline">Clear selection</button>
             </div>
           )}
           {leads.length === 0 && !loadingLeads ? (
-            <p className="text-sm text-[#66789C] py-6 text-center">No resume leads yet — upload the first resumes above or type a candidate manually.</p>
+            <p className="text-sm text-[#7F839A] py-6 text-center">No resume leads yet — upload the first resumes above or type a candidate manually.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-8">
-                      <input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all resume leads" className="h-3.5 w-3.5 accent-[#05264e]" />
+                      <input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all resume leads" className="h-3.5 w-3.5 accent-[#0E0E23]" />
                     </TableHead>
                     <TableHead>Candidate</TableHead>
                     <TableHead>E-mail</TableHead>
@@ -979,34 +979,34 @@ function ResumesTab() {
                       <TableRow>
                       <TableCell>
                         <input type="checkbox" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelect(lead.id)}
-                          aria-label={`Select the candidate ${lead.candidateName || lead.contactEmail || 'unknown'}`} className="h-3.5 w-3.5 accent-[#05264e]" />
+                          aria-label={`Select the candidate ${lead.candidateName || lead.contactEmail || 'unknown'}`} className="h-3.5 w-3.5 accent-[#0E0E23]" />
                       </TableCell>
-                        <TableCell className="text-sm font-medium text-[#05264e]">{lead.candidateName || '—'}</TableCell>
+                        <TableCell className="text-sm font-medium text-[#0E0E23]">{lead.candidateName || '—'}</TableCell>
                         <TableCell className="text-sm">{lead.contactEmail || <span className="text-red-600 text-xs">no e-mail — click Edit to add it</span>}</TableCell>
                         <TableCell className="text-sm">{lead.contactPhone || '—'}</TableCell>
                         <TableCell><StatusBadge status={lead.status} emailSent={lead.emailSent} /></TableCell>
                         <TableCell className="text-right space-x-2">
                           {(lead.status === 'pending' || lead.status === 'converted') && (
                             <Button size="sm" variant="outline" onClick={() => { setRowError(null); setEditing(lead) }}
-                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              className="border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]">
                               <Pencil className="h-3 w-3 mr-1" />Edit
                             </Button>
                           )}
                           {lead.status === 'converted' && (
                             <Button size="sm" variant="outline" onClick={() => setViewing(lead)}
-                              className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                              className="border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]">
                               <Eye className="h-3 w-3 mr-1" />View
                             </Button>
                           )}
                           {lead.status === 'pending' ? (
                             <Button size="sm" onClick={() => convertLead(lead)} disabled={convertingId === lead.id}
-                              className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+                              className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
                               {convertingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
                               Create Account
                             </Button>
                           ) : lead.status === 'converted' ? (
                             <Button size="sm" onClick={() => sendEmail(lead)} disabled={mailingId === lead.id}
-                              variant="outline" className="border-[#05264e] text-[#05264e] hover:bg-[#05264e]/5">
+                              variant="outline" className="border-[#0E0E23] text-[#0E0E23] hover:bg-[#0E0E23]/5">
                               {mailingId === lead.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
                               Send Welcome
                             </Button>
@@ -1127,7 +1127,7 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: Lead; onClose: () =>
     <Dialog open onOpenChange={open => { if (!open) onClose() }}>
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">
+          <DialogTitle className="text-[#0E0E23]">
             {isJob ? `Edit job lead — ${lead.companyName || 'details'}` : `Edit candidate — ${lead.candidateName || 'unnamed'}`}
           </DialogTitle>
           <DialogDescription>
@@ -1143,59 +1143,59 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: Lead; onClose: () =>
           {isJob && (
             <>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Company name *</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Company name *</Label>
                 <Input value={form.companyName} onChange={set('companyName')} className="text-sm" placeholder="Acme Technologies" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Role(s) / designation(s) *</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Role(s) / designation(s) *</Label>
                 <Input value={form.jobRoles} onChange={set('jobRoles')} className="text-sm" placeholder="React Developer" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Contact person</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Contact person</Label>
                 <Input value={form.contactPerson} onChange={set('contactPerson')} className="text-sm" placeholder="Ramesh Kumar" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Salary (as posted)</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Salary (as posted)</Label>
                 <Input value={form.salary} onChange={set('salary')} className="text-sm" placeholder="4-6 LPA" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Min experience (years)</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Min experience (years)</Label>
                 <Input type="number" min={0} max={60} value={form.experienceMin} onChange={set('experienceMin')} className="text-sm" placeholder="2" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#05264e]">Max experience (years)</Label>
+                <Label className="text-xs font-medium text-[#0E0E23]">Max experience (years)</Label>
                 <Input type="number" min={0} max={60} value={form.experienceMax} onChange={set('experienceMax')} className="text-sm" placeholder="4" />
               </div>
             </>
           )}
           {!isJob && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#05264e]">Candidate name</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Candidate name</Label>
               <Input value={form.candidateName} onChange={set('candidateName')} className="text-sm" placeholder="Priya Sharma" />
             </div>
           )}
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">E-mail {isJob ? '' : '*'}</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">E-mail {isJob ? '' : '*'}</Label>
             <Input type="email" value={form.contactEmail} onChange={set('contactEmail')} className="text-sm" placeholder={isJob ? 'hr@acme.com' : 'candidate@gmail.com'} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Phone</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Phone</Label>
             <Input value={form.contactPhone} onChange={set('contactPhone')} className="text-sm" placeholder="+91 98765 43210" />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Location</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Location</Label>
             <Input value={form.location} onChange={set('location')} className="text-sm" placeholder="Pune" />
           </div>
           {isJob && (
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs font-medium text-[#05264e]">Requirement description</Label>
+              <Label className="text-xs font-medium text-[#0E0E23]">Requirement description</Label>
               <Textarea value={form.jobDescription} onChange={set('jobDescription')} className="min-h-[80px] text-sm" placeholder="The full requirement text…" />
             </div>
           )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={saving} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+          <Button onClick={save} disabled={saving} className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
             Save changes
           </Button>
@@ -1234,7 +1234,7 @@ function ViewLeadDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) 
     <Dialog open onOpenChange={open => { if (!open) onClose() }}>
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">
+          <DialogTitle className="text-[#0E0E23]">
             {isJob ? `Job lead — ${lead.companyName || 'details'}` : `Candidate — ${lead.candidateName || 'unnamed'}`}
           </DialogTitle>
           <DialogDescription>
@@ -1246,38 +1246,38 @@ function ViewLeadDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {rows.map(r => (
             <div key={r.label} className="space-y-0.5">
-              <p className="text-xs font-medium text-[#05264e]">{r.label}</p>
+              <p className="text-xs font-medium text-[#0E0E23]">{r.label}</p>
               <p className="text-sm text-[#33475E] break-words">{r.value}</p>
             </div>
           ))}
           {isJob && lead.jobDescription && (
             <div className="space-y-0.5 sm:col-span-2">
-              <p className="text-xs font-medium text-[#05264e]">Requirement description</p>
+              <p className="text-xs font-medium text-[#0E0E23]">Requirement description</p>
               <p className="text-sm text-[#33475E] whitespace-pre-wrap break-words">{lead.jobDescription}</p>
             </div>
           )}
           <div className="space-y-0.5">
-            <p className="text-xs font-medium text-[#05264e]">Source</p>
+            <p className="text-xs font-medium text-[#0E0E23]">Source</p>
             <p className="text-sm text-[#33475E] break-words">
               {text(lead.sourcePlatform)}
               {lead.sourceUrl && (
-                <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#3c65f5] underline break-all">{lead.sourceUrl}</a>
+                <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs text-[#4d7cff] underline break-all">{lead.sourceUrl}</a>
               )}
             </p>
           </div>
           {lead.statusNote && (
             <div className="space-y-0.5">
-              <p className="text-xs font-medium text-[#05264e]">Status note</p>
+              <p className="text-xs font-medium text-[#0E0E23]">Status note</p>
               <p className="text-sm text-[#33475E] break-words">{lead.statusNote}</p>
             </div>
           )}
           <div className="space-y-0.5">
-            <p className="text-xs font-medium text-[#05264e]">Saved on</p>
+            <p className="text-xs font-medium text-[#0E0E23]">Saved on</p>
             <p className="text-sm text-[#33475E]">{new Date(lead.createdAt).toLocaleString()}</p>
           </div>
           {lead.emailSent && (
             <div className="space-y-0.5">
-              <p className="text-xs font-medium text-[#05264e]">Invite e-mail</p>
+              <p className="text-xs font-medium text-[#0E0E23]">Invite e-mail</p>
               <p className="text-sm text-[#33475E]">{lead.emailSentAt ? `Sent ${new Date(lead.emailSentAt).toLocaleString()}` : 'Sent'}</p>
             </div>
           )}
@@ -1303,7 +1303,7 @@ function CredentialsDialog({ credentials, onClose }: { credentials: { title: str
     <Dialog open onOpenChange={open => { if (!open) { setCopied(false); onClose() } }}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">{credentials.title}</DialogTitle>
+          <DialogTitle className="text-[#0E0E23]">{credentials.title}</DialogTitle>
           <DialogDescription>
             Temporary passwords (recipients must change them at first login). Share them manually if the
             e-mail could not go out.
@@ -1311,13 +1311,13 @@ function CredentialsDialog({ credentials, onClose }: { credentials: { title: str
         </DialogHeader>
         <div className="space-y-3">
           {credentials.items.map((c, i) => (
-            <div key={i} className="rounded-lg border border-[#E4E8EC] bg-[#F5F7FC] px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#66789C]">{c.label} login</p>
-              <p className="text-sm text-[#05264e] font-medium mt-1">{c.email}</p>
-              <p className="text-sm font-mono font-bold text-[#05264e]">{c.tempPassword}</p>
+            <div key={i} className="rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#7F839A]">{c.label} login</p>
+              <p className="text-sm text-[#0E0E23] font-medium mt-1">{c.email}</p>
+              <p className="text-sm font-mono font-bold text-[#0E0E23]">{c.tempPassword}</p>
             </div>
           ))}
-          {credentials.note && <p className="text-xs text-[#66789C]">{credentials.note}</p>}
+          {credentials.note && <p className="text-xs text-[#7F839A]">{credentials.note}</p>}
         </div>
         <DialogFooter>
           <Button
@@ -1331,7 +1331,7 @@ function CredentialsDialog({ credentials, onClose }: { credentials: { title: str
           >
             {copied ? 'Copied!' : 'Copy credentials'}
           </Button>
-          <Button onClick={onClose} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">Done</Button>
+          <Button onClick={onClose} className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">Done</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

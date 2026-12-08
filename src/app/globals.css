@@ -45,8 +45,9 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.004 262);
-  --foreground: oklch(0.28 0.06 262);
+  /* EmployX-style light lavender-gray canvas */
+  --background: #EAEDF7;
+  --foreground: #0E0E23;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.28 0.06 262);
   --popover: oklch(1 0 0);
@@ -60,8 +61,8 @@
   --accent: oklch(0.55 0.19 262);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.015 262);
-  --input: oklch(0.91 0.015 262);
+  --border: #E4E7F0;
+  --input: #E4E7F0;
   --ring: oklch(0.55 0.19 262);
   --chart-1: oklch(0.55 0.19 262);
   --chart-2: oklch(0.35 0.09 262);
@@ -69,29 +70,29 @@
   --chart-4: oklch(0.80 0.08 262);
   --chart-5: oklch(0.88 0.05 262);
 
-  /* ===== Theme Custom Properties (JobBox navy + blue) ===== */
-  --theme-primary: #05264e;
-  --theme-primary-hover: #3c65f5;
-  --theme-primary-light: #eff2fb;
-  --theme-primary-medium: #e0e6f7;
-  --theme-primary-ring: #3c65f5;
-  --theme-sidebar: #05264e;
-  --theme-sidebar-hover: #0d3355;
-  --theme-sidebar-active: #3c65f5;
-  --theme-gradient: linear-gradient(135deg, #05264e 0%, #3c65f5 100%);
-  --theme-accent: #3c65f5;
-  --theme-accent-hover: #05264e;
-  --theme-accent-light: #eff2fb;
-  --theme-accent-ring: #3c65f5;
+  /* ===== Theme Custom Properties (EmployX navy + blue) ===== */
+  --theme-primary: #0E0E23;
+  --theme-primary-hover: #4d7cff;
+  --theme-primary-light: #EEF2FF;
+  --theme-primary-medium: #DFE6FA;
+  --theme-primary-ring: #4d7cff;
+  --theme-sidebar: #FFFFFF;
+  --theme-sidebar-hover: #F0F3F6;
+  --theme-sidebar-active: #4d7cff;
+  --theme-gradient: linear-gradient(135deg, #0E0E23 0%, #4d7cff 100%);
+  --theme-accent: #4d7cff;
+  --theme-accent-hover: #0E0E23;
+  --theme-accent-light: #EEF2FF;
+  --theme-accent-ring: #4d7cff;
 
   /* Sidebar overrides to use theme */
   --sidebar: var(--theme-sidebar);
-  --sidebar-foreground: oklch(0.85 0.01 262);
+  --sidebar-foreground: #0E0E23;
   --sidebar-primary: var(--theme-accent);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: var(--theme-sidebar-hover);
-  --sidebar-accent-foreground: oklch(0.9 0.01 262);
-  --sidebar-border: oklch(0.25 0.04 262);
+  --sidebar-accent-foreground: #0E0E23;
+  --sidebar-border: #E4E7F0;
   --sidebar-ring: var(--theme-accent-ring);
 }
 
@@ -132,6 +133,14 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* EmployX-style soft card shadow on the standard shadcn card */
+  [data-slot="card"] {
+    box-shadow: 0 2px 5px 0 rgba(19, 23, 38, 0.05);
+  }
+  /* Brand-gradient banner (navy → blue) used by dashboard hero cards */
+  .banner-gradient {
+    background: var(--theme-gradient);
   }
   html {
     -webkit-text-size-adjust: 100%;

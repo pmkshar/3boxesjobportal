@@ -79,7 +79,7 @@ async function main() {
   const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf-8'))
   const companies: CompanyData[] = dataset.companies
   const jobs: JobData[] = dataset.jobs
-  const courses: CourseData[] = dataset.trainingCourses
+  const courses: CourseData[] = dataset.trainingCourses ?? []
 
   console.log(`📊 Dataset: ${companies.length} companies, ${jobs.length} jobs, ${courses.length} courses`)
   console.log()

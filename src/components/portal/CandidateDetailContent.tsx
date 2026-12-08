@@ -22,10 +22,10 @@ import {
   Mail, MapPin, Phone, GraduationCap as GradIcon,
 } from 'lucide-react'
 
-const DARK = '#05264e'
-const MUTED = '#66789C'
-const BORDER = '#E4E8EC'
-const ACCENT = '#3c65f5'
+const DARK = '#0E0E23'
+const MUTED = '#7F839A'
+const BORDER = '#E4E7F0'
+const ACCENT = '#4d7cff'
 
 export interface CandidateResumeSectionEntry {
   role?: string
@@ -184,7 +184,7 @@ export function CandidateDetailContent({ candidate }: { candidate: CandidateDeta
             <p className="mb-2 text-xs font-semibold" style={{ color: DARK }}>Skill:</p>
             <div className="flex flex-wrap gap-1.5">
               {skills.map((skill, i) => (
-                <Badge key={i} variant="outline" className="h-6 bg-[#F5F7FC] border-0 text-[11px] font-medium" style={{ color: DARK }}>{skill}</Badge>
+                <Badge key={i} variant="outline" className="h-6 bg-[#F6F9FB] border-0 text-[11px] font-medium" style={{ color: DARK }}>{skill}</Badge>
               ))}
             </div>
           </div>
@@ -219,26 +219,26 @@ export function CandidateDetailContent({ candidate }: { candidate: CandidateDeta
             ))}
           </div>
           <div className="mt-3 flex flex-wrap gap-2 border-t pt-3" style={{ borderColor: BORDER }}>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FC] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F9FB] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
               <Briefcase className="h-3 w-3" /> {experienceYears} yrs experience
             </span>
             {candidate.profileComplete != null && candidate.profileComplete > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FC] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F9FB] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
                 <GradIcon className="h-3 w-3" /> profile {Math.round(candidate.profileComplete)}% complete
               </span>
             )}
             {candidate.aiSkillScore != null && candidate.aiSkillScore > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FC] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F9FB] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
                 <Award className="h-3 w-3" /> AI score {Math.round(candidate.aiSkillScore)}
               </span>
             )}
             {candidate.memberSince && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FC] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F9FB] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
                 <Clock className="h-3 w-3" /> joined {new Date(candidate.memberSince).toLocaleDateString()}
               </span>
             )}
             {candidate.lastLoginAt && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FC] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F9FB] px-2.5 py-1 text-[11px] font-medium" style={{ color: DARK }}>
                 <Clock className="h-3 w-3" /> last seen {new Date(candidate.lastLoginAt).toLocaleDateString()}
               </span>
             )}
@@ -269,7 +269,7 @@ export function CandidateDetailContent({ candidate }: { candidate: CandidateDeta
               <p className="py-6 text-center text-sm" style={{ color: MUTED }}>{emptyText}</p>
             ) : (
               shownEntries.map((entry, i) => (
-                <div key={i} className={`flex items-start gap-3 ${i < shownEntries.length - 1 ? 'pb-4' : ''} ${i < shownEntries.length - 1 ? 'border-b' : ''}`} style={{ borderColor: '#F0F2F5' }}>
+                <div key={i} className={`flex items-start gap-3 ${i < shownEntries.length - 1 ? 'pb-4' : ''} ${i < shownEntries.length - 1 ? 'border-b' : ''}`} style={{ borderColor: '#EAEDF7' }}>
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold"
                     style={{ backgroundColor: `${ACCENT}12`, color: ACCENT }}

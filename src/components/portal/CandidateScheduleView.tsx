@@ -105,28 +105,28 @@ export function CandidateScheduleView() {
     `rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
       tab === value
         ? 'bg-[var(--theme-primary)] text-white'
-        : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
+        : 'bg-white text-[#7F839A] hover:text-[#0E0E23] border border-[#E4E7F0]'
     }`
 
   const renderInterview = (interview: ScheduledInterview) => {
     const joinable = interview.meetingLink && /^https?:\/\//i.test(interview.meetingLink)
     return (
-      <Card key={interview.id} className="border-[#E4E8EC]">
+      <Card key={interview.id} className="border-[#E4E7F0]">
         <CardContent className="p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-semibold text-[#05264e]">{interview.application?.job.title || 'Interview'}</p>
-              <p className="text-sm text-[#66789C]">{interview.application?.job.corporate.companyName}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#05264e]">
+              <p className="font-semibold text-[#0E0E23]">{interview.application?.job.title || 'Interview'}</p>
+              <p className="text-sm text-[#7F839A]">{interview.application?.job.corporate.companyName}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#0E0E23]">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarClock className="h-4 w-4 text-[var(--theme-primary)]" />
                   {formatWhen(interview.scheduledAt)}
                 </span>
-                <span className="text-[#66789C]">{interview.duration} min</span>
-                <span className="text-[#66789C]">{interview.type.replace(/_/g, ' ')}</span>
+                <span className="text-[#7F839A]">{interview.duration} min</span>
+                <span className="text-[#7F839A]">{interview.type.replace(/_/g, ' ')}</span>
               </div>
               {interview.notes && (
-                <p className="mt-2 text-sm text-[#66789C] whitespace-pre-line">{interview.notes}</p>
+                <p className="mt-2 text-sm text-[#7F839A] whitespace-pre-line">{interview.notes}</p>
               )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -154,8 +154,8 @@ export function CandidateScheduleView() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#05264e]">Interviews &amp; Offers</h2>
-          <p className="text-sm text-[#66789C]">Interview invitations from companies and the offers you have received.</p>
+          <h2 className="text-xl font-bold text-[#0E0E23]">Interviews &amp; Offers</h2>
+          <p className="text-sm text-[#7F839A]">Interview invitations from companies and the offers you have received.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" className={tabClass('interviews')} onClick={() => selectTab('interviews')}>
@@ -180,26 +180,26 @@ export function CandidateScheduleView() {
           ) : error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>
           ) : interviews.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E4E8EC] bg-white p-10 text-center">
+            <div className="rounded-xl border border-dashed border-[#E4E7F0] bg-white p-10 text-center">
               <Inbox className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-              <p className="font-medium text-[#05264e]">No interviews yet</p>
-              <p className="mt-1 text-sm text-[#66789C]">
+              <p className="font-medium text-[#0E0E23]">No interviews yet</p>
+              <p className="mt-1 text-sm text-[#7F839A]">
                 When a company schedules an interview with you, the date, time and meeting link appear here.
               </p>
             </div>
           ) : (
             <>
               <section className="space-y-3">
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-[#66789C]">Upcoming</h3>
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-[#7F839A]">Upcoming</h3>
                 {upcoming.length === 0 ? (
-                  <p className="text-sm text-[#66789C]">No upcoming interviews.</p>
+                  <p className="text-sm text-[#7F839A]">No upcoming interviews.</p>
                 ) : (
                   upcoming.map(renderInterview)
                 )}
               </section>
               {past.length > 0 && (
                 <section className="space-y-3">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-[#66789C]">Past</h3>
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-[#7F839A]">Past</h3>
                   {past.map(renderInterview)}
                 </section>
               )}
@@ -207,7 +207,7 @@ export function CandidateScheduleView() {
           )}
           {!loading && !error && (
             <div>
-              <Button variant="outline" size="sm" className="text-[#66789C]" onClick={load}>
+              <Button variant="outline" size="sm" className="text-[#7F839A]" onClick={load}>
                 <ExternalLink className="mr-2 h-4 w-4 rotate-90" /> Refresh
               </Button>
             </div>

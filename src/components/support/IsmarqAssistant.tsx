@@ -412,11 +412,11 @@ export function IsmarqAssistant() {
               type="button"
               aria-label="Dismiss"
               onClick={markTeaserSeen}
-              className="absolute right-2 top-2 rounded-full p-0.5 text-[#66789C] hover:text-[#0f172a]"
+              className="absolute right-2 top-2 rounded-full p-0.5 text-[#7F839A] hover:text-[#0f172a]"
             >
               <X className="h-4 w-4" />
             </button>
-            Questions about the portal? Ask <span className="font-semibold text-[#05264e]">{ASSISTANT_NAME}</span>.
+            Questions about the portal? Ask <span className="font-semibold text-[#0E0E23]">{ASSISTANT_NAME}</span>.
           </div>
         </div>
       )}
@@ -426,8 +426,8 @@ export function IsmarqAssistant() {
         onClick={openPanel}
         aria-label={`Chat with ${ASSISTANT_NAME}`}
         aria-expanded={open}
-        className="fixed right-4 bottom-20 sm:bottom-6 sm:right-6 z-[75] flex items-center gap-2 rounded-full pl-2.5 pr-4 h-12 text-white shadow-lg shadow-[#05264e]/25 transition-transform hover:scale-[1.03] active:scale-95"
-        style={{ background: 'linear-gradient(135deg, #05264e 0%, #3c65f5 100%)' }}
+        className="fixed right-4 bottom-20 sm:bottom-6 sm:right-6 z-[75] flex items-center gap-2 rounded-full pl-2.5 pr-4 h-12 text-white shadow-lg shadow-[#0E0E23]/25 transition-transform hover:scale-[1.03] active:scale-95"
+        style={{ background: 'linear-gradient(135deg, #0E0E23 0%, #4d7cff 100%)' }}
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
           <Sparkles className="h-4.5 w-4.5" />
@@ -449,7 +449,7 @@ export function IsmarqAssistant() {
           {/* Header */}
           <div
             className="flex items-center gap-3 px-4 py-3 text-white rounded-t-2xl"
-            style={{ background: 'linear-gradient(135deg, #05264e 0%, #3c65f5 100%)' }}
+            style={{ background: 'linear-gradient(135deg, #0E0E23 0%, #4d7cff 100%)' }}
           >
             <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
               <Sparkles className="h-5 w-5" />
@@ -495,7 +495,7 @@ export function IsmarqAssistant() {
                 {messages.map((message, index) => (
                   <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start gap-2'}>
                     {message.role === 'assistant' && (
-                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white" style={{ background: 'linear-gradient(135deg, #05264e 0%, #3c65f5 100%)' }}>
+                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white" style={{ background: 'linear-gradient(135deg, #0E0E23 0%, #4d7cff 100%)' }}>
                         <Sparkles className="h-3.5 w-3.5" />
                       </span>
                     )}
@@ -503,16 +503,16 @@ export function IsmarqAssistant() {
                       <div
                         className={
                           message.role === 'user'
-                            ? 'rounded-2xl rounded-br-sm bg-[#05264e] text-white px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words'
+                            ? 'rounded-2xl rounded-br-sm bg-[#0E0E23] text-white px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words'
                             : 'rounded-2xl rounded-bl-sm bg-white border border-[#e0e6f7] text-[#0f172a] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words'
                         }
                       >
                         {message.text}
                         {message.role === 'assistant' && busy && waiting && index === messages.length - 1 && (
                           <span className="inline-flex items-center gap-1 align-middle" aria-label="Typing">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#3c65f5] animate-bounce [animation-delay:0ms]" />
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#3c65f5] animate-bounce [animation-delay:150ms]" />
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#3c65f5] animate-bounce [animation-delay:300ms]" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#4d7cff] animate-bounce [animation-delay:0ms]" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#4d7cff] animate-bounce [animation-delay:150ms]" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#4d7cff] animate-bounce [animation-delay:300ms]" />
                           </span>
                         )}
                       </div>
@@ -527,7 +527,7 @@ export function IsmarqAssistant() {
                         key={reply}
                         type="button"
                         onClick={() => void send(reply)}
-                        className="rounded-full border border-[#c7d2fe] bg-white text-[#3c65f5] px-3 py-1.5 text-xs font-semibold hover:bg-[#eef2ff]"
+                        className="rounded-full border border-[#c7d2fe] bg-white text-[#4d7cff] px-3 py-1.5 text-xs font-semibold hover:bg-[#eef2ff]"
                       >
                         {reply}
                       </button>
@@ -548,7 +548,7 @@ export function IsmarqAssistant() {
               )}
 
               <div className="border-t border-[#e0e6f7] bg-white p-3 rounded-b-2xl">
-                <div className="flex items-end gap-2 rounded-2xl border border-[#e0e6f7] bg-[#f7f9fd] focus-within:border-[#3c65f5] px-3 py-2">
+                <div className="flex items-end gap-2 rounded-2xl border border-[#e0e6f7] bg-[#f7f9fd] focus-within:border-[#4d7cff] px-3 py-2">
                   <textarea
                     ref={composerRef}
                     value={input}
@@ -570,7 +570,7 @@ export function IsmarqAssistant() {
                       type="button"
                       onClick={stop}
                       aria-label="Stop answering"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#05264e] text-white hover:bg-[#3c65f5]"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0E0E23] text-white hover:bg-[#4d7cff]"
                     >
                       <Square className="h-3.5 w-3.5" />
                     </button>
@@ -580,7 +580,7 @@ export function IsmarqAssistant() {
                       onClick={() => void send(input)}
                       disabled={!input.trim()}
                       aria-label="Send"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3c65f5] text-white hover:bg-[#2f52d9] disabled:opacity-40"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4d7cff] text-white hover:bg-[#2f52d9] disabled:opacity-40"
                     >
                       <ArrowUp className="h-4.5 w-4.5" />
                     </button>
@@ -590,12 +590,12 @@ export function IsmarqAssistant() {
                   <button
                     type="button"
                     onClick={openRequestForm}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[#3c65f5] hover:underline"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[#4d7cff] hover:underline"
                   >
                     <LifeBuoy className="h-4 w-4" /> Raise a support request
                   </button>
                   {!greetingOnly && !busy && (
-                    <button type="button" onClick={newConversation} className="text-xs text-[#66789C] hover:underline">
+                    <button type="button" onClick={newConversation} className="text-xs text-[#7F839A] hover:underline">
                       New chat
                     </button>
                   )}
@@ -607,7 +607,7 @@ export function IsmarqAssistant() {
           {mode === 'request' && (
             <form onSubmit={submitRequest} className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#f7f9fd]">
               <div>
-                <p className="text-base font-bold text-[#05264e]">Raise a support request</p>
+                <p className="text-base font-bold text-[#0E0E23]">Raise a support request</p>
                 <p className="mt-1 text-sm text-[#334155]">
                   Describe what you need. Your message is e-mailed to the team at {DEFAULT_SUPPORT_EMAIL}
                   {isAuthenticated ? ', and they reply to your e-mail address.' : ', and they reply to the e-mail address you give here.'}
@@ -615,11 +615,11 @@ export function IsmarqAssistant() {
               </div>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#05264e]">What is it about?</span>
+                <span className="mb-1 block text-xs font-semibold text-[#0E0E23]">What is it about?</span>
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value as SupportCategory)}
-                  className="h-10 w-full rounded-lg border border-[#e0e6f7] bg-white px-3 text-sm text-[#0f172a] outline-none focus:border-[#3c65f5]"
+                  className="h-10 w-full rounded-lg border border-[#e0e6f7] bg-white px-3 text-sm text-[#0f172a] outline-none focus:border-[#4d7cff]"
                 >
                   {SUPPORT_CATEGORIES.map((item) => (
                     <option key={item.value} value={item.value}>{item.label}</option>
@@ -628,7 +628,7 @@ export function IsmarqAssistant() {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#05264e]">Subject <span className="font-normal text-[#66789C]">(optional)</span></span>
+                <span className="mb-1 block text-xs font-semibold text-[#0E0E23]">Subject <span className="font-normal text-[#7F839A]">(optional)</span></span>
                 <Input
                   value={subject}
                   onChange={(event) => setSubject(event.target.value)}
@@ -639,7 +639,7 @@ export function IsmarqAssistant() {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#05264e]">What do you need help with?</span>
+                <span className="mb-1 block text-xs font-semibold text-[#0E0E23]">What do you need help with?</span>
                 <Textarea
                   value={details}
                   onChange={(event) => setDetails(event.target.value)}
@@ -653,7 +653,7 @@ export function IsmarqAssistant() {
 
               {!isAuthenticated && (
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-[#05264e]">Your e-mail address</span>
+                  <span className="mb-1 block text-xs font-semibold text-[#0E0E23]">Your e-mail address</span>
                   <Input
                     type="email"
                     value={email}
@@ -668,12 +668,12 @@ export function IsmarqAssistant() {
               {requestError && <p className="text-sm text-rose-600">{requestError}</p>}
 
               <div className="flex items-center gap-3">
-                <Button type="button" variant="ghost" className="text-[#66789C]" onClick={() => setMode('chat')}>
+                <Button type="button" variant="ghost" className="text-[#7F839A]" onClick={() => setMode('chat')}>
                   Back to chat
                 </Button>
                 <Button
                   type="submit"
-                  className="ml-auto text-white bg-[#3c65f5] hover:bg-[#2f52d9]"
+                  className="ml-auto text-white bg-[#4d7cff] hover:bg-[#2f52d9]"
                   disabled={sendingRequest || details.trim().length < 5}
                 >
                   {sendingRequest ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -689,21 +689,21 @@ export function IsmarqAssistant() {
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600">
                   <LifeBuoy className="h-6 w-6" />
                 </span>
-                <p className="mt-3 text-base font-bold text-[#05264e]">Your request is with the team</p>
+                <p className="mt-3 text-base font-bold text-[#0E0E23]">Your request is with the team</p>
                 {reference && (
                   <p className="mt-1 text-sm text-[#334155]">
-                    Reference <span className="font-semibold text-[#05264e]">{reference}</span>
+                    Reference <span className="font-semibold text-[#0E0E23]">{reference}</span>
                   </p>
                 )}
-                <p className="mt-2 text-sm text-[#66789C]">
+                <p className="mt-2 text-sm text-[#7F839A]">
                   It was e-mailed to {DEFAULT_SUPPORT_EMAIL}. The team will reply to{' '}
                   {isAuthenticated ? 'your e-mail address' : 'the e-mail address you gave'} — keep the reference in case you ask about it.
                 </p>
                 <div className="mt-5 flex flex-col gap-2">
-                  <Button className="text-white bg-[#05264e] hover:bg-[#3c65f5]" onClick={() => setMode('chat')}>
+                  <Button className="text-white bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={() => setMode('chat')}>
                     Back to chat
                   </Button>
-                  <Button variant="ghost" className="text-[#66789C]" onClick={() => setOpen(false)}>
+                  <Button variant="ghost" className="text-[#7F839A]" onClick={() => setOpen(false)}>
                     Close
                   </Button>
                 </div>

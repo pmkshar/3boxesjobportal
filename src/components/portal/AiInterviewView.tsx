@@ -626,7 +626,7 @@ export function AiInterviewView() {
 
   const getRecommendationStyle = (rec: string) => {
     switch (rec) {
-      case 'Strong Hire': return { bg: '#e0e6f7', text: '#05264e', icon: <ThumbsUp className="h-4 w-4" /> }
+      case 'Strong Hire': return { bg: '#e0e6f7', text: '#0E0E23', icon: <ThumbsUp className="h-4 w-4" /> }
       case 'Hire': return { bg: theme.primaryLight, text: theme.primary, icon: <CheckCircle2 className="h-4 w-4" /> }
       case 'No-Hire': return { bg: '#FEE2E2', text: '#991B1B', icon: <ThumbsDown className="h-4 w-4" /> }
       default: return { bg: '#F3F4F6', text: '#374151', icon: <Minus className="h-4 w-4" /> }
@@ -664,7 +664,7 @@ export function AiInterviewView() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Total Sessions', value: dashboardStats.totalInterviews, icon: ListChecks, color: theme.primary },
-          { label: 'Completed', value: dashboardStats.completed, icon: CheckCircle2, color: '#3c65f5' },
+          { label: 'Completed', value: dashboardStats.completed, icon: CheckCircle2, color: '#4d7cff' },
           { label: 'Avg. Score', value: `${dashboardStats.avgScore}%`, icon: TrendingUp, color: '#F59E0B' },
           { label: 'Top Score', value: `${dashboardStats.topScore}%`, icon: Award, color: '#fdba64' },
         ].map((stat) => (

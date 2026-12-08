@@ -211,17 +211,17 @@ export function SecurityPanel() {
         </CardHeader>
         <CardContent>
           {lastLoginLabel && (
-            <p className="text-xs text-[#66789C] mb-3">
-              Last login from <span className="font-semibold text-[#05264e]">{lastLoginLabel}</span> — resolved automatically from your connection.
+            <p className="text-xs text-[#7F839A] mb-3">
+              Last login from <span className="font-semibold text-[#0E0E23]">{lastLoginLabel}</span> — resolved automatically from your connection.
             </p>
           )}
 
           {activities === null && activityLoading && (
-            <p className="text-xs text-[#66789C]">Loading login history…</p>
+            <p className="text-xs text-[#7F839A]">Loading login history…</p>
           )}
 
           {activities !== null && activities.length === 0 && (
-            <p className="text-xs text-[#66789C]">
+            <p className="text-xs text-[#7F839A]">
               No recorded logins yet. Your next sign-in will appear here with its location and device.
             </p>
           )}
@@ -231,25 +231,25 @@ export function SecurityPanel() {
               {activities.map(item => (
                 <li key={item.id} className="flex items-start gap-3 py-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#eff2fb] flex items-center justify-center flex-shrink-0">
-                    <Monitor className="h-4 w-4 text-[#05264e]" />
+                    <Monitor className="h-4 w-4 text-[#0E0E23]" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#05264e] flex items-center gap-1.5">
-                      <MapPin className="h-3 w-3 text-[#3c65f5]" /> {locationLabel(item)}
+                    <p className="text-xs font-semibold text-[#0E0E23] flex items-center gap-1.5">
+                      <MapPin className="h-3 w-3 text-[#4d7cff]" /> {locationLabel(item)}
                     </p>
-                    <p className="text-[11px] text-[#66789C] mt-0.5">
+                    <p className="text-[11px] text-[#7F839A] mt-0.5">
                       {[item.device, item.browser, item.os].filter(Boolean).join(' · ') || 'Unknown device'}
                       {' — '}
                       {new Date(item.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
                     </p>
                   </div>
-                  <span className="text-[10px] text-[#66789C] flex-shrink-0">{item.ip || ''}</span>
+                  <span className="text-[10px] text-[#7F839A] flex-shrink-0">{item.ip || ''}</span>
                 </li>
               ))}
             </ul>
           )}
 
-          <p className="text-[11px] text-[#66789C] mt-3 flex items-start gap-1.5">
+          <p className="text-[11px] text-[#7F839A] mt-3 flex items-start gap-1.5">
             {activities && activities.length > 0 ? <CheckCircle2 className="h-3 w-3 text-green-600 mt-0.5" /> : <XCircle className="h-3 w-3 text-gray-400 mt-0.5" />}
             Showing the last 20 sign-ins. If you see a login you don&apos;t recognise, reset your password from the sign-in page and enable two-factor authentication.
           </p>

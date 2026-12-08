@@ -41,7 +41,7 @@ const TYPES = [
 ]
 
 const TYPE_DOT: Record<string, string> = {
-  info: 'bg-[#05264e]',
+  info: 'bg-[#0E0E23]',
   success: 'bg-blue-500',
   warning: 'bg-amber-500',
   error: 'bg-rose-500',
@@ -49,7 +49,7 @@ const TYPE_DOT: Record<string, string> = {
 
 const tabClass = (active: boolean) =>
   `rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-    active ? 'bg-[#05264e] text-white' : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
+    active ? 'bg-[#0E0E23] text-white' : 'bg-white text-[#7F839A] hover:text-[#0E0E23] border border-[#E4E7F0]'
   }`
 
 /** Only pages of this site may be opened from an alert. */
@@ -126,14 +126,14 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" className="text-[#66789C]" onClick={() => void refresh()} disabled={refreshing}>
+          <Button variant="outline" size="sm" className="text-[#7F839A]" onClick={() => void refresh()} disabled={refreshing}>
             {refreshing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Refresh
           </Button>
-          <Button variant="outline" size="sm" className="text-[#66789C]" disabled={unreadCount === 0 || busy}
+          <Button variant="outline" size="sm" className="text-[#7F839A]" disabled={unreadCount === 0 || busy}
             onClick={() => void run(() => markAllRead(), 'Could not mark alerts as read')}>
             <CheckCheck className="mr-2 h-4 w-4" /> Mark all as read
           </Button>
-          <Button variant="outline" size="sm" className="text-[#66789C]" disabled={busy || items.every((item) => !item.isRead)}
+          <Button variant="outline" size="sm" className="text-[#7F839A]" disabled={busy || items.every((item) => !item.isRead)}
             onClick={() => void run(() => clearRead(), 'Could not clear read alerts')}>
             <Trash2 className="mr-2 h-4 w-4" /> Clear read
           </Button>
@@ -152,12 +152,12 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
           {[0, 1, 2].map((index) => <Skeleton key={index} className="h-24 w-full rounded-xl" />)}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E4E8EC] bg-white p-10 text-center">
+        <div className="rounded-xl border border-dashed border-[#E4E7F0] bg-white p-10 text-center">
           <Inbox className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-          <p className="font-medium text-[#05264e]">
+          <p className="font-medium text-[#0E0E23]">
             {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
           </p>
-          <p className="mt-1 text-sm text-[#66789C]">
+          <p className="mt-1 text-sm text-[#7F839A]">
             {filter === 'unread'
               ? 'Everything you have received has been read.'
               : user?.role === 'JOB_SEEKER'
@@ -173,35 +173,35 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
             const link = safeLink(item.link)
             return (
               <li key={item.id}
-                className={`rounded-xl border ${item.isRead ? 'border-[#E4E8EC] bg-white' : 'border-[#05264e]/25 bg-[#05264e]/[0.04]'}`}>
+                className={`rounded-xl border ${item.isRead ? 'border-[#E4E7F0] bg-white' : 'border-[#0E0E23]/25 bg-[#0E0E23]/[0.04]'}`}>
                 <div className="flex items-start gap-3 p-4">
-                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.isRead ? 'border border-[#E4E8EC]' : TYPE_DOT[item.type] || TYPE_DOT.info}`}
+                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.isRead ? 'border border-[#E4E7F0]' : TYPE_DOT[item.type] || TYPE_DOT.info}`}
                     aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button" onClick={() => openItem(item)}
-                        className="text-left text-sm font-semibold text-[#05264e] hover:underline">
+                        className="text-left text-sm font-semibold text-[#0E0E23] hover:underline">
                         {item.title}
                       </button>
-                      {!item.isRead && <Badge className="bg-[#05264e] text-white text-[10px] hover:bg-[#05264e]">New</Badge>}
+                      {!item.isRead && <Badge className="bg-[#0E0E23] text-white text-[10px] hover:bg-[#0E0E23]">New</Badge>}
                     </div>
-                    <p className="mt-0.5 text-sm text-[#05264e] whitespace-pre-line break-words">{item.message}</p>
-                    <p className="mt-1 text-xs text-[#66789C]">{formatWhen(item.createdAt)}</p>
+                    <p className="mt-0.5 text-sm text-[#0E0E23] whitespace-pre-line break-words">{item.message}</p>
+                    <p className="mt-1 text-xs text-[#7F839A]">{formatWhen(item.createdAt)}</p>
                     {link && (
                       <button type="button" onClick={() => openItem(item)}
-                        className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-[#05264e] hover:underline">
+                        className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-[#0E0E23] hover:underline">
                         Open related page <ChevronRight className="h-4 w-4" />
                       </button>
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {!item.isRead && (
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-[#66789C]" aria-label="Mark as read"
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-[#7F839A]" aria-label="Mark as read"
                         onClick={() => void markRead(item.id).catch((err) => reportError(err, 'Could not mark the alert as read'))}>
                         <Check className="h-4 w-4" />
                       </Button>
                     )}
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-[#66789C] hover:text-rose-600" aria-label="Delete notification"
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-[#7F839A] hover:text-rose-600" aria-label="Delete notification"
                       onClick={() => void remove(item.id).catch((err) => reportError(err, 'Could not delete the alert'))}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -215,7 +215,7 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
 
       {hasMore && (
         <div className="text-center">
-          <Button variant="outline" className="text-[#66789C]" disabled={busy}
+          <Button variant="outline" className="text-[#7F839A]" disabled={busy}
             onClick={() => void run(() => loadMore(), 'Could not load older alerts')}>
             Load older notifications
           </Button>
@@ -228,8 +228,8 @@ export function NotificationsView({ allowAnnounce = false }: { allowAnnounce?: b
     <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#05264e]">Notifications</h2>
-          <p className="text-sm text-[#66789C]">Alerts about your applications, interviews and offers, and which emails you receive.</p>
+          <h2 className="text-xl font-bold text-[#0E0E23]">Notifications</h2>
+          <p className="text-sm text-[#7F839A]">Alerts about your applications, interviews and offers, and which emails you receive.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={tabClass(tab === 'alerts')} onClick={() => selectTab('alerts')}>
@@ -293,7 +293,7 @@ function PreferenceSettings() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-5">
-      <Card className="border-[#E4E8EC] lg:col-span-3">
+      <Card className="border-[#E4E7F0] lg:col-span-3">
         <CardContent className="p-5 space-y-1">
           {loading ? (
             [0, 1, 2, 3].map((index) => <Skeleton key={index} className="h-14 w-full rounded-lg" />)
@@ -301,13 +301,13 @@ function PreferenceSettings() {
             <p className="text-sm text-rose-600">{error}</p>
           ) : (
             <>
-              <div className="flex items-start justify-between gap-4 py-3 border-b border-[#E4E8EC]">
+              <div className="flex items-start justify-between gap-4 py-3 border-b border-[#E4E7F0]">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-[#05264e]" />
-                    <p className="text-sm font-semibold text-[#05264e]">Email notifications</p>
+                    <Mail className="h-4 w-4 text-[#0E0E23]" />
+                    <p className="text-sm font-semibold text-[#0E0E23]">Email notifications</p>
                   </div>
-                  <p className="mt-1 text-xs text-[#66789C]">
+                  <p className="mt-1 text-xs text-[#7F839A]">
                     Master switch for every email from 3 Boxes Jobs. Alerts still appear in the bell and on this page.
                   </p>
                 </div>
@@ -315,10 +315,10 @@ function PreferenceSettings() {
                   onCheckedChange={(value) => void save('emailNotifications', value)} />
               </div>
               {PREFERENCE_LABELS.map(({ key, label, description }) => (
-                <div key={key} className="flex items-start justify-between gap-4 py-3 border-b border-[#E4E8EC] last:border-b-0">
+                <div key={key} className="flex items-start justify-between gap-4 py-3 border-b border-[#E4E7F0] last:border-b-0">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#05264e]">{label}</p>
-                    <p className="mt-0.5 text-xs text-[#66789C]">{description}</p>
+                    <p className="text-sm font-medium text-[#0E0E23]">{label}</p>
+                    <p className="mt-0.5 text-xs text-[#7F839A]">{description}</p>
                   </div>
                   <Switch checked={preferences[key]} disabled={!emailOn || savingKey === key} aria-label={label}
                     onCheckedChange={(value) => void save(key, value)} />
@@ -328,9 +328,9 @@ function PreferenceSettings() {
           )}
         </CardContent>
       </Card>
-      <Card className="border-[#E4E8EC] bg-[#F9FAFB] lg:col-span-2">
-        <CardContent className="p-5 text-sm text-[#05264e] space-y-3 h-fit">
-          <p className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-[#05264e]" /> How alerts reach you</p>
+      <Card className="border-[#E4E7F0] bg-[#F6F9FB] lg:col-span-2">
+        <CardContent className="p-5 text-sm text-[#0E0E23] space-y-3 h-fit">
+          <p className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-[#0E0E23]" /> How alerts reach you</p>
           <p>Every event (application received, status changed, interview scheduled, offer extended) creates an alert under the bell icon straight away.</p>
           <p>An email is sent on top when the master switch and the matching category are on, and the outgoing email server is configured by the administrator.</p>
           <p>Unsubscribing from one category here applies to future emails only; alerts you already received stay on this page.</p>
@@ -391,13 +391,13 @@ function AnnouncementComposer() {
 
   return (
     <form onSubmit={submit} className="grid gap-4 lg:grid-cols-5">
-      <Card className="border-[#E4E8EC] lg:col-span-3">
+      <Card className="border-[#E4E7F0] lg:col-span-3">
         <CardContent className="p-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="announce-audience">Send to</Label>
               <Select value={audience} onValueChange={setAudience}>
-                <SelectTrigger id="announce-audience" className="bg-white border-[#E4E8EC]"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="announce-audience" className="bg-white border-[#E4E7F0]"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {AUDIENCES.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
                 </SelectContent>
@@ -406,7 +406,7 @@ function AnnouncementComposer() {
             <div className="space-y-2">
               <Label htmlFor="announce-type">Style</Label>
               <Select value={type} onValueChange={setType}>
-                <SelectTrigger id="announce-type" className="bg-white border-[#E4E8EC]"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="announce-type" className="bg-white border-[#E4E7F0]"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {TYPES.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
                 </SelectContent>
@@ -416,34 +416,34 @@ function AnnouncementComposer() {
           <div className="space-y-2">
             <Label htmlFor="announce-title">Title</Label>
             <Input id="announce-title" value={title} maxLength={120} required placeholder="e.g. Scheduled maintenance on Sunday"
-              onChange={(event) => setTitle(event.target.value)} className="bg-white border-[#E4E8EC]" />
+              onChange={(event) => setTitle(event.target.value)} className="bg-white border-[#E4E7F0]" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="announce-message">Message</Label>
             <Textarea id="announce-message" value={message} maxLength={2000} required rows={6}
               placeholder="What should users know? Keep it short and say what they need to do."
-              onChange={(event) => setMessage(event.target.value)} className="bg-white border-[#E4E8EC]" />
-            <p className="text-xs text-[#66789C]">{message.length}/2000 characters</p>
+              onChange={(event) => setMessage(event.target.value)} className="bg-white border-[#E4E7F0]" />
+            <p className="text-xs text-[#7F839A]">{message.length}/2000 characters</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="announce-link">Page to open (optional)</Label>
             <Input id="announce-link" value={link} placeholder="/find-jobs" onChange={(event) => setLink(event.target.value)}
-              className="bg-white border-[#E4E8EC]" />
-            <p className="text-xs text-[#66789C]">A page of this site, for example /find-jobs or /candidate/schedule.</p>
+              className="bg-white border-[#E4E7F0]" />
+            <p className="text-xs text-[#7F839A]">A page of this site, for example /find-jobs or /candidate/schedule.</p>
           </div>
-          <label className="flex items-start gap-3 rounded-xl border border-[#E4E8EC] bg-[#F9FAFB] p-3 cursor-pointer">
+          <label className="flex items-start gap-3 rounded-xl border border-[#E4E7F0] bg-[#F6F9FB] p-3 cursor-pointer">
             <Checkbox checked={sendEmail} onCheckedChange={(value) => setSendEmail(value === true)} className="mt-0.5" />
             <span>
-              <span className="block text-sm font-medium text-[#05264e]">Also send as email</span>
-              <span className="block text-xs text-[#66789C]">Only to users who have not switched announcements off.</span>
+              <span className="block text-sm font-medium text-[#0E0E23]">Also send as email</span>
+              <span className="block text-xs text-[#7F839A]">Only to users who have not switched announcements off.</span>
             </span>
           </label>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={!valid || sending} className="bg-[#05264e] hover:bg-[#3c65f5] text-white">
+            <Button type="submit" disabled={!valid || sending} className="bg-[#0E0E23] hover:bg-[#4d7cff] text-white">
               {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Megaphone className="mr-2 h-4 w-4" />}
               Send announcement
             </Button>
-            <span className="text-xs text-[#66789C]">Goes to every active user in the selected group immediately.</span>
+            <span className="text-xs text-[#7F839A]">Goes to every active user in the selected group immediately.</span>
           </div>
         </CardContent>
       </Card>
@@ -462,9 +462,9 @@ function AnnouncementComposer() {
             )}
           </div>
         )}
-        <Card className="border-[#E4E8EC] bg-[#F9FAFB]">
-          <CardContent className="p-5 text-sm text-[#05264e] space-y-3 h-fit">
-            <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-[#05264e]" /> Before you send</p>
+        <Card className="border-[#E4E7F0] bg-[#F6F9FB]">
+          <CardContent className="p-5 text-sm text-[#0E0E23] space-y-3 h-fit">
+            <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-[#0E0E23]" /> Before you send</p>
             <p>Announcements cannot be recalled. Check the title, the group and the page link on a test group of one role first.</p>
             <p>Emails go out after the alert, at most {result?.emailCap ?? 200} per announcement, and only to users whose email notifications are on.</p>
             <p>Signed in as {user?.email}.</p>

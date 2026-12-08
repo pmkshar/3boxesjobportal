@@ -41,8 +41,8 @@ interface GoogleData {
 }
 
 const RANGES = [7, 30, 90]
-const GREEN = '#05264e'
-const ORANGE = '#3c65f5'
+const GREEN = '#0E0E23'
+const ORANGE = '#4d7cff'
 
 const humanise = (value: string) =>
   value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -55,13 +55,13 @@ function changeText(current: number, previous: number): string {
 
 function Kpi({ label, value, change, icon: Icon, color }: { label: string; value: number; change: string; icon: LucideIcon; color: string }) {
   return (
-    <Card className="border-[#E4E8EC]">
+    <Card className="border-[#E4E7F0]">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium text-[#66789C] uppercase tracking-wide">{label}</p>
-            <p className="text-2xl font-bold text-[#05264e] mt-1">{value.toLocaleString()}</p>
-            <p className="text-xs text-[#66789C] mt-1.5">{change}</p>
+            <p className="text-xs font-medium text-[#7F839A] uppercase tracking-wide">{label}</p>
+            <p className="text-2xl font-bold text-[#0E0E23] mt-1">{value.toLocaleString()}</p>
+            <p className="text-xs text-[#7F839A] mt-1.5">{change}</p>
           </div>
           <div className="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${color}14`, color }}>
             <Icon className="h-5 w-5" />
@@ -75,18 +75,18 @@ function Kpi({ label, value, change, icon: Icon, color }: { label: string; value
 function Breakdown({ title, rows }: { title: string; rows: Array<{ label: string; count: number }> }) {
   const total = rows.reduce((sum, row) => sum + row.count, 0)
   return (
-    <Card className="border-[#E4E8EC]">
-      <CardHeader className="pb-3"><CardTitle className="text-base font-semibold text-[#05264e]">{title}</CardTitle></CardHeader>
+    <Card className="border-[#E4E7F0]">
+      <CardHeader className="pb-3"><CardTitle className="text-base font-semibold text-[#0E0E23]">{title}</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         {rows.length === 0 ? (
-          <p className="text-sm text-[#66789C]">No data yet.</p>
+          <p className="text-sm text-[#7F839A]">No data yet.</p>
         ) : rows.map((row) => {
           const percent = total > 0 ? Math.round((row.count / total) * 100) : 0
           return (
             <div key={row.label}>
               <div className="flex justify-between gap-3 text-sm">
-                <span className="text-[#05264e]">{row.label}</span>
-                <span className="text-[#66789C]">{row.count.toLocaleString()} · {percent}%</span>
+                <span className="text-[#0E0E23]">{row.label}</span>
+                <span className="text-[#7F839A]">{row.count.toLocaleString()} · {percent}%</span>
               </div>
               <div className="mt-1 h-1.5 rounded-full bg-[#F3F4F6]">
                 <div className="h-1.5 rounded-full" style={{ width: `${percent}%`, backgroundColor: GREEN }} />
@@ -102,8 +102,8 @@ function Breakdown({ title, rows }: { title: string; rows: Array<{ label: string
 function GooglePanel({ range, data, loading, onRetry }: { range: number; data: GoogleData | null; loading: boolean; onRetry: () => void }) {
   if (loading) {
     return (
-      <Card className="border-[#E4E8EC]">
-        <CardContent className="p-5 flex items-center gap-3 text-sm text-[#66789C]">
+      <Card className="border-[#E4E7F0]">
+        <CardContent className="p-5 flex items-center gap-3 text-sm text-[#7F839A]">
           <Loader2 className="h-4 w-4 animate-spin" /> Asking Google Analytics for the last {range} days…
         </CardContent>
       </Card>
@@ -113,8 +113,8 @@ function GooglePanel({ range, data, loading, onRetry }: { range: number; data: G
 
   if (data.status === 'not_configured') {
     return (
-      <Card className="border-[#E4E8EC]">
-        <CardContent className="p-5 text-sm text-[#05264e] space-y-2">
+      <Card className="border-[#E4E7F0]">
+        <CardContent className="p-5 text-sm text-[#0E0E23] space-y-2">
           <p className="font-semibold">Optional GA4 overlay not connected</p>
           <p>This widget adds Google Analytics 4 figures once connected. The portal&apos;s own live visitor tracking — sessions, pages, searches, countries — is on the <b>Google Analytics</b> page, and contains no sample or placeholder data.</p>
           <Link href="/email" className="inline-flex items-center gap-1 font-medium" style={{ color: GREEN }}>
@@ -145,9 +145,9 @@ function GooglePanel({ range, data, loading, onRetry }: { range: number; data: G
 
   return (
     <div className="grid gap-4 lg:grid-cols-5">
-      <Card className="border-[#E4E8EC] lg:col-span-3">
+      <Card className="border-[#E4E7F0] lg:col-span-3">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-blue-600" /> Google Analytics — last {range} days
           </CardTitle>
         </CardHeader>
@@ -158,18 +158,18 @@ function GooglePanel({ range, data, loading, onRetry }: { range: number; data: G
               { label: 'Sessions', value: data.totals.sessions },
               { label: 'Page views', value: data.totals.screenPageViews },
             ].map((item) => (
-              <div key={item.label} className="rounded-lg border border-[#E4E8EC] bg-[#F9FAFB] p-3 text-center">
-                <p className="text-xl font-bold text-[#05264e]">{item.value.toLocaleString()}</p>
-                <p className="text-xs text-[#66789C]">{item.label}</p>
+              <div key={item.label} className="rounded-lg border border-[#E4E7F0] bg-[#F6F9FB] p-3 text-center">
+                <p className="text-xl font-bold text-[#0E0E23]">{item.value.toLocaleString()}</p>
+                <p className="text-xs text-[#7F839A]">{item.label}</p>
               </div>
             ))}
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chart} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E8EC" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#66789C' }} interval="preserveStartEnd" />
-                <YAxis tick={{ fontSize: 11, fill: '#66789C' }} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E4E7F0" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#7F839A' }} interval="preserveStartEnd" />
+                <YAxis tick={{ fontSize: 11, fill: '#7F839A' }} allowDecimals={false} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="Sessions" stackId="a" fill={GREEN} radius={[4, 4, 0, 0]} />
@@ -235,8 +235,8 @@ export function AdminAnalyticsView() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Analytics</h2>
-          <p className="text-sm text-[#66789C]">
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Analytics</h2>
+          <p className="text-sm text-[#7F839A]">
             {data ? `Portal activity from ${data.period.from} to ${data.period.to}, compared with the ${data.range} days before.` : 'Portal activity and Google Analytics.'}
           </p>
         </div>
@@ -244,7 +244,7 @@ export function AdminAnalyticsView() {
           {RANGES.map((days) => (
             <button key={days} type="button" onClick={() => setRange(days)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                range === days ? 'bg-[#05264e] text-white' : 'bg-white text-[#66789C] hover:text-[#05264e] border border-[#E4E8EC]'
+                range === days ? 'bg-[#0E0E23] text-white' : 'bg-white text-[#7F839A] hover:text-[#0E0E23] border border-[#E4E7F0]'
               }`}>
               {days} days
             </button>
@@ -295,29 +295,29 @@ export function AdminAnalyticsView() {
               { label: 'Hired', value: data.totals.hired, note: `of ${data.totals.applications} applications` },
               { label: 'Offers awaiting an answer', value: data.totals.pendingOffers, note: `${data.totals.interviews} interviews in total` },
             ].map((item) => (
-              <Card key={item.label} className="border-[#E4E8EC]">
+              <Card key={item.label} className="border-[#E4E7F0]">
                 <CardContent className="p-4">
-                  <p className="text-xs font-medium text-[#66789C] uppercase tracking-wide">{item.label}</p>
-                  <p className="text-xl font-bold text-[#05264e] mt-1">{item.value.toLocaleString()}</p>
-                  <p className="text-xs text-[#66789C] mt-1">{item.note}</p>
+                  <p className="text-xs font-medium text-[#7F839A] uppercase tracking-wide">{item.label}</p>
+                  <p className="text-xl font-bold text-[#0E0E23] mt-1">{item.value.toLocaleString()}</p>
+                  <p className="text-xs text-[#7F839A] mt-1">{item.note}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          <Card className="border-[#E4E8EC]">
+          <Card className="border-[#E4E7F0]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-[#05264e]" /> Daily activity
+              <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-[#0E0E23]" /> Daily activity
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chart} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E4E8EC" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#66789C' }} interval="preserveStartEnd" />
-                    <YAxis tick={{ fontSize: 11, fill: '#66789C' }} allowDecimals={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E4E7F0" />
+                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#7F839A' }} interval="preserveStartEnd" />
+                    <YAxis tick={{ fontSize: 11, fill: '#7F839A' }} allowDecimals={false} />
                     <Tooltip />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="Applications" fill={GREEN} radius={[4, 4, 0, 0]} />
@@ -334,20 +334,20 @@ export function AdminAnalyticsView() {
             <Breakdown title="Recorded events" rows={data.events.map((row) => ({ label: humanise(row.eventType), count: row.count }))} />
           </div>
 
-          <Card className="border-[#E4E8EC]">
-            <CardHeader className="pb-3"><CardTitle className="text-base font-semibold text-[#05264e]">Most applied jobs</CardTitle></CardHeader>
+          <Card className="border-[#E4E7F0]">
+            <CardHeader className="pb-3"><CardTitle className="text-base font-semibold text-[#0E0E23]">Most applied jobs</CardTitle></CardHeader>
             <CardContent>
               {data.topJobs.length === 0 ? (
-                <p className="text-sm text-[#66789C]">No applications yet.</p>
+                <p className="text-sm text-[#7F839A]">No applications yet.</p>
               ) : (
-                <ul className="divide-y divide-[#E4E8EC]">
+                <ul className="divide-y divide-[#E4E7F0]">
                   {data.topJobs.map((job) => (
                     <li key={job.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="min-w-0">
-                        <Link href={`/jobs/${job.id}`} className="font-medium text-[#05264e] hover:underline">{job.title}</Link>
-                        {job.company && <span className="text-[#66789C]"> · {job.company}</span>}
+                        <Link href={`/jobs/${job.id}`} className="font-medium text-[#0E0E23] hover:underline">{job.title}</Link>
+                        {job.company && <span className="text-[#7F839A]"> · {job.company}</span>}
                       </span>
-                      <span className="shrink-0 text-[#66789C]">{job.applications} {job.applications === 1 ? 'application' : 'applications'}</span>
+                      <span className="shrink-0 text-[#7F839A]">{job.applications} {job.applications === 1 ? 'application' : 'applications'}</span>
                     </li>
                   ))}
                 </ul>

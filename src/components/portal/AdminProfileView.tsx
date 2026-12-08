@@ -139,7 +139,7 @@ export function AdminProfileView() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 text-sm text-[#66789C]">
+      <div className="flex items-center justify-center py-24 text-sm text-[#7F839A]">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading your profile…
       </div>
     )
@@ -151,29 +151,29 @@ export function AdminProfileView() {
   return (
     <div className="space-y-4 max-w-4xl">
       <div>
-        <h2 className="text-lg font-semibold text-[#05264e]">My Profile</h2>
-        <p className="text-sm text-[#66789C]">
+        <h2 className="text-lg font-semibold text-[#0E0E23]">My Profile</h2>
+        <p className="text-sm text-[#7F839A]">
           Your account details, contact information and password — changes apply only to your own account.
         </p>
       </div>
 
       {/* Account overview */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
             <User className="h-4 w-4" style={{ color: theme.primary }} /> Account
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <Avatar className="h-16 w-16 border-2 border-[#E4E8EC]">
+            <Avatar className="h-16 w-16 border-2 border-[#E4E7F0]">
               <AvatarFallback className="text-lg font-semibold" style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
                 {initials}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-base font-semibold text-[#05264e] truncate">{profile?.name || user?.name}</p>
+                <p className="text-base font-semibold text-[#0E0E23] truncate">{profile?.name || user?.name}</p>
                 <Badge className="text-[10px] font-semibold border-0 rounded-full px-2.5 py-0.5"
                   style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
                   {getRoleLabel(profile?.role || user?.role)}
@@ -184,10 +184,10 @@ export function AdminProfileView() {
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-[#66789C] flex items-center gap-1.5 break-all">
+              <p className="text-sm text-[#7F839A] flex items-center gap-1.5 break-all">
                 <Mail className="h-3.5 w-3.5 flex-shrink-0" /> {profile?.email || user?.email}
               </p>
-              <p className="text-xs text-[#66789C]">
+              <p className="text-xs text-[#7F839A]">
                 Member since {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) : '—'}
                 {profile?.lastLoginAt
                   ? ` · Last sign-in ${new Date(profile.lastLoginAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`
@@ -199,12 +199,12 @@ export function AdminProfileView() {
       </Card>
 
       {/* Contact details */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
             <Phone className="h-4 w-4" style={{ color: theme.primary }} /> Contact Information
           </CardTitle>
-          <CardDescription className="text-xs text-[#66789C]">
+          <CardDescription className="text-xs text-[#7F839A]">
             Shown on your account and used by the portal for coordination.
           </CardDescription>
         </CardHeader>
@@ -217,7 +217,7 @@ export function AdminProfileView() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="profile-phone" className="text-sm flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 text-[#66789C]" /> Phone
+                <Phone className="h-3.5 w-3.5 text-[#7F839A]" /> Phone
               </Label>
               <Input id="profile-phone" value={phone} onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 …" className="h-10" />
@@ -225,7 +225,7 @@ export function AdminProfileView() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="profile-location" className="text-sm flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#66789C]" /> Location
+              <MapPin className="h-3.5 w-3.5 text-[#7F839A]" /> Location
             </Label>
             <Input id="profile-location" value={location} onChange={(e) => setLocation(e.target.value)}
               placeholder="City, Country" className="h-10" />
@@ -247,12 +247,12 @@ export function AdminProfileView() {
       </Card>
 
       {/* Security */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
             <Key className="h-4 w-4" style={{ color: theme.primary }} /> Change Password
           </CardTitle>
-          <CardDescription className="text-xs text-[#66789C]">
+          <CardDescription className="text-xs text-[#7F839A]">
             Enter your current password to set a new one (at least 8 characters, with an uppercase
             letter, a lowercase letter and a number).
           </CardDescription>
@@ -277,7 +277,7 @@ export function AdminProfileView() {
           </div>
           <div className="flex justify-end">
             <Button onClick={handleChangePassword} disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}
-              variant="outline" className="text-sm font-semibold rounded-lg px-5 h-10 border-[#E4E8EC]">
+              variant="outline" className="text-sm font-semibold rounded-lg px-5 h-10 border-[#E4E7F0]">
               {changingPassword ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Key className="mr-2 h-4 w-4" />}
               Update password
             </Button>
@@ -286,18 +286,18 @@ export function AdminProfileView() {
       </Card>
 
       {/* Notification preferences shortcut */}
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-[#05264e] flex items-center gap-2">
+          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
             <Bell className="h-4 w-4" style={{ color: theme.primary }} /> Notification preferences
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-[#66789C]">
+          <p className="text-sm text-[#7F839A]">
             Choose which alerts reach you by email — applications, interviews, offers and announcements.
           </p>
-          <Separator className="my-3 bg-[#F0F2F5]" />
-          <Button asChild variant="outline" className="text-sm font-medium rounded-lg border-[#E4E8EC]">
+          <Separator className="my-3 bg-[#EAEDF7]" />
+          <Button asChild variant="outline" className="text-sm font-medium rounded-lg border-[#E4E7F0]">
             <Link href="/notifications">Open notification preferences</Link>
           </Button>
         </CardContent>

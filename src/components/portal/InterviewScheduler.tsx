@@ -55,9 +55,9 @@ type DurationOption = 30 | 45 | 60 | 90
 
 const interviewTypes: { value: InterviewTypeOption; label: string; icon: any; color: string }[] = [
   { value: 'TECHNICAL', label: 'Technical', icon: FileText, color: '#06B6D4' },
-  { value: 'HR', label: 'HR Round', icon: Users, color: '#3c65f5' },
+  { value: 'HR', label: 'HR Round', icon: Users, color: '#4d7cff' },
   { value: 'BEHAVIORAL', label: 'Behavioral', icon: MessageSquare, color: '#F59E0B' },
-  { value: 'CODING', label: 'Coding', icon: FileText, color: '#3c65f5' },
+  { value: 'CODING', label: 'Coding', icon: FileText, color: '#4d7cff' },
   { value: 'VIDEO', label: 'Video', icon: Video, color: '#8B5CF6' },
   { value: 'PHONE', label: 'Phone', icon: Phone, color: '#EC4899' },
 ]
@@ -272,7 +272,7 @@ export function InterviewScheduler() {
     const config: Record<string, { bg: string; text: string; label: string }> = {
       scheduled: { bg: '#ECFEFF', text: '#06B6D4', label: 'Scheduled' },
       rescheduled: { bg: '#FFFBEB', text: '#F59E0B', label: 'Rescheduled' },
-      completed: { bg: '#F0FDF4', text: '#3c65f5', label: 'Completed' },
+      completed: { bg: '#F0FDF4', text: '#4d7cff', label: 'Completed' },
       cancelled: { bg: '#FEF2F2', text: '#EF4444', label: 'Cancelled' },
     }
     const c = config[status] || config.scheduled
@@ -291,8 +291,8 @@ export function InterviewScheduler() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#05264e]">Interview Scheduling</h2>
-          <p className="text-xs text-[#66789C] mt-1">Schedule and manage candidate interviews</p>
+          <h2 className="text-xl font-bold text-[#0E0E23]">Interview Scheduling</h2>
+          <p className="text-xs text-[#7F839A] mt-1">Schedule and manage candidate interviews</p>
         </div>
         <Dialog open={showScheduleDialog} onOpenChange={setShowScheduleDialog}>
           <DialogTrigger asChild>
@@ -302,15 +302,15 @@ export function InterviewScheduler() {
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-[#05264e]">Schedule Interview</DialogTitle>
+              <DialogTitle className="text-lg font-bold text-[#0E0E23]">Schedule Interview</DialogTitle>
             </DialogHeader>
 
             <div className="space-y-5 mt-2">
               {/* Candidate Selection */}
               <div>
-                <Label className="text-[#05264e] font-medium text-sm">Select Application *</Label>
+                <Label className="text-[#0E0E23] font-medium text-sm">Select Application *</Label>
                 <Select value={selectedAppId} onValueChange={setSelectedAppId}>
-                  <SelectTrigger className="mt-1.5 border-[#E4E8EC]">
+                  <SelectTrigger className="mt-1.5 border-[#E4E7F0]">
                     <SelectValue placeholder="Choose an application..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -325,15 +325,15 @@ export function InterviewScheduler() {
 
               {/* Candidate Info Display */}
               {selectedApp && (
-                <div className="bg-[#F9FAFB] rounded-xl p-4 border border-[#E4E8EC]">
+                <div className="bg-[#F6F9FB] rounded-xl p-4 border border-[#E4E7F0]">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm"
                       style={{ background: `linear-gradient(to bottom right, ${theme.primary}, ${theme.primaryRing})` }}>
                       {selectedApp.user.name.split(' ').map(n => n[0]).join('')}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-[#05264e] text-sm">{selectedApp.user.name}</h4>
-                      <p className="text-[10px] text-[#66789C]">{selectedApp.user.email}</p>
+                      <h4 className="font-semibold text-[#0E0E23] text-sm">{selectedApp.user.name}</h4>
+                      <p className="text-[10px] text-[#7F839A]">{selectedApp.user.email}</p>
                     </div>
                     <div className="ml-auto">
                       <Badge variant="outline" className="text-[10px] h-5 border-0 bg-[#ECFEFF] text-[#06B6D4]">
@@ -346,14 +346,14 @@ export function InterviewScheduler() {
 
               {/* Interview Type */}
               <div>
-                <Label className="text-[#05264e] font-medium text-sm">Interview Type *</Label>
+                <Label className="text-[#0E0E23] font-medium text-sm">Interview Type *</Label>
                 <div className="grid grid-cols-3 gap-2 mt-1.5">
                   {interviewTypes.map(t => (
                     <button key={t.value} type="button"
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all ${
                         interviewType === t.value
                           ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-light)]'
-                          : 'border-[#E4E8EC] hover:border-[#CBD5E1]'
+                          : 'border-[#E4E7F0] hover:border-[#CBD5E1]'
                       }`}
                       style={interviewType === t.value ? { borderColor: theme.primary, backgroundColor: theme.primaryLight } : undefined}
                       onClick={() => setInterviewType(t.value)}>
@@ -367,27 +367,27 @@ export function InterviewScheduler() {
               {/* Date & Time */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Date *</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Date *</Label>
                   <Input type="date" value={scheduledDate} onChange={e => setScheduledDate(e.target.value)}
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                 </div>
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Time *</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Time *</Label>
                   <Input type="time" value={scheduledTime} onChange={e => setScheduledTime(e.target.value)}
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                 </div>
               </div>
 
               {/* Duration */}
               <div>
-                <Label className="text-[#05264e] font-medium text-sm">Duration</Label>
+                <Label className="text-[#0E0E23] font-medium text-sm">Duration</Label>
                 <div className="flex gap-2 mt-1.5">
                   {durationOptions.map(d => (
                     <button key={d.value} type="button"
                       className={`px-4 py-2 rounded-xl border text-xs font-medium transition-all ${
                         duration === d.value
                           ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-light)] text-[var(--theme-primary)]'
-                          : 'border-[#E4E8EC] text-[#66789C] hover:border-[#CBD5E1]'
+                          : 'border-[#E4E7F0] text-[#7F839A] hover:border-[#CBD5E1]'
                       }`}
                       style={duration === d.value ? { borderColor: theme.primary, backgroundColor: theme.primaryLight, color: theme.primary } : undefined}
                       onClick={() => setDuration(d.value)}>
@@ -399,19 +399,19 @@ export function InterviewScheduler() {
 
               {/* Meeting Type */}
               <div>
-                <Label className="text-[#05264e] font-medium text-sm">Meeting Platform</Label>
+                <Label className="text-[#0E0E23] font-medium text-sm">Meeting Platform</Label>
                 <div className="grid grid-cols-2 gap-2 mt-1.5">
                   {meetingTypes.map(m => (
                     <button key={m.value} type="button"
                       className={`p-3 rounded-xl border text-left transition-all ${
                         meetingType === m.value
                           ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-light)]'
-                          : 'border-[#E4E8EC] hover:border-[#CBD5E1]'
+                          : 'border-[#E4E7F0] hover:border-[#CBD5E1]'
                       }`}
                       style={meetingType === m.value ? { borderColor: theme.primary, backgroundColor: theme.primaryLight } : undefined}
                       onClick={() => setMeetingType(m.value)}>
-                      <p className="text-xs font-medium text-[#05264e]">{m.label}</p>
-                      <p className="text-[10px] text-[#66789C] mt-0.5">{m.description}</p>
+                      <p className="text-xs font-medium text-[#0E0E23]">{m.label}</p>
+                      <p className="text-[10px] text-[#7F839A] mt-0.5">{m.description}</p>
                     </button>
                   ))}
                 </div>
@@ -420,18 +420,18 @@ export function InterviewScheduler() {
               {/* Meeting Link / Address */}
               {meetingType === 'in-person' ? (
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Office Address</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Office Address</Label>
                   <Input value={inPersonAddress} onChange={e => setInPersonAddress(e.target.value)}
                     placeholder="123 Main St, City, State"
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
                 </div>
               ) : (
                 <div>
-                  <Label className="text-[#05264e] font-medium text-sm">Meeting Link</Label>
+                  <Label className="text-[#0E0E23] font-medium text-sm">Meeting Link</Label>
                   <Input value={meetingLink} onChange={e => setMeetingLink(e.target.value)}
                     placeholder="https://meet.google.com/abc-defg-hij"
-                    className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)]" />
-                  <p className="text-[10px] text-[#66789C] mt-1">
+                    className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)]" />
+                  <p className="text-[10px] text-[#7F839A] mt-1">
                     Paste the real meeting URL — it is shared with the candidate exactly as entered.
                   </p>
                 </div>
@@ -439,9 +439,9 @@ export function InterviewScheduler() {
 
               {/* Interviewer Selection */}
               <div>
-                <Label className="text-[#05264e] font-medium text-sm">Interviewer (Optional)</Label>
+                <Label className="text-[#0E0E23] font-medium text-sm">Interviewer (Optional)</Label>
                 <Select value={interviewerId} onValueChange={setInterviewerId}>
-                  <SelectTrigger className="mt-1.5 border-[#E4E8EC]">
+                  <SelectTrigger className="mt-1.5 border-[#E4E7F0]">
                     <SelectValue placeholder="Select interviewer..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -454,16 +454,16 @@ export function InterviewScheduler() {
 
               {/* Notes/Agenda */}
               <div>
-                <Label className="text-[#05264e] font-medium text-sm">Agenda / Notes</Label>
+                <Label className="text-[#0E0E23] font-medium text-sm">Agenda / Notes</Label>
                 <Textarea value={agendaNotes} onChange={e => setAgendaNotes(e.target.value)}
                   placeholder="Topics to cover, preparation notes, etc."
-                  className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)] min-h-[80px]" />
+                  className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)] min-h-[80px]" />
               </div>
 
               {/* Submit */}
               <div className="flex justify-end gap-3 pt-2">
                 <Button variant="outline" onClick={() => setShowScheduleDialog(false)}
-                  className="border-[#E4E8EC] text-[#66789C]">
+                  className="border-[#E4E7F0] text-[#7F839A]">
                   Cancel
                 </Button>
                 <Button onClick={handleSchedule} disabled={scheduling || !selectedAppId || !scheduledDate || !scheduledTime}
@@ -483,7 +483,7 @@ export function InterviewScheduler() {
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               statusFilter === s
                 ? 'bg-[var(--theme-primary)] text-white'
-                : 'bg-white border border-[#E4E8EC] text-[#66789C] hover:border-[#CBD5E1]'
+                : 'bg-white border border-[#E4E7F0] text-[#7F839A] hover:border-[#CBD5E1]'
             }`}
             style={statusFilter === s ? { backgroundColor: theme.primary } : undefined}>
             {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
@@ -495,17 +495,17 @@ export function InterviewScheduler() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
-            <div key={i} className="bg-white rounded-xl p-4 border border-[#E4E8EC] animate-pulse">
-              <div className="h-4 bg-[#F0F2F5] rounded w-1/3 mb-2" />
-              <div className="h-3 bg-[#F0F2F5] rounded w-2/3" />
+            <div key={i} className="bg-white rounded-xl p-4 border border-[#E4E7F0] animate-pulse">
+              <div className="h-4 bg-[#EAEDF7] rounded w-1/3 mb-2" />
+              <div className="h-3 bg-[#EAEDF7] rounded w-2/3" />
             </div>
           ))}
         </div>
       ) : filteredInterviews.length === 0 ? (
-        <div className="bg-white rounded-xl p-8 text-center border border-[#E4E8EC]">
+        <div className="bg-white rounded-xl p-8 text-center border border-[#E4E7F0]">
           <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-          <p className="text-sm text-[#66789C]">No interviews found</p>
-          <p className="text-xs text-[#66789C] mt-1">Schedule an interview to get started</p>
+          <p className="text-sm text-[#7F839A]">No interviews found</p>
+          <p className="text-xs text-[#7F839A] mt-1">Schedule an interview to get started</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -513,26 +513,26 @@ export function InterviewScheduler() {
             const scheduledDate = new Date(intv.scheduledAt)
             const isUpcoming = intv.status === 'scheduled' && scheduledDate > new Date()
             return (
-              <div key={intv.id} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E8EC]">
+              <div key={intv.id} className="stat-card-hover bg-white rounded-xl p-4 border border-[#E4E7F0]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-[#E4E8EC] flex-shrink-0"
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-[#E4E7F0] flex-shrink-0"
                       style={{ background: `linear-gradient(to bottom right, ${theme.primary}1A, ${theme.primaryRing}1A)` }}>
                       <Calendar className="h-5 w-5" style={{ color: theme.primary }} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-[#05264e] text-sm truncate">
+                      <h3 className="font-semibold text-[#0E0E23] text-sm truncate">
                         {intv.user?.name || 'Candidate'}
                       </h3>
-                      <p className="text-[10px] text-[#66789C] truncate">
+                      <p className="text-[10px] text-[#7F839A] truncate">
                         {intv.application?.job?.title || 'Position'} &bull; {intv.application?.job?.corporate?.companyName || 'Company'}
                       </p>
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <span className="text-[10px] text-[#66789C] flex items-center gap-1">
+                        <span className="text-[10px] text-[#7F839A] flex items-center gap-1">
                           <Clock className="h-2.5 w-2.5" />
                           {scheduledDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} at {scheduledDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        <span className="text-[10px] text-[#66789C]">• {intv.duration} min</span>
+                        <span className="text-[10px] text-[#7F839A]">• {intv.duration} min</span>
                         {intv.meetingLink && (
                           <a href={intv.meetingLink} target="_blank" rel="noopener noreferrer"
                             className="text-[10px] text-[var(--theme-primary)] flex items-center gap-1 hover:underline"
@@ -545,7 +545,7 @@ export function InterviewScheduler() {
                   </div>
                   <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                     {getStatusBadge(intv.status)}
-                    <Badge variant="outline" className="text-[10px] h-5 px-2 border-0 bg-[#F9FAFB] text-[#66789C]">
+                    <Badge variant="outline" className="text-[10px] h-5 px-2 border-0 bg-[#F6F9FB] text-[#7F839A]">
                       {intv.type}
                     </Badge>
                   </div>
@@ -553,11 +553,11 @@ export function InterviewScheduler() {
 
                 {/* Actions */}
                 {intv.status !== 'cancelled' && intv.status !== 'completed' && (
-                  <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-[#F0F2F5]">
+                  <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-[#EAEDF7]">
                     {isUpcoming && (
                       <>
                         <Button size="sm" variant="outline"
-                          className="text-[10px] h-7 border-[#E4E8EC] text-[#66789C]"
+                          className="text-[10px] h-7 border-[#E4E7F0] text-[#7F839A]"
                           onClick={() => {
                             setSelectedInterview(intv)
                             setShowFeedbackDialog(true)
@@ -576,15 +576,15 @@ export function InterviewScheduler() {
 
                 {/* Completed interview feedback summary */}
                 {intv.status === 'completed' && intv.feedback && (
-                  <div className="mt-3 pt-3 border-t border-[#F0F2F5]">
-                    <p className="text-[10px] text-[#66789C] font-medium mb-1">Feedback</p>
-                    <p className="text-xs text-[#05264e] line-clamp-2">{intv.feedback}</p>
+                  <div className="mt-3 pt-3 border-t border-[#EAEDF7]">
+                    <p className="text-[10px] text-[#7F839A] font-medium mb-1">Feedback</p>
+                    <p className="text-xs text-[#0E0E23] line-clamp-2">{intv.feedback}</p>
                     {intv.rating && (
                       <div className="flex items-center gap-1 mt-1">
                         {[1,2,3,4,5].map(s => (
-                          <span key={s} className={`text-xs ${s <= Math.round(intv.rating!) ? 'text-[#F59E0B]' : 'text-[#E4E8EC]'}`}>★</span>
+                          <span key={s} className={`text-xs ${s <= Math.round(intv.rating!) ? 'text-[#F59E0B]' : 'text-[#E4E7F0]'}`}>★</span>
                         ))}
-                        <span className="text-[10px] text-[#66789C] ml-1">{intv.rating}/5</span>
+                        <span className="text-[10px] text-[#7F839A] ml-1">{intv.rating}/5</span>
                       </div>
                     )}
                   </div>
@@ -599,34 +599,34 @@ export function InterviewScheduler() {
       <Dialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#05264e]">Add Interview Feedback</DialogTitle>
+            <DialogTitle className="text-lg font-bold text-[#0E0E23]">Add Interview Feedback</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
             {selectedInterview && (
-              <p className="text-xs text-[#66789C]">
+              <p className="text-xs text-[#7F839A]">
                 Interview with <strong>{selectedInterview.user?.name}</strong> for {selectedInterview.application?.job?.title}
               </p>
             )}
             <div>
-              <Label className="text-[#05264e] font-medium text-sm">Rating</Label>
+              <Label className="text-[#0E0E23] font-medium text-sm">Rating</Label>
               <div className="flex gap-1 mt-1.5">
                 {[1,2,3,4,5].map(s => (
                   <button key={s} type="button" onClick={() => setRating(s)}
-                    className={`text-2xl transition-colors ${s <= rating ? 'text-[#F59E0B]' : 'text-[#E4E8EC]'}`}>
+                    className={`text-2xl transition-colors ${s <= rating ? 'text-[#F59E0B]' : 'text-[#E4E7F0]'}`}>
                     ★
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <Label className="text-[#05264e] font-medium text-sm">Feedback</Label>
+              <Label className="text-[#0E0E23] font-medium text-sm">Feedback</Label>
               <Textarea value={feedback} onChange={e => setFeedback(e.target.value)}
                 placeholder="Share your assessment of the candidate..."
-                className="mt-1.5 border-[#E4E8EC] focus:border-[var(--theme-primary)] min-h-[100px]" />
+                className="mt-1.5 border-[#E4E7F0] focus:border-[var(--theme-primary)] min-h-[100px]" />
             </div>
             <div className="flex justify-end gap-3">
               <Button variant="outline" onClick={() => setShowFeedbackDialog(false)}
-                className="border-[#E4E8EC] text-[#66789C]">Cancel</Button>
+                className="border-[#E4E7F0] text-[#7F839A]">Cancel</Button>
               <Button onClick={handleAddFeedback}
                 className="bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white font-semibold rounded-lg">
                 Submit Feedback

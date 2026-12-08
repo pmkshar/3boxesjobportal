@@ -35,7 +35,7 @@ function OtpBoxes({ digits, onChange }: { digits: string[]; onChange: (index: nu
           value={digit}
           onChange={e => onChange(index, e.target.value)}
           onKeyDown={e => handleKeyDown(index, e)}
-          className="w-11 h-12 text-center text-lg font-bold border-2 focus:border-[#05264e] rounded-lg"
+          className="w-11 h-12 text-center text-lg font-bold border-2 focus:border-[#0E0E23] rounded-lg"
           autoFocus={index === 0}
         />
       ))}
@@ -133,11 +133,11 @@ export function EmailVerificationPanel({ email, onVerified }: { email: string; o
           <CheckCircle2 className="h-6 w-6 text-green-600" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Email confirmed!</h2>
-          <p className="text-sm text-[#66789C] mt-1">Your account is ready. Sign in to start using 3 Boxes Jobs.</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Email confirmed!</h2>
+          <p className="text-sm text-[#7F839A] mt-1">Your account is ready. Sign in to start using 3 Boxes Jobs.</p>
         </div>
         <Link href={`/login?email=${encodeURIComponent(email)}`}>
-          <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]">Sign In</Button>
+          <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]">Sign In</Button>
         </Link>
       </div>
     )
@@ -146,12 +146,12 @@ export function EmailVerificationPanel({ email, onVerified }: { email: string; o
   return (
     <div className="space-y-5 mt-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
-          <Mail className="h-5 w-5 text-[#05264e]" />
+        <div className="w-10 h-10 rounded-lg bg-[#0E0E23]/10 flex items-center justify-center">
+          <Mail className="h-5 w-5 text-[#0E0E23]" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Confirm your email</h2>
-          <p className="text-xs text-[#66789C]">We sent a 6-digit code to <span className="font-medium text-[#05264e]">{email}</span></p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Confirm your email</h2>
+          <p className="text-xs text-[#7F839A]">We sent a 6-digit code to <span className="font-medium text-[#0E0E23]">{email}</span></p>
         </div>
       </div>
 
@@ -159,16 +159,16 @@ export function EmailVerificationPanel({ email, onVerified }: { email: string; o
 
       {error && <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>}
 
-      <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={verify} disabled={verifying}>
+      <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={verify} disabled={verifying}>
         {verifying ? 'Verifying...' : 'Verify Email'} <ShieldCheck className="ml-1 h-4 w-4" />
       </Button>
 
-      <p className="text-center text-sm text-[#66789C]">
+      <p className="text-center text-sm text-[#7F839A]">
         Didn&apos;t get the code?{' '}
         <button
           onClick={resend}
           disabled={cooldown > 0 || loading}
-          className="font-semibold text-[#05264e] hover:text-[#3c65f5] disabled:text-gray-400 disabled:cursor-not-allowed"
+          className="font-semibold text-[#0E0E23] hover:text-[#4d7cff] disabled:text-gray-400 disabled:cursor-not-allowed"
         >
           {cooldown > 0 ? `Resend in ${cooldown}s` : loading ? 'Sending...' : 'Resend code'}
         </button>
@@ -220,14 +220,14 @@ export function ForgotPasswordPanel({ onBack, initialEmail }: { onBack: () => vo
             <Mail className="h-5 w-5 text-green-600" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#05264e]">Check your inbox</h2>
-            <p className="text-xs text-[#66789C]">A password-reset link was sent to <span className="font-medium text-[#05264e]">{email}</span></p>
+            <h2 className="text-lg font-semibold text-[#0E0E23]">Check your inbox</h2>
+            <p className="text-xs text-[#7F839A]">A password-reset link was sent to <span className="font-medium text-[#0E0E23]">{email}</span></p>
           </div>
         </div>
-        <p className="text-sm text-[#66789C]">
+        <p className="text-sm text-[#7F839A]">
           The link is valid for <strong>60 minutes</strong> and can be used once. If it doesn&apos;t arrive within a few minutes, check your spam folder.
         </p>
-        <button onClick={onBack} className="flex items-center gap-1.5 text-sm font-medium text-[#05264e] hover:text-[#3c65f5]">
+        <button onClick={onBack} className="flex items-center gap-1.5 text-sm font-medium text-[#0E0E23] hover:text-[#4d7cff]">
           <ArrowLeft className="h-4 w-4" /> Back to sign in
         </button>
       </div>
@@ -237,12 +237,12 @@ export function ForgotPasswordPanel({ onBack, initialEmail }: { onBack: () => vo
   return (
     <div className="space-y-4 mt-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-[#05264e]/10 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-lg bg-[#0E0E23]/10 flex items-center justify-center">
           <LockIcon />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-[#05264e]">Forgot your password?</h2>
-          <p className="text-xs text-[#66789C]">Enter your account email and we&apos;ll send you a reset link.</p>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">Forgot your password?</h2>
+          <p className="text-xs text-[#7F839A]">Enter your account email and we&apos;ll send you a reset link.</p>
         </div>
       </div>
 
@@ -266,7 +266,7 @@ export function ForgotPasswordPanel({ onBack, initialEmail }: { onBack: () => vo
 
       {error && <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-sm text-red-600">{error}</div>}
 
-      <Button className="w-full h-11 bg-[#05264e] hover:bg-[#3c65f5]" onClick={submit} disabled={loading}>
+      <Button className="w-full h-11 bg-[#0E0E23] hover:bg-[#4d7cff]" onClick={submit} disabled={loading}>
         {loading ? 'Sending...' : 'Send reset link'} <Mail className="ml-1 h-4 w-4" />
       </Button>
 
@@ -279,7 +279,7 @@ export function ForgotPasswordPanel({ onBack, initialEmail }: { onBack: () => vo
 
 function LockIcon() {
   return (
-    <svg className="h-5 w-5 text-[#05264e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg className="h-5 w-5 text-[#0E0E23]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <rect x="5" y="11" width="14" height="10" rx="2" />
       <path d="M8 11V7a4 4 0 118 0v4" />
     </svg>

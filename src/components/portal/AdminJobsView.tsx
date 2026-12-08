@@ -200,10 +200,10 @@ export function AdminJobsView() {
 
   return (
     <div className="space-y-4">
-      <Card className="border-[#E4E8EC]">
+      <Card className="border-[#E4E7F0]">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-3">
           <div>
-            <CardTitle className="text-lg text-[#05264e] flex items-center gap-2">
+            <CardTitle className="text-lg text-[#0E0E23] flex items-center gap-2">
               <Briefcase className="h-5 w-5" /> Jobs &amp; Companies
             </CardTitle>
             <CardDescription>
@@ -215,12 +215,12 @@ export function AdminJobsView() {
           <div className="flex gap-2">
             <Button size="sm" variant={subTab === 'jobs' ? 'default' : 'outline'}
               onClick={() => setSubTab('jobs')}
-              className={subTab === 'jobs' ? 'bg-[#05264e] text-white hover:bg-[#05264e]/90' : 'border-[#E4E8EC] text-[#05264e]'}>
+              className={subTab === 'jobs' ? 'bg-[#0E0E23] text-white hover:bg-[#0E0E23]/90' : 'border-[#E4E7F0] text-[#0E0E23]'}>
               <Briefcase className="h-3.5 w-3.5 mr-1" /> Jobs
             </Button>
             <Button size="sm" variant={subTab === 'companies' ? 'default' : 'outline'}
               onClick={() => setSubTab('companies')}
-              className={subTab === 'companies' ? 'bg-[#05264e] text-white hover:bg-[#05264e]/90' : 'border-[#E4E8EC] text-[#05264e]'}>
+              className={subTab === 'companies' ? 'bg-[#0E0E23] text-white hover:bg-[#0E0E23]/90' : 'border-[#E4E7F0] text-[#0E0E23]'}>
               <Building2 className="h-3.5 w-3.5 mr-1" /> Companies
             </Button>
           </div>
@@ -238,7 +238,7 @@ export function AdminJobsView() {
                 <div className="flex flex-wrap gap-1.5">
                   {(['DRAFT', 'ACTIVE', 'PAUSED', 'CLOSED', 'ARCHIVED', 'all'] as const).map(s => (
                     <button key={s} onClick={() => setStatusFilter(s)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${statusFilter === s ? 'bg-[#05264e] text-white' : 'bg-[#F5F7FC] text-[#05264e] hover:bg-[#E4E8EC]'}`}>
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${statusFilter === s ? 'bg-[#0E0E23] text-white' : 'bg-[#F6F9FB] text-[#0E0E23] hover:bg-[#E4E7F0]'}`}>
                       {s === 'all' ? 'All' : JOB_STATUS_META[s].label}
                       {s !== 'all' && statusCounts[s] ? ` (${statusCounts[s]})` : ''}
                     </button>
@@ -246,18 +246,18 @@ export function AdminJobsView() {
                 </div>
                 <div className="flex gap-2">
                   <div className="relative">
-                    <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#66789C]" />
+                    <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#7F839A]" />
                     <Input value={search} onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-                      placeholder="Search title or company…" className="pl-8 h-9 w-48 text-sm border-[#E4E8EC]" />
+                      placeholder="Search title or company…" className="pl-8 h-9 w-48 text-sm border-[#E4E7F0]" />
                   </div>
-                  <Button size="sm" variant="outline" onClick={loadJobs} className="border-[#E4E8EC]">
+                  <Button size="sm" variant="outline" onClick={loadJobs} className="border-[#E4E7F0]">
                     <RefreshCw className={`h-4 w-4 ${loadingJobs ? 'animate-spin' : ''}`} />
                   </Button>
                 </div>
               </div>
 
               {jobs.length === 0 && !loadingJobs ? (
-                <p className="text-sm text-[#66789C] py-6 text-center">
+                <p className="text-sm text-[#7F839A] py-6 text-center">
                   {statusFilter === 'DRAFT' ? 'No postings waiting for approval.' : 'No jobs match this filter.'}
                 </p>
               ) : (
@@ -282,8 +282,8 @@ export function AdminJobsView() {
                         return (
                           <TableRow key={job.id}>
                             <TableCell className="text-sm max-w-[280px]">
-                              <p className="font-medium text-[#05264e] truncate" title={title}>{title}</p>
-                              <p className="text-xs text-[#66789C] truncate">
+                              <p className="font-medium text-[#0E0E23] truncate" title={title}>{title}</p>
+                              <p className="text-xs text-[#7F839A] truncate">
                                 {company || '—'} · {job.applicationCount} application{job.applicationCount === 1 ? '' : 's'}
                                 {job.postedBy?.role === 'RECRUITER' ? ' · via recruiter' : ''}
                               </p>
@@ -293,7 +293,7 @@ export function AdminJobsView() {
                             </TableCell>
                             <TableCell className="text-sm capitalize whitespace-nowrap">{job.jobType}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{salaryText(job)}</TableCell>
-                            <TableCell className="text-xs text-[#66789C] whitespace-nowrap">{shortDate(job.postedDate)}</TableCell>
+                            <TableCell className="text-xs text-[#7F839A] whitespace-nowrap">{shortDate(job.postedDate)}</TableCell>
                             <TableCell><StatusChip status={job.status} /></TableCell>
                             <TableCell className="text-right whitespace-nowrap">
                               <div className="flex justify-end gap-1">
@@ -313,7 +313,7 @@ export function AdminJobsView() {
                                 )}
                                 <Button size="icon" variant="outline" title="Edit job" aria-label="Edit job"
                                   onClick={() => setEditingJob(job)}
-                                  className="size-8 border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                                  className="size-8 border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]">
                                   <Pencil className="h-4 w-4" />
                                 </Button>
                                 <Button size="icon" variant="outline" title="Delete job" aria-label="Delete job"
@@ -322,7 +322,7 @@ export function AdminJobsView() {
                                   {deletingJobId === job.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                                 </Button>
                                 <a href={`/jobs/${job.id}`} target="_blank" rel="noreferrer"
-                                  className="inline-flex items-center justify-center size-8 rounded-md border border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]"
+                                  className="inline-flex items-center justify-center size-8 rounded-md border border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]"
                                   title="Open the public job page" aria-label="Open the public job page">
                                   <ExternalLink className="h-4 w-4" />
                                 </a>
@@ -340,17 +340,17 @@ export function AdminJobsView() {
             <>
               <div className="flex justify-end gap-2 mb-3">
                 <div className="relative">
-                  <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#66789C]" />
+                  <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#7F839A]" />
                   <Input value={companySearch} onChange={(e: ChangeEvent<HTMLInputElement>) => setCompanySearch(e.target.value)}
-                    placeholder="Search company…" className="pl-8 h-9 w-48 text-sm border-[#E4E8EC]" />
+                    placeholder="Search company…" className="pl-8 h-9 w-48 text-sm border-[#E4E7F0]" />
                 </div>
-                <Button size="sm" variant="outline" onClick={loadCompanies} className="border-[#E4E8EC]">
+                <Button size="sm" variant="outline" onClick={loadCompanies} className="border-[#E4E7F0]">
                   <RefreshCw className={`h-4 w-4 ${loadingCompanies ? 'animate-spin' : ''}`} />
                 </Button>
               </div>
 
               {companies.length === 0 && !loadingCompanies ? (
-                <p className="text-sm text-[#66789C] py-6 text-center">No companies yet.</p>
+                <p className="text-sm text-[#7F839A] py-6 text-center">No companies yet.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
@@ -375,8 +375,8 @@ export function AdminJobsView() {
                         return (
                           <TableRow key={c.id}>
                             <TableCell className="text-sm max-w-[220px]">
-                              <p className="font-medium text-[#05264e] truncate" title={companyName}>{companyName}</p>
-                              <p className="text-xs text-[#66789C] truncate">{companyEmail || '—'}</p>
+                              <p className="font-medium text-[#0E0E23] truncate" title={companyName}>{companyName}</p>
+                              <p className="text-xs text-[#7F839A] truncate">{companyEmail || '—'}</p>
                             </TableCell>
                             <TableCell className="text-sm whitespace-nowrap max-w-[150px] truncate" title={industry}>{industry || '—'}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{c.companySize || '—'}</TableCell>
@@ -384,16 +384,16 @@ export function AdminJobsView() {
                             <TableCell>
                               <div className="flex items-center gap-1.5">
                                 <VerificationChip status={verificationStatus} />
-                                {docCount > 0 && <span className="text-[10px] text-[#66789C]" title={`${docCount} documents uploaded`}>{docCount} doc{docCount === 1 ? '' : 's'}</span>}
+                                {docCount > 0 && <span className="text-[10px] text-[#7F839A]" title={`${docCount} documents uploaded`}>{docCount} doc{docCount === 1 ? '' : 's'}</span>}
                               </div>
                             </TableCell>
                             <TableCell className="text-right space-x-2 whitespace-nowrap">
                               <Button size="sm" variant="outline" onClick={() => setReviewingCompany(c)}
-                                className="border-[#3c65f5] text-[#3c65f5] hover:bg-[#F5F7FC]">
+                                className="border-[#4d7cff] text-[#4d7cff] hover:bg-[#F6F9FB]">
                                 <Eye className="h-3 w-3 mr-1" />Review
                               </Button>
                               <Button size="sm" variant="outline" onClick={() => setEditingCompany(c)}
-                                className="border-[#E4E8EC] text-[#05264e] hover:bg-[#F5F7FC]">
+                                className="border-[#E4E7F0] text-[#0E0E23] hover:bg-[#F6F9FB]">
                                 <Pencil className="h-3 w-3 mr-1" />Edit
                               </Button>
                             </TableCell>
@@ -492,7 +492,7 @@ function EditJobDialog({ job, onClose, onSaved }: { job: AdminJob; onClose: () =
     <Dialog open onOpenChange={open => { if (!open) onClose() }}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">Edit job — {plainText(job.corporate?.companyName) || 'unknown company'}</DialogTitle>
+          <DialogTitle className="text-[#0E0E23]">Edit job — {plainText(job.corporate?.companyName) || 'unknown company'}</DialogTitle>
           <DialogDescription>
             Approve it (status → Active) to publish it on the portal, or reject it (status → Rejected).
           </DialogDescription>
@@ -500,73 +500,73 @@ function EditJobDialog({ job, onClose, onSaved }: { job: AdminJob; onClose: () =
         {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Job title *</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Job title *</Label>
             <Input value={form.title} onChange={set('title')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Status</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Status</Label>
             <select value={form.status} onChange={(e: ChangeEvent<HTMLSelectElement>) => setForm(p => ({ ...p, status: e.target.value }))}
-              className="w-full h-9 rounded-md border border-[#E4E8EC] bg-white px-3 text-sm">
+              className="w-full h-9 rounded-md border border-[#E4E7F0] bg-white px-3 text-sm">
               {Object.entries(JOB_STATUS_META).map(([value, meta]) => (
                 <option key={value} value={value}>{meta.label}</option>
               ))}
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Job type</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Job type</Label>
             <select value={form.jobType} onChange={(e: ChangeEvent<HTMLSelectElement>) => setForm(p => ({ ...p, jobType: e.target.value }))}
-              className="w-full h-9 rounded-md border border-[#E4E8EC] bg-white px-3 text-sm">
+              className="w-full h-9 rounded-md border border-[#E4E7F0] bg-white px-3 text-sm">
               {JOB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Location</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Location</Label>
             <Input value={form.location} onChange={set('location')} className="text-sm" placeholder="Hyderabad" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Openings</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Openings</Label>
             <Input type="number" min={1} value={form.openings} onChange={set('openings')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Salary min (LPA)</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Salary min (LPA)</Label>
             <Input type="number" min={0} value={form.salaryMin} onChange={set('salaryMin')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Salary max (LPA)</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Salary max (LPA)</Label>
             <Input type="number" min={0} value={form.salaryMax} onChange={set('salaryMax')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Min experience (years)</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Min experience (years)</Label>
             <Input type="number" min={0} value={form.experienceMin} onChange={set('experienceMin')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Max experience (years)</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Max experience (years)</Label>
             <Input type="number" min={0} value={form.experienceMax} onChange={set('experienceMax')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Contact e-mail</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Contact e-mail</Label>
             <Input type="email" value={form.contactEmail} onChange={set('contactEmail')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Contact phone</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Contact phone</Label>
             <Input value={form.contactPhone} onChange={set('contactPhone')} className="text-sm" />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Apply URL</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Apply URL</Label>
             <Input value={form.applyUrl} onChange={set('applyUrl')} className="text-sm" placeholder="https://company.com/careers" />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Skills (comma-separated)</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Skills (comma-separated)</Label>
             <Input value={form.skills} onChange={set('skills')} className="text-sm" />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Description</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Description</Label>
             <Textarea value={form.description} onChange={set('description')} className="min-h-[110px] text-sm" />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={saving} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+          <Button onClick={save} disabled={saving} className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
             Save changes
           </Button>
@@ -628,7 +628,7 @@ function EditCompanyDialog({ company, onClose, onSaved }: { company: AdminCompan
     <Dialog open onOpenChange={open => { if (!open) onClose() }}>
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#05264e]">Edit company — {plainText(company.companyName)}</DialogTitle>
+          <DialogTitle className="text-[#0E0E23]">Edit company — {plainText(company.companyName)}</DialogTitle>
           <DialogDescription>
             These fields are the live company overview / info shown on the public Find Jobs pages.
           </DialogDescription>
@@ -636,58 +636,58 @@ function EditCompanyDialog({ company, onClose, onSaved }: { company: AdminCompan
         {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Company name *</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Company name *</Label>
             <Input value={form.companyName} onChange={set('companyName')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Industry</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Industry</Label>
             <Input value={form.industry} onChange={set('industry')} className="text-sm" placeholder="Information Technology" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Company size</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Company size</Label>
             <select value={form.companySize} onChange={(e: ChangeEvent<HTMLSelectElement>) => setForm(p => ({ ...p, companySize: e.target.value }))}
-              className="w-full h-9 rounded-md border border-[#E4E8EC] bg-white px-3 text-sm">
+              className="w-full h-9 rounded-md border border-[#E4E7F0] bg-white px-3 text-sm">
               <option value="">Not disclosed</option>
               {COMPANY_SIZES.map(s => <option key={s} value={s}>{s} employees</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Website</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Website</Label>
             <Input value={form.website} onChange={set('website')} className="text-sm" placeholder="https://company.com" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Location</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Location</Label>
             <Input value={form.location} onChange={set('location')} className="text-sm" placeholder="Hyderabad" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Founded year</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Founded year</Label>
             <Input type="number" min={1800} max={2100} value={form.foundedYear} onChange={set('foundedYear')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">LinkedIn URL</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">LinkedIn URL</Label>
             <Input value={form.linkedInUrl} onChange={set('linkedInUrl')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Contact e-mail</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Contact e-mail</Label>
             <Input type="email" value={form.contactEmail} onChange={set('contactEmail')} className="text-sm" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#05264e]">Contact phone</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Contact phone</Label>
             <Input value={form.contactPhone} onChange={set('contactPhone')} className="text-sm" />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-medium text-[#05264e]">Company overview</Label>
+            <Label className="text-xs font-medium text-[#0E0E23]">Company overview</Label>
             <Textarea value={form.description} onChange={set('description')} className="min-h-[90px] text-sm"
               placeholder="What the company does — shown as the overview on the job pages." />
           </div>
-          <label className="flex items-center gap-2 sm:col-span-2 text-sm text-[#05264e] cursor-pointer">
+          <label className="flex items-center gap-2 sm:col-span-2 text-sm text-[#0E0E23] cursor-pointer">
             <input type="checkbox" checked={form.isVerified} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, isVerified: e.target.checked }))} />
             Verified company (shows the verified badge on the portal)
           </label>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={saving} className="bg-[#05264e] hover:bg-[#05264e]/90 text-white">
+          <Button onClick={save} disabled={saving} className="bg-[#0E0E23] hover:bg-[#0E0E23]/90 text-white">
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
             Save changes
           </Button>

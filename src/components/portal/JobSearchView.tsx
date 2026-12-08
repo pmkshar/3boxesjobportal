@@ -23,10 +23,10 @@ import {
 
 // Green color palette (3 Boxes brand)
 const S = {
-  primary: '#05264e',
-  primaryHover: '#3c65f5',
-  accent: '#3c65f5',
-  success: '#3c65f5',
+  primary: '#0E0E23',
+  primaryHover: '#4d7cff',
+  accent: '#4d7cff',
+  success: '#4d7cff',
   danger: '#d93025',
   textPrimary: '#202124',
   textSecondary: '#5f6368',
@@ -37,7 +37,7 @@ const S = {
 
 // Company color palette for avatars
 const companyColors = [
-  'bg-[#05264e]', 'bg-[#3c65f5]', 'bg-[#3c65f5]', 'bg-[#d93025]',
+  'bg-[#0E0E23]', 'bg-[#4d7cff]', 'bg-[#4d7cff]', 'bg-[#d93025]',
   'bg-[#7c66ff]', 'bg-[#a55fff]', 'bg-[#00cc9a]', 'bg-[#2869fe]',
 ]
 
@@ -304,13 +304,13 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
     return (
       <div className="fixed inset-0 z-50 bg-white overflow-y-auto">
         {/* Sticky top action bar */}
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-[#05264e] to-[#3c65f5] py-3 px-4 sm:px-6 shadow-lg">
+        <div className="sticky top-0 z-10 bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] py-3 px-4 sm:px-6 shadow-lg">
           <div className="max-w-5xl mx-auto flex items-center gap-3">
             <button onClick={() => { setSelectedJob(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="flex items-center gap-2 text-white/90 hover:text-white text-sm transition-colors group bg-white/10 hover:bg-white/20 rounded-lg px-3 py-2">
               <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" /> Back to Jobs
             </button>
             <div className="flex-1" />
-            <Button className="bg-[#3c65f5] hover:bg-[#e85a05] text-[#202124] font-semibold h-9 px-5 shadow-md" disabled={applying} onClick={() => handleApply(selectedJob.id)}>
+            <Button className="bg-[#4d7cff] hover:bg-[#e85a05] text-[#202124] font-semibold h-9 px-5 shadow-md" disabled={applying} onClick={() => handleApply(selectedJob.id)}>
               {applying ? 'Applying...' : 'Apply Now'}
             </Button>
             <Button variant="outline" className="h-9 px-3 bg-transparent border-white/20 text-white hover:bg-white/20" onClick={(e) => toggleSave(selectedJob.id, e)}>
@@ -320,7 +320,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
         </div>
 
         {/* Job Header - Green banner */}
-        <div className="relative bg-gradient-to-r from-[#05264e] to-[#3c65f5] pb-8 pt-4 px-4 sm:px-6 overflow-hidden">
+        <div className="relative bg-gradient-to-r from-[#0E0E23] to-[#4d7cff] pb-8 pt-4 px-4 sm:px-6 overflow-hidden">
           <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'}} />
           <div className="max-w-5xl mx-auto relative z-10">
             <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -371,7 +371,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                     <ul className="space-y-2.5">
                       {selectedJob.responsibilities.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
                         <li key={i} className="flex items-start gap-2.5 text-[#5f6368] text-[15px] leading-[22px]">
-                          <CheckCircle2 className="h-5 w-5 text-[#05264e] flex-shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-5 w-5 text-[#0E0E23] flex-shrink-0 mt-0.5" />
                           <span>{line.replace(/^[-•*]\s*/, '')}</span>
                         </li>
                       ))}
@@ -387,7 +387,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                     <ul className="space-y-2.5">
                       {selectedJob.requirements.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
                         <li key={i} className="flex items-start gap-2.5 text-[#5f6368] text-[15px] leading-[22px]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#05264e] flex-shrink-0 mt-2" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E23] flex-shrink-0 mt-2" />
                           <span>{line.replace(/^[-•*]\s*/, '')}</span>
                         </li>
                       ))}
@@ -401,15 +401,15 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   <h3 className="font-semibold text-[#202124] text-lg mb-4">Share This Job</h3>
                   <div className="flex gap-3">
                     <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#05264e] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0E0E23] text-white text-sm font-medium hover:opacity-90 transition-opacity">
                       <Facebook className="h-4 w-4" /> Facebook
                     </a>
                     <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(selectedJob.title + ' — ' + (selectedJob.corporate?.companyName || ''))}`} target="_blank" rel="noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4d7cff] text-white text-sm font-medium hover:opacity-90 transition-opacity">
                       <Twitter className="h-4 w-4" /> Twitter
                     </a>
                     <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3c65f5] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4d7cff] text-white text-sm font-medium hover:opacity-90 transition-opacity">
                       <Linkedin className="h-4 w-4" /> LinkedIn
                     </a>
                   </div>
@@ -433,16 +433,16 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                               {getCompanyInitial(job.corporate?.companyName)}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h4 className="font-medium text-[#202124] text-sm group-hover:text-[#05264e] transition-colors truncate">{job.title}</h4>
+                              <h4 className="font-medium text-[#202124] text-sm group-hover:text-[#0E0E23] transition-colors truncate">{job.title}</h4>
                               <div className="flex items-center gap-3 text-xs text-[#5f6368] mt-0.5">
                                 <span className="flex items-center gap-1"><Building2 className="h-3 w-3" /> {job.corporate?.companyName}</span>
                                 <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {job.location || 'Remote'}</span>
-                                <span className="font-medium text-[#05264e]">{formatSalary(job.salaryMin, job.salaryMax)}</span>
+                                <span className="font-medium text-[#0E0E23]">{formatSalary(job.salaryMin, job.salaryMax)}</span>
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-1 flex-shrink-0">
-                              <Badge className="bg-[rgba(22,163,74,0.15)] text-[#05264e] border-0 text-[11px] rounded-full px-3">{job.jobType}</Badge>
-                              {job.isRemote && <Badge className="bg-[rgba(4,163,49,0.15)] text-[#3c65f5] border-0 text-[11px] rounded-full px-3">Remote</Badge>}
+                              <Badge className="bg-[rgba(22,163,74,0.15)] text-[#0E0E23] border-0 text-[11px] rounded-full px-3">{job.jobType}</Badge>
+                              {job.isRemote && <Badge className="bg-[rgba(4,163,49,0.15)] text-[#4d7cff] border-0 text-[11px] rounded-full px-3">Remote</Badge>}
                             </div>
                           </div>
                         </CardContent>
@@ -460,13 +460,13 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   <h4 className="font-semibold text-[#202124] mb-4">Job Overview</h4>
                   <div className="space-y-4">
                     {[
-                      { icon: CalendarDays, label: 'Date Posted', value: selectedJob.postedDate ? timeAgo(selectedJob.postedDate) : 'Recently', color: 'text-[#05264e]' },
+                      { icon: CalendarDays, label: 'Date Posted', value: selectedJob.postedDate ? timeAgo(selectedJob.postedDate) : 'Recently', color: 'text-[#0E0E23]' },
                       { icon: Clock, label: 'Expiration', value: selectedJob.closingDate ? timeAgo(selectedJob.closingDate) : 'Not specified', color: 'text-[#5f6368]' },
-                      { icon: MapPin, label: 'Location', value: selectedJob.location || 'Remote', color: 'text-[#3c65f5]' },
-                      { icon: Briefcase, label: 'Job Title', value: selectedJob.title, color: 'text-[#05264e]' },
-                      { icon: Clock, label: 'Hours', value: selectedJob.jobType === 'part-time' ? 'Part Time' : 'Full Time', color: 'text-[#3c65f5]' },
-                      { icon: Star, label: 'Rate', value: selectedJob.jobType || 'Full Time', color: 'text-[#05264e]' },
-                      { icon: IndianRupee, label: 'Salary', value: formatSalary(selectedJob.salaryMin, selectedJob.salaryMax), color: 'text-[#3c65f5]' },
+                      { icon: MapPin, label: 'Location', value: selectedJob.location || 'Remote', color: 'text-[#4d7cff]' },
+                      { icon: Briefcase, label: 'Job Title', value: selectedJob.title, color: 'text-[#0E0E23]' },
+                      { icon: Clock, label: 'Hours', value: selectedJob.jobType === 'part-time' ? 'Part Time' : 'Full Time', color: 'text-[#4d7cff]' },
+                      { icon: Star, label: 'Rate', value: selectedJob.jobType || 'Full Time', color: 'text-[#0E0E23]' },
+                      { icon: IndianRupee, label: 'Salary', value: formatSalary(selectedJob.salaryMin, selectedJob.salaryMax), color: 'text-[#4d7cff]' },
                     ].map((item, i) => (
                       <div key={i} className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-lg bg-[#f5f7fc] flex items-center justify-center flex-shrink-0">
@@ -488,7 +488,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                     <h4 className="font-semibold text-[#202124] mb-4">Job Skills</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedJob.skills.split(',').map((s: string) => (
-                        <Badge key={s.trim()} className="bg-[#f5f7fc] text-[#5f6368] border border-[#ecedf2] hover:bg-[#eff2fb] hover:text-[#05264e] rounded-md px-3 py-1.5 text-sm font-normal transition-colors cursor-pointer">
+                        <Badge key={s.trim()} className="bg-[#f5f7fc] text-[#5f6368] border border-[#ecedf2] hover:bg-[#eff2fb] hover:text-[#0E0E23] rounded-md px-3 py-1.5 text-sm font-normal transition-colors cursor-pointer">
                           {s.trim()}
                         </Badge>
                       ))}
@@ -512,7 +512,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                     <div>
                       <p className="font-semibold text-[#202124]">{selectedJob.corporate?.companyName}</p>
                       {selectedJob.corporate?.website && (
-                        <a href={selectedJob.corporate.website} target="_blank" rel="noreferrer" className="text-sm text-[#05264e] hover:underline">Visit company website</a>
+                        <a href={selectedJob.corporate.website} target="_blank" rel="noreferrer" className="text-sm text-[#0E0E23] hover:underline">Visit company website</a>
                       )}
                     </div>
                   </div>
@@ -541,11 +541,11 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 </CardContent>
               </Card>
 
-              <Card className="border-[#ecedf2] bg-gradient-to-br from-[#05264e] to-[#3c65f5]">
+              <Card className="border-[#ecedf2] bg-gradient-to-br from-[#0E0E23] to-[#4d7cff]">
                 <CardContent className="p-5 text-center">
                   <h4 className="font-semibold text-white mb-2">Interested in this job?</h4>
                   <p className="text-white/70 text-sm mb-4">Apply now and get a response within 48 hours</p>
-                  <Button className="w-full bg-[#3c65f5] hover:bg-[#e85a05] text-[#202124] font-semibold h-11 shadow-md" disabled={applying} onClick={() => handleApply(selectedJob.id)}>
+                  <Button className="w-full bg-[#4d7cff] hover:bg-[#e85a05] text-[#202124] font-semibold h-11 shadow-md" disabled={applying} onClick={() => handleApply(selectedJob.id)}>
                     {applying ? 'Applying...' : 'Apply For This Job'}
                   </Button>
                   <Button variant="outline" className="w-full mt-2 bg-transparent border-white/20 text-white hover:bg-white/20 h-10" onClick={(e) => toggleSave(selectedJob.id, e)}>
@@ -592,20 +592,20 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           <div className="relative max-w-3xl mx-auto px-4 py-10 sm:py-14 text-center">
-            <h1 className="text-2xl sm:text-[34px] font-bold text-[#05264e]">
-              <span className="text-[#3c65f5]">{loading ? '…' : totalJobs} Jobs</span> Available Now
+            <h1 className="text-2xl sm:text-[34px] font-bold text-[#0E0E23]">
+              <span className="text-[#4d7cff]">{loading ? '…' : totalJobs} Jobs</span> Available Now
             </h1>
-            <p className="text-sm sm:text-base text-[#66789c] mt-2 max-w-xl mx-auto">
+            <p className="text-sm sm:text-base text-[#7F839A] mt-2 max-w-xl mx-auto">
               Browse live openings from verified employers — filter by industry, location and
               keyword to find the role that fits you.
             </p>
 
             {notice && (
-              <div className="mt-4 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-[#05264e]">
+              <div className="mt-4 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-[#0E0E23]">
                 <span className="min-w-0 truncate">{notice}</span>
                 <button
                   onClick={() => { setNotice(''); if (location) { setLocation(''); loadJobs({ location: '', page: 1 }) } }}
-                  className="shrink-0 text-xs font-bold text-[#3c65f5] underline"
+                  className="shrink-0 text-xs font-bold text-[#4d7cff] underline"
                 >
                   Show all jobs
                 </button>
@@ -618,7 +618,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 <button
                   key={t.code}
                   onClick={() => switchCountry(t.code)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${country === t.code ? 'bg-[#05264e] text-white shadow' : 'border border-[#e0e6f7] bg-white text-[#66789c] hover:text-[#05264e]'}`}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${country === t.code ? 'bg-[#0E0E23] text-white shadow' : 'border border-[#e0e6f7] bg-white text-[#7F839A] hover:text-[#0E0E23]'}`}
                 >
                   {t.label}
                 </button>
@@ -631,7 +631,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 value={category || 'all'}
                 onValueChange={(v) => setCategory(v === 'all' ? '' : v)}
               >
-                <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
+                <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#4d7cff] shadow-none">
                   <Briefcase className="h-4 w-4 mr-1.5 text-[#a0abb8]" />
                   <SelectValue placeholder="Industry" />
                 </SelectTrigger>
@@ -645,7 +645,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                 value={location || 'all'}
                 onValueChange={(v) => { const loc = v === 'all' ? '' : v; setLocation(loc); setNotice(''); setPage(1); loadJobs({ location: loc, page: 1 }) }}
               >
-                <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#3c65f5] shadow-none">
+                <SelectTrigger className="w-full sm:w-[165px] h-11 bg-gray-50 border-0 rounded-md text-sm font-medium text-[#4f5e64] focus:ring-2 focus:ring-[#4d7cff] shadow-none">
                   <MapPin className="h-4 w-4 mr-1.5 text-[#a0abb8]" />
                   <SelectValue placeholder="Location" />
                 </SelectTrigger>
@@ -662,14 +662,14 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   placeholder="Your keyword..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10 h-11 bg-gray-50 border-0 rounded-md text-sm text-[#05264e] placeholder:text-[#a0abb8] focus:bg-white focus:ring-2 focus:ring-[#3c65f5]"
+                  className="pl-10 h-11 bg-gray-50 border-0 rounded-md text-sm text-[#0E0E23] placeholder:text-[#a0abb8] focus:bg-white focus:ring-2 focus:ring-[#4d7cff]"
                   onKeyDown={(e) => e.key === 'Enter' && loadJobs({ page: 1 })}
                 />
               </div>
 
               <button
                 onClick={() => loadJobs({ page: 1 })}
-                className="h-11 px-7 bg-[#3c65f5] hover:bg-[#05264e] text-white text-sm font-semibold rounded-md flex items-center justify-center gap-2 transition-colors flex-shrink-0"
+                className="h-11 px-7 bg-[#4d7cff] hover:bg-[#0E0E23] text-white text-sm font-semibold rounded-md flex items-center justify-center gap-2 transition-colors flex-shrink-0"
               >
                 <Search className="h-4 w-4" /> Search
               </button>
@@ -691,18 +691,18 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
               className="lg:hidden w-full flex items-center justify-between bg-white rounded-lg p-4 border border-[#e0e6f7] mb-4"
             >
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-[#05264e]" />
-                <span className="font-medium text-sm text-[#05264e]">Advance Filter</span>
+                <SlidersHorizontal className="h-4 w-4 text-[#0E0E23]" />
+                <span className="font-medium text-sm text-[#0E0E23]">Advance Filter</span>
               </div>
-              <ChevronDown className={`h-4 w-4 text-[#66789c] transition-transform ${showMobileFilter ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`h-4 w-4 text-[#7F839A] transition-transform ${showMobileFilter ? 'rotate-180' : ''}`} />
             </button>
 
             <div className={`${showMobileFilter ? 'block' : 'hidden'} lg:block lg:sticky lg:top-24`}>
 
               {/* Header + Reset (template block-filter) */}
               <div className="flex items-center justify-between pb-3 border-b border-[#e0e6f7]">
-                <h3 className="text-lg font-bold text-[#05264e]">Advance Filter</h3>
-                <button onClick={clearFilters} className="text-sm text-[#66789c] hover:text-[#3c65f5] transition-colors">
+                <h3 className="text-lg font-bold text-[#0E0E23]">Advance Filter</h3>
+                <button onClick={clearFilters} className="text-sm text-[#7F839A] hover:text-[#4d7cff] transition-colors">
                   Reset
                 </button>
               </div>
@@ -715,7 +715,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                     placeholder="City, state, or country"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="pl-10 h-11 bg-white border-[#e0e6f7] text-sm rounded-md text-[#05264e] placeholder:text-[#a0abb8] focus:border-[#3c65f5] focus:ring-2 focus:ring-[#3c65f5]"
+                    className="pl-10 h-11 bg-white border-[#e0e6f7] text-sm rounded-md text-[#0E0E23] placeholder:text-[#a0abb8] focus:border-[#4d7cff] focus:ring-2 focus:ring-[#4d7cff]"
                     onKeyDown={(e) => e.key === 'Enter' && loadJobs({ page: 1 })}
                   />
                 </div>
@@ -723,7 +723,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
               {/* Industry checkboxes with real counts */}
               <div className="pt-7">
-                <h4 className="text-lg font-bold text-[#05264e] mb-4">Industry</h4>
+                <h4 className="text-lg font-bold text-[#0E0E23] mb-4">Industry</h4>
                 <div className="space-y-3">
                   <label className="flex items-center justify-between cursor-pointer group">
                     <div className="flex items-center gap-2.5">
@@ -731,11 +731,11 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                         type="checkbox"
                         checked={!category}
                         onChange={() => setCategory('')}
-                        className="w-4 h-4 rounded accent-[#3c65f5] cursor-pointer"
+                        className="w-4 h-4 rounded accent-[#4d7cff] cursor-pointer"
                       />
-                      <span className="text-sm text-[#4f5e64] group-hover:text-[#05264e] transition-colors">All</span>
+                      <span className="text-sm text-[#4f5e64] group-hover:text-[#0E0E23] transition-colors">All</span>
                     </div>
-                    <Badge className="text-[10px] bg-[#eff2fb] text-[#3c65f5] border-0 rounded-full px-2 py-0.5 font-semibold">{loading ? '…' : totalJobs}</Badge>
+                    <Badge className="text-[10px] bg-[#eff2fb] text-[#4d7cff] border-0 rounded-full px-2 py-0.5 font-semibold">{loading ? '…' : totalJobs}</Badge>
                   </label>
                   {industryOptions.map((ind) => (
                     <label key={ind.label} className="flex items-center justify-between cursor-pointer group">
@@ -744,11 +744,11 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                           type="checkbox"
                           checked={category === ind.label}
                           onChange={() => setCategory(category === ind.label ? '' : ind.label)}
-                          className="w-4 h-4 rounded accent-[#3c65f5] cursor-pointer"
+                          className="w-4 h-4 rounded accent-[#4d7cff] cursor-pointer"
                         />
-                        <span className="text-sm text-[#4f5e64] group-hover:text-[#05264e] transition-colors truncate">{ind.label}</span>
+                        <span className="text-sm text-[#4f5e64] group-hover:text-[#0E0E23] transition-colors truncate">{ind.label}</span>
                       </div>
-                      <Badge className="text-[10px] bg-[#eff2fb] text-[#3c65f5] border-0 rounded-full px-2 py-0.5 font-semibold flex-shrink-0">
+                      <Badge className="text-[10px] bg-[#eff2fb] text-[#4d7cff] border-0 rounded-full px-2 py-0.5 font-semibold flex-shrink-0">
                         {industryCounts[ind.label] ?? '…'}
                       </Badge>
                     </label>
@@ -758,7 +758,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
               {/* Job Type */}
               <div className="pt-7">
-                <h4 className="text-lg font-bold text-[#05264e] mb-4">Job Type</h4>
+                <h4 className="text-lg font-bold text-[#0E0E23] mb-4">Job Type</h4>
                 <div className="space-y-3">
                   {[
                     { value: 'all', label: 'All Types' },
@@ -773,9 +773,9 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                         name="jobType"
                         checked={jobType === type.value || (!jobType && type.value === 'all')}
                         onChange={() => setJobType(type.value)}
-                        className="w-4 h-4 accent-[#3c65f5] cursor-pointer"
+                        className="w-4 h-4 accent-[#4d7cff] cursor-pointer"
                       />
-                      <span className="text-sm text-[#4f5e64] group-hover:text-[#05264e] transition-colors">{type.label}</span>
+                      <span className="text-sm text-[#4f5e64] group-hover:text-[#0E0E23] transition-colors">{type.label}</span>
                     </label>
                   ))}
                 </div>
@@ -783,7 +783,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
               {/* Experience */}
               <div className="pt-7">
-                <h4 className="text-lg font-bold text-[#05264e] mb-4">Experience</h4>
+                <h4 className="text-lg font-bold text-[#0E0E23] mb-4">Experience</h4>
                 <div className="space-y-3">
                   {[
                     { value: '', label: 'All Experience' },
@@ -799,9 +799,9 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                         name="experience"
                         checked={experience === exp.value}
                         onChange={() => setExperience(exp.value)}
-                        className="w-4 h-4 accent-[#3c65f5] cursor-pointer"
+                        className="w-4 h-4 accent-[#4d7cff] cursor-pointer"
                       />
-                      <span className="text-sm text-[#4f5e64] group-hover:text-[#05264e] transition-colors">{exp.label}</span>
+                      <span className="text-sm text-[#4f5e64] group-hover:text-[#0E0E23] transition-colors">{exp.label}</span>
                     </label>
                   ))}
                 </div>
@@ -809,11 +809,11 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
               {/* Popular Tags */}
               <div className="pt-7 pb-2">
-                <h4 className="text-lg font-bold text-[#05264e] mb-4">Popular Tags</h4>
+                <h4 className="text-lg font-bold text-[#0E0E23] mb-4">Popular Tags</h4>
                 <div className="flex flex-wrap gap-2">
                   {['React', 'Node.js', 'Python', 'AWS', 'Java', 'SQL', 'TypeScript', 'Docker', 'ML', 'Data Science', 'DevOps'].map(tag => (
                     <Badge key={tag} onClick={() => { addSearchTag(tag); }}
-                      className="text-xs bg-white text-[#4f5e64] border border-[#e0e6f7] hover:bg-[#eff2fb] hover:text-[#3c65f5] hover:border-[#3c65f5]/40 rounded-md px-2.5 py-1 cursor-pointer transition-all font-normal">
+                      className="text-xs bg-white text-[#4f5e64] border border-[#e0e6f7] hover:bg-[#eff2fb] hover:text-[#4d7cff] hover:border-[#4d7cff]/40 rounded-md px-2.5 py-1 cursor-pointer transition-all font-normal">
                       {tag}
                     </Badge>
                   ))}
@@ -828,14 +828,14 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
             {/* Results Header Bar — template: count left, Show + Sort + view toggles right */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-[#e0e6f7]">
-              <span className="text-sm text-[#66789c]">
+              <span className="text-sm text-[#7F839A]">
                 {loading ? 'Searching…' : (
-                  <>Showing {Math.max(jobs.length, 0) === 0 ? 0 : (page - 1) * pageSize + 1}–{(page - 1) * pageSize + jobs.length} of <strong className="text-[#05264e]">{totalJobs}</strong> jobs</>
+                  <>Showing {Math.max(jobs.length, 0) === 0 ? 0 : (page - 1) * pageSize + 1}–{(page - 1) * pageSize + jobs.length} of <strong className="text-[#0E0E23]">{totalJobs}</strong> jobs</>
                 )}
               </span>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#66789c]">Show:</span>
+                  <span className="text-xs text-[#7F839A]">Show:</span>
                   <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
                     <SelectTrigger className="w-[74px] h-9 text-xs bg-white border-[#e0e6f7] rounded-md shadow-none">
                       <SelectValue />
@@ -848,7 +848,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   </Select>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#66789c]">Sort by:</span>
+                  <span className="text-xs text-[#7F839A]">Sort by:</span>
                   <Select value={sortBy} onValueChange={setSortBy}>
                     <SelectTrigger className="w-[132px] h-9 text-xs bg-white border-[#e0e6f7] rounded-md shadow-none">
                       <SelectValue />
@@ -866,14 +866,14 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                   <button
                     onClick={() => setViewMode('list')}
                     aria-label="List view"
-                    className={`p-2 rounded-md transition-colors ${viewMode === 'list' ? 'bg-[#3c65f5] text-white' : 'bg-white border border-[#e0e6f7] text-[#66789c] hover:text-[#3c65f5]'}`}
+                    className={`p-2 rounded-md transition-colors ${viewMode === 'list' ? 'bg-[#4d7cff] text-white' : 'bg-white border border-[#e0e6f7] text-[#7F839A] hover:text-[#4d7cff]'}`}
                   >
                     <List className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setViewMode('grid')}
                     aria-label="Grid view"
-                    className={`p-2 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-[#3c65f5] text-white' : 'bg-white border border-[#e0e6f7] text-[#66789c] hover:text-[#3c65f5]'}`}
+                    className={`p-2 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-[#4d7cff] text-white' : 'bg-white border border-[#e0e6f7] text-[#7F839A] hover:text-[#4d7cff]'}`}
                   >
                     <LayoutGrid className="h-4 w-4" />
                   </button>
@@ -908,9 +908,9 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
             ) : sortedJobs.length === 0 ? (
               <div className="text-center py-20 bg-white rounded-lg border border-[#e0e6f7]">
                 <Briefcase className="h-16 w-16 mx-auto mb-4 text-[#e0e6f7]" />
-                <p className="text-xl font-semibold text-[#05264e]">No jobs found</p>
-                <p className="text-sm text-[#66789c] mt-1">Try adjusting your search criteria</p>
-                <Button variant="outline" className="mt-4 border-[#3c65f5] text-[#3c65f5] hover:bg-[#eff2fb] rounded-md" onClick={clearFilters}>
+                <p className="text-xl font-semibold text-[#0E0E23]">No jobs found</p>
+                <p className="text-sm text-[#7F839A] mt-1">Try adjusting your search criteria</p>
+                <Button variant="outline" className="mt-4 border-[#4d7cff] text-[#4d7cff] hover:bg-[#eff2fb] rounded-md" onClick={clearFilters}>
                   Reset filters
                 </Button>
               </div>
@@ -931,8 +931,8 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                               {getCompanyInitial(job.corporate?.companyName)}
                             </div>
                             <div className="min-w-0">
-                              <h4 className="font-bold text-[#05264e] text-[15px] truncate">{job.corporate?.companyName || 'Company'}</h4>
-                              <p className="flex items-center gap-1 text-xs text-[#66789c] mt-0.5">
+                              <h4 className="font-bold text-[#0E0E23] text-[15px] truncate">{job.corporate?.companyName || 'Company'}</h4>
+                              <p className="flex items-center gap-1 text-xs text-[#7F839A] mt-0.5">
                                 <MapPin className="h-3.5 w-3.5 flex-shrink-0" /> <span className="truncate">{job.location || 'Remote'}</span>
                               </p>
                             </div>
@@ -943,18 +943,18 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                               aria-label="Save job"
                               className="p-1 rounded-md hover:bg-[#eff2fb] transition-colors"
                             >
-                              <Bookmark className={`h-4 w-4 ${savedJobs.has(job.id) ? 'fill-[#3c65f5] text-[#3c65f5]' : 'text-[#a0abb8]'}`} />
+                              <Bookmark className={`h-4 w-4 ${savedJobs.has(job.id) ? 'fill-[#4d7cff] text-[#4d7cff]' : 'text-[#a0abb8]'}`} />
                             </button>
                           </div>
                         </div>
 
                         {/* Title */}
-                        <h3 className="font-bold text-[#05264e] text-lg leading-snug mb-3 group-hover:text-[#3c65f5] transition-colors line-clamp-2">
+                        <h3 className="font-bold text-[#0E0E23] text-lg leading-snug mb-3 group-hover:text-[#4d7cff] transition-colors line-clamp-2">
                           {job.title}
                         </h3>
 
                         {/* Type chip + posted time */}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#66789c] mb-3">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#7F839A] mb-3">
                           <span className="inline-flex items-center gap-1.5 border border-[#e0e6f7] rounded-md px-2.5 py-1 font-medium capitalize">
                             <Briefcase className="h-3.5 w-3.5" /> {(job.jobType || 'Full time').replace('-', ' ')}
                           </span>
@@ -964,7 +964,7 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                         </div>
 
                         {/* Description */}
-                        <p className="text-sm text-[#66789c] leading-relaxed line-clamp-3 mb-4">
+                        <p className="text-sm text-[#7F839A] leading-relaxed line-clamp-3 mb-4">
                           {job.description || 'Apply now and take the next step in your career.'}
                         </p>
 
@@ -981,12 +981,12 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
                         {/* Salary + Apply */}
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5">
-                          <span className="text-lg font-bold text-[#3c65f5] whitespace-nowrap">
-                            {sal.big}{sal.suffix && <span className="text-[10px] text-[#66789c] font-medium"> {sal.suffix}</span>}
+                          <span className="text-lg font-bold text-[#4d7cff] whitespace-nowrap">
+                            {sal.big}{sal.suffix && <span className="text-[10px] text-[#7F839A] font-medium"> {sal.suffix}</span>}
                           </span>
                           <button
                             onClick={(e) => applyToJob(job, e)}
-                            className="bg-[#3c65f5]/10 text-[#3c65f5] hover:bg-[#3c65f5] hover:text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors flex-shrink-0"
+                            className="bg-[#4d7cff]/10 text-[#4d7cff] hover:bg-[#4d7cff] hover:text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors flex-shrink-0"
                           >
                             Apply Now
                           </button>
@@ -1013,8 +1013,8 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                               {getCompanyInitial(job.corporate?.companyName)}
                             </div>
                             <div className="sm:min-w-0 min-w-0">
-                              <h4 className="font-bold text-[#05264e] text-[15px] truncate">{job.corporate?.companyName || 'Company'}</h4>
-                              <p className="flex items-center gap-1 text-xs text-[#66789c] mt-0.5">
+                              <h4 className="font-bold text-[#0E0E23] text-[15px] truncate">{job.corporate?.companyName || 'Company'}</h4>
+                              <p className="flex items-center gap-1 text-xs text-[#7F839A] mt-0.5">
                                 <MapPin className="h-3.5 w-3.5 flex-shrink-0" /> <span className="truncate">{job.location || 'Remote'}</span>
                               </p>
                             </div>
@@ -1023,20 +1023,20 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
                           {/* Body */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
-                              <h3 className="font-bold text-[#05264e] text-lg group-hover:text-[#3c65f5] transition-colors truncate">{job.title}</h3>
+                              <h3 className="font-bold text-[#0E0E23] text-lg group-hover:text-[#4d7cff] transition-colors truncate">{job.title}</h3>
                               <div className="flex items-center gap-1 flex-shrink-0">
                                 <button onClick={(e) => toggleSave(job.id, e)} aria-label="Save job" className="p-1 rounded-md hover:bg-[#eff2fb] transition-colors">
-                                  <Bookmark className={`h-4 w-4 ${savedJobs.has(job.id) ? 'fill-[#3c65f5] text-[#3c65f5]' : 'text-[#a0abb8]'}`} />
+                                  <Bookmark className={`h-4 w-4 ${savedJobs.has(job.id) ? 'fill-[#4d7cff] text-[#4d7cff]' : 'text-[#a0abb8]'}`} />
                                 </button>
                               </div>
                             </div>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#66789c] mt-1.5">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#7F839A] mt-1.5">
                               <span className="inline-flex items-center gap-1.5 border border-[#e0e6f7] rounded-md px-2.5 py-1 font-medium capitalize">
                                 <Briefcase className="h-3.5 w-3.5" /> {(job.jobType || 'Full time').replace('-', ' ')}
                               </span>
                               <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {job.postedDate ? timeAgo(job.postedDate) : 'Recently'}</span>
                             </div>
-                            <p className="text-sm text-[#66789c] leading-relaxed line-clamp-2 mt-2.5">
+                            <p className="text-sm text-[#7F839A] leading-relaxed line-clamp-2 mt-2.5">
                               {job.description || 'Apply now and take the next step in your career.'}
                             </p>
                             {(job.skills || '').split(',').filter(Boolean).length > 0 && (
@@ -1050,12 +1050,12 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
 
                           {/* Salary + Apply */}
                           <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 flex-shrink-0 sm:w-[150px]">
-                            <span className="text-lg font-bold text-[#3c65f5] whitespace-nowrap">
-                              {sal.big}{sal.suffix && <span className="text-xs text-[#66789c] font-medium"> {sal.suffix}</span>}
+                            <span className="text-lg font-bold text-[#4d7cff] whitespace-nowrap">
+                              {sal.big}{sal.suffix && <span className="text-xs text-[#7F839A] font-medium"> {sal.suffix}</span>}
                             </span>
                             <button
                               onClick={(e) => applyToJob(job, e)}
-                              className="bg-[#3c65f5]/10 text-[#3c65f5] hover:bg-[#3c65f5] hover:text-white text-sm font-semibold rounded-md px-5 py-2.5 transition-colors flex-shrink-0"
+                              className="bg-[#4d7cff]/10 text-[#4d7cff] hover:bg-[#4d7cff] hover:text-white text-sm font-semibold rounded-md px-5 py-2.5 transition-colors flex-shrink-0"
                             >
                               Apply Now
                             </button>
@@ -1071,26 +1071,26 @@ export function JobSearchView({ embedded = false }: { embedded?: boolean }) {
             {/* ===== PAGINATION ===== */}
             {totalPages > 1 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-8 pb-2">
-                <p className="text-sm text-[#66789c]">
-                  Page <strong className="text-[#05264e]">{page}</strong> of <strong className="text-[#05264e]">{totalPages}</strong>
+                <p className="text-sm text-[#7F839A]">
+                  Page <strong className="text-[#0E0E23]">{page}</strong> of <strong className="text-[#0E0E23]">{totalPages}</strong>
                 </p>
                 <div className="flex items-center gap-1.5">
                   <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                    className="border-[#e0e6f7] text-[#66789c] hover:text-[#3c65f5] h-9 w-9 p-0 rounded-md">
+                    className="border-[#e0e6f7] text-[#7F839A] hover:text-[#4d7cff] h-9 w-9 p-0 rounded-md">
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => {
                     const pageNum = i + 1
                     return (
                       <Button key={pageNum} variant="outline" size="sm"
-                        className={`w-9 h-9 rounded-md border ${page === pageNum ? 'bg-[#3c65f5] hover:bg-[#05264e] text-white border-[#3c65f5]' : 'bg-white border-[#e0e6f7] text-[#66789c] hover:text-[#3c65f5]'}`}
+                        className={`w-9 h-9 rounded-md border ${page === pageNum ? 'bg-[#4d7cff] hover:bg-[#0E0E23] text-white border-[#4d7cff]' : 'bg-white border-[#e0e6f7] text-[#7F839A] hover:text-[#4d7cff]'}`}
                         onClick={() => setPage(pageNum)}>
                         {pageNum}
                       </Button>
                     )
                   })}
                   <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                    className="border-[#e0e6f7] text-[#66789c] hover:text-[#3c65f5] h-9 w-9 p-0 rounded-md">
+                    className="border-[#e0e6f7] text-[#7F839A] hover:text-[#4d7cff] h-9 w-9 p-0 rounded-md">
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
