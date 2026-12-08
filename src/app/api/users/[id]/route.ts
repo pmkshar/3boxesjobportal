@@ -84,7 +84,12 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   if (auth instanceof NextResponse) return auth
 
   const { id } = await params
-  let body: { name?: unknown; email?: unknown; role?: unknown; status?: unknown; department?: unknown }
+  let body: {
+    name?: unknown; email?: unknown; role?: unknown; status?: unknown; department?: unknown
+    phone?: unknown; location?: unknown
+    headline?: unknown; skills?: unknown; education?: unknown; experienceYears?: unknown
+    expectedSalary?: unknown; availability?: unknown; currentRole?: unknown; currentCompany?: unknown
+  }
   try {
     body = await request.json()
   } catch {
@@ -108,7 +113,37 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (clash) return NextResponse.json({ error: 'Another account already uses that e-mail.' }, { status: 409 })
     data.email = email
   }
-  if (Object.keys(data).length === 0 && typeof body.department !== 'string') {
+  // Candidate details (the candidates-view edit form): text fields land on the
+  // jobSeekerProfile, contact fields on the user row itself.
+  const text = (value: unknown, max: number): string | undefined =>
+    typeof value === 'string' ? value.trim().slice(0, max) || undefined : undefined
+  if (typeof body.phone === 'string') data.phone = body.phone.trim().slice(0, 30)
+  if (typeof body.location === 'string') data.location = body.location.trim().slice(0, 160)
+  const profileData: Record<string, string | number> = {}
+  const headline = text(body.headline, 200)
+  if (headline !== undefined) profileData.headline = headline
+  const skills = text(body.skills, 1000)
+  if (skills !== undefined) profileData.skills = skills
+  const education = text(body.education, 500)
+  if (education !== undefined) profileData.education = education
+  const availability = text(body.availability, 40)
+  if (availability !== undefined) profileData.availability = availability
+  const currentRole = text(body.currentRole, 120)
+  if (currentRole !== undefined) profileData.currentRole = currentRole
+  const currentCompany = text(body.currentCompany, 120)
+  if (currentCompany !== undefined) profileData.currentCompany = currentCompany
+  const expectedSalary = text(body.expectedSalary, 60)
+  if (expectedSalary !== undefined) profileData.expectedSalary = expectedSalary
+  if (typeof body.experienceYears === 'number' && Number.isFinite(body.experienceYears)) {
+    const years = Math.max(0, Math.min(60, Math.round(body.experienceYears)))
+    profileData.experienceYears = years
+  } else if (typeof body.experienceYears === 'string' && body.experienceYears.trim()) {
+    const parsed = Number(body.experienceYears)
+    if (Number.isNaN(parsed)) return NextResponse.json({ error: 'Experience years must be a number.' }, { status: 400 })
+    profileData.experienceYears = Math.max(0, Math.min(60, Math.round(parsed)))
+  }
+
+  if (Object.keys(data).length === 0 && Object.keys(profileData).length === 0 && typeof body.department !== 'string') {
     // No changed fields — treat as a no-op and echo the current record.
     const current = await db.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, role: true, isActive: true } })
     if (!current) return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -116,21 +151,39 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 
   try {
-    const updated = await db.user.update({ where: { id }, data, select: { id: true, name: true, email: true, role: true, isActive: true } })
-      .catch(async (error: unknown) => {
-        // A role change may require a profile shell for the new role.
-        if (!data.role) throw error
-        const user = await db.user.findUnique({ where: { id }, select: { name: true } })
-        if (!user) throw error
-        if (data.role === 'CORPORATE') {
-          await db.corporateProfile.create({ data: { userId: id, companyName: typeof body.department === 'string' && body.department.trim() ? body.department.trim() : `${user.name}'s Company` } }).catch(() => {})
-        } else if (data.role === 'RECRUITER') {
-          await db.recruiterProfile.create({ data: { userId: id } }).catch(() => {})
-        } else if (data.role === 'JOB_SEEKER') {
-          await db.jobSeekerProfile.create({ data: { userId: id } }).catch(() => {})
-        }
-        return db.user.update({ where: { id }, data, select: { id: true, name: true, email: true, role: true, isActive: true } })
-      })
+    // Candidate details go to the jobSeekerProfile shell (created when absent);
+    // other roles simply ignore them instead of failing.
+    if (Object.keys(profileData).length > 0) {
+      const target = await db.user.findUnique({ where: { id }, select: { role: true } })
+      if (!target) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      if (target.role === 'JOB_SEEKER') {
+        await db.jobSeekerProfile.upsert({ where: { userId: id }, update: profileData, create: { userId: id, ...profileData } })
+      }
+    }
+    const SEL = { id: true, name: true, email: true, role: true, isActive: true } as const
+    let updated: { id: string; name: string; email: string; role: UserRole; isActive: boolean }
+    if (Object.keys(data).length > 0) {
+      updated = await db.user.update({ where: { id }, data, select: SEL })
+        .catch(async (error: unknown) => {
+          // A role change may require a profile shell for the new role.
+          if (!data.role) throw error
+          const user = await db.user.findUnique({ where: { id }, select: { name: true } })
+          if (!user) throw error
+          if (data.role === 'CORPORATE') {
+            await db.corporateProfile.create({ data: { userId: id, companyName: typeof body.department === 'string' && body.department.trim() ? body.department.trim() : `${user.name}'s Company` } }).catch(() => {})
+          } else if (data.role === 'RECRUITER') {
+            await db.recruiterProfile.create({ data: { userId: id } }).catch(() => {})
+          } else if (data.role === 'JOB_SEEKER') {
+            await db.jobSeekerProfile.create({ data: { userId: id } }).catch(() => {})
+          }
+          return db.user.update({ where: { id }, data, select: SEL })
+        })
+    } else {
+      // Account fields unchanged — only candidate details were saved above.
+      const current = await db.user.findUnique({ where: { id }, select: SEL })
+      if (!current) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      updated = current
+    }
 
     // Keep the company profile name in step when the admin edits a company account's "department".
     if (typeof body.department === 'string' && updated.role === 'CORPORATE' && body.department.trim()) {

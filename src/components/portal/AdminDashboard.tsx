@@ -63,6 +63,7 @@ import { AdminSupportTicketsView } from '@/components/portal/AdminSupportTickets
 import { AdminChatWidget } from '@/components/portal/AdminChatWidget'
 import { DashboardBanner, AdminDonut, AdminStackedBars, AdminAreaChart, AdminRingStat, TopJobsTable, lastMonths, monthLabel } from '@/components/portal/AdminDashboardWidgets'
 import { CandidateResumeViewer, type ResumeViewerTarget } from '@/components/portal/CandidateResumeViewer'
+import { CandidateEditDialog } from './CandidateEditDialog'
 import { plainText } from '@/lib/text'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -457,6 +458,7 @@ export function AdminDashboard() {
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null)
   const [viewingUser, setViewingUser] = useState<ManagedUser | null>(null)
   const [detailCandidateId, setDetailCandidateId] = useState<string | null>(null)
+  const [editingCandidateId, setEditingCandidateId] = useState<string | null>(null)
   const [candidateResumeTarget, setCandidateResumeTarget] = useState<ResumeViewerTarget | null>(null)
 
   // Open a candidate's resume in the popup viewer (PDF inline, Word via mammoth).
@@ -1625,7 +1627,7 @@ export function AdminDashboard() {
                       className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E7F0] bg-white text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">
                       <FileText className="h-3.5 w-3.5 text-[#7F839A]" /> Resume
                     </button>
-                    <button onClick={() => openEditUser(c as unknown as ManagedUser)}
+                    <button onClick={() => setEditingCandidateId(c.id)}
                       className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E7F0] bg-white text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">
                       <Edit className="h-3.5 w-3.5 text-[#7F839A]" /> Edit
                     </button>
@@ -1647,10 +1649,12 @@ export function AdminDashboard() {
         <CandidateDetailDialog
           userId={detailCandidateId}
           onClose={() => setDetailCandidateId(null)}
-          onEditUser={(user) => openEditUser(user as unknown as ManagedUser)}
+          onEditUser={(user) => setEditingCandidateId(String(user.id))}
         />
         {/* Resume popup — PDF inline, Word converted in the browser */}
         <CandidateResumeViewer target={candidateResumeTarget} onClose={() => setCandidateResumeTarget(null)} />
+        {/* Candidate details editor — profile-centric form, distinct from the user-account dialog */}
+        <CandidateEditDialog userId={editingCandidateId} onClose={() => setEditingCandidateId(null)} onSaved={() => { fetchRealUsers() }} />
       </div>
     )
   }

@@ -163,6 +163,39 @@ async function main() {
   check('PATCH keeps working with a case-variant e-mail present', patchSameEmail.status === 200 && patchSameEmail.data?.user?.id === candidate.id)
   if (variantUser) await prisma.user.delete({ where: { id: 'qa-case-variant' } })
 
+  // ─── 6d. Candidate-details PATCH: profile fields persist to jobSeekerProfile ───
+  const candPatch = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: {
+    phone: '+91 90000 11122', location: 'Bangalore, Karnataka',
+    headline: 'QA engineer, automation first', skills: 'Playwright, API testing, SQL',
+    education: 'B.Tech, VTU', experienceYears: 4, expectedSalary: '55000',
+    availability: '2-weeks', currentRole: 'Senior QA', currentCompany: 'Acme',
+  } })
+  check('candidate-details PATCH accepted', candPatch.status === 200 && candPatch.data?.user?.id === candidate.id)
+  const candProfile = await prisma.jobSeekerProfile.findUnique({ where: { userId: candidate.id } })
+  check('profile fields persisted to jobSeekerProfile',
+    candProfile?.skills === 'Playwright, API testing, SQL' && candProfile?.experienceYears === 4
+    && candProfile?.expectedSalary === '55000' && candProfile?.availability === '2-weeks'
+    && candProfile?.currentRole === 'Senior QA' && candProfile?.currentCompany === 'Acme'
+    && candProfile?.education === 'B.Tech, VTU' && candProfile?.headline === 'QA engineer, automation first')
+  const candUser = await prisma.user.findUnique({ where: { id: candidate.id } })
+  check('contact fields persisted to the user row', candUser?.phone === '+91 90000 11122' && candUser?.location === 'Bangalore, Karnataka')
+
+  const invalidYears = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: { experienceYears: 'abc' } })
+  check('non-numeric experience years rejected', invalidYears.status === 400)
+
+  const bare = await prisma.user.create({ data: {
+    email: `ticket-bare-${stamp}@example.test`, name: 'Bare Candidate', role: 'JOB_SEEKER',
+    password, emailVerified: true,
+  } })
+  created.userIds.push(bare.id)
+  const barePatch = await call(`/api/users/${bare.id}`, { method: 'PATCH', token: adminToken, body: { headline: 'Fresh grad' } })
+  const bareProfile = await prisma.jobSeekerProfile.findUnique({ where: { userId: bare.id } })
+  check('profile PATCH creates the shell when absent', barePatch.status === 200 && bareProfile?.headline === 'Fresh grad')
+
+  const corpPatch = await call(`/api/users/${companyUser.id}`, { method: 'PATCH', token: adminToken, body: { headline: 'should be ignored' } })
+  const corpProfile = await prisma.jobSeekerProfile.findUnique({ where: { userId: companyUser.id } })
+  check('profile fields ignored for non-candidates', corpPatch.status === 200 && corpProfile === null)
+
   // ─── 6b. Live-chat tickets (category "chat") ───
   const chatTicket = await call('/api/support/tickets', { method: 'POST', token: companyToken, body: {
     subject: 'Live chat with support', category: 'chat', priority: 'medium',
