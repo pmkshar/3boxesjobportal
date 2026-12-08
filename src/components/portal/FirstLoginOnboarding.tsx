@@ -58,9 +58,13 @@ export function FirstLoginOnboarding() {
   // even when a flag is already cleared (the thank-you screen must still be seen).
   const activeFor = useRef<string | null>(null)
 
+  // Staff accounts run the portals — onboarding steps must never gate the operator's
+  // console (they were reported as blocking every click behind a full-screen backdrop).
+  // They can set a new password any time from their profile/settings page.
+  const isStaff = isAuthenticated && !!user && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN')
   // The password must be replaced only when it was the way in — never for Google or phone OTP.
-  const enforced = isAuthenticated && !!user && user.mustChangePassword === true && user.hasPassword !== false
-  const needsWelcome = isAuthenticated && !!user && user.firstLogin === true
+  const enforced = isAuthenticated && !!user && !isStaff && user.mustChangePassword === true && user.hasPassword !== false
+  const needsWelcome = isAuthenticated && !!user && !isStaff && user.firstLogin === true
   const open = step !== null
   const onPasswordStep = step === 'password' || step === 'set-password'
 
@@ -197,7 +201,10 @@ export function FirstLoginOnboarding() {
   const canClose = !required && !savingPassword && !sendingFeedback
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 bg-[#0E0E23]/70">
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 bg-[#0E0E23]/70"
+      onClick={() => { if (!enforced) close() }}
+    >
       <div
         role="dialog"
         aria-modal="true"

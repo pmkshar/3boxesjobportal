@@ -1,6 +1,7 @@
 'use client'
 
 import { apiFetch } from '@/lib/api-client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { useTheme } from '@/lib/theme'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,7 +20,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   Search, Filter, CheckCircle2, XCircle, Mail, Globe, Phone,
   Building2, Users, Calendar, MapPin, ExternalLink, Loader2,
-  MessageSquare, Clock,
+  MessageSquare, Clock, Trash2,
 } from 'lucide-react'
 
 interface CompanyUser {
@@ -41,6 +42,7 @@ interface Company {
   contactEmail?: string
   contactPhone?: string
   isVerified: boolean
+  verificationStatus?: string
   createdAt: string
   updatedAt: string
   user: CompanyUser
@@ -64,6 +66,8 @@ export function CompanyVerificationView() {
   const [actionNotes, setActionNotes] = useState('')
   const [actionReason, setActionReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<Company | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const fetchCompanies = async () => {
     setLoading(true)
@@ -99,18 +103,45 @@ export function CompanyVerificationView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
+      const data = await res.json().catch(() => ({}))
 
       if (res.ok) {
+        toast.success(data?.message || 'Company updated')
         setActionDialogOpen(false)
         setActionNotes('')
         setActionReason('')
         setSelectedCompany(null)
         fetchCompanies()
+      } else {
+        toast.error(data?.error || 'The update failed — please try again')
       }
     } catch (err) {
       console.error('Failed to update company:', err)
+      toast.error('The update failed — please try again')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  /** Removes the company account entirely — profile, jobs and documents cascade. */
+  const handleDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      const res = await apiFetch(`/api/users/${deleteTarget.userId}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        toast.success(`${deleteTarget.companyName}'s company account was deleted`)
+        setDeleteTarget(null)
+        fetchCompanies()
+      } else {
+        toast.error(data?.error || 'The deletion failed — please try again')
+      }
+    } catch (err) {
+      console.error('Failed to delete company:', err)
+      toast.error('The deletion failed — please try again')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -122,7 +153,8 @@ export function CompanyVerificationView() {
     setActionDialogOpen(true)
   }
 
-  const isRejected = (c: Company) => c.description?.includes('[REJECTED]')
+  // The API writes "[REJECTED: reason]" (with colon) — match the marker prefix, not a literal.
+  const isRejected = (c: Company) => c.description?.includes('[REJECTED') || c.verificationStatus === 'REJECTED'
 
   return (
     <div className="space-y-4">
@@ -268,6 +300,11 @@ export function CompanyVerificationView() {
                             <XCircle className="h-3 w-3 mr-1" /> Revoke
                           </Button>
                         )}
+                        <Button size="sm" variant="outline" title="Delete the company account"
+                          className="h-7 text-xs rounded-md border-red-200 text-red-600 hover:bg-red-50"
+                          onClick={() => setDeleteTarget(company)}>
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
                       </div>
                     </div>
 
@@ -371,6 +408,33 @@ export function CompanyVerificationView() {
               onClick={handleAction}>
               {submitting && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
               {actionType === 'approve' ? 'Approve' : actionType === 'reject' ? 'Reject' : 'Send Request'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation — permanent: account, profile, jobs and documents */}
+      <Dialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <Trash2 className="h-5 w-5" /> Delete company account
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200">
+              <p className="text-sm font-medium text-[#0E0E23]">{deleteTarget?.companyName}</p>
+              <p className="text-xs text-[#7F839A] mt-0.5">{deleteTarget?.user.name} · {deleteTarget?.user.email}</p>
+            </div>
+            <p className="text-sm text-[#7F839A]">
+              This permanently removes the company account with its profile, jobs and documents. This cannot be undone.
+            </p>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" className="text-sm rounded-lg" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</Button>
+            <Button className="text-white text-sm rounded-lg bg-red-600 hover:bg-red-700" disabled={deleting} onClick={handleDelete}>
+              {deleting && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+              Delete permanently
             </Button>
           </DialogFooter>
         </DialogContent>

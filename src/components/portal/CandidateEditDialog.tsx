@@ -28,6 +28,7 @@ export interface CandidateEditDialogProps {
 
 interface CandidateForm {
   name: string
+  email: string
   status: 'active' | 'inactive'
   phone: string
   location: string
@@ -42,7 +43,7 @@ interface CandidateForm {
 }
 
 const EMPTY_FORM: CandidateForm = {
-  name: '', status: 'active', phone: '', location: '', headline: '',
+  name: '', email: '', status: 'active', phone: '', location: '', headline: '',
   currentRole: '', currentCompany: '', experienceYears: '', expectedSalary: '',
   availability: '', skills: '', education: '',
 }
@@ -53,6 +54,7 @@ function toForm(user: Record<string, unknown>): CandidateForm {
   const str = (value: unknown): string => (typeof value === 'string' ? value : '')
   return {
     name: plainText(str(user.name)) || '',
+    email: plainText(str(user.email)) || '',
     status: user.isActive === false ? 'inactive' : 'active',
     phone: plainText(str(user.phone)) || '',
     location: plainText(str(user.location)) || '',
@@ -71,6 +73,7 @@ function toForm(user: Record<string, unknown>): CandidateForm {
 function diffChanges(form: CandidateForm, original: CandidateForm): Record<string, unknown> {
   const changes: Record<string, unknown> = {}
   if (form.name !== original.name) changes.name = form.name
+  if (form.email !== original.email) changes.email = form.email
   if (form.status !== original.status) changes.status = form.status
   if (form.phone !== original.phone) changes.phone = form.phone
   if (form.location !== original.location) changes.location = form.location
@@ -105,10 +108,10 @@ export function CandidateEditDialog({ userId, onClose, onSaved }: CandidateEditD
         const data = await res.json()
         if (cancelled) return
         const user = (data.user || {}) as Record<string, unknown>
-        setEmail(plainText(typeof user.email === 'string' ? user.email : '') || '')
         const mapped = toForm(user)
         setForm(mapped)
         setOriginal(mapped)
+        setEmail(mapped.email)
       })
       .catch(() => {
         if (!cancelled) toast.error('Could not load the candidate details')
@@ -122,7 +125,9 @@ export function CandidateEditDialog({ userId, onClose, onSaved }: CandidateEditD
   const save = async () => {
     if (!userId) return
     if (!form.name.trim()) { toast.error('Please give the candidate a name.'); return }
-    const changes = diffChanges(form, original)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) { toast.error('Please give a valid email address.'); return }
+    const normalized = { ...form, email: form.email.trim() }
+    const changes = diffChanges(normalized, original)
     if (Object.keys(changes).length === 0) {
       toast.info('Nothing to change — the details are already saved.')
       onClose()
@@ -137,7 +142,7 @@ export function CandidateEditDialog({ userId, onClose, onSaved }: CandidateEditD
         toast.error('The server updated a different account — nothing was changed.')
         return
       }
-      toast.success(`${form.name}'s profile was updated.`)
+      toast.success(`${form.name}'s details were updated.`)
       onSaved?.()
       onClose()
     } catch (error) {
@@ -168,6 +173,7 @@ export function CandidateEditDialog({ userId, onClose, onSaved }: CandidateEditD
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {field('Full name', 'name', 'Candidate name')}
+              {field('Email', 'email', 'candidate@example.com')}
               <div className="space-y-1.5">
                 <Label className="text-[#0E0E23]">Account status</Label>
                 <Select value={form.status} onValueChange={(v) => set('status')(v)}>
