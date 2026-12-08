@@ -37,8 +37,9 @@ import {
   PieChart, BarChart3, Save, RotateCcw, Upload, Zap, Thermometer,
   Timer, BookOpen, Award, Layers, Globe, Bell, ShieldCheck, Key,
   Monitor, Database, GraduationCap, MapPin, RefreshCw, Loader2, CheckCircle, XCircle as XCircleIcon,
-  Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User, MessageSquareHeart,
+  Megaphone, ScrollText, Building2, ExternalLink, MailCheck, User, MessageSquareHeart, LifeBuoy,
   LineChart, Newspaper,
+  Inbox,
 } from 'lucide-react'
 import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
@@ -58,6 +59,9 @@ import { AdminAnalyticsView } from '@/components/portal/AdminAnalyticsView'
 import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
 import { SoftwareFeedbackView } from '@/components/portal/SoftwareFeedbackView'
 import { NotificationsView } from '@/components/portal/NotificationsView'
+import { AdminSupportTicketsView } from '@/components/portal/AdminSupportTicketsView'
+import { CandidateResumeViewer, type ResumeViewerTarget } from '@/components/portal/CandidateResumeViewer'
+import { plainText } from '@/lib/text'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AreaChart, Area, XAxis, YAxis, Tooltip as ReTooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
@@ -91,6 +95,7 @@ const ADMIN_VIEW_TITLES: Record<AdminView, string> = {
   'ai-agents': 'AI Agents',
   audit: 'Audit Logs',
   notifications: 'Notification Center',
+  support: 'Support Tickets',
   feedback: 'Software Feedback',
 }
 
@@ -255,6 +260,7 @@ const navItems: { id: AdminView; label: string; icon: any }[] = [
   { id: 'sourcing', label: 'Data Sourcing', icon: Download },
   { id: 'job-posts', label: 'Jobs & Companies', icon: Briefcase },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'support', label: 'Support Tickets', icon: LifeBuoy },
   { id: 'feedback', label: 'Software Feedback', icon: MessageSquareHeart },
   { id: 'email', label: 'Email & SMTP', icon: MailCheck },
   { id: 'settings', label: 'System Settings', icon: Settings },
@@ -399,6 +405,45 @@ export function AdminDashboard() {
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null)
   const [viewingUser, setViewingUser] = useState<ManagedUser | null>(null)
   const [detailCandidateId, setDetailCandidateId] = useState<string | null>(null)
+  const [candidateResumeTarget, setCandidateResumeTarget] = useState<ResumeViewerTarget | null>(null)
+
+  // Open a candidate's latest resume in the popup viewer (PDF inline, Word via mammoth).
+  const openCandidateResume = async (userId: string, displayName: string) => {
+    try {
+      const res = await apiFetch(`/api/users/${userId}`)
+      const data = await res.json().catch(() => null)
+      const resume = data?.user?.resumes?.[0]
+      if (res.ok && resume?.id) {
+        setCandidateResumeTarget({
+          resumeId: resume.id,
+          fileName: resume.fileName,
+          title: resume.title || `${displayName} — resume`,
+        })
+      } else {
+        toast.info(`${displayName} has no resume file yet.`)
+      }
+    } catch {
+      toast.error('Could not open the resume. Please try again.')
+    }
+  }
+
+  // Permanently remove a candidate account (with confirmation) and refresh the list.
+  const deleteCandidateAccount = async (userId: string, displayName: string) => {
+    if (!window.confirm(`Delete ${displayName}'s account permanently? Their profile, resumes and applications will be removed. This cannot be undone.`)) return
+    try {
+      const res = await apiFetch(`/api/users/${userId}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => null)
+      if (res.ok) {
+        toast.success(`${displayName}'s account was deleted.`)
+        fetchRealUsers()
+        setDetailCandidateId(null)
+      } else {
+        toast.error(data?.error || 'The account could not be deleted.')
+      }
+    } catch {
+      toast.error('The account could not be deleted. Please try again.')
+    }
+  }
   const [userForm, setUserForm] = useState({ name: '', email: '', role: 'JOB_SEEKER' as UserRole, department: '', status: 'active' as ManagedUser['status'] })
   /** While POST /api/users is in flight. */
   const [savingUser, setSavingUser] = useState(false)
@@ -411,7 +456,37 @@ export function AdminDashboard() {
 
   useEffect(() => {
     fetchRealStats()
+    fetchDashboardExtras()
   }, [])
+
+  // Latest applications, newest active jobs and the support-ticket counters
+  // for the dashboard widgets — all live, no mock data.
+  const fetchDashboardExtras = async () => {
+    try {
+      const [appsRes, ticketsRes, jobsRes] = await Promise.all([
+        apiFetch('/api/applications'),
+        apiFetch('/api/support/tickets'),
+        apiFetch('/api/jobs?limit=8'),
+      ])
+      if (appsRes.ok) {
+        const data = await appsRes.json().catch(() => null)
+        setDashApplications((data?.applications || []).slice(0, 6))
+      }
+      if (ticketsRes.ok) {
+        const data = await ticketsRes.json().catch(() => null)
+        setDashTicketStats({
+          open: data?.stats?.open || 0,
+          progress: data?.stats?.progress || 0,
+          total: data?.stats?.total || 0,
+        })
+      }
+      if (jobsRes.ok) {
+        const data = await jobsRes.json().catch(() => null)
+        const list = (data?.jobs || data?.data || []).slice(0, 6)
+        setDashJobs(list)
+      }
+    } catch { /* widgets render with what arrived */ }
+  }
 
   const fetchRealStats = async () => {
     try {
@@ -498,6 +573,9 @@ export function AdminDashboard() {
   }
 
   const [chartData, setChartData] = useState<Array<{ month: string; count: number }>>([])
+  const [dashApplications, setDashApplications] = useState<any[]>([])
+  const [dashJobs, setDashJobs] = useState<any[]>([])
+  const [dashTicketStats, setDashTicketStats] = useState({ open: 0, progress: 0, total: 0 })
   const [analyticsSummary, setAnalyticsSummary] = useState<{ totalApplications?: number; interviewsCompleted?: number } | null>(null)
   const [companies, setCompanies] = useState<Array<{ companyName: string; companyLogo?: string; location?: string; industry?: string; isVerified?: boolean }>>([])
 
@@ -728,30 +806,54 @@ export function AdminDashboard() {
 
   const renderDashboard = () => (
     <div className="space-y-6">
-      {/* JobBox-style stat cards — every value is a real DB count */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI hero tiles — big numerals with live sub-metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
-          { title: 'Total Users', value: users.length, icon: Users, color: '#0E0E23' },
-          { title: 'Jobs Posted', value: realStats?.jobs ?? 0, icon: Briefcase, color: '#4d7cff' },
-          { title: 'Active Jobs', value: realStats?.activeJobs ?? 0, icon: ClipboardList, color: '#0D9488' },
-          { title: 'Companies', value: realStats?.companies ?? 0, icon: Building2, color: '#F26405' },
-          { title: 'Candidates', value: users.filter(u => u.role === 'JOB_SEEKER').length, icon: GraduationCap, color: '#7C5CFC' },
-          { title: 'Applications', value: analyticsSummary?.totalApplications ?? '…', icon: FileText, color: '#06A77D' },
-          { title: 'Interviews', value: analyticsSummary?.interviewsCompleted ?? '…', icon: Calendar, color: '#EF476F' },
-          { title: 'System Health', value: systemHealthLabel, icon: Server, color: '#0E0E23' },
+          { title: 'Total Users', value: users.length, icon: Users, color: '#0E0E23', bg: '#EAEDF7',
+            sub: `${users.filter(u => u.role === 'JOB_SEEKER').length} candidates · ${realStats?.companies ?? 0} companies` },
+          { title: 'Jobs Posted', value: realStats?.jobs ?? 0, icon: Briefcase, color: '#4d7cff', bg: '#EEF2FF',
+            sub: `${realStats?.activeJobs ?? 0} active openings` },
+          { title: 'Applications', value: analyticsSummary?.totalApplications ?? '…', icon: FileText, color: '#F59E0B', bg: '#FFFBEB',
+            sub: `${analyticsSummary?.interviewsCompleted ?? 0} interviews completed` },
+          { title: 'Support Tickets', value: dashTicketStats.total, icon: LifeBuoy, color: '#B42318', bg: '#FDECEF',
+            sub: `${dashTicketStats.open} open · ${dashTicketStats.progress} in progress` },
         ].map(item => (
           <Card key={item.title} className="border-[#E4E7F0] hover:shadow-md transition-shadow">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ backgroundColor: `${item.color}14`, color: item.color }}>
-                <item.icon className="h-5 w-5" />
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-[#7F839A] font-medium">{item.title}</p>
+                  <p className="text-3xl font-bold text-[#0E0E23] mt-1 leading-tight">{item.value}</p>
+                </div>
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: item.bg, color: item.color }}>
+                  <item.icon className="h-5 w-5" />
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold text-[#0E0E23] leading-tight">{item.value}</p>
-                <p className="text-xs text-[#7F839A] truncate">{item.title}</p>
-              </div>
+              <p className="text-xs text-[#7F839A] mt-2 truncate">{item.sub}</p>
             </CardContent>
           </Card>
+        ))}
+      </div>
+
+      {/* Quick-action banners — the team's shortcuts for the day */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {[
+          { title: 'Company Verification', desc: 'Review pending company documents and approvals', icon: Building2, view: 'company-verification', color: '#F26405', bg: '#FFF3ED' },
+          { title: 'Support Tickets', desc: `${dashTicketStats.open} open tickets · ${dashTicketStats.progress} in progress`, icon: LifeBuoy, view: 'support', color: '#4d7cff', bg: '#EEF2FF' },
+          { title: 'User Management', desc: 'Accounts, roles and access across the portal', icon: Users, view: 'users', color: '#0D9488', bg: '#E6F7F4' },
+        ].map((b) => (
+          <button key={b.title} onClick={() => navigate(b.view as AdminView)}
+            className="bg-white rounded-xl border border-[#E4E7F0] p-4 text-left flex items-center gap-3 hover:shadow-md transition-shadow shadow-[0_2px_5px_0_rgba(19,23,38,0.05)]">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: b.bg, color: b.color }}>
+              <b.icon className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#0E0E23]">{b.title}</p>
+              <p className="text-xs text-[#7F839A] truncate">{b.desc}</p>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#A1A4B5] ml-auto flex-shrink-0" />
+          </button>
         ))}
       </div>
 
@@ -902,6 +1004,80 @@ export function AdminDashboard() {
             {companies.length === 0 && (
               <p className="text-sm text-[#7F839A] py-6 text-center">No recruiter companies yet.</p>
             )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* New Applications mailbox feed + Top Active Jobs + Latest tickets */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Mailbox-style feed of the newest applications */}
+        <Card className="lg:col-span-2 border-[#E4E7F0]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center justify-between">
+              <span className="flex items-center gap-2"><Inbox className="h-4 w-4" style={{ color: theme.primary }} /> New Applications</span>
+              <span className="text-xs font-normal text-[#7F839A]">latest {dashApplications.length} of all applications</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {dashApplications.length === 0 ? (
+              <p className="py-6 text-center text-sm text-[#7F839A]">No applications yet — new candidates appear here as they apply.</p>
+            ) : dashApplications.map((a) => {
+              const who = a?.user?.name || 'Candidate'
+              const initials = who.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase()
+              const label = String(a?.status || 'APPLIED')
+              const statusStyles: Record<string, string> = {
+                APPLIED: 'bg-[#EEF2FF] text-[#4d7cff]', PENDING: 'bg-[#EEF2FF] text-[#4d7cff]',
+                SHORTLISTED: 'bg-[#FFFBEB] text-[#B45309]', REVIEWED: 'bg-[#FFFBEB] text-[#B45309]',
+                'INTERVIEW_SCHEDULED': 'bg-[#F5F3FF] text-[#7C5CFC]', INTERVIEWED: 'bg-[#F5F3FF] text-[#7C5CFC]',
+                HIRED: 'bg-[#E6F7F4] text-[#0D9488]', OFFERED: 'bg-[#E6F7F4] text-[#0D9488]',
+                REJECTED: 'bg-[#FDECEF] text-[#B42318]',
+              }
+              return (
+                <div key={a.id} className="flex items-center gap-3 p-3 rounded-lg bg-[#F6F9FB] hover:bg-[#F0F3F6] transition-colors">
+                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[10px] font-semibold flex-shrink-0" style={{ background: theme.gradient }}>
+                    {initials}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-[#0E0E23]">
+                      <span className="font-semibold">{who}</span>
+                      <span className="text-[#7F839A]"> applied for </span>
+                      <span className="font-medium">{a?.job?.title || 'a position'}</span>
+                    </p>
+                    <p className="text-[11px] text-[#7F839A] truncate">
+                      {a?.job?.corporate?.companyName || '—'} · {new Date(a?.appliedDate || Date.now()).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <Badge className={`text-[9px] h-5 px-2 border-0 font-medium flex-shrink-0 ${statusStyles[label] || 'bg-[#EAEDF7] text-[#7F839A]'}`}>
+                    {label.replaceAll('_', ' ')}
+                  </Badge>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+
+        {/* Top Active Jobs — newest live openings */}
+        <Card className="border-[#E4E7F0]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+              <Briefcase className="h-4 w-4" style={{ color: theme.primary }} /> Top Active Jobs
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {dashJobs.length === 0 ? (
+              <p className="py-6 text-center text-sm text-[#7F839A]">No jobs posted yet.</p>
+            ) : dashJobs.map((j) => (
+              <div key={j.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F6F9FB] transition-colors">
+                <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] flex items-center justify-center flex-shrink-0">
+                  <Briefcase className="h-4 w-4 text-[#4d7cff]" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#0E0E23] truncate">{plainText(j.title)}</p>
+                  <p className="text-[11px] text-[#7F839A] truncate">{plainText(j.corporate?.companyName) || '—'} · {j.location || 'Remote'}</p>
+                </div>
+                {j.jobType && <Badge className="text-[9px] h-4 px-1.5 border-0 font-medium bg-[#F6F9FB] text-[#7F839A] flex-shrink-0">{j.jobType}</Badge>}
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>
@@ -1305,6 +1481,28 @@ export function AdminDashboard() {
                 {(c as any).phone && <span className="mr-3">{(c as any).phone}</span>}
                 <span>{c.email}</span>
               </div>
+              <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#EAEDF7]">
+                <button
+                  onClick={(e) => { e.stopPropagation(); setDetailCandidateId(c.id) }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg bg-[#EEF2FF] text-[#4d7cff] text-xs font-semibold hover:bg-[#DFE6FA] transition-colors">
+                  <Eye className="h-3.5 w-3.5" /> View
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); openEditUser(c as unknown as ManagedUser) }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg border border-[#E4E7F0] text-[#0E0E23] text-xs font-semibold hover:bg-[#F6F9FB] transition-colors">
+                  <Edit className="h-3.5 w-3.5" /> Edit
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); openCandidateResume(c.id, c.name) }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg border border-[#E4E7F0] text-[#0E0E23] text-xs font-semibold hover:bg-[#F6F9FB] transition-colors">
+                  <FileText className="h-3.5 w-3.5" /> Resume
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); deleteCandidateAccount(c.id, c.name) }}
+                  className="inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg border border-[#FDECEF] bg-[#FFF8F9] text-[#B42318] text-xs font-semibold hover:bg-[#FDECEF] transition-colors">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -1316,6 +1514,8 @@ export function AdminDashboard() {
         onClose={() => setDetailCandidateId(null)}
         onEditUser={(user) => openEditUser(user as unknown as ManagedUser)}
       />
+      {/* Resume popup — PDF inline, Word converted in the browser */}
+      <CandidateResumeViewer target={candidateResumeTarget} onClose={() => setCandidateResumeTarget(null)} />
     </div>
   )
 
@@ -2256,6 +2456,7 @@ export function AdminDashboard() {
       case 'content': return <AdminContentView />
       case 'analytics': return <AdminAnalyticsView />
       case 'notifications': return <NotificationsView allowAnnounce />
+      case 'support': return <AdminSupportTicketsView />
       case 'settings': return renderSettings()
       case 'email': return <EmailSettingsView />
       case 'ai-agents': return <AIAgentDashboard />

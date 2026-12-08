@@ -19,6 +19,7 @@ import { JobFitEvaluation } from './JobFitEvaluation'
 import { ApplicationTracker } from './ApplicationTracker'
 import { CandidateBuddyView } from './CandidateBuddyView'
 import { NotificationsView } from './NotificationsView'
+import { SupportCenterView } from './SupportCenterView'
 import { CandidateScheduleView } from './CandidateScheduleView'
 import { Navbar } from './Navbar'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
@@ -32,6 +33,7 @@ import {
   Eye, CheckCircle2, LogOut, Settings,
   Monitor, Banknote, Lightbulb, Headphones, BookOpen, FilePlus2,
   BarChart2, UserCheck, Home, X, Menu, ChevronLeft, Bot, Bell, Globe, CalendarClock,
+  LifeBuoy,
 } from 'lucide-react'
 
 // Every section is a URL under /candidate/<section>; the ids live in CANDIDATE_VIEWS (src/lib/routes.ts).
@@ -53,6 +55,7 @@ const VIEW_TITLES: Record<View, string> = {
   analytics: 'Analytics',
   profile: 'My Profile',
   notifications: 'Notifications',
+  support: 'Support',
 }
 
 const navItems: { id: View; label: string; icon: any }[] = [
@@ -69,6 +72,7 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'training', label: 'Training', icon: GraduationCap },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'support', label: 'Support', icon: LifeBuoy },
   { id: 'profile', label: 'My Profile', icon: User },
 ]
 
@@ -130,6 +134,7 @@ export function JobSeekerDashboard() {
       case 'training': return <TrainingView />
       case 'analytics': return <AnalyticsView />
       case 'notifications': return <NotificationsView />
+      case 'support': return <SupportCenterView />
       case 'profile': return <ProfileView />
     }
   }

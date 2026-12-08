@@ -325,7 +325,7 @@ export function EmailSettingsView() {
                       onClick={() => setShowPassword((value) => !value)}>
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
-                    {meta.smtpPasswordSet && (
+                    {Boolean(meta.smtpPasswordSet) && (
                       <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0 text-rose-600 hover:text-rose-700" aria-label="Remove stored password" title="Remove stored password"
                         disabled={clearing === 'smtpPassword'} onClick={() => void clearSecret('smtpPassword', 'SMTP password')}>
                         {clearing === 'smtpPassword' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -444,7 +444,7 @@ export function EmailSettingsView() {
                   <Textarea id="ga-service-account" value={form.gaServiceAccountJson} onChange={set('gaServiceAccountJson')} rows={4}
                     placeholder={meta.gaServiceAccountJsonSet ? '{ … } (kept)' : '{ "type": "service_account", "client_email": "…", "private_key": "…" }'}
                     className="text-xs font-mono bg-white border-[#E4E7F0]" autoComplete="off" spellCheck={false} />
-                  {meta.gaServiceAccountJsonSet && (
+                  {Boolean(meta.gaServiceAccountJsonSet) && (
                     <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0 text-rose-600 hover:text-rose-700" aria-label="Remove stored service-account key" title="Remove stored service-account key"
                       disabled={clearing === 'gaServiceAccountJson'} onClick={() => void clearSecret('gaServiceAccountJson', 'Service-account key')}>
                       {clearing === 'gaServiceAccountJson' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}

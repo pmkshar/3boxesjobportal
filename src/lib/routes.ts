@@ -40,29 +40,29 @@ export const ROLE_BASE_PATH: Record<PortalRole, string> = {
 export const ADMIN_ROOT_SECTIONS = [
   'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
   'ads', 'reports', 'analytics', 'google-analytics', 'invite', 'sourcing', 'job-posts', 'notifications', 'email', 'settings', 'ai-agents', 'agent-team', 'audit',
-  'content', 'feedback',
+  'content', 'feedback', 'support',
 ] as const
 
 /** All sections the admin application can show (root sections + dashboard). */
 export const ADMIN_VIEWS = [
-  'dashboard', 'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'cms',
+  'dashboard', 'profile', 'users', 'candidates', 'company-verification', 'roles', 'interview', 'support', 'cms',
   'ads', 'reports', 'invite', 'sourcing', 'job-posts', 'analytics', 'google-analytics', 'email', 'settings', 'ai-agents', 'agent-team', 'audit', 'notifications',
   'content', 'feedback',
 ] as const
 
 export const CANDIDATE_VIEWS = [
   'dashboard', 'jobs', 'applications', 'tracker', 'resume', 'interview', 'schedule',
-  'ai-buddy', 'skill-gap', 'job-fit', 'training', 'analytics', 'profile', 'notifications',
+  'ai-buddy', 'skill-gap', 'job-fit', 'training', 'analytics', 'profile', 'notifications', 'support',
 ] as const
 
 export const EMPLOYER_VIEWS = [
   'dashboard', 'post-job', 'my-jobs', 'applications', 'find-candidates', 'candidate-ranking',
-  'resume-screening', 'interviews', 'offers', 'pricing', 'profile', 'analytics', 'notifications',
+  'resume-screening', 'interviews', 'offers', 'pricing', 'profile', 'analytics', 'notifications', 'support',
 ] as const
 
 export const RECRUITER_VIEWS = [
   'dashboard', 'my-jobs', 'search', 'candidate-ranking', 'pipeline', 'interviews', 'offers', 'pricing',
-  'analytics', 'profile', 'notifications',
+  'analytics', 'profile', 'notifications', 'support',
 ] as const
 
 /** Roles allowed into each portal area (stable arrays, safe as hook/prop dependencies). */

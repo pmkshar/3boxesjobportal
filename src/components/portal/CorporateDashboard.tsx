@@ -26,6 +26,8 @@ import { CandidateRankingView } from './CandidateRankingView'
 import { ResumeScreeningView } from './ResumeScreeningView'
 import { PricingPage } from './PricingPage'
 import { NotificationsView } from './NotificationsView'
+import { SupportCenterView } from './SupportCenterView'
+import { CandidateResumeViewer, type ResumeViewerTarget } from './CandidateResumeViewer'
 import { CompanyVerificationGate, OtpVerificationCard, type CompanyVerificationState } from './CompanyVerificationGate'
 import { CandidateDetailContent, type CandidateDetailData } from './CandidateDetailContent'
 import { plainText } from '@/lib/text'
@@ -37,6 +39,7 @@ import {
   Calendar, FileText, Brain, GraduationCap, ArrowUpRight, ArrowDownRight,
   LogOut, Settings, User, Home, Menu, X, PieChart, BriefcaseMedical, Loader2,
   UserCheck, Award, MessageSquare, Globe, Zap, UserSearch, CreditCard, Bell,
+  LifeBuoy,
 } from 'lucide-react'
 
 // Every section is a URL under /employer/<section>; the ids live in EMPLOYER_VIEWS (src/lib/routes.ts).
@@ -57,6 +60,7 @@ const VIEW_TITLES: Record<View, string> = {
   profile: 'Company Profile',
   analytics: 'Analytics',
   notifications: 'Notifications',
+  support: 'Support',
 }
 
 const navItems: { id: View; label: string; icon: any }[] = [
@@ -73,6 +77,7 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'profile', label: 'Company Profile', icon: Building2 },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'support', label: 'Support', icon: LifeBuoy },
 ]
 
 /** Mobile bottom bar: [section id, short label] */
@@ -160,6 +165,7 @@ export function CorporateDashboard() {
       case 'profile': return <CompanyProfile />
       case 'analytics': return <CorpAnalytics stats={stats} jobs={jobs} />
       case 'notifications': return <NotificationsView />
+      case 'support': return <SupportCenterView />
     }
   }
 
@@ -841,6 +847,29 @@ function FindCandidates() {
   const [detailData, setDetailData] = useState<CandidateDetailData | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
+  const [resumeTarget, setResumeTarget] = useState<ResumeViewerTarget | null>(null)
+
+  // Open the candidate's resume in the popup viewer (PDF inline, Word via mammoth).
+  const openResume = async (c: any) => {
+    const inline = c?.resumes?.[0] || c?.resume
+    if (inline?.id) {
+      setResumeTarget({ resumeId: inline.id, fileName: inline.fileName, fileType: inline.fileType, title: inline.title || `${c.name || 'Candidate'} — resume` })
+      return
+    }
+    try {
+      const res = await apiFetch(`/api/candidates?id=${encodeURIComponent(c.id)}`)
+      const data = await res.json().catch(() => null)
+      const r = data?.candidate?.resume
+      if (res.ok && r?.id) {
+        setResumeTarget({ resumeId: r.id, fileName: r.fileName, fileType: r.fileType, title: r.title || `${c.name || 'Candidate'} — resume` })
+      } else {
+        setResumeTarget(null)
+        alert(data?.error || 'This candidate has not uploaded a resume yet.')
+      }
+    } catch {
+      alert('Could not open the resume. Please try again.')
+    }
+  }
 
   const openCandidateDetail = async (id: string) => {
     setSelectedCandidate(id)
@@ -959,6 +988,18 @@ function FindCandidates() {
                 {c.location && <span><MapPin className="h-3 w-3 inline mr-0.5" />{c.location}</span>}
                 {c.education && <span><GraduationCap className="h-3 w-3 inline mr-0.5" />{c.education.split('-')[0].trim()}</span>}
               </div>
+              <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#EAEDF7]">
+                <button
+                  onClick={(e) => { e.stopPropagation(); openCandidateDetail(c.id) }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 h-8 rounded-lg bg-[#EEF2FF] text-[#4d7cff] text-xs font-semibold hover:bg-[#DFE6FA] transition-colors">
+                  <Eye className="h-3.5 w-3.5" /> View Profile
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); openResume(c) }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 h-8 rounded-lg border border-[#E4E7F0] text-[#0E0E23] text-xs font-semibold hover:bg-[#F6F9FB] transition-colors">
+                  <FileText className="h-3.5 w-3.5" /> Resume
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -989,6 +1030,9 @@ function FindCandidates() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Resume popup — PDF inline, Word converted in the browser */}
+      <CandidateResumeViewer target={resumeTarget} onClose={() => setResumeTarget(null)} />
     </div>
   )
 }

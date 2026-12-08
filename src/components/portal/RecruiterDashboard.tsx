@@ -23,6 +23,7 @@ import { OfferManager } from './OfferManager'
 import { CandidateRankingView } from './CandidateRankingView'
 import { PricingPage } from './PricingPage'
 import { NotificationsView } from './NotificationsView'
+import { SupportCenterView } from './SupportCenterView'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Search, Users, Calendar, BarChart3, UserCheck,
@@ -31,6 +32,7 @@ import {
   LogOut, Settings, Home, Menu, X, FileText, Brain, Award,
   MessageSquare, Phone, Mail, Building2, Zap, Plus, DollarSign,
   UserSearch, CreditCard, Bell, Globe,
+  LifeBuoy,
 } from 'lucide-react'
 
 // Every section is a URL under /recruiter/<section>; the ids live in RECRUITER_VIEWS (src/lib/routes.ts).
@@ -49,6 +51,7 @@ const VIEW_TITLES: Record<View, string> = {
   analytics: 'Analytics',
   profile: 'My Profile',
   notifications: 'Notifications',
+  support: 'Support',
 }
 
 const navItems: { id: View; label: string; icon: any }[] = [
@@ -62,6 +65,7 @@ const navItems: { id: View; label: string; icon: any }[] = [
   { id: 'pricing', label: 'Pricing', icon: CreditCard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'support', label: 'Support', icon: LifeBuoy },
   { id: 'profile', label: 'My Profile', icon: UserCheck },
 ]
 
@@ -109,6 +113,7 @@ export function RecruiterDashboard() {
       case 'analytics': return <RecruiterAnalytics />
       case 'profile': return <RecruiterProfile />
       case 'notifications': return <NotificationsView />
+      case 'support': return <SupportCenterView />
     }
   }
 

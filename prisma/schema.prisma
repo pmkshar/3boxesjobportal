@@ -80,6 +80,7 @@ model User {
   cmsPages            CMSPage[]
   subscription        Subscription?
   softwareFeedback    SoftwareFeedback?
+  supportTickets      SupportTicket[]
 }
 
 // ─── NextAuth Models ──────────────────────────────────────────────
@@ -543,6 +544,40 @@ model SoftwareFeedback {
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Support Tickets (portal ticketing + live chat with the team) ─
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  ref       String   @unique // short human reference, e.g. TKT-1A2B3C
+  userId    String
+  subject   String
+  category  String   @default("other") // account | jobs | applications | technical | billing | other | chat
+  priority  String   @default("medium") // low | medium | high
+  status    String   @default("open") // open | progress | resolved | closed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages SupportTicketMessage[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([updatedAt])
+}
+
+model SupportTicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  senderRole String // "user" (candidate/corporate) | "admin" (support team)
+  senderName String
+  body       String
+  createdAt  DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }
 
 // ─── Saved Jobs ──────────────────────────────────────────────
