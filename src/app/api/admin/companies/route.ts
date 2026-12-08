@@ -51,10 +51,12 @@ export async function GET(request: NextRequest) {
       ]
     }
 
-    const companies = await db.corporateProfile.findMany({
+    // The owning user is attached in a second query on purpose: a required
+    // relation whose row is missing (orphaned imported profile) makes Prisma
+    // throw "Inconsistent query result", which would empty the whole list.
+    const profiles = await db.corporateProfile.findMany({
       where,
       include: {
-        user: { select: { id: true, name: true, email: true, phone: true, avatar: true, createdAt: true } },
         jobs: { select: { id: true, title: true, status: true }, take: 5 },
         // Compliance documents — metadata only, never the file bytes.
         documents: {
@@ -68,6 +70,15 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: 'desc' },
       take: 500,
     })
+    const ownerIds = [...new Set(profiles.map((profile) => profile.userId))]
+    const owners = ownerIds.length > 0
+      ? await db.user.findMany({
+          where: { id: { in: ownerIds } },
+          select: { id: true, name: true, email: true, phone: true, avatar: true, createdAt: true },
+        })
+      : []
+    const ownerMap = new Map(owners.map((owner) => [owner.id, owner]))
+    const companies = profiles.map((profile) => ({ ...profile, user: ownerMap.get(profile.userId) ?? null }))
 
     const total = await db.corporateProfile.count({ where })
     const verified = await db.corporateProfile.count({ where: { isVerified: true } })

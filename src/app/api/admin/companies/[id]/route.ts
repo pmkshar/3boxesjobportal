@@ -18,6 +18,8 @@ export const dynamic = 'force-dynamic'
 
 const SIZE_OPTIONS = ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+']
 
+const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' }
+
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(request, ADMIN_ROLES)
   if (auth instanceof NextResponse) return auth
@@ -53,5 +55,103 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   } catch (error) {
     console.error('[admin/companies] Update failed:', error)
     return NextResponse.json({ error: 'Could not update the company' }, { status: 500 })
+  }
+}
+
+/**
+ * DELETE /api/admin/companies/[id]
+ *
+ * Removes exactly ONE company: the corporateProfile and — when an account
+ * exists — its owning user, whose remaining rows cascade. Every delete is
+ * scoped to ids read inside the same transaction for this single profile,
+ * so no other company's data can ever be touched. Orphaned profiles
+ * (dataset imports whose user row no longer exists) are removed as a
+ * profile alone. The response reports what was removed and how many
+ * companies remain, so the admin UI can show the delete's exact scope.
+ */
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+  const { id } = await params
+
+  try {
+    const result = await db.$transaction(async (tx) => {
+      const profile = await tx.corporateProfile.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          companyName: true,
+          userId: true,
+          jobs: { select: { id: true } },
+          documents: { select: { id: true } },
+        },
+      })
+      if (!profile) return null
+      // Second query instead of a relation join: an orphaned profile (import
+      // leftover with no user row) would make the join throw.
+      const owner = await tx.user.findUnique({
+        where: { id: profile.userId },
+        select: { id: true, email: true },
+      })
+
+      const jobIds = profile.jobs.map((job) => job.id)
+      let applications = 0
+      let savedJobs = 0
+      let interviews = 0
+      let offers = 0
+      if (jobIds.length > 0) {
+        // Interviews and offers hang off applications, so scope them by the
+        // application ids of this company's jobs before removing the jobs.
+        const applicationIds = (
+          await tx.application.findMany({ where: { jobId: { in: jobIds } }, select: { id: true } })
+        ).map((application) => application.id)
+        if (applicationIds.length > 0) {
+          interviews = (await tx.interview.deleteMany({ where: { applicationId: { in: applicationIds } } })).count
+          offers = (await tx.offer.deleteMany({ where: { applicationId: { in: applicationIds } } })).count
+        }
+        applications = (await tx.application.deleteMany({ where: { jobId: { in: jobIds } } })).count
+        savedJobs = (await tx.savedJob.deleteMany({ where: { jobId: { in: jobIds } } })).count
+        await tx.job.deleteMany({ where: { id: { in: jobIds } } })
+      }
+      const documents = (await tx.companyDocument.deleteMany({ where: { corporateId: profile.id } })).count
+      await tx.corporateProfile.delete({ where: { id: profile.id } })
+
+      let userEmail: string | null = null
+      if (owner) {
+        userEmail = owner.email
+        // Everything else owned by the account (notifications, tickets,
+        // sessions…) follows the schema's ON DELETE CASCADE rules.
+        await tx.user.delete({ where: { id: owner.id } })
+      }
+
+      const remaining = await tx.corporateProfile.count()
+      return {
+        companyName: profile.companyName,
+        userEmail,
+        jobs: jobIds.length,
+        applications,
+        savedJobs,
+        interviews,
+        offers,
+        documents,
+        remaining,
+      }
+    })
+
+    if (!result) return NextResponse.json({ error: 'Company not found' }, { status: 404 })
+
+    const scope = [
+      `${result.jobs} job${result.jobs === 1 ? '' : 's'}`,
+      `${result.applications} application${result.applications === 1 ? '' : 's'}`,
+      `${result.documents} document${result.documents === 1 ? '' : 's'}`,
+    ].join(', ')
+    return NextResponse.json({
+      ok: true,
+      deleted: result,
+      message: `${result.companyName} was deleted — removed ${scope}. ${result.remaining} companies remain.`,
+    }, { headers: NO_STORE_HEADERS })
+  } catch (error) {
+    console.error('[admin/companies/{id}] DELETE failed:', error)
+    return NextResponse.json({ error: 'The company could not be deleted. Please try again in a moment.' }, { status: 500 })
   }
 }

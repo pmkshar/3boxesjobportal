@@ -45,7 +45,7 @@ interface Company {
   verificationStatus?: string
   createdAt: string
   updatedAt: string
-  user: CompanyUser
+  user: CompanyUser | null
   jobs: { id: string; title: string; status: string }[]
 }
 
@@ -123,15 +123,17 @@ export function CompanyVerificationView() {
     }
   }
 
-  /** Removes the company account entirely — profile, jobs and documents cascade. */
+  /** Removes exactly this company — its profile, jobs, documents and (when
+   * linked) the account; other companies are never touched. The API reports
+   * the exact scope and how many companies remain. */
   const handleDelete = async () => {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      const res = await apiFetch(`/api/users/${deleteTarget.userId}`, { method: 'DELETE' })
+      const res = await apiFetch(`/api/admin/companies/${deleteTarget.id}`, { method: 'DELETE' })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
-        toast.success(`${deleteTarget.companyName}'s company account was deleted`)
+        toast.success(data?.message || `${deleteTarget.companyName} was deleted`)
         setDeleteTarget(null)
         fetchCompanies()
       } else {
@@ -313,8 +315,8 @@ export function CompanyVerificationView() {
                       <div className="space-y-1">
                         <p className="text-[10px] font-semibold text-[#7F839A] uppercase">Contact</p>
                         <div className="flex items-center gap-1.5 text-[#0E0E23]">
-                          <span className="font-medium">{company.user.name}</span>
-                          <span className="text-[#7F839A]">({company.user.email})</span>
+                          <span className="font-medium">{company.user?.name || 'No linked account'}</span>
+                          <span className="text-[#7F839A]">{company.user?.email ? `(${company.user.email})` : '(imported profile)'}</span>
                         </div>
                         {(company.contactEmail || company.contactPhone) && (
                           <div className="flex items-center gap-3 text-[#7F839A]">
@@ -424,7 +426,7 @@ export function CompanyVerificationView() {
           <div className="space-y-3 py-2">
             <div className="p-3 rounded-lg bg-red-50 border border-red-200">
               <p className="text-sm font-medium text-[#0E0E23]">{deleteTarget?.companyName}</p>
-              <p className="text-xs text-[#7F839A] mt-0.5">{deleteTarget?.user.name} · {deleteTarget?.user.email}</p>
+              <p className="text-xs text-[#7F839A] mt-0.5">{deleteTarget?.user ? `${deleteTarget.user.name} · ${deleteTarget.user.email}` : 'Imported profile without a linked account'}</p>
             </div>
             <p className="text-sm text-[#7F839A]">
               This permanently removes the company account with its profile, jobs and documents. This cannot be undone.

@@ -45,7 +45,7 @@ import type { UserRole } from '@/lib/store'
 import { ADMIN_VIEWS, getRoleLabel } from '@/lib/routes'
 import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { AIAgentDashboard } from '@/components/portal/AIAgentDashboard'
-import { CandidateDetailDialog } from '@/components/portal/CandidateDetailDialog'
+import { CandidateDetailsPage } from './CandidateDetailsPage'
 import { CompanyVerificationView } from '@/components/portal/CompanyVerificationView'
 import { CmsView } from '@/components/portal/CmsView'
 import { AdManagerView } from '@/components/portal/AdManagerView'
@@ -63,7 +63,6 @@ import { AdminSupportTicketsView } from '@/components/portal/AdminSupportTickets
 import { AdminChatWidget } from '@/components/portal/AdminChatWidget'
 import { DashboardBanner, AdminDonut, AdminStackedBars, AdminAreaChart, AdminRingStat, TopJobsTable, lastMonths, monthLabel } from '@/components/portal/AdminDashboardWidgets'
 import { CandidateResumeViewer, type ResumeViewerTarget } from '@/components/portal/CandidateResumeViewer'
-import { CandidateEditDialog } from './CandidateEditDialog'
 import { plainText } from '@/lib/text'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -457,8 +456,7 @@ export function AdminDashboard() {
   const [userDialogOpen, setUserDialogOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null)
   const [viewingUser, setViewingUser] = useState<ManagedUser | null>(null)
-  const [detailCandidateId, setDetailCandidateId] = useState<string | null>(null)
-  const [editingCandidateId, setEditingCandidateId] = useState<string | null>(null)
+  const [candidateDetails, setCandidateDetails] = useState<{ id: string; mode: 'view' | 'edit' } | null>(null)
   const [candidateResumeTarget, setCandidateResumeTarget] = useState<ResumeViewerTarget | null>(null)
 
   // Open a candidate's resume in the popup viewer (PDF inline, Word via mammoth).
@@ -510,7 +508,7 @@ export function AdminDashboard() {
       if (res.ok) {
         toast.success(`${displayName}'s account was deleted.`)
         fetchRealUsers()
-        setDetailCandidateId(null)
+        setCandidateDetails(null)
       } else {
         toast.error(data?.error || 'The account could not be deleted.')
       }
@@ -801,7 +799,7 @@ export function AdminDashboard() {
         toast.success(`${result.user.name}'s account was updated.`)
         setUserDialogOpen(false)
         await fetchRealUsers()
-        if (detailCandidateId) setDetailCandidateId(null)
+        if (candidateDetails) setCandidateDetails(null)
       } catch (error) {
         toast.error(apiErrorMessage(error, 'Could not update the user'))
       } finally {
@@ -1485,6 +1483,19 @@ export function AdminDashboard() {
   const candidateUsers = users.filter(u => u.role === 'JOB_SEEKER')
 
   const renderCandidatesView = () => {
+    // Full-width candidate page (view + edit in one form) — no popups.
+    if (candidateDetails) {
+      const selected = users.find((u) => u.id === candidateDetails.id)
+      return (
+        <CandidateDetailsPage
+          userId={candidateDetails.id}
+          initialMode={candidateDetails.mode}
+          onBack={() => setCandidateDetails(null)}
+          onSaved={() => { fetchRealUsers() }}
+          onViewResume={() => openCandidateResume(candidateDetails.id, selected?.name || 'Candidate')}
+        />
+      )
+    }
     const candidateUsers = users.filter(u => u.role === 'JOB_SEEKER')
     const filteredCandidates = candidateUsers.filter(c => candidateLetter === 'all' || (c.name || '').toUpperCase().startsWith(candidateLetter))
     const totalPages = Math.max(1, Math.ceil(filteredCandidates.length / CANDIDATE_PAGE_SIZE))
@@ -1618,7 +1629,7 @@ export function AdminDashboard() {
 
                   {/* Actions — right aligned, primary profile button */}
                   <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => setDetailCandidateId(c.id)}
+                    <button onClick={() => setCandidateDetails({ id: c.id, mode: 'view' })}
                       className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-white text-sm font-medium hover:opacity-90"
                       style={{ backgroundColor: theme.primary }}>
                       <Eye className="h-3.5 w-3.5" /> View Profile
@@ -1627,7 +1638,7 @@ export function AdminDashboard() {
                       className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E7F0] bg-white text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">
                       <FileText className="h-3.5 w-3.5 text-[#7F839A]" /> Resume
                     </button>
-                    <button onClick={() => setEditingCandidateId(c.id)}
+                    <button onClick={() => setCandidateDetails({ id: c.id, mode: 'edit' })}
                       className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E7F0] bg-white text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">
                       <Edit className="h-3.5 w-3.5 text-[#7F839A]" /> Edit
                     </button>
@@ -1646,15 +1657,8 @@ export function AdminDashboard() {
         {userDialogs}
 
         {/* The candidate card opens a full, freshly-loaded profile — applications, resumes, links. */}
-        <CandidateDetailDialog
-          userId={detailCandidateId}
-          onClose={() => setDetailCandidateId(null)}
-          onEditUser={(user) => setEditingCandidateId(String(user.id))}
-        />
         {/* Resume popup — PDF inline, Word converted in the browser */}
         <CandidateResumeViewer target={candidateResumeTarget} onClose={() => setCandidateResumeTarget(null)} />
-        {/* Candidate details editor — profile-centric form, distinct from the user-account dialog */}
-        <CandidateEditDialog userId={editingCandidateId} onClose={() => setEditingCandidateId(null)} onSaved={() => { fetchRealUsers() }} />
       </div>
     )
   }
