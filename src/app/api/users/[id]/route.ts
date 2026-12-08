@@ -109,7 +109,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     data.email = email
   }
   if (Object.keys(data).length === 0 && typeof body.department !== 'string') {
-    return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 })
+    // No changed fields — treat as a no-op and echo the current record.
+    const current = await db.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, role: true, isActive: true } })
+    if (!current) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    return NextResponse.json({ ok: true, user: current, noop: true }, { headers: NO_STORE })
   }
 
   try {

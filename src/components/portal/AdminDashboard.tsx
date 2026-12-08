@@ -28,7 +28,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
-import {
+import { Banknote,
   LayoutDashboard, Users, Shield, Brain, Settings, FileText, Bot,
   LogOut, ChevronRight, Home, Calendar, X, Menu, ChevronLeft,
   Plus, Search, Filter, Download, Edit, Trash2, Eye, CheckCircle2,
@@ -116,6 +116,56 @@ interface ManagedUser {
   headline?: string
   experienceYears?: number
   education?: string
+  avatar?: string | null
+  expectedSalary?: number | string | null
+  currentRole?: string
+  currentCompany?: string
+  availability?: string
+  profileComplete?: number
+}
+
+
+/** "Active 6 hours ago" style staleness label for candidate cards. */
+function candidateActiveAgo(iso?: string): string {
+  if (!iso) return 'New'
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins} min ago`
+  const h = Math.round(mins / 60)
+  if (h < 48) return `${h} hr ago`
+  return `${Math.round(h / 24)}d ago`
+}
+
+/** Salary chip text — numbers get ₹ formatting, free-text entries stay as written. */
+function candidateSalaryText(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return ''
+  if (typeof value === 'number') return `₹${value.toLocaleString('en-IN')}`
+  const text = String(value).trim()
+  if (/[a-zA-Z]/.test(text)) return text
+  const n = Number(text.replace(/[^0-9.]/g, ''))
+  return !Number.isNaN(n) && n > 0 ? `₹${n.toLocaleString('en-IN')}` : text
+}
+
+/** Green skill chips with a "+N more" expander, like the candidate-database cards. */
+function CandidateSkillChips({ skills }: { skills: string }) {
+  const [expanded, setExpanded] = useState(false)
+  const list = (skills || '').split(',').map((s) => s.trim()).filter(Boolean)
+  if (list.length === 0) return null
+  const shown = expanded ? list : list.slice(0, 3)
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {shown.map((s, i) => (
+        <Badge key={i} variant="outline" className="h-6 px-2.5 text-[11px] font-medium bg-[#E9F9EF] border-[#BFE8CE] text-[#0E8345]">
+          {s}
+        </Badge>
+      ))}
+      {list.length > 3 && (
+        <button onClick={() => setExpanded(!expanded)} className="text-xs font-medium text-[#4d7cff] hover:underline">
+          {expanded ? 'Show less' : `+${list.length - 3} more`}
+        </button>
+      )}
+    </div>
+  )
 }
 
 interface Permission {
@@ -552,6 +602,12 @@ export function AdminDashboard() {
           headline: u.jobSeekerProfile?.headline || '',
           experienceYears: u.jobSeekerProfile?.experienceYears || 0,
           education: u.jobSeekerProfile?.education || '',
+          avatar: u.avatar || null,
+          expectedSalary: u.jobSeekerProfile?.expectedSalary ?? null,
+          currentRole: u.jobSeekerProfile?.currentRole || '',
+          currentCompany: u.jobSeekerProfile?.currentCompany || '',
+          availability: u.jobSeekerProfile?.availability || '',
+          profileComplete: u.jobSeekerProfile?.profileComplete ?? null,
         }))
         setUsers(apiUsers)
       }
@@ -648,6 +704,8 @@ export function AdminDashboard() {
   // ─── Audit Log State ─────────────────────────────────────────────
   // JobBox-style A–Z filter for the Candidates grid
   const [candidateLetter, setCandidateLetter] = useState('all')
+  const [candidatePage, setCandidatePage] = useState(1)
+  const CANDIDATE_PAGE_SIZE = 6
 
   // Real audit trail from /api/admin/audit — the table is written on every
   // login (success or failure) and every data mutation (see src/lib/audit.ts).
@@ -714,20 +772,31 @@ export function AdminDashboard() {
   const saveUser = async () => {
     if (!userForm.name || !userForm.email) return
     if (editingUser) {
-      // Real update: persist to the API, then refresh so every view shows it.
+      // Real update: send only the fields that actually changed, then refresh
+      // so every view shows the saved values.
+      const changes: Record<string, unknown> = {}
+      if (userForm.name !== editingUser.name) changes.name = userForm.name
+      if (userForm.email.toLowerCase() !== (editingUser.email || '').toLowerCase()) changes.email = userForm.email
+      if (userForm.role !== editingUser.role) changes.role = userForm.role
+      if (userForm.status !== editingUser.status) changes.status = userForm.status
+      if ((userForm.department || '') !== (editingUser.department || '')) changes.department = userForm.department
+      if (Object.keys(changes).length === 0) {
+        toast.info('Nothing to change — the details are already saved.')
+        setUserDialogOpen(false)
+        return
+      }
       setSavingUser(true)
       try {
-        await apiJson(`/api/users/${editingUser.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            name: userForm.name,
-            email: userForm.email,
-            role: userForm.role,
-            status: userForm.status,
-            department: userForm.department,
-          }),
-        })
-        toast.success(`${userForm.name}'s account was updated.`)
+        const result = await apiJson<{ user: { id: string; name: string; email: string; role: string } }>(
+          `/api/users/${editingUser.id}`,
+          { method: 'PATCH', body: JSON.stringify(changes) },
+        )
+        if (result.user?.id !== editingUser.id) {
+          // The API answered with a different record — refuse to apply it.
+          toast.error('The server updated a different account — nothing was changed.')
+          return
+        }
+        toast.success(`${result.user.name}'s account was updated.`)
         setUserDialogOpen(false)
         await fetchRealUsers()
         if (detailCandidateId) setDetailCandidateId(null)
@@ -1413,126 +1482,178 @@ export function AdminDashboard() {
   // ─── Candidates View (JOB_SEEKER users) ───────────────────────────
   const candidateUsers = users.filter(u => u.role === 'JOB_SEEKER')
 
-  const renderCandidatesView = () => (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-[#0E0E23]">Candidates</h2>
-          <p className="text-sm text-[#7F839A]">{candidateUsers.length} total candidates · {candidateUsers.filter(c => c.status === 'active').length} active</p>
-        </div>
-        <Button className="text-white text-sm rounded-lg"
-          style={{ backgroundColor: theme.primary }}
-          onClick={() => fetchRealUsers()}>
-          <Users className="h-4 w-4 mr-1" /> Refresh
-        </Button>
-      </div>
+  const renderCandidatesView = () => {
+    const candidateUsers = users.filter(u => u.role === 'JOB_SEEKER')
+    const filteredCandidates = candidateUsers.filter(c => candidateLetter === 'all' || (c.name || '').toUpperCase().startsWith(candidateLetter))
+    const totalPages = Math.max(1, Math.ceil(filteredCandidates.length / CANDIDATE_PAGE_SIZE))
+    const safePage = Math.min(candidatePage, totalPages)
+    const pageRows = filteredCandidates.slice((safePage - 1) * CANDIDATE_PAGE_SIZE, safePage * CANDIDATE_PAGE_SIZE)
+    const letters = ['all', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')]
 
-      {/* JobBox-style A–Z quick filter */}
-      <Card className="border-[#E4E7F0]">
-        <CardContent className="p-3">
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              onClick={() => setCandidateLetter('all')}
-              className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors ' + (candidateLetter === 'all' ? 'text-white' : 'text-[#0E0E23] bg-[#F6F9FB] hover:bg-[#EEF2FF]')}
-              style={candidateLetter === 'all' ? { backgroundColor: theme.primary } : undefined}
-            >All</button>
-            {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => {
+    const grayChip = 'h-7 px-3 text-xs font-medium bg-[#EAEDF7] border-0 text-[#374151] inline-flex items-center rounded-full'
+    const sectionLabel = 'w-24 sm:w-32 flex-shrink-0 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[#7F839A]'
+
+    return (
+      <div className="space-y-4">
+        {/* Header — total, A–Z filter, results count + pagination */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-[#0E0E23]">Candidates</h2>
+            <p className="text-sm text-[#7F839A] mt-0.5">Every candidate in the portal — review profiles, open resumes and manage accounts.</p>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {letters.map((letter) => {
               const count = candidateUsers.filter(c => (c.name || '').toUpperCase().startsWith(letter)).length
               return (
-                <button
-                  key={letter}
-                  disabled={count === 0}
-                  onClick={() => setCandidateLetter(letter)}
-                  className={'h-8 min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors disabled:opacity-30 disabled:cursor-not-allowed ' + (candidateLetter === letter ? 'text-white' : 'text-[#0E0E23] bg-[#F6F9FB] hover:bg-[#EEF2FF]')}
-                  style={candidateLetter === letter ? { backgroundColor: theme.primary } : undefined}
-                >{letter}</button>
+                <button key={letter} onClick={() => { setCandidateLetter(letter); setCandidatePage(1) }}
+                  className={`h-7 min-w-7 px-1.5 rounded-md text-[11px] font-semibold transition-colors ${
+                    candidateLetter === letter ? 'bg-[#0E0E23] text-white' : count > 0 ? 'bg-white text-[#0E0E23] border border-[#E4E7F0] hover:bg-[#EEF2FF]' : 'bg-white text-[#C7CBD9] border border-[#E4E7F0]'
+                  }`}>
+                  {letter === 'all' ? 'All' : letter}
+                </button>
               )
             })}
           </div>
-        </CardContent>
-      </Card>
-
-      {candidateUsers.length === 0 ? (
-        <div className="text-center py-12">
-          <GraduationCap className="h-12 w-12 mx-auto text-[#D0D5DD] mb-3" />
-          <p className="text-[#7F839A]">No candidates found. Upload resumes via the AI Agents Data Entry tab.</p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-          {candidateUsers.filter(c => candidateLetter === 'all' || (c.name || '').toUpperCase().startsWith(candidateLetter)).map(c => (
-            <div key={c.id} className="bg-white rounded-xl border border-[#E4E7F0] p-4 hover:shadow-md transition-shadow cursor-pointer"
-              onClick={() => setDetailCandidateId(c.id)}>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className="text-[10px] font-semibold"
-                      style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
-                      {c.name.split(' ').map(n => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-sm font-semibold text-[#0E0E23]">{c.name}</p>
-                    <p className="text-[11px] text-[#7F839A]">{(c as any).headline || (c as any).currentRole || c.email}</p>
+
+        {/* Results header + pagination, like the candidate-database product */}
+        <div className="flex items-center justify-between bg-white rounded-xl border border-[#E4E7F0] px-4 py-3">
+          <p className="text-sm font-semibold text-[#0E0E23]">
+            Showing {pageRows.length} of {filteredCandidates.length} results
+          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-xs text-[#7F839A] hidden sm:block">Showing {safePage} of {totalPages} pages</p>
+            <div className="flex gap-1.5">
+              <button onClick={() => setCandidatePage(Math.max(1, safePage - 1))} disabled={safePage <= 1}
+                className="h-8 w-8 rounded-lg border border-[#E4E7F0] bg-white flex items-center justify-center disabled:opacity-40 hover:bg-[#F6F9FB]">
+                <ChevronLeft className="h-4 w-4 text-[#0E0E23]" />
+              </button>
+              <button onClick={() => setCandidatePage(Math.min(totalPages, safePage + 1))} disabled={safePage >= totalPages}
+                className="h-8 w-8 rounded-lg border border-[#E4E7F0] bg-white flex items-center justify-center disabled:opacity-40 hover:bg-[#F6F9FB]">
+                <ChevronRight className="h-4 w-4 text-[#0E0E23]" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {filteredCandidates.length === 0 ? (
+          <div className="text-center py-12">
+            <GraduationCap className="h-12 w-12 mx-auto text-[#D0D5DD] mb-3" />
+            <p className="text-[#7F839A]">No candidates found. Upload resumes via the AI Agents Data Entry tab.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pageRows.map((c) => {
+              const salary = candidateSalaryText(c.expectedSalary)
+              const expText = (c.experienceYears || 0) > 0
+                ? `${c.experienceYears} year${c.experienceYears === 1 ? '' : 's'} experience${c.currentRole ? ` in ${c.currentRole}` : ''}`
+                : c.currentRole || ''
+              return (
+                <div key={c.id} className="bg-white rounded-xl border border-[#E4E7F0] shadow-[0_2px_5px_0_rgba(19,23,38,0.05)] p-5 hover:shadow-md transition-shadow">
+                  {/* Identity + meta row */}
+                  <div className="flex items-start gap-4">
+                    <Avatar className="h-14 w-14">
+                      {c.avatar ? <AvatarImage src={c.avatar} alt={c.name} /> : null}
+                      <AvatarFallback className="text-sm font-semibold" style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
+                        {c.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xl font-bold text-[#0E0E23] truncate">{c.name}</p>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm text-[#7F839A]">
+                        {c.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{c.location}</span>}
+                        {c.education && <span className="inline-flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5" />{plainText(c.education)}</span>}
+                        {salary && <span className="inline-flex items-center gap-1"><Banknote className="h-3.5 w-3.5" />{salary}</span>}
+                        <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Active {candidateActiveAgo(c.lastLogin)}</span>
+                      </div>
+                    </div>
+                    <StatusBadge status={c.status} />
+                  </div>
+
+                  <Separator className="my-4" />
+
+                  {/* Labeled chip sections */}
+                  <div className="space-y-3">
+                    {c.skills && (
+                      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3">
+                        <span className={sectionLabel}>Key Skills</span>
+                        <CandidateSkillChips skills={c.skills} />
+                      </div>
+                    )}
+                    {expText && (
+                      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3">
+                        <span className={sectionLabel}>Experience</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge className={`${grayChip}`}>{expText}</Badge>
+                          {c.currentCompany && <Badge className={grayChip}>{c.currentCompany}</Badge>}
+                        </div>
+                      </div>
+                    )}
+                    {c.headline && (
+                      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3">
+                        <span className={sectionLabel}>Headline</span>
+                        <p className="text-sm text-[#374151] pt-1">{plainText(c.headline)}</p>
+                      </div>
+                    )}
+                    {c.availability && (
+                      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3">
+                        <span className={sectionLabel}>Availability</span>
+                        <Badge className={grayChip}>{c.availability}</Badge>
+                      </div>
+                    )}
+                    {(c.phone || c.email) && (
+                      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3">
+                        <span className={sectionLabel}>Contact</span>
+                        <p className="text-sm text-[#374151] pt-1">
+                          {c.phone && <span className="mr-4">{c.phone}</span>}
+                          <span className="text-[#7F839A]">{c.email}</span>
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator className="my-4" />
+
+                  {/* Actions — right aligned, primary profile button */}
+                  <div className="flex items-center justify-end gap-2">
+                    <button onClick={() => setDetailCandidateId(c.id)}
+                      className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-white text-sm font-medium hover:opacity-90"
+                      style={{ backgroundColor: theme.primary }}>
+                      <Eye className="h-3.5 w-3.5" /> View Profile
+                    </button>
+                    <button onClick={() => openCandidateResume(c.id, c.name)}
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E7F0] bg-white text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">
+                      <FileText className="h-3.5 w-3.5 text-[#7F839A]" /> Resume
+                    </button>
+                    <button onClick={() => openEditUser(c as unknown as ManagedUser)}
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E7F0] bg-white text-sm text-[#0E0E23] hover:bg-[#F6F9FB]">
+                      <Edit className="h-3.5 w-3.5 text-[#7F839A]" /> Edit
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); deleteCandidateAccount(c.id, c.name) }}
+                      title="Delete candidate account"
+                      className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-[#FDECEF] bg-white text-[#DC2626] hover:bg-[#FDECEF]">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
-                <StatusBadge status={c.status} />
-              </div>
-              {(c as any).skills && (
-                <div className="flex flex-wrap gap-1 mt-3">
-                  {(c as any).skills.split(',').slice(0, 4).map((s: string, i: number) => (
-                    <Badge key={i} variant="outline" className="text-[10px] h-5 bg-[#EAEDF7] border-0 text-[#7F839A]">{s.trim()}</Badge>
-                  ))}
-                  {(c as any).skills.split(',').length > 4 && <Badge variant="outline" className="text-[10px] h-5 bg-[#EAEDF7] border-0 text-[#7F839A]">+{(c as any).skills.split(',').length - 4}</Badge>}
-                </div>
-              )}
-              <div className="flex items-center gap-3 mt-2 text-xs text-[#7F839A]">
-                {(c as any).location && <span><MapPin className="h-3 w-3 inline mr-0.5" />{(c as any).location}</span>}
-                {(c as any).experienceYears > 0 && <span><Clock className="h-3 w-3 inline mr-0.5" />{(c as any).experienceYears} yrs</span>}
-                {(c as any).education && <span><GraduationCap className="h-3 w-3 inline mr-0.5" />{(c as any).education.split('-')[0].trim()}</span>}
-              </div>
-              <div className="mt-2 text-xs text-[#7F839A]">
-                {(c as any).phone && <span className="mr-3">{(c as any).phone}</span>}
-                <span>{c.email}</span>
-              </div>
-              <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#EAEDF7]">
-                <button
-                  onClick={(e) => { e.stopPropagation(); setDetailCandidateId(c.id) }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg bg-[#EEF2FF] text-[#4d7cff] text-xs font-semibold hover:bg-[#DFE6FA] transition-colors">
-                  <Eye className="h-3.5 w-3.5" /> View
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); openEditUser(c as unknown as ManagedUser) }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg border border-[#E4E7F0] text-[#0E0E23] text-xs font-semibold hover:bg-[#F6F9FB] transition-colors">
-                  <Edit className="h-3.5 w-3.5" /> Edit
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); openCandidateResume(c.id, c.name) }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg border border-[#E4E7F0] text-[#0E0E23] text-xs font-semibold hover:bg-[#F6F9FB] transition-colors">
-                  <FileText className="h-3.5 w-3.5" /> Resume
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); deleteCandidateAccount(c.id, c.name) }}
-                  className="inline-flex items-center justify-center gap-1.5 px-2 h-8 rounded-lg border border-[#FDECEF] bg-[#FFF8F9] text-[#B42318] text-xs font-semibold hover:bg-[#FDECEF] transition-colors">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              )
+            })}
+          </div>
+        )}
 
-      {userDialogs}
+        {userDialogs}
 
-      {/* The candidate card opens a full, freshly-loaded profile — applications, resumes, links. */}
-      <CandidateDetailDialog
-        userId={detailCandidateId}
-        onClose={() => setDetailCandidateId(null)}
-        onEditUser={(user) => openEditUser(user as unknown as ManagedUser)}
-      />
-      {/* Resume popup — PDF inline, Word converted in the browser */}
-      <CandidateResumeViewer target={candidateResumeTarget} onClose={() => setCandidateResumeTarget(null)} />
-    </div>
-  )
+        {/* The candidate card opens a full, freshly-loaded profile — applications, resumes, links. */}
+        <CandidateDetailDialog
+          userId={detailCandidateId}
+          onClose={() => setDetailCandidateId(null)}
+          onEditUser={(user) => openEditUser(user as unknown as ManagedUser)}
+        />
+        {/* Resume popup — PDF inline, Word converted in the browser */}
+        <CandidateResumeViewer target={candidateResumeTarget} onClose={() => setCandidateResumeTarget(null)} />
+      </div>
+    )
+  }
 
   // ─── Role & Access Management ────────────────────────────────────
   const renderRoleAccess = () => (

@@ -150,6 +150,19 @@ async function main() {
   const patched = await prisma.user.findUnique({ where: { id: candidate.id } })
   check('PATCH persists to the database', patched?.name === 'Tara Updated')
 
+  // ─── 6c. No-change PATCH is a no-op success; unchanged e-mail never clashes ───
+  const patchNoop = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: {} })
+  check('PATCH with no fields is a no-op success', patchNoop.status === 200 && patchNoop.data?.noop === true)
+  const patchSameName = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: { name: patched?.name } })
+  check('PATCH with the same name is idempotent', patchSameName.status === 200 && patchSameName.data?.user?.name === patched?.name)
+  // A case-variant of the same e-mail on another account must not break the update.
+  const variantUser = await prisma.user.create({ data: {
+    id: 'qa-case-variant', email: 'TARA-UPDATED@x.com', name: 'Case Variant', password: 'x'.repeat(12), role: 'JOB_SEEKER', isActive: false,
+  } }).catch(() => null)
+  const patchSameEmail = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: { status: 'active' } })
+  check('PATCH keeps working with a case-variant e-mail present', patchSameEmail.status === 200 && patchSameEmail.data?.user?.id === candidate.id)
+  if (variantUser) await prisma.user.delete({ where: { id: 'qa-case-variant' } })
+
   // ─── 6b. Live-chat tickets (category "chat") ───
   const chatTicket = await call('/api/support/tickets', { method: 'POST', token: companyToken, body: {
     subject: 'Live chat with support', category: 'chat', priority: 'medium',
