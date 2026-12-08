@@ -27,6 +27,7 @@ import { ResumeScreeningView } from './ResumeScreeningView'
 import { PricingPage } from './PricingPage'
 import { NotificationsView } from './NotificationsView'
 import { SupportCenterView } from './SupportCenterView'
+import { SupportChatWidget } from './SupportChatWidget'
 import { CandidateResumeViewer, type ResumeViewerTarget } from './CandidateResumeViewer'
 import { CompanyVerificationGate, OtpVerificationCard, type CompanyVerificationState } from './CompanyVerificationGate'
 import { CandidateDetailContent, type CandidateDetailData } from './CandidateDetailContent'
@@ -174,6 +175,8 @@ export function CorporateDashboard() {
   return (
     <div className="min-h-screen bg-[#EAEDF7]">
       <Navbar />
+      {/* Floating live-chat launcher for the support team */}
+      <SupportChatWidget />
       <div className="flex">
         {/* Sidebar - JobBox style */}
         <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r border-[#E4E7F0]`}>
@@ -850,22 +853,44 @@ function FindCandidates() {
   const [resumeTarget, setResumeTarget] = useState<ResumeViewerTarget | null>(null)
 
   // Open the candidate's resume in the popup viewer (PDF inline, Word via mammoth).
+  // Prefer a resume that actually has a stored file; builder-only resumes fall
+  // back to a structured parsed-content preview.
   const openResume = async (c: any) => {
-    const inline = c?.resumes?.[0] || c?.resume
-    if (inline?.id) {
-      setResumeTarget({ resumeId: inline.id, fileName: inline.fileName, fileType: inline.fileType, title: inline.title || `${c.name || 'Candidate'} — resume` })
-      return
-    }
+    const pickFileBacked = (list: any[] | undefined) =>
+      (list || []).find((r) => r?.id && r.uploadSource === true) || null
+    const asTarget = (r: any) => ({
+      resumeId: r.id, fileName: r.fileName, fileType: r.fileType,
+      title: r.title || `${c.name || 'Candidate'} — resume`,
+    })
     try {
       const res = await apiFetch(`/api/candidates?id=${encodeURIComponent(c.id)}`)
       const data = await res.json().catch(() => null)
-      const r = data?.candidate?.resume
-      if (res.ok && r?.id) {
-        setResumeTarget({ resumeId: r.id, fileName: r.fileName, fileType: r.fileType, title: r.title || `${c.name || 'Candidate'} — resume` })
-      } else {
-        setResumeTarget(null)
-        alert(data?.error || 'This candidate has not uploaded a resume yet.')
+      const cand = data?.candidate
+      if (!res.ok || !cand) {
+        alert(data?.error || 'Could not open the resume. Please try again.')
+        return
       }
+      const fileBacked = pickFileBacked(cand.resumes)
+      if (fileBacked) {
+        setResumeTarget(asTarget(fileBacked))
+        return
+      }
+      const latest = cand.resume
+      if (latest?.id && (latest.uploadSource === true || latest.fileName)) {
+        setResumeTarget(asTarget(latest))
+        return
+      }
+      // No stored file anywhere — show the parsed content instead of an error.
+      setResumeTarget({
+        title: latest?.title || `${c.name || 'Candidate'} — resume`,
+        parsed: {
+          summary: latest?.summary || null,
+          skills: latest?.skills || null,
+          education: latest?.education || null,
+          experience: latest?.experience || null,
+          certifications: latest?.certifications || null,
+        },
+      })
     } catch {
       alert('Could not open the resume. Please try again.')
     }

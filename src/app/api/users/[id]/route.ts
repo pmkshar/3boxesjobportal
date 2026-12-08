@@ -14,6 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import type { Prisma, UserRole } from '@prisma/client'
 import { db } from '@/lib/db'
 import { ADMIN_ROLES, forbidden, requireAuth } from '@/lib/auth-helpers'
 import { PUBLIC_USER_FIELDS } from '@/lib/db-adapter'
@@ -75,6 +76,71 @@ export async function GET(request: NextRequest, { params }: Params) {
   } catch (error) {
     console.error('[api/users/{id}] GET failed:', error)
     return NextResponse.json({ error: 'Failed to load the user. Please try again in a moment.' }, { status: 500 })
+  }
+}
+
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const auth = await requireAuth(request, ADMIN_ROLES)
+  if (auth instanceof NextResponse) return auth
+
+  const { id } = await params
+  let body: { name?: unknown; email?: unknown; role?: unknown; status?: unknown; department?: unknown }
+  try {
+    body = await request.json()
+  } catch {
+    body = {}
+  }
+
+  const data: Prisma.UserUpdateInput = {}
+  if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim().slice(0, 120)
+  if (typeof body.role === 'string' && ['JOB_SEEKER', 'CORPORATE', 'RECRUITER', 'HR_MANAGER', 'INTERVIEWER', 'ADMIN', 'SUPER_ADMIN'].includes(body.role)) {
+    data.role = body.role as UserRole
+  }
+  if (typeof body.status === 'string' && ['active', 'inactive'].includes(body.status)) {
+    data.isActive = body.status === 'active'
+  }
+  if (typeof body.email === 'string' && body.email.trim()) {
+    const email = body.email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return NextResponse.json({ error: 'Please give a valid e-mail address.' }, { status: 400 })
+    }
+    const clash = await db.user.findFirst({ where: { email, id: { not: id } }, select: { id: true } })
+    if (clash) return NextResponse.json({ error: 'Another account already uses that e-mail.' }, { status: 409 })
+    data.email = email
+  }
+  if (Object.keys(data).length === 0 && typeof body.department !== 'string') {
+    return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 })
+  }
+
+  try {
+    const updated = await db.user.update({ where: { id }, data, select: { id: true, name: true, email: true, role: true, isActive: true } })
+      .catch(async (error: unknown) => {
+        // A role change may require a profile shell for the new role.
+        if (!data.role) throw error
+        const user = await db.user.findUnique({ where: { id }, select: { name: true } })
+        if (!user) throw error
+        if (data.role === 'CORPORATE') {
+          await db.corporateProfile.create({ data: { userId: id, companyName: typeof body.department === 'string' && body.department.trim() ? body.department.trim() : `${user.name}'s Company` } }).catch(() => {})
+        } else if (data.role === 'RECRUITER') {
+          await db.recruiterProfile.create({ data: { userId: id } }).catch(() => {})
+        } else if (data.role === 'JOB_SEEKER') {
+          await db.jobSeekerProfile.create({ data: { userId: id } }).catch(() => {})
+        }
+        return db.user.update({ where: { id }, data, select: { id: true, name: true, email: true, role: true, isActive: true } })
+      })
+
+    // Keep the company profile name in step when the admin edits a company account's "department".
+    if (typeof body.department === 'string' && updated.role === 'CORPORATE' && body.department.trim()) {
+      const profile = await db.corporateProfile.findUnique({ where: { userId: id }, select: { id: true } })
+      if (profile) {
+        await db.corporateProfile.update({ where: { id: profile.id }, data: { companyName: body.department.trim().slice(0, 120) } })
+      }
+    }
+
+    return NextResponse.json({ ok: true, user: updated }, { headers: NO_STORE })
+  } catch (error) {
+    console.error('[api/users/{id}] PATCH failed:', error)
+    return NextResponse.json({ error: 'The update failed. Please try again in a moment.' }, { status: 500 })
   }
 }
 

@@ -65,6 +65,7 @@ function initials(name: string): string {
 }
 
 export function AdminSupportTicketsView() {
+  const [tab, setTab] = useState<'tickets' | 'chats'>('tickets')
   const [tickets, setTickets] = useState<TicketRow[]>([])
   const [stats, setStats] = useState<Stats>({ open: 0, progress: 0, resolved: 0, closed: 0, total: 0 })
   const [statusFilter, setStatusFilter] = useState('all')
@@ -157,7 +158,9 @@ export function AdminSupportTicketsView() {
     }
   }
 
-  const filtered = statusFilter === 'all' ? tickets : tickets.filter((t) => t.status === statusFilter)
+  const filtered = tab === 'chats'
+    ? tickets.filter((t) => t.category === 'chat')
+    : statusFilter === 'all' ? tickets : tickets.filter((t) => t.status === statusFilter)
   const statCards = [
     { label: 'Open', value: stats.open, color: '#4d7cff', bg: '#EEF2FF', icon: Inbox },
     { label: 'In Progress', value: stats.progress, color: '#B45309', bg: '#FFFBEB', icon: Clock },
@@ -172,6 +175,19 @@ export function AdminSupportTicketsView() {
           <h2 className="text-xl font-bold text-[#0E0E23]">Support Tickets</h2>
           <p className="text-sm text-[#7F839A] mt-0.5">Tickets and live chats raised by candidates, employers and recruiters.</p>
         </div>
+        <div className="flex items-center gap-3">
+          <div className="flex rounded-lg border border-[#E4E7F0] overflow-hidden">
+            {([['tickets', 'All Tickets'], ['chats', 'Live Chats']] as const).map(([key, label]) => (
+              <button key={key} onClick={() => setTab(key)}
+                className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  tab === key ? 'bg-[#0E0E23] text-white' : 'bg-white text-[#7F839A] hover:text-[#0E0E23]'
+                }`}>
+                {label}{key === 'chats' && ` (${tickets.filter((t) => t.category === 'chat').length})`}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {['all', 'open', 'progress', 'resolved', 'closed'].map((s) => (
             <button key={s} onClick={() => setStatusFilter(s)}
@@ -211,7 +227,7 @@ export function AdminSupportTicketsView() {
           ) : filtered.length === 0 ? (
             <div className="bg-white rounded-xl border border-[#E4E7F0] py-12 text-center lg:col-span-2 shadow-[0_2px_5px_0_rgba(19,23,38,0.05)]">
               <TicketIcon className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-              <p className="text-sm text-[#7F839A]">No tickets {statusFilter === 'all' ? 'yet' : `in "${STATUS_LABELS[statusFilter]}"`}.</p>
+              <p className="text-sm text-[#7F839A]">{tab === 'chats' ? 'No live chats yet — conversations opened by candidates, employers and recruiters appear here.' : `No tickets ${statusFilter === 'all' ? 'yet' : `in "${STATUS_LABELS[statusFilter]}"`}.`}</p>
             </div>
           ) : (
             filtered.map((t) => (

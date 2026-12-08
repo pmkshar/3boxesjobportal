@@ -20,6 +20,7 @@ import { ApplicationTracker } from './ApplicationTracker'
 import { CandidateBuddyView } from './CandidateBuddyView'
 import { NotificationsView } from './NotificationsView'
 import { SupportCenterView } from './SupportCenterView'
+import { SupportChatWidget } from './SupportChatWidget'
 import { CandidateScheduleView } from './CandidateScheduleView'
 import { Navbar } from './Navbar'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
@@ -144,6 +145,8 @@ export function JobSeekerDashboard() {
   return (
     <div className="min-h-screen bg-[#EAEDF7]">
       <Navbar />
+      {/* Floating live-chat launcher for the support team */}
+      <SupportChatWidget />
       <div className="flex">
         {/* Sidebar - JobBox style dark navy */}
         <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r border-[#E4E7F0] border-r border-[#E4E7F0]`}>

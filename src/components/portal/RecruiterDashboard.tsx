@@ -24,6 +24,7 @@ import { CandidateRankingView } from './CandidateRankingView'
 import { PricingPage } from './PricingPage'
 import { NotificationsView } from './NotificationsView'
 import { SupportCenterView } from './SupportCenterView'
+import { SupportChatWidget } from './SupportChatWidget'
 import { toast } from 'sonner'
 import {
   LayoutDashboard, Search, Users, Calendar, BarChart3, UserCheck,
@@ -122,6 +123,8 @@ export function RecruiterDashboard() {
   return (
     <div className="min-h-screen bg-[#EAEDF7]">
       <Navbar />
+      {/* Floating live-chat launcher for the support team */}
+      <SupportChatWidget />
       <div className="flex">
         {/* Sidebar - JobBox style */}
         <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r border-[#E4E7F0]`}>

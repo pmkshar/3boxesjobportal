@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/table'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import {
   LayoutDashboard, Users, Shield, Brain, Settings, FileText, Bot,
@@ -60,6 +60,8 @@ import { EmailSettingsView } from '@/components/portal/EmailSettingsView'
 import { SoftwareFeedbackView } from '@/components/portal/SoftwareFeedbackView'
 import { NotificationsView } from '@/components/portal/NotificationsView'
 import { AdminSupportTicketsView } from '@/components/portal/AdminSupportTicketsView'
+import { AdminChatWidget } from '@/components/portal/AdminChatWidget'
+import { DashboardBanner, AdminDonut, AdminStackedBars, AdminAreaChart, AdminRingStat, TopJobsTable, lastMonths, monthLabel } from '@/components/portal/AdminDashboardWidgets'
 import { CandidateResumeViewer, type ResumeViewerTarget } from '@/components/portal/CandidateResumeViewer'
 import { plainText } from '@/lib/text'
 import Link from 'next/link'
@@ -407,21 +409,41 @@ export function AdminDashboard() {
   const [detailCandidateId, setDetailCandidateId] = useState<string | null>(null)
   const [candidateResumeTarget, setCandidateResumeTarget] = useState<ResumeViewerTarget | null>(null)
 
-  // Open a candidate's latest resume in the popup viewer (PDF inline, Word via mammoth).
+  // Open a candidate's resume in the popup viewer (PDF inline, Word via mammoth).
+  // Prefer a resume that actually has a stored file; builder-only resumes fall
+  // back to a structured parsed-content preview instead of an error.
   const openCandidateResume = async (userId: string, displayName: string) => {
     try {
       const res = await apiFetch(`/api/users/${userId}`)
       const data = await res.json().catch(() => null)
-      const resume = data?.user?.resumes?.[0]
-      if (res.ok && resume?.id) {
+      const resumes: any[] = data?.user?.resumes || []
+      const fileBacked = resumes.find((r) => r?.id && r.uploadSource === true)
+      const latest = resumes[0]
+      if (fileBacked) {
         setCandidateResumeTarget({
-          resumeId: resume.id,
-          fileName: resume.fileName,
-          title: resume.title || `${displayName} — resume`,
+          resumeId: fileBacked.id,
+          fileName: fileBacked.fileName,
+          title: fileBacked.title || `${displayName} — resume`,
         })
-      } else {
-        toast.info(`${displayName} has no resume file yet.`)
+        return
       }
+      if (latest?.id && (latest.uploadSource === true || latest.fileName)) {
+        setCandidateResumeTarget({ resumeId: latest.id, fileName: latest.fileName, title: latest.title || `${displayName} — resume` })
+        return
+      }
+      if (latest && (latest.summary || latest.education || latest.experience || latest.certifications)) {
+        setCandidateResumeTarget({
+          title: latest.title || `${displayName} — resume`,
+          parsed: {
+            summary: latest.summary || null,
+            education: latest.education || null,
+            experience: latest.experience || null,
+            certifications: latest.certifications || null,
+          },
+        })
+        return
+      }
+      toast.info(`${displayName} has no resume content yet.`)
     } catch {
       toast.error('Could not open the resume. Please try again.')
     }
@@ -470,7 +492,9 @@ export function AdminDashboard() {
       ])
       if (appsRes.ok) {
         const data = await appsRes.json().catch(() => null)
-        setDashApplications((data?.applications || []).slice(0, 6))
+        const all = (data?.applications || []).slice(0, 500)
+        setDashAppsAll(all)
+        setDashApplications(all.slice(0, 6))
       }
       if (ticketsRes.ok) {
         const data = await ticketsRes.json().catch(() => null)
@@ -574,6 +598,7 @@ export function AdminDashboard() {
 
   const [chartData, setChartData] = useState<Array<{ month: string; count: number }>>([])
   const [dashApplications, setDashApplications] = useState<any[]>([])
+  const [dashAppsAll, setDashAppsAll] = useState<any[]>([])
   const [dashJobs, setDashJobs] = useState<any[]>([])
   const [dashTicketStats, setDashTicketStats] = useState({ open: 0, progress: 0, total: 0 })
   const [analyticsSummary, setAnalyticsSummary] = useState<{ totalApplications?: number; interviewsCompleted?: number } | null>(null)
@@ -689,11 +714,28 @@ export function AdminDashboard() {
   const saveUser = async () => {
     if (!userForm.name || !userForm.email) return
     if (editingUser) {
-      setUsers(prev => prev.map(u => u.id === editingUser.id ? {
-        ...u, name: userForm.name, email: userForm.email, role: userForm.role,
-        department: userForm.department, status: userForm.status,
-      } : u))
-      setUserDialogOpen(false)
+      // Real update: persist to the API, then refresh so every view shows it.
+      setSavingUser(true)
+      try {
+        await apiJson(`/api/users/${editingUser.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            name: userForm.name,
+            email: userForm.email,
+            role: userForm.role,
+            status: userForm.status,
+            department: userForm.department,
+          }),
+        })
+        toast.success(`${userForm.name}'s account was updated.`)
+        setUserDialogOpen(false)
+        await fetchRealUsers()
+        if (detailCandidateId) setDetailCandidateId(null)
+      } catch (error) {
+        toast.error(apiErrorMessage(error, 'Could not update the user'))
+      } finally {
+        setSavingUser(false)
+      }
       return
     }
 
@@ -733,504 +775,9 @@ export function AdminDashboard() {
     setCreatedResult(null)
   }
 
-  const toggleUserStatus = (id: string) => {
-    setUsers(prev => prev.map(u => u.id === id ? {
-      ...u, status: u.status === 'active' ? 'inactive' : 'active',
-    } : u))
-  }
-
-  const deleteUser = (id: string) => {
-    setUsers(prev => prev.filter(u => u.id !== id))
-  }
-
-  const applyPreset = (preset: 'full' | 'readonly' | 'none', roleId: string) => {
-    setRoles(prev => prev.map(r => {
-      if (r.id !== roleId) return r
-      const newPerms: Record<string, string[]> = {}
-      MODULES.forEach(m => {
-        if (preset === 'full') newPerms[m.module] = m.actions.map(a => a.key)
-        else if (preset === 'readonly') newPerms[m.module] = m.actions.filter(a => a.key === 'view').map(a => a.key)
-        else newPerms[m.module] = []
-      })
-      return { ...r, permissions: newPerms }
-    }))
-  }
-
-  const togglePermission = (roleId: string, module: string, action: string) => {
-    setRoles(prev => prev.map(r => {
-      if (r.id !== roleId) return r
-      const current = r.permissions[module] || []
-      const updated = current.includes(action) ? current.filter(a => a !== action) : [...current, action]
-      return { ...r, permissions: { ...r.permissions, [module]: updated } }
-    }))
-  }
-
-  const createCustomRole = () => {
-    if (!newRoleName || !newRoleLabel) return
-    const newRole: RoleConfig = {
-      id: newRoleName.toLowerCase().replace(/\s+/g, '_'),
-      name: newRoleName.toUpperCase().replace(/\s+/g, '_'),
-      label: newRoleLabel,
-      isDefault: false,
-      permissions: Object.fromEntries(MODULES.map(m => [m.module, m.actions.filter(a => a.key === 'view').map(a => a.key)])),
-    }
-    setRoles(prev => [...prev, newRole])
-    setNewRoleName('')
-    setNewRoleLabel('')
-    setRoleDialogOpen(false)
-  }
-
-  const deleteRole = (roleId: string) => {
-    const role = roles.find(r => r.id === roleId)
-    if (role?.isDefault) return
-    setRoles(prev => prev.filter(r => r.id !== roleId))
-    if (selectedRoleId === roleId) setSelectedRoleId('super_admin')
-  }
-
-  const exportAudit = () => {
-    const csv = ['Timestamp,User,Action,Target,Type']
-    filteredAudit.forEach(a => {
-      csv.push(`${a.timestamp},${a.user},${a.action},${a.target},${a.type}`)
-    })
-    const blob = new Blob([csv.join('\n')], { type: 'text/csv' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'audit-log.csv'; a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  // ─── View Label Map ──────────────────────────────────────────────
-  const viewLabels = ADMIN_VIEW_TITLES
-
-  // ─── RENDER SECTIONS ─────────────────────────────────────────────
-
-  const renderDashboard = () => (
-    <div className="space-y-6">
-      {/* KPI hero tiles — big numerals with live sub-metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {[
-          { title: 'Total Users', value: users.length, icon: Users, color: '#0E0E23', bg: '#EAEDF7',
-            sub: `${users.filter(u => u.role === 'JOB_SEEKER').length} candidates · ${realStats?.companies ?? 0} companies` },
-          { title: 'Jobs Posted', value: realStats?.jobs ?? 0, icon: Briefcase, color: '#4d7cff', bg: '#EEF2FF',
-            sub: `${realStats?.activeJobs ?? 0} active openings` },
-          { title: 'Applications', value: analyticsSummary?.totalApplications ?? '…', icon: FileText, color: '#F59E0B', bg: '#FFFBEB',
-            sub: `${analyticsSummary?.interviewsCompleted ?? 0} interviews completed` },
-          { title: 'Support Tickets', value: dashTicketStats.total, icon: LifeBuoy, color: '#B42318', bg: '#FDECEF',
-            sub: `${dashTicketStats.open} open · ${dashTicketStats.progress} in progress` },
-        ].map(item => (
-          <Card key={item.title} className="border-[#E4E7F0] hover:shadow-md transition-shadow">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-[#7F839A] font-medium">{item.title}</p>
-                  <p className="text-3xl font-bold text-[#0E0E23] mt-1 leading-tight">{item.value}</p>
-                </div>
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: item.bg, color: item.color }}>
-                  <item.icon className="h-5 w-5" />
-                </div>
-              </div>
-              <p className="text-xs text-[#7F839A] mt-2 truncate">{item.sub}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Quick-action banners — the team's shortcuts for the day */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {[
-          { title: 'Company Verification', desc: 'Review pending company documents and approvals', icon: Building2, view: 'company-verification', color: '#F26405', bg: '#FFF3ED' },
-          { title: 'Support Tickets', desc: `${dashTicketStats.open} open tickets · ${dashTicketStats.progress} in progress`, icon: LifeBuoy, view: 'support', color: '#4d7cff', bg: '#EEF2FF' },
-          { title: 'User Management', desc: 'Accounts, roles and access across the portal', icon: Users, view: 'users', color: '#0D9488', bg: '#E6F7F4' },
-        ].map((b) => (
-          <button key={b.title} onClick={() => navigate(b.view as AdminView)}
-            className="bg-white rounded-xl border border-[#E4E7F0] p-4 text-left flex items-center gap-3 hover:shadow-md transition-shadow shadow-[0_2px_5px_0_rgba(19,23,38,0.05)]">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: b.bg, color: b.color }}>
-              <b.icon className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#0E0E23]">{b.title}</p>
-              <p className="text-xs text-[#7F839A] truncate">{b.desc}</p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#A1A4B5] ml-auto flex-shrink-0" />
-          </button>
-        ))}
-      </div>
-
-      {/* Vacancy Stats — real applications per month from /api/admin/analytics */}
-      <Card className="border-[#E4E7F0]">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center justify-between">
-            <span className="flex items-center gap-2"><BarChart3 className="h-4 w-4" style={{ color: theme.primary }} /> Vacancy Stats</span>
-            <span className="text-xs font-normal text-[#7F839A]">Applications per month · live data</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-72">
-            {chartData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-[#7F839A]">
-                No application activity recorded yet — the chart fills in as candidates apply.
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="vacancyFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#4d7cff" stopOpacity={0.45} />
-                      <stop offset="100%" stopColor="#4d7cff" stopOpacity={0.05} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E7F0" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#7F839A' }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#7F839A' }} tickLine={false} axisLine={false} allowDecimals={false} />
-                  <ReTooltip />
-                  <Area type="monotone" dataKey="count" stroke="#4d7cff" strokeWidth={2} fill="url(#vacancyFill)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Activity — the real audit trail */}
-        <Card className="lg:col-span-2 border-[#E4E7F0]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
-              <Activity className="h-4 w-4" style={{ color: theme.primary }} /> Recent Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 max-h-96 overflow-y-auto pr-2">
-            {auditLoading ? (
-              <div className="flex items-center justify-center py-8 text-sm text-[#7F839A]">Loading audit trail…</div>
-            ) : auditLog.length === 0 ? (
-              <div className="flex items-center justify-center py-8 text-sm text-[#7F839A]">
-                No activity recorded yet — logins and changes will appear here.
-              </div>
-            ) : auditLog.slice(0, 8).map((entry) => {
-              const typeColors: Record<string, string> = {
-                create: '#0E0E23', update: '#0E0E23', delete: '#DC2626', login: '#4d7cff', config: '#ea5703',
-              }
-              return (
-                <div key={entry.id} className="flex items-start gap-3 p-3 rounded-lg bg-[#F6F9FB] hover:bg-[#F3F4F6] transition-colors">
-                  <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-                    style={{ backgroundColor: `${typeColors[entry.type] || theme.primary}15`, color: typeColors[entry.type] || theme.primary }}>
-                    {entry.type === 'create' ? <Plus className="h-4 w-4" /> :
-                     entry.type === 'update' ? <Edit className="h-4 w-4" /> :
-                     entry.type === 'delete' ? <Trash2 className="h-4 w-4" /> :
-                     entry.type === 'login' ? <LogOut className="h-4 w-4" /> :
-                     <Settings className="h-4 w-4" />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[#0E0E23]">
-                      <span className="font-semibold">{entry.user}</span> — {entry.action}
-                    </p>
-                    <p className="text-xs text-[#7F839A] truncate">{entry.target}</p>
-                  </div>
-                  <span className="text-[10px] text-[#7F839A] flex-shrink-0 mt-0.5">
-                    {new Date(entry.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
-              )
-            })}
-          </CardContent>
-        </Card>
-
-        {/* User Distribution */}
-        <Card className="border-[#E4E7F0]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
-              <PieChart className="h-4 w-4" style={{ color: theme.primary }} /> Users by Role
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <PieChartVisual data={userDistribution} />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Top Candidates + Top Recruiters — live records, JobBox-style panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border-[#E4E7F0]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0E0E23]">Top Candidates</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {users.filter(u => u.role === 'JOB_SEEKER').slice(0, 5).map(c => (
-              <div key={c.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F6F9FB] transition-colors">
-                <Avatar className="h-9 w-9">
-                  <AvatarFallback className="text-[10px] font-semibold"
-                    style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
-                    {c.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#0E0E23] truncate">{c.name}</p>
-                  <p className="text-[11px] text-[#7F839A] truncate">{c.headline || c.department || c.email}</p>
-                </div>
-                <span className="text-[11px] text-[#7F839A] flex items-center gap-1 flex-shrink-0">
-                  <MapPin className="h-3 w-3" /> {c.location || '—'}
-                </span>
-              </div>
-            ))}
-            {users.filter(u => u.role === 'JOB_SEEKER').length === 0 && (
-              <p className="text-sm text-[#7F839A] py-6 text-center">No candidates registered yet.</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-[#E4E7F0]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0E0E23]">Top Recruiters</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {companies.slice(0, 5).map((c, i) => (
-              <div key={`${c.companyName}-${i}`} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F6F9FB] transition-colors">
-                <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold"
-                  style={{ backgroundColor: '#F2640515', color: '#F26405' }}>
-                  {(c.companyLogo && c.companyLogo.startsWith('http'))
-                    ? <img src={c.companyLogo} alt="" className="h-6 w-6 rounded object-cover" />
-                    : c.companyName.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#0E0E23] truncate">{c.companyName}</p>
-                  <p className="text-[11px] text-[#7F839A] truncate">{c.industry || c.location || 'Recruiter'}</p>
-                </div>
-                {c.isVerified && (
-                  <span className="text-[10px] font-semibold text-[#06A77D] bg-[#06A77D15] px-2 py-0.5 rounded-full flex-shrink-0">Verified</span>
-                )}
-              </div>
-            ))}
-            {companies.length === 0 && (
-              <p className="text-sm text-[#7F839A] py-6 text-center">No recruiter companies yet.</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* New Applications mailbox feed + Top Active Jobs + Latest tickets */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Mailbox-style feed of the newest applications */}
-        <Card className="lg:col-span-2 border-[#E4E7F0]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center justify-between">
-              <span className="flex items-center gap-2"><Inbox className="h-4 w-4" style={{ color: theme.primary }} /> New Applications</span>
-              <span className="text-xs font-normal text-[#7F839A]">latest {dashApplications.length} of all applications</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {dashApplications.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[#7F839A]">No applications yet — new candidates appear here as they apply.</p>
-            ) : dashApplications.map((a) => {
-              const who = a?.user?.name || 'Candidate'
-              const initials = who.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase()
-              const label = String(a?.status || 'APPLIED')
-              const statusStyles: Record<string, string> = {
-                APPLIED: 'bg-[#EEF2FF] text-[#4d7cff]', PENDING: 'bg-[#EEF2FF] text-[#4d7cff]',
-                SHORTLISTED: 'bg-[#FFFBEB] text-[#B45309]', REVIEWED: 'bg-[#FFFBEB] text-[#B45309]',
-                'INTERVIEW_SCHEDULED': 'bg-[#F5F3FF] text-[#7C5CFC]', INTERVIEWED: 'bg-[#F5F3FF] text-[#7C5CFC]',
-                HIRED: 'bg-[#E6F7F4] text-[#0D9488]', OFFERED: 'bg-[#E6F7F4] text-[#0D9488]',
-                REJECTED: 'bg-[#FDECEF] text-[#B42318]',
-              }
-              return (
-                <div key={a.id} className="flex items-center gap-3 p-3 rounded-lg bg-[#F6F9FB] hover:bg-[#F0F3F6] transition-colors">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[10px] font-semibold flex-shrink-0" style={{ background: theme.gradient }}>
-                    {initials}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[#0E0E23]">
-                      <span className="font-semibold">{who}</span>
-                      <span className="text-[#7F839A]"> applied for </span>
-                      <span className="font-medium">{a?.job?.title || 'a position'}</span>
-                    </p>
-                    <p className="text-[11px] text-[#7F839A] truncate">
-                      {a?.job?.corporate?.companyName || '—'} · {new Date(a?.appliedDate || Date.now()).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <Badge className={`text-[9px] h-5 px-2 border-0 font-medium flex-shrink-0 ${statusStyles[label] || 'bg-[#EAEDF7] text-[#7F839A]'}`}>
-                    {label.replaceAll('_', ' ')}
-                  </Badge>
-                </div>
-              )
-            })}
-          </CardContent>
-        </Card>
-
-        {/* Top Active Jobs — newest live openings */}
-        <Card className="border-[#E4E7F0]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
-              <Briefcase className="h-4 w-4" style={{ color: theme.primary }} /> Top Active Jobs
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {dashJobs.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[#7F839A]">No jobs posted yet.</p>
-            ) : dashJobs.map((j) => (
-              <div key={j.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F6F9FB] transition-colors">
-                <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] flex items-center justify-center flex-shrink-0">
-                  <Briefcase className="h-4 w-4 text-[#4d7cff]" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[#0E0E23] truncate">{plainText(j.title)}</p>
-                  <p className="text-[11px] text-[#7F839A] truncate">{plainText(j.corporate?.companyName) || '—'} · {j.location || 'Remote'}</p>
-                </div>
-                {j.jobType && <Badge className="text-[9px] h-4 px-1.5 border-0 font-medium bg-[#F6F9FB] text-[#7F839A] flex-shrink-0">{j.jobType}</Badge>}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* System Health Quick View — shows real DB availability instead of fake "99.97%" / "12ms" */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#0E0E23' : '#F59E0B' },
-          { label: 'Resend Email', value: 'Configured', icon: Mail, color: '#0E0E23' },
-          { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#0E0E23' },
-          { label: 'Portal Status', value: 'Live', icon: Monitor, color: '#0D9488' },
-        ].map(item => (
-          <Card key={item.label} className="border-[#E4E7F0]">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg flex items-center justify-center"
-                style={{ backgroundColor: `${item.color}12`, color: item.color }}>
-                <item.icon className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-xs text-[#7F839A]">{item.label}</p>
-                <p className="text-sm font-bold text-[#0E0E23]">{item.value}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  )
-
-  // ─── User Management ─────────────────────────────────────────────
-  const renderUserManagement = () => (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-[#0E0E23]">User Management</h2>
-          <p className="text-sm text-[#7F839A]">{users.length} total users · {users.filter(u => u.status === 'active').length} active</p>
-        </div>
-        <Button className="text-white text-sm rounded-lg"
-          style={{ backgroundColor: theme.primary }}
-          onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
-          onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}
-          onClick={openCreateUser}>
-          <Plus className="h-4 w-4 mr-1" /> Add User
-        </Button>
-      </div>
-
-      {/* Filters */}
-      <Card className="border-[#E4E7F0]">
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F839A]" />
-              <Input placeholder="Search by name or email..." value={userSearch} onChange={e => setUserSearch(e.target.value)}
-                className="pl-10 h-9 bg-[#F6F9FB] border-[#E4E7F0] text-sm rounded-lg" />
-            </div>
-            <Select value={userRoleFilter} onValueChange={setUserRoleFilter}>
-              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
-                <Filter className="h-3.5 w-3.5 mr-1 text-[#7F839A]" /><SelectValue placeholder="Filter Role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
-                {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={userStatusFilter} onValueChange={setUserStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[140px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Users Table */}
-      <Card className="border-[#E4E7F0]">
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
-                  <TableHead className="text-xs font-semibold text-[#7F839A]">User</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#7F839A]">Role</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Department</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#7F839A]">Status</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden lg:table-cell">Last Login</TableHead>
-                  <TableHead className="text-xs font-semibold text-[#7F839A] text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUsers.map(u => (
-                  <TableRow key={u.id} className="hover:bg-[#F6F9FB]">
-                    <TableCell>
-                      <div className="flex items-center gap-2.5">
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="text-[10px] font-semibold"
-                            style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
-                            {u.name.split(' ').map(n => n[0]).join('')}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#0E0E23] truncate">{u.name}</p>
-                          <p className="text-[11px] text-[#7F839A] truncate">{u.email}</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell><RoleBadge role={u.role} /></TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-[#7F839A]">{u.department || '—'}</TableCell>
-                    <TableCell><StatusBadge status={u.status} /></TableCell>
-                    <TableCell className="hidden lg:table-cell text-xs text-[#7F839A]">
-                      {u.lastLogin === '-' ? 'Never' : new Date(u.lastLogin).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]"
-                          onClick={() => setViewingUser(u)} title="View">
-                          <Eye className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]"
-                          onClick={() => openEditUser(u)} title="Edit">
-                          <Edit className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A]"
-                          onClick={() => toggleUserStatus(u.id)} title={u.status === 'active' ? 'Deactivate' : 'Activate'}>
-                          {u.status === 'active' ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />}
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-red-500"
-                          onClick={() => deleteUser(u.id)} title="Delete">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {filteredUsers.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-sm text-[#7F839A]">
-                      No users found matching your filters
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
-
+  // The Create/Edit + View dialogs are shared by the Users and Candidates views.
+  const userDialogs = (
+    <>
       {/* Create/Edit User Dialog */}
       <Dialog open={userDialogOpen} onOpenChange={(open) => { if (!open) closeUserDialog(); else setUserDialogOpen(true) }}>
         <DialogContent className="max-w-lg">
@@ -1394,6 +941,472 @@ export function AdminDashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </>
+  )
+
+  const toggleUserStatus = (id: string) => {
+    setUsers(prev => prev.map(u => u.id === id ? {
+      ...u, status: u.status === 'active' ? 'inactive' : 'active',
+    } : u))
+  }
+
+  const deleteUser = (id: string) => {
+    setUsers(prev => prev.filter(u => u.id !== id))
+  }
+
+  const applyPreset = (preset: 'full' | 'readonly' | 'none', roleId: string) => {
+    setRoles(prev => prev.map(r => {
+      if (r.id !== roleId) return r
+      const newPerms: Record<string, string[]> = {}
+      MODULES.forEach(m => {
+        if (preset === 'full') newPerms[m.module] = m.actions.map(a => a.key)
+        else if (preset === 'readonly') newPerms[m.module] = m.actions.filter(a => a.key === 'view').map(a => a.key)
+        else newPerms[m.module] = []
+      })
+      return { ...r, permissions: newPerms }
+    }))
+  }
+
+  const togglePermission = (roleId: string, module: string, action: string) => {
+    setRoles(prev => prev.map(r => {
+      if (r.id !== roleId) return r
+      const current = r.permissions[module] || []
+      const updated = current.includes(action) ? current.filter(a => a !== action) : [...current, action]
+      return { ...r, permissions: { ...r.permissions, [module]: updated } }
+    }))
+  }
+
+  const createCustomRole = () => {
+    if (!newRoleName || !newRoleLabel) return
+    const newRole: RoleConfig = {
+      id: newRoleName.toLowerCase().replace(/\s+/g, '_'),
+      name: newRoleName.toUpperCase().replace(/\s+/g, '_'),
+      label: newRoleLabel,
+      isDefault: false,
+      permissions: Object.fromEntries(MODULES.map(m => [m.module, m.actions.filter(a => a.key === 'view').map(a => a.key)])),
+    }
+    setRoles(prev => [...prev, newRole])
+    setNewRoleName('')
+    setNewRoleLabel('')
+    setRoleDialogOpen(false)
+  }
+
+  const deleteRole = (roleId: string) => {
+    const role = roles.find(r => r.id === roleId)
+    if (role?.isDefault) return
+    setRoles(prev => prev.filter(r => r.id !== roleId))
+    if (selectedRoleId === roleId) setSelectedRoleId('super_admin')
+  }
+
+  const exportAudit = () => {
+    const csv = ['Timestamp,User,Action,Target,Type']
+    filteredAudit.forEach(a => {
+      csv.push(`${a.timestamp},${a.user},${a.action},${a.target},${a.type}`)
+    })
+    const blob = new Blob([csv.join('\n')], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url; a.download = 'audit-log.csv'; a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  // ─── View Label Map ──────────────────────────────────────────────
+  const viewLabels = ADMIN_VIEW_TITLES
+
+  // ─── RENDER SECTIONS ─────────────────────────────────────────────
+
+  const renderDashboard = () => {
+    // ── Live series computed from the real application feed ──
+    const months = lastMonths(12)
+    const monthKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}`
+    const buckets = new Map(months.map((m) => [monthKey(m), { month: monthLabel(m), applied: 0, shortlisted: 0, hired: 0 }]))
+    const ADVANCED = new Set(['SHORTLISTED', 'REVIEWED', 'INTERVIEW_SCHEDULED', 'INTERVIEWED', 'OFFERED', 'HIRED'])
+    const statusOf = (a: any) => String(a?.status || '').toUpperCase()
+    for (const a of dashAppsAll) {
+      const b = buckets.get(monthKey(new Date(a?.appliedDate || Date.now())))
+      if (!b) continue
+      b.applied++
+      if (ADVANCED.has(statusOf(a))) b.shortlisted++
+      if (statusOf(a) === 'HIRED') b.hired++
+    }
+    const series = [...buckets.values()]
+    const areaSeries = series.slice(-6).map((s) => ({ month: s.month, a: s.applied, b: s.shortlisted }))
+    const totalApps = dashAppsAll.length || analyticsSummary?.totalApplications || 0
+    const shortlistedCount = dashAppsAll.filter((a) => ADVANCED.has(statusOf(a))).length
+    const hiredCount = dashAppsAll.filter((a) => statusOf(a) === 'HIRED').length
+    const interviewCount = dashAppsAll.filter((a) => ['INTERVIEW_SCHEDULED', 'INTERVIEWED'].includes(statusOf(a))).length
+    const weekAgo = Date.now() - 7 * 24 * 3600 * 1000
+    const newApps7d = dashAppsAll.filter((a) => new Date(a?.appliedDate || 0).getTime() >= weekAgo).length
+    const newUsers7d = users.filter((u) => new Date(u.createdAt || 0).getTime() >= weekAgo).length
+    const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0)
+
+    // Top jobs by live application counts
+    const jobCounts = new Map<string, { title: string; company: string; count: number }>()
+    for (const a of dashAppsAll) {
+      const id = a?.job?.id || a?.jobId
+      if (!id) continue
+      const cur = jobCounts.get(id) || {
+        title: plainText(a?.job?.title) || 'Untitled job',
+        company: plainText(a?.job?.corporate?.companyName) || '',
+        count: 0,
+      }
+      cur.count++
+      jobCounts.set(id, cur)
+    }
+    const topJobs = [...jobCounts.entries()].map(([id, v]) => ({ id, ...v })).sort((x, y) => y.count - x.count).slice(0, 5)
+
+    const candidatesCount = users.filter((u) => u.role === 'JOB_SEEKER').length
+    const teamCount = users.length - candidatesCount
+
+    // Honest profile completeness from the signed-in admin's own fields
+    const profileFields = [user?.name, user?.email, user?.phone, user?.avatar]
+    const profilePct = Math.round((profileFields.filter(Boolean).length / profileFields.length) * 100)
+    const nextHint = !user?.phone ? 'Add your phone number' : !user?.avatar ? 'Add a profile photo' : 'Review your account details'
+
+    return (
+      <div className="space-y-6">
+        {/* Row 1 — engagement banners + profile card */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <DashboardBanner title="New Applications" cta={`${newApps7d} new applications this week`} onClick={() => navigate('candidates' as AdminView)} variant="apps" />
+          <DashboardBanner title="Company Verification" cta={`${realStats?.companies ?? 0} companies onboarded`} onClick={() => navigate('company-verification' as AdminView)} variant="verify" />
+          <DashboardBanner title="Live Support" cta={`${dashTicketStats.open} open tickets · ${dashTicketStats.progress} in progress`} onClick={() => navigate('support' as AdminView)} variant="users" />
+          <Card className="border-[#E4E7F0]">
+            <CardContent className="p-4 h-full flex flex-col">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-11 w-11">
+                  {user?.avatar ? <AvatarImage src={user.avatar} alt={user?.name || 'Admin'} />
+                    : <AvatarFallback className="text-sm font-semibold" style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
+                        {(user?.name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
+                      </AvatarFallback>}
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0E0E23] truncate">{user?.name || 'Admin'}</p>
+                  <button onClick={() => navigate('profile' as AdminView)} className="text-[10px] text-[#4d7cff] font-medium hover:underline">View Profile</button>
+                </div>
+              </div>
+              <p className="text-xs text-[#7F839A] mt-3">Your Profile is complete for {profilePct}%</p>
+              <div className="h-2 rounded-full bg-[#EEF2FF] mt-1.5 overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: `${profilePct}%`, background: 'var(--theme-gradient, linear-gradient(135deg,#4d7cff,#7C5CFC))' }} />
+              </div>
+              <div className="flex items-center justify-between gap-2 mt-3">
+                <p className="text-[10px] text-[#7F839A] truncate">Next: {nextHint}</p>
+                <button onClick={() => navigate('profile' as AdminView)}
+                  className="text-[10px] font-semibold text-white px-3 py-1.5 rounded-lg flex-shrink-0 hover:opacity-90"
+                  style={{ backgroundColor: theme.primary }}>
+                  Finish Your Profile
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Row 2 — users donut, monthly applications, top active jobs (tall) */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <Card className="lg:col-span-1 border-[#E4E7F0]">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-base font-bold text-[#0E0E23]">Total Users</p>
+                <p className="text-2xl font-bold text-[#0E0E23]">{users.length}</p>
+              </div>
+              <div className="flex justify-center py-2">
+                <AdminDonut
+                  segments={[
+                    { label: 'Candidates', value: candidatesCount, color: '#4d7cff' },
+                    { label: 'Companies & Staff', value: teamCount, color: '#22C55E' },
+                  ]}
+                  centerLabel={candidatesCount >= teamCount ? 'Candidates' : 'Team'}
+                  centerValue={Math.max(candidatesCount, teamCount)}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2 border-[#E4E7F0]">
+            <CardContent className="p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex items-baseline gap-2">
+                  <p className="text-base font-bold text-[#0E0E23]">Total Applications</p>
+                  <p className="text-2xl font-bold text-[#0E0E23]">{totalApps.toLocaleString()}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <p className="text-xs text-[#4d7cff] font-medium">Ongoing {interviewCount} Interviews</p>
+                  <span className="text-[10px] text-[#7F839A] bg-[#EEF2FF] rounded-md px-2 py-1">
+                    {new Date().toLocaleDateString('en-GB')}
+                  </span>
+                </div>
+              </div>
+              <AdminStackedBars data={series} />
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-1 lg:row-span-2 border-[#E4E7F0]">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-base font-bold text-[#0E0E23]">Top Active Jobs</p>
+                <button onClick={() => navigate('job-posts' as AdminView)} className="text-[10px] text-[#4d7cff] font-medium hover:underline">Last month</button>
+              </div>
+              <AdminAreaChart data={areaSeries} height={150} />
+              <div className="mt-4">
+                <TopJobsTable rows={topJobs} onEdit={() => navigate('job-posts' as AdminView)} />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Row 3 — ring stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <AdminRingStat label="Applications" value={totalApps.toLocaleString()} percent={pct(shortlistedCount, totalApps)} color="#4d7cff" />
+          <AdminRingStat label="Shortlisted" value={shortlistedCount.toLocaleString()} percent={pct(interviewCount, shortlistedCount)} color="#22C55E" />
+          <AdminRingStat label="Interviews" value={interviewCount.toLocaleString()} percent={pct(hiredCount, interviewCount)} color="#7C5CFC" />
+        </div>
+
+        {/* New Applications mailbox feed — newest six, live */}
+        <Card className="border-[#E4E7F0]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center justify-between">
+              <span className="flex items-center gap-2"><Inbox className="h-4 w-4" style={{ color: theme.primary }} /> New Applications</span>
+              <span className="text-xs font-normal text-[#7F839A]">{newUsers7d} new users joined this week</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {dashApplications.length === 0 ? (
+              <p className="py-6 text-center text-sm text-[#7F839A]">No applications yet — new candidates appear here as they apply.</p>
+            ) : dashApplications.map((a) => {
+              const who = a?.user?.name || 'Candidate'
+              const initials = who.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase()
+              const label = statusOf(a) || 'APPLIED'
+              const statusStyles: Record<string, string> = {
+                APPLIED: 'bg-[#EEF2FF] text-[#4d7cff]', PENDING: 'bg-[#EEF2FF] text-[#4d7cff]',
+                SHORTLISTED: 'bg-[#FFFBEB] text-[#B45309]', REVIEWED: 'bg-[#FFFBEB] text-[#B45309]',
+                'INTERVIEW_SCHEDULED': 'bg-[#F5F3FF] text-[#7C5CFC]', INTERVIEWED: 'bg-[#F5F3FF] text-[#7C5CFC]',
+                HIRED: 'bg-[#E6F7F4] text-[#0D9488]', OFFERED: 'bg-[#E6F7F4] text-[#0D9488]',
+                REJECTED: 'bg-[#FDECEF] text-[#B42318]',
+              }
+              return (
+                <div key={a.id} className="flex items-center gap-3 p-3 rounded-lg bg-[#F6F9FB] hover:bg-[#F0F3F6] transition-colors">
+                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[10px] font-semibold flex-shrink-0" style={{ background: theme.gradient }}>
+                    {initials}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-[#0E0E23]">
+                      <span className="font-semibold">{who}</span>
+                      <span className="text-[#7F839A]"> applied for </span>
+                      <span className="font-medium">{a?.job?.title || 'a position'}</span>
+                    </p>
+                    <p className="text-[11px] text-[#7F839A] truncate">
+                      {a?.job?.corporate?.companyName || '—'} · {new Date(a?.appliedDate || Date.now()).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <Badge className={`text-[9px] h-5 px-2 border-0 font-medium flex-shrink-0 ${statusStyles[label] || 'bg-[#EAEDF7] text-[#7F839A]'}`}>
+                    {label.replaceAll('_', ' ')}
+                  </Badge>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+
+        {/* Recent Activity — the real audit trail */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="lg:col-span-2 border-[#E4E7F0]">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+                <Activity className="h-4 w-4" style={{ color: theme.primary }} /> Recent Activity
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 max-h-96 overflow-y-auto pr-2">
+              {auditLoading ? (
+                <div className="flex items-center justify-center py-8 text-sm text-[#7F839A]">Loading audit trail…</div>
+              ) : auditLog.length === 0 ? (
+                <div className="flex items-center justify-center py-8 text-sm text-[#7F839A]">
+                  No activity recorded yet — logins and changes will appear here.
+                </div>
+              ) : auditLog.slice(0, 8).map((entry) => {
+                const typeColors: Record<string, string> = {
+                  create: '#0E0E23', update: '#0E0E23', delete: '#DC2626', login: '#4d7cff', config: '#ea5703',
+                }
+                return (
+                  <div key={entry.id} className="flex items-start gap-3 p-3 rounded-lg bg-[#F6F9FB] hover:bg-[#F3F4F6] transition-colors">
+                    <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+                      style={{ backgroundColor: `${typeColors[entry.type] || theme.primary}15`, color: typeColors[entry.type] || theme.primary }}>
+                      {entry.type === 'create' ? <Plus className="h-4 w-4" /> :
+                       entry.type === 'update' ? <Edit className="h-4 w-4" /> :
+                       entry.type === 'delete' ? <Trash2 className="h-4 w-4" /> :
+                       entry.type === 'login' ? <LogOut className="h-4 w-4" /> :
+                       <Settings className="h-4 w-4" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-[#0E0E23]">
+                        <span className="font-semibold">{entry.user}</span> — {entry.action}
+                      </p>
+                      <p className="text-xs text-[#7F839A] truncate">{entry.target}</p>
+                    </div>
+                    <span className="text-[10px] text-[#7F839A] flex-shrink-0 mt-0.5">
+                      {new Date(entry.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                )
+              })}
+            </CardContent>
+          </Card>
+
+          {/* System Health Quick View */}
+          <Card className="border-[#E4E7F0]">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold text-[#0E0E23] flex items-center gap-2">
+                <Server className="h-4 w-4" style={{ color: theme.primary }} /> System Health
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {[
+                { label: 'DB Status', value: realStats ? 'Connected' : 'Checking…', icon: Database, color: realStats ? '#0D9488' : '#F59E0B' },
+                { label: 'Email Service', value: 'Configured', icon: Mail, color: '#4d7cff' },
+                { label: 'Database', value: 'Neon PostgreSQL', icon: Globe, color: '#0E0E23' },
+                { label: 'Portal Status', value: 'Live', icon: Monitor, color: '#0D9488' },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center gap-3 p-3 rounded-lg bg-[#F6F9FB]">
+                  <div className="h-9 w-9 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: `${item.color}12`, color: item.color }}>
+                    <item.icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#7F839A]">{item.label}</p>
+                    <p className="text-sm font-bold text-[#0E0E23]">{item.value}</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
+  // ─── User Management ─────────────────────────────────────────────
+  const renderUserManagement = () => (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-[#0E0E23]">User Management</h2>
+          <p className="text-sm text-[#7F839A]">{users.length} total users · {users.filter(u => u.status === 'active').length} active</p>
+        </div>
+        <Button className="text-white text-sm rounded-lg"
+          style={{ backgroundColor: theme.primary }}
+          onMouseEnter={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primaryHover }}
+          onMouseLeave={(e) => { (e.target as HTMLElement).style.backgroundColor = theme.primary }}
+          onClick={openCreateUser}>
+          <Plus className="h-4 w-4 mr-1" /> Add User
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <Card className="border-[#E4E7F0]">
+        <CardContent className="p-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F839A]" />
+              <Input placeholder="Search by name or email..." value={userSearch} onChange={e => setUserSearch(e.target.value)}
+                className="pl-10 h-9 bg-[#F6F9FB] border-[#E4E7F0] text-sm rounded-lg" />
+            </div>
+            <Select value={userRoleFilter} onValueChange={setUserRoleFilter}>
+              <SelectTrigger className="w-full sm:w-[160px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
+                <Filter className="h-3.5 w-3.5 mr-1 text-[#7F839A]" /><SelectValue placeholder="Filter Role" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Roles</SelectItem>
+                {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={userStatusFilter} onValueChange={setUserStatusFilter}>
+              <SelectTrigger className="w-full sm:w-[140px] h-9 text-sm bg-[#F6F9FB] border-[#E4E7F0] rounded-lg">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="suspended">Suspended</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Users Table */}
+      <Card className="border-[#E4E7F0]">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#F6F9FB] hover:bg-[#F6F9FB]">
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">User</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Role</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden md:table-cell">Department</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A]">Status</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] hidden lg:table-cell">Last Login</TableHead>
+                  <TableHead className="text-xs font-semibold text-[#7F839A] text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.map(u => (
+                  <TableRow key={u.id} className="hover:bg-[#F6F9FB]">
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback className="text-[10px] font-semibold"
+                            style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
+                            {u.name.split(' ').map(n => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-[#0E0E23] truncate">{u.name}</p>
+                          <p className="text-[11px] text-[#7F839A] truncate">{u.email}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell><RoleBadge role={u.role} /></TableCell>
+                    <TableCell className="hidden md:table-cell text-sm text-[#7F839A]">{u.department || '—'}</TableCell>
+                    <TableCell><StatusBadge status={u.status} /></TableCell>
+                    <TableCell className="hidden lg:table-cell text-xs text-[#7F839A]">
+                      {u.lastLogin === '-' ? 'Never' : new Date(u.lastLogin).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]"
+                          onClick={() => setViewingUser(u)} title="View">
+                          <Eye className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-[#0E0E23]"
+                          onClick={() => openEditUser(u)} title="Edit">
+                          <Edit className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A]"
+                          onClick={() => toggleUserStatus(u.id)} title={u.status === 'active' ? 'Deactivate' : 'Activate'}>
+                          {u.status === 'active' ? <XCircle className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />}
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-[#7F839A] hover:text-red-500"
+                          onClick={() => deleteUser(u.id)} title="Delete">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {filteredUsers.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8 text-sm text-[#7F839A]">
+                      No users found matching your filters
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {userDialogs}
     </div>
   )
 
@@ -1507,6 +1520,8 @@ export function AdminDashboard() {
           ))}
         </div>
       )}
+
+      {userDialogs}
 
       {/* The candidate card opens a full, freshly-loaded profile — applications, resumes, links. */}
       <CandidateDetailDialog
@@ -2472,6 +2487,8 @@ export function AdminDashboard() {
   return (
     <div className="min-h-screen bg-[#EAEDF7]">
       <Navbar />
+      {/* Floating support-conversations launcher (the team side of live chat) */}
+      <AdminChatWidget />
       <div className="flex">
         {/* ─── Desktop Sidebar ──────────────────────────────────── */}
         <aside className={`${sidebarOpen ? 'w-[260px]' : 'w-[72px]'} hidden lg:flex flex-col bg-[var(--theme-sidebar)] min-h-[calc(100vh-4rem)] transition-all duration-300 relative border-r border-[#E4E7F0] border-r border-[#E4E7F0]`}>

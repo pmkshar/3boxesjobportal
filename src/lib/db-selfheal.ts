@@ -249,3 +249,47 @@ export async function withSourcedLeadTable<T>(fn: () => Promise<T>): Promise<T> 
 export async function withSoftwareFeedbackTable<T>(fn: () => Promise<T>): Promise<T> {
   return withTable('SoftwareFeedback', SOFTWARE_FEEDBACK_DDL, SOFTWARE_FEEDBACK_INDEXES, fn)
 }
+
+export const SUPPORT_TICKET_DDL = `
+  "id" TEXT NOT NULL,
+  "ref" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "subject" TEXT NOT NULL,
+  "category" TEXT NOT NULL DEFAULT 'other',
+  "priority" TEXT NOT NULL DEFAULT 'medium',
+  "status" TEXT NOT NULL DEFAULT 'open',
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "SupportTicket_pkey" PRIMARY KEY ("id")
+`
+
+export const SUPPORT_TICKET_INDEXES = [
+  `CREATE UNIQUE INDEX IF NOT EXISTS "SupportTicket_ref_key" ON "SupportTicket" ("ref")`,
+  `CREATE INDEX IF NOT EXISTS "SupportTicket_userId_idx" ON "SupportTicket" ("userId")`,
+  `CREATE INDEX IF NOT EXISTS "SupportTicket_status_idx" ON "SupportTicket" ("status")`,
+  `CREATE INDEX IF NOT EXISTS "SupportTicket_updatedAt_idx" ON "SupportTicket" ("updatedAt")`,
+]
+
+export const SUPPORT_TICKET_MESSAGE_DDL = `
+  "id" TEXT NOT NULL,
+  "ticketId" TEXT NOT NULL,
+  "senderRole" TEXT NOT NULL,
+  "senderName" TEXT NOT NULL,
+  "body" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "SupportTicketMessage_pkey" PRIMARY KEY ("id")
+`
+
+export const SUPPORT_TICKET_MESSAGE_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS "SupportTicketMessage_ticketId_createdAt_idx" ON "SupportTicketMessage" ("ticketId", "createdAt")`,
+]
+
+/** Run a SupportTicket Prisma call, creating the table first if the model is new in this environment. */
+export async function withSupportTicketTable<T>(fn: () => Promise<T>): Promise<T> {
+  return withTable('SupportTicket', SUPPORT_TICKET_DDL, SUPPORT_TICKET_INDEXES, fn)
+}
+
+/** Run a SupportTicketMessage Prisma call, creating the table first if the model is new in this environment. */
+export async function withSupportTicketMessageTable<T>(fn: () => Promise<T>): Promise<T> {
+  return withTable('SupportTicketMessage', SUPPORT_TICKET_MESSAGE_DDL, SUPPORT_TICKET_MESSAGE_INDEXES, fn)
+}

@@ -22,6 +22,7 @@ import { getAuthUser } from '@/lib/auth-helpers'
 import { notifyAdmins } from '@/lib/notify'
 import { checkBucket } from '@/lib/rate-limiter'
 import { getRoleLabel } from '@/lib/routes'
+import { withSupportTicketTable, withSupportTicketMessageTable } from '@/lib/db-selfheal'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
     ? statusFilter
     : null
 
-  const tickets = await db.supportTicket.findMany({
+  const tickets = await withSupportTicketTable(() => db.supportTicket.findMany({
     where: {
       ...(admin ? {} : { userId: auth.userId }),
       ...(validStatus ? { status: validStatus } : {}),
@@ -59,13 +60,13 @@ export async function GET(request: NextRequest) {
       user: { select: { name: true, email: true, role: true } },
       messages: { orderBy: { createdAt: 'desc' }, take: 1, select: { body: true, senderRole: true, createdAt: true } },
     },
-  })
+  }))
 
-  const grouped = await db.supportTicket.groupBy({
+  const grouped = await withSupportTicketTable(() => db.supportTicket.groupBy({
     by: ['status'],
     ...(admin ? {} : { where: { userId: auth.userId } }),
     _count: { _all: true },
-  })
+  }))
   const stats = { open: 0, progress: 0, resolved: 0, closed: 0, total: 0 }
   for (const g of grouped) {
     const key = g.status as keyof typeof stats
@@ -133,7 +134,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Your session has expired. Please sign in again.' }, { status: 401 })
 
   const ref = `TKT-${randomBytes(3).toString('hex').toUpperCase()}`
-  const ticket = await db.supportTicket.create({
+  const ticket = await withSupportTicketMessageTable(() => withSupportTicketTable(() => db.supportTicket.create({
     data: {
       ref,
       userId: auth.userId,
@@ -150,7 +151,7 @@ export async function POST(request: NextRequest) {
       },
     },
     select: { id: true, ref: true },
-  })
+  })))
 
   const ip = auditIpFromRequest(request)
   audit({

@@ -18,6 +18,7 @@ import { getAuthUser } from '@/lib/auth-helpers'
 import { notifyAdmins } from '@/lib/notify'
 import { notifyUser } from '@/lib/notify'
 import { checkBucket } from '@/lib/rate-limiter'
+import { withSupportTicketTable, withSupportTicketMessageTable } from '@/lib/db-selfheal'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,13 +34,13 @@ function isAdminRole(role?: string): boolean {
 }
 
 async function loadTicket(id: string) {
-  return db.supportTicket.findUnique({
+  return withSupportTicketMessageTable(() => withSupportTicketTable(() => db.supportTicket.findUnique({
     where: { id },
     include: {
       user: { select: { id: true, name: true, email: true, role: true } },
       messages: { orderBy: { createdAt: 'asc' } },
     },
-  }).catch(() => null)
+  }))).catch(() => null)
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
   const isSupportReply = admin && ticket.userId !== auth.userId
 
-  const [, updated] = await db.$transaction([
+  const [, updated] = await withSupportTicketMessageTable(() => withSupportTicketTable(() => db.$transaction([
     db.supportTicketMessage.create({
       data: { ticketId: ticket.id, senderRole: admin ? 'admin' : 'user', senderName, body: message },
     }),
@@ -121,7 +122,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       data: { status: isSupportReply ? 'progress' : 'open' },
       select: { id: true, status: true },
     }),
-  ])
+  ])))
 
   audit({
     actorEmail: ticket.user.email,
@@ -191,11 +192,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 })
   }
 
-  const updated = await db.supportTicket.update({
+  const updated = await withSupportTicketTable(() => db.supportTicket.update({
     where: { id: ticket.id },
     data,
     select: { id: true, ref: true, status: true, priority: true },
-  })
+  }))
 
   audit({
     actorEmail: ticket.user.email,

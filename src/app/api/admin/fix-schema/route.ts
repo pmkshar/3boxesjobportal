@@ -546,6 +546,33 @@ export async function GET(request: NextRequest) {
         name: 'SourcedLead_contactEmail_idx',
         sql: `CREATE INDEX IF NOT EXISTS "SourcedLead_contactEmail_idx" ON "SourcedLead" ("contactEmail")`,
       },
+      {
+        name: 'SupportTicket',
+        sql: `CREATE TABLE IF NOT EXISTS "SupportTicket" (
+          "id" TEXT NOT NULL,
+          "ref" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "subject" TEXT NOT NULL,
+          "category" TEXT NOT NULL DEFAULT 'other',
+          "priority" TEXT NOT NULL DEFAULT 'medium',
+          "status" TEXT NOT NULL DEFAULT 'open',
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL,
+          CONSTRAINT "SupportTicket_pkey" PRIMARY KEY ("id")
+        )`,
+      },
+      {
+        name: 'SupportTicketMessage',
+        sql: `CREATE TABLE IF NOT EXISTS "SupportTicketMessage" (
+          "id" TEXT NOT NULL,
+          "ticketId" TEXT NOT NULL,
+          "senderRole" TEXT NOT NULL,
+          "senderName" TEXT NOT NULL,
+          "body" TEXT NOT NULL,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "SupportTicketMessage_pkey" PRIMARY KEY ("id")
+        )`,
+      }
     ]
 
     for (const t of tablesToCreate) {

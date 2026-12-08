@@ -53,12 +53,12 @@ export async function GET(request: NextRequest) {
           bio: true,
           jobSeekerProfile: true,
           resumes: {
-            take: 1,
+            take: 5,
             orderBy: { updatedAt: 'desc' },
             select: {
               id: true, title: true, education: true, experience: true,
               certifications: true, skills: true, summary: true,
-              pdfUrl: true, fileName: true, fileType: true, updatedAt: true,
+              pdfUrl: true, fileName: true, fileType: true, uploadSource: true, updatedAt: true,
             },
           },
         },
@@ -66,6 +66,11 @@ export async function GET(request: NextRequest) {
       if (!candidate) return NextResponse.json({ error: 'Candidate not found' }, { status: 404, headers: NO_STORE })
 
       const resume = candidate.resumes[0] ?? null
+      // Light list so callers can pick a resume that actually has a stored file.
+      const resumeList = candidate.resumes.map((r) => ({
+        id: r.id, title: r.title, fileName: r.fileName, fileType: r.fileType,
+        uploadSource: r.uploadSource, updatedAt: r.updatedAt?.toISOString() ?? null,
+      }))
       const profile = candidate.jobSeekerProfile
       return NextResponse.json({
         candidate: {
@@ -101,6 +106,7 @@ export async function GET(request: NextRequest) {
             fileType: resume.fileType,
             updatedAt: resume.updatedAt?.toISOString() ?? null,
           } : null,
+          resumes: resumeList,
         },
       }, { headers: NO_STORE })
     }

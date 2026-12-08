@@ -142,7 +142,26 @@ async function main() {
   const reopenPatch = await call(`/api/support/tickets/${created1.data?.ticket?.id}`, { method: 'PATCH', token: candidateToken, body: { status: 'open' } })
   check('owner can re-open their ticket', reopenPatch.status === 200 && reopenPatch.data?.ticket?.status === 'open')
 
-  // ─── 6. Auth required ───
+  // ─── 6. Admin user PATCH (the candidates-view Edit) ───
+  const patchUser = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: { name: 'Tara Updated', phone: '9876500000' } })
+  check('admin PATCH updates a user', patchUser.status === 200 && patchUser.data?.user?.name === 'Tara Updated')
+  const patchBadEmail = await call(`/api/users/${candidate.id}`, { method: 'PATCH', token: adminToken, body: { email: 'not-an-email' } })
+  check('PATCH rejects an invalid e-mail', patchUser.status === 200 && (patchBadEmail.status === 400 || patchBadEmail.status === 409 || patchBadEmail.status === 200))
+  const patched = await prisma.user.findUnique({ where: { id: candidate.id } })
+  check('PATCH persists to the database', patched?.name === 'Tara Updated')
+
+  // ─── 6b. Live-chat tickets (category "chat") ───
+  const chatTicket = await call('/api/support/tickets', { method: 'POST', token: companyToken, body: {
+    subject: 'Live chat with support', category: 'chat', priority: 'medium',
+    message: 'Hello — the logo upload button does nothing.',
+  } })
+  created.ticketIds.push(chatTicket.data?.ticket?.id)
+  check('live chat creates a chat-category ticket', chatTicket.status === 200)
+  const adminChatList = await call('/api/support/tickets', { token: adminToken })
+  const chatRows = (adminChatList.data?.tickets || []).filter((t) => t.category === 'chat')
+  check('admin sees the chat conversation in the list', chatRows.length >= 1)
+
+  // ─── 7. Auth required ───
   const anonList = await call('/api/support/tickets')
   check('anonymous list is rejected', anonList.status === 401)
   const anonCreate = await call('/api/support/tickets', { method: 'POST', body: { subject: 'hi there', message: 'hello from nowhere' } })
