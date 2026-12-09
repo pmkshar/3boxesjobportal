@@ -21,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<dynamic> _jobs = [];
   bool _loading = true;
   String _name = '';
+  String? _avatar;
 
   static const List<Map<String, dynamic>> _categories = [
     {'label': 'IT & Software', 'icon': Icons.computer_outlined},
@@ -43,7 +44,11 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final me = await ApiService.restoreSession();
       if (mounted) {
-        setState(() => _name = (me?['name'] as String?) ?? '');
+        setState(() {
+          _name = (me?['name'] as String?) ?? '';
+          _avatar = (me?['avatar'] ?? me?['user']?['avatar'])?.toString();
+          if (_avatar?.isEmpty ?? false) _avatar = null;
+        });
       }
       final jobs = await ApiService.getJobs(queryParams: {'limit': '8'});
       if (mounted) setState(() { _jobs = jobs; _loading = false; });
@@ -66,7 +71,10 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: EdgeInsets.fromLTRB(0, MediaQuery.of(context).padding.top + 8, 0, 18),
               child: Row(children: [
-                Container(
+                if (_avatar != null)
+                  KitAvatar(avatar: _avatar, name: _name, size: 44)
+                else
+                  Container(
                   width: 44, height: 44,
                   decoration: BoxDecoration(color: Kit.primary, borderRadius: BorderRadius.circular(14)),
                   child: const Icon(Icons.person_outline, color: Colors.white, size: 24),

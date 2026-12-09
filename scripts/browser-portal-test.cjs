@@ -48,6 +48,7 @@ async function main() {
   const admin = await prisma.user.create({ data: {
     email: `browser-admin-${stamp}@example.test`, name: 'Browser Admin', role: 'SUPER_ADMIN',
     password, emailVerified: true,
+    avatar: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   } })
   const candidate = await prisma.user.create({ data: {
     email: CAND_EMAIL, name: 'Bela Browser', role: 'JOB_SEEKER',
@@ -87,9 +88,41 @@ async function main() {
   await page.fill('input[type="email"]', admin.email)
   await page.fill('input[type="password"]', PASSWORD)
   await page.locator('button', { hasText: 'Sign In' }).first().click()
-  await page.waitForTimeout(2500)
+  await page.waitForURL(/admin|candidates|dashboard/, { timeout: 25000 }).catch(() => {})
+  await page.waitForTimeout(1500)
   const onboardingOverlay = await page.locator('div.fixed.inset-0.z-\\[100\\]').isVisible().catch(() => false)
   check('no blocking onboarding overlay after admin login', !onboardingOverlay)
+
+  // 1b. Profile pic visible OUTSIDE the dashboard (the "pic only in dashboard" report)
+  await page.goto(`${BASE}/candidates`, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(1200)
+  await page.locator('img[alt="Browser Admin"]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+  check('sidebar shows the profile pic on a non-dashboard section',
+    await page.locator('img[alt="Browser Admin"]').first().isVisible().catch(() => false))
+  await page.goto(`${BASE}/profile`, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(1200)
+  await page.locator('img[alt="Browser Admin"]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+  check('profile section shows the profile photo',
+    await page.locator('img[alt="Browser Admin"]').first().isVisible().catch(() => false))
+  // Reuse the desktop session — the auth store persists in localStorage, so
+  // copy it into the mobile context (a second login would trip the per-IP
+  // login rate limiter).
+  const localStorageDump = await page.evaluate(() => JSON.parse(JSON.stringify(localStorage)))
+  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  await mobileCtx.addInitScript((storage) => {
+    for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, String(value))
+  }, localStorageDump)
+  const mobilePage = await mobileCtx.newPage()
+  await mobilePage.goto(`${BASE}/candidates`, { waitUntil: 'domcontentloaded' })
+  await mobilePage.waitForTimeout(1500)
+  await mobilePage.locator('button', { hasText: 'More' }).first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+  await mobilePage.locator('button', { hasText: 'More' }).first().click({ force: true })
+  await mobilePage.waitForTimeout(600)
+  // Scope to the drawer container: the desktop sidebar's img is also in the DOM
+  // but CSS-hidden at this width.
+  check('mobile drawer shows the profile pic',
+    await mobilePage.locator('div.absolute.left-0 img[alt="Browser Admin"]').first().isVisible().catch(() => false))
+  await mobileCtx.close()
 
   // 2. Candidates — INLINE details page with edit mode
   await page.goto(`${BASE}/candidates`, { waitUntil: 'domcontentloaded' })

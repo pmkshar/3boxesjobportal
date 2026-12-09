@@ -117,7 +117,7 @@ export function AdminChatWidget() {
         {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
       </button>
       <button onClick={() => setOpen(!open)} aria-label={open ? 'Close support conversations' : 'Open support conversations'}
-        className="fixed right-4 bottom-4 z-[78] sm:hidden flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg"
+        className="fixed right-4 bottom-20 z-[78] sm:hidden flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg"
         style={{ background: 'linear-gradient(135deg,#F5B60F,#F59E0B)' }}>
         {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
       </button>

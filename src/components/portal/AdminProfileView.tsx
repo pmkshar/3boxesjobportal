@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import {
   User, Mail, MapPin, Phone, Key, Save, Loader2, CheckCircle2, Bell,
@@ -32,6 +32,7 @@ interface ProfileData {
   email: string
   name: string
   role: string
+  avatar: string | null
   phone: string | null
   location: string | null
   bio: string | null
@@ -167,6 +168,7 @@ export function AdminProfileView() {
         <CardContent>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <Avatar className="h-16 w-16 border-2 border-[#E4E7F0]">
+              {(profile?.avatar || user?.avatar) ? <AvatarImage src={(profile?.avatar || user?.avatar) as string} alt={profile?.name || user?.name || 'Profile'} /> : null}
               <AvatarFallback className="text-lg font-semibold" style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
                 {initials}
               </AvatarFallback>

@@ -2658,10 +2658,23 @@ export function AdminDashboard() {
             ))}
           </nav>
 
-          {/* Bottom: ThemeSwitcher, Website, Settings & Logout */}
+          {/* Bottom: signed-in user, ThemeSwitcher, Website, Settings & Logout */}
           <div className="px-3 pb-4 space-y-1">
             {sidebarOpen ? (
               <>
+                <button onClick={() => navigate('profile' as AdminView)}
+                  className="w-full flex items-center gap-3 px-3 py-2 mb-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] border-b border-[var(--theme-sidebar-hover)] pb-3">
+                  <Avatar className="h-8 w-8 flex-shrink-0">
+                    {user?.avatar ? <AvatarImage src={user.avatar} alt={user?.name || 'Admin'} />
+                      : <AvatarFallback className="text-[10px] font-semibold" style={{ backgroundColor: `${theme.primary}20`, color: theme.primary }}>
+                          {(user?.name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
+                        </AvatarFallback>}
+                  </Avatar>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-[#0E0E23] truncate">{user?.name || 'Admin'}</span>
+                    <span className="block text-[10px] text-[#7F839A] truncate">{getRoleLabel(user?.role)}</span>
+                  </span>
+                </button>
                 <ThemeSwitcher />
                 <Link href="/"
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
@@ -2681,10 +2694,22 @@ export function AdminDashboard() {
                 </button>
               </>
             ) : (
-              <Link href="/" title="Back to website (home page)" aria-label="Back to website"
+              <>
+                <button onClick={() => navigate('profile' as AdminView)}
+                  title={`${user?.name || 'Admin'} — profile`} aria-label="Open profile"
+                  className="w-full flex items-center justify-center px-3 py-2 rounded-lg hover:bg-[var(--theme-sidebar-hover)]">
+                  <Avatar className="h-8 w-8">
+                    {user?.avatar ? <AvatarImage src={user.avatar} alt={user?.name || 'Admin'} />
+                      : <AvatarFallback className="text-[10px] font-semibold" style={{ backgroundColor: `${theme.primary}20`, color: theme.primary }}>
+                          {(user?.name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
+                        </AvatarFallback>}
+                  </Avatar>
+                </button>
+                <Link href="/" title="Back to website (home page)" aria-label="Back to website"
                 className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] hover:text-[#0E0E23] transition-colors">
                 <ExternalLink className="h-[18px] w-[18px]" />
-              </Link>
+                </Link>
+              </>
             )}
           </div>
         </aside>
@@ -2714,6 +2739,19 @@ export function AdminDashboard() {
                 ))}
               </nav>
               <div className="px-3 pb-4 space-y-1">
+                <button onClick={() => { navigate('profile' as AdminView); setMobileMenuOpen(false) }}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#0E0E23]/75 hover:bg-[var(--theme-sidebar-hover)] border-b border-[var(--theme-sidebar-hover)] mb-2 pb-3">
+                  <Avatar className="h-8 w-8 flex-shrink-0">
+                    {user?.avatar ? <AvatarImage src={user.avatar} alt={user?.name || 'Admin'} />
+                      : <AvatarFallback className="text-[10px] font-semibold" style={{ backgroundColor: `${theme.primary}20`, color: theme.primary }}>
+                          {(user?.name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
+                        </AvatarFallback>}
+                  </Avatar>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-[#0E0E23] truncate">{user?.name || 'Admin'}</span>
+                    <span className="block text-[10px] text-[#7F839A] truncate">{getRoleLabel(user?.role)}</span>
+                  </span>
+                </button>
                 <ThemeSwitcher />
                 <Link href="/" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#0E0E23]/75 hover:text-[#0E0E23]">
                   <ExternalLink className="h-[18px] w-[18px]" /><span>Back to Website</span>

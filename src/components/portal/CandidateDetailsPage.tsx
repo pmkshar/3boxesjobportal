@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Briefcase, FileText, Loader2, Pencil } from 'lucide-react'
 import { apiFetch } from '@/lib/api-client'
 import { plainText } from '@/lib/text'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -52,6 +53,7 @@ interface CandidateDetail {
   id: string
   name?: string | null
   email?: string | null
+  avatar?: string | null
   phone?: string | null
   location?: string | null
   isActive?: boolean
@@ -279,9 +281,12 @@ export function CandidateDetailsPage({ userId, initialMode = 'view', onBack, onS
           {/* Identity card */}
           <div className="bg-white rounded-xl border border-[#E4E7F0] p-4">
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-full bg-[#0E0E23] text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
-                {(detail?.name || '?').slice(0, 1).toUpperCase()}
-              </div>
+              <Avatar className="h-11 w-11 flex-shrink-0">
+                {detail?.avatar ? <AvatarImage src={detail.avatar} alt={detail?.name || 'Candidate'} />
+                  : <AvatarFallback className="bg-[#0E0E23] text-white text-sm font-bold">
+                      {(detail?.name || '?').slice(0, 1).toUpperCase()}
+                    </AvatarFallback>}
+              </Avatar>
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-[#0E0E23] truncate">{detail?.name || 'Candidate'}</h2>
                 <p className="text-xs text-[#7F839A] truncate">{detail?.email || '—'}</p>
