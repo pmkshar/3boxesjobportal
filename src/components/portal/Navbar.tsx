@@ -7,7 +7,7 @@ import { useAuthStore } from '@/lib/store'
 import { useTheme } from '@/lib/theme'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -124,6 +124,7 @@ export function Navbar() {
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2.5 pl-2 pr-2 py-1 rounded-xl hover:bg-[#F6F9FB] transition-colors ml-1">
                   <Avatar className="h-9 w-9 border-2 border-[#E4E7F0]">
+                    {user?.avatar ? <AvatarImage src={user.avatar} alt={user?.name || 'Profile'} /> : null}
                     <AvatarFallback className="text-xs font-semibold" style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
                       {initials}
                     </AvatarFallback>

@@ -1423,6 +1423,7 @@ export function AdminDashboard() {
                     <TableCell>
                       <div className="flex items-center gap-2.5">
                         <Avatar className="h-8 w-8">
+                          {u.avatar ? <AvatarImage src={u.avatar} alt={u.name} /> : null}
                           <AvatarFallback className="text-[10px] font-semibold"
                             style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}>
                             {u.name.split(' ').map(n => n[0]).join('')}

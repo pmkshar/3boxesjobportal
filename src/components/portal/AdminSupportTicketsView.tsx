@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '@/lib/api-client'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   AlertTriangle, CheckCircle2, ChevronRight, Clock, Inbox, LifeBuoy, Loader2,
@@ -28,7 +29,7 @@ type TicketRow = {
   status: string
   createdAt: string
   updatedAt: string
-  user?: { name: string; email: string; role: string }
+  user?: { name: string; email: string; role: string; avatar?: string | null }
   lastMessage?: { body: string; senderRole: string; createdAt: string } | null
 }
 
@@ -237,9 +238,12 @@ export function AdminSupportTicketsView() {
                 }`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-[#EEF2FF] flex items-center justify-center text-[#4d7cff] text-[10px] font-semibold flex-shrink-0">
-                      {initials(t.user?.name || '?')}
-                    </div>
+                    <Avatar className="h-9 w-9">
+                      {t.user?.avatar ? <AvatarImage src={t.user.avatar} alt={t.user?.name || 'User'} /> : null}
+                      <AvatarFallback className="bg-[#EEF2FF] text-[10px] font-semibold text-[#4d7cff]">
+                        {initials(t.user?.name || '?')}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0E0E23] truncate">{t.subject}</p>
                       <p className="text-[10px] text-[#7F839A] truncate">

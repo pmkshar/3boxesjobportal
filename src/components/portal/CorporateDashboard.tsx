@@ -10,6 +10,7 @@ import { EMPLOYER_VIEWS } from '@/lib/routes'
 import { useRouteView, handleLinkClick } from '@/lib/use-route-view'
 import { ThemeSwitcher } from '@/components/portal/ThemeSwitcher'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -549,9 +550,12 @@ function CorpDashboardHome({ stats, jobs, onNavigate }: { stats: any; jobs: any[
                 const match = a?.aiMatchScore != null ? Math.round(a.aiMatchScore) : null
                 return (
                   <div key={a.id || idx} className={`flex items-center gap-3 py-3 ${idx < Math.min(recentApplications.length, 5) - 1 ? 'border-b border-[#EAEDF7]' : ''}`}>
-                    <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: theme.gradient }}>
-                      {initials}
-                    </div>
+                    <Avatar className="h-9 w-9">
+                      {a?.user?.avatar ? <AvatarImage src={String(a.user.avatar)} alt={name} /> : null}
+                      <AvatarFallback className="text-white text-[10px] font-semibold" style={{ background: 'linear-gradient(135deg,#4d7cff,#7c9bff)' }}>
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="flex-1 min-w-0">
                       <h4 className="text-sm font-semibold text-[#0E0E23] truncate">{name}</h4>
                       <p className="text-[10px] text-[#7F839A] truncate">applied for {plainText(a?.job?.title) || 'a position'}</p>

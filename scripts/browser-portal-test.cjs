@@ -55,6 +55,14 @@ async function main() {
     password, emailVerified: true, phone: '+91 90000 55555', location: 'Old Town',
     jobSeekerProfile: { create: { headline: 'Unedited headline', experienceYears: 2, skills: 'Old Skill', expectedSalary: '12000' } },
   } })
+  const photoUser = await prisma.user.create({ data: {
+    email: `browser-photo-${stamp}@example.test`, name: 'Ravi Photo', role: 'JOB_SEEKER',
+    password, emailVerified: true,
+    avatar: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  } })
+  await prisma.supportTicket.create({ data: {
+    ref: `BRW-${stamp}`, userId: photoUser.id, subject: 'Avatar ticket', category: 'account',
+  } })
   const co1User = await prisma.user.create({ data: {
     email: CO1_EMAIL, name: 'Alpha Owner', role: 'CORPORATE',
     password, emailVerified: true,
@@ -122,6 +130,21 @@ async function main() {
   // but CSS-hidden at this width.
   check('mobile drawer shows the profile pic',
     await mobilePage.locator('div.absolute.left-0 img[alt="Browser Admin"]').first().isVisible().catch(() => false))
+  await page.goto(`${BASE}/users`, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(1500)
+  await page.locator('img[alt="Ravi Photo"]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+  check('users table shows each user\'s photo',
+    await page.locator('img[alt="Ravi Photo"]').first().isVisible().catch(() => false))
+  await page.goto(`${BASE}/support`, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(1500)
+  await page.locator('img[alt="Ravi Photo"]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+  check('support tickets show the requester\'s photo',
+    await page.locator('img[alt="Ravi Photo"]').first().isVisible().catch(() => false))
+  await page.goto(`${BASE}/candidates`, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(1500)
+  // Sidebar identity row + navbar dropdown trigger both carry the photo.
+  const adminImgs = await page.locator('img[alt="Browser Admin"]').count()
+  check('navbar shows the profile pic (sidebar + navbar trigger)', adminImgs >= 2, `count=${adminImgs}`)
   await mobileCtx.close()
 
   // 2. Candidates — INLINE details page with edit mode
@@ -214,8 +237,9 @@ async function main() {
   check('no console errors during the main flows', relevantErrors.length === 0, relevantErrors.slice(0, 3).join(' | '))
 
   // ── Cleanup ──
+  await prisma.supportTicket.deleteMany({ where: { ref: `BRW-${stamp}` } })
   await prisma.corporateProfile.deleteMany({ where: { id: { in: [orphan.id] } } })
-  await prisma.user.deleteMany({ where: { id: { in: [admin.id, candidate.id, co1User.id, co2User.id] } } })
+  await prisma.user.deleteMany({ where: { id: { in: [admin.id, candidate.id, photoUser.id, co1User.id, co2User.id, orphanOwner.id] } } })
   await prisma.$disconnect()
   console.log(`\n${passed} checks passed, ${failed} failed`)
   process.exit(failed > 0 ? 1 : 0)

@@ -15,7 +15,7 @@
 
 import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { plainText } from '@/lib/text'
 import {
   Award, BadgeCheck, Briefcase, Building2, Clock, ExternalLink, GraduationCap,
@@ -41,6 +41,7 @@ export interface CandidateDetailData {
   id: string
   name: string
   email: string
+  avatar?: string | null
   phone?: string | null
   location?: string | null
   bio?: string | null
@@ -159,6 +160,7 @@ export function CandidateDetailContent({ candidate }: { candidate: CandidateDeta
       <div className="rounded-xl border bg-white p-5 text-center" style={{ borderColor: BORDER }}>
         <div className="relative mx-auto w-fit">
           <Avatar className="mx-auto h-24 w-24">
+            {candidate?.avatar ? <AvatarImage src={candidate.avatar} alt={candidate?.name || 'Candidate'} /> : null}
             <AvatarFallback className="text-2xl font-semibold" style={{ backgroundColor: `${ACCENT}14`, color: DARK }}>
               {name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase() || '?'}
             </AvatarFallback>

@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     orderBy: { updatedAt: 'desc' },
     take: 200,
     include: {
-      user: { select: { name: true, email: true, role: true } },
+      user: { select: { name: true, email: true, role: true, avatar: true } },
       messages: { orderBy: { createdAt: 'desc' }, take: 1, select: { body: true, senderRole: true, createdAt: true } },
     },
   }))
@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
       status: t.status,
       createdAt: t.createdAt,
       updatedAt: t.updatedAt,
-      user: admin ? { name: t.user.name, email: t.user.email, role: t.user.role } : undefined,
+      user: admin ? { name: t.user.name, email: t.user.email, role: t.user.role, avatar: t.user.avatar } : undefined,
       lastMessage: t.messages[0]
         ? { body: t.messages[0].body.slice(0, 160), senderRole: t.messages[0].senderRole, createdAt: t.messages[0].createdAt }
         : null,
