@@ -115,8 +115,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
   // Candidate details (the candidates-view edit form): text fields land on the
   // jobSeekerProfile, contact fields on the user row itself.
+  // An empty string means "clear this field" (the editor sends '' when the
+  // user deletes the text); a non-string means the field was not sent and
+  // must stay untouched.
   const text = (value: unknown, max: number): string | undefined =>
-    typeof value === 'string' ? value.trim().slice(0, max) || undefined : undefined
+    typeof value === 'string' ? value.trim().slice(0, max) : undefined
   if (typeof body.phone === 'string') data.phone = body.phone.trim().slice(0, 30)
   if (typeof body.location === 'string') data.location = body.location.trim().slice(0, 160)
   const profileData: Record<string, string | number> = {}

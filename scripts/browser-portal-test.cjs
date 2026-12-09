@@ -53,7 +53,7 @@ async function main() {
   const candidate = await prisma.user.create({ data: {
     email: CAND_EMAIL, name: 'Bela Browser', role: 'JOB_SEEKER',
     password, emailVerified: true, phone: '+91 90000 55555', location: 'Old Town',
-    jobSeekerProfile: { create: { headline: 'Unedited headline', experienceYears: 2, skills: 'Old Skill', expectedSalary: '12000' } },
+    jobSeekerProfile: { create: { headline: 'Unedited headline', experienceYears: 2, skills: 'Old Skill', education: 'B.Com from Old Town College', expectedSalary: '12000' } },
   } })
   const photoUser = await prisma.user.create({ data: {
     email: `browser-photo-${stamp}@example.test`, name: 'Ravi Photo', role: 'JOB_SEEKER',
@@ -160,6 +160,9 @@ async function main() {
   await page.locator('div:has(> label:text-is("Email")) > input').first().fill(NEW_EMAIL)
   await page.locator('div:has(> label:text-is("Headline")) > input').first().fill(NEW_HEADLINE)
   await page.locator('div:has(> label:has-text("Key skills")) textarea').first().fill(NEW_SKILLS)
+  // The reported bug: deleting the education text and saving left the old
+  // value in place because the API treated '' as "not sent".
+  await page.locator('div:has(> label:has-text("Education")) textarea').first().fill('')
   await page.locator('button', { hasText: 'Save details' }).click()
   await page.waitForTimeout(2500)
   const toastText = await page.locator('[data-sonner-toast]').allInnerTexts().catch(() => [])
@@ -167,6 +170,8 @@ async function main() {
   const pageAfterSave = await page.locator('text=Back to candidates').isVisible().catch(() => false)
   const savedVisible = await page.locator(`text=${NEW_SKILLS}`).first().isVisible().catch(() => false)
   check('page stays inline after save and shows the saved skills', pageAfterSave && savedVisible)
+  const eduStillThere = await page.locator('text=B.Com from Old Town College').first().isVisible().catch(() => false)
+  check('deleted education is gone from the page after save', pageAfterSave && !eduStillThere)
 
   // View Profile reopens fresh with the saved values
   await page.locator('button', { hasText: 'Back to candidates' }).click()
@@ -185,6 +190,7 @@ async function main() {
   const dbProfile = await prisma.jobSeekerProfile.findUnique({ where: { userId: candidate.id } })
   const dbUser = await prisma.user.findUnique({ where: { id: candidate.id } })
   check('DB: profile fields persisted', dbProfile?.skills === NEW_SKILLS && dbProfile?.headline === NEW_HEADLINE)
+  check('DB: deleted education cleared', dbProfile?.education === '', `got "${dbProfile?.education}"`)
   check('DB: email persisted', dbUser?.email === NEW_EMAIL, `got "${dbUser?.email}"`)
 
   // 3. Company verification — three companies, delete one, others survive
