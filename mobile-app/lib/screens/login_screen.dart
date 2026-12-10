@@ -166,7 +166,9 @@ class _LoginScreenState extends State<LoginScreen> {
     bool ok = false;
     Map<String, dynamic> result = {};
     // Poll briefly — the code exists as soon as the website shows it.
-    final deadline = DateTime.now().add(const Duration(seconds: 24));
+    // 90 s: typing a 6-character code after switching back to the app can
+    // easily take longer than the old 24 s window.
+    final deadline = DateTime.now().add(const Duration(seconds: 90));
     while (DateTime.now().isBefore(deadline)) {
       result = await ApiService.claimDevicePairing(code);
       if (result['token'] != null) { ok = true; break; }

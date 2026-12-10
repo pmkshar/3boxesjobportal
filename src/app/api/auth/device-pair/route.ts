@@ -18,6 +18,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth-helpers'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/nextauth'
 import { db } from '@/lib/db'
 import { generateAccessToken, generateRefreshToken } from '@/lib/auth'
 
@@ -37,16 +39,30 @@ function newCode(): string {
 
 export async function POST(request: NextRequest) {
   const auth = await requireAuth(request)
-  if (auth instanceof NextResponse) return auth
+  let userId: string
+  if (auth instanceof NextResponse) {
+    // The app always sends a Bearer token, but the /link-device page in the
+    // browser may only carry the website's NextAuth session (e.g. after a
+    // Google sign-in on the site). Fall back to it so an already signed-in
+    // visitor gets their pairing code without signing in a second time.
+    const session = await getServerSession(authOptions)
+    const email = session?.user?.email?.toLowerCase()
+    if (!email) return auth
+    const dbUser = await db.user.findUnique({ where: { email }, select: { id: true, isActive: true } })
+    if (!dbUser?.isActive) return auth
+    userId = dbUser.id
+  } else {
+    userId = auth.userId
+  }
 
   try {
     // Remove this user's stale codes, then create a fresh one
-    await db.verificationToken.deleteMany({ where: { token: auth.userId, identifier: { startsWith: 'device-pair:' } } })
+    await db.verificationToken.deleteMany({ where: { token: userId, identifier: { startsWith: 'device-pair:' } } })
     const code = newCode()
     await db.verificationToken.create({
       data: {
         identifier: `device-pair:${code}`,
-        token: auth.userId,
+        token: userId,
         expires: new Date(Date.now() + CODE_TTL_MS),
       },
     })

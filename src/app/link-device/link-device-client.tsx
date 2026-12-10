@@ -79,6 +79,7 @@ export default function LinkDeviceClient({ googleClientId }: { googleClientId: s
             const data = await res.json()
             if (!res.ok || !data.token) throw new Error(data.error ?? 'Google sign-in failed')
             setUserName(data.user?.name ?? '')
+            setToken(data.token)
             await createCode(data.token)
           } catch (e) {
             setError(e instanceof Error ? e.message : 'Google sign-in failed')
@@ -96,6 +97,26 @@ export default function LinkDeviceClient({ googleClientId }: { googleClientId: s
     document.body.appendChild(script)
     return () => { script.remove() }
   }, [googleClientId, token, createCode])
+
+  // Already signed in on the website (e.g. with Google on /login)? Then no
+  // second sign-in is needed — the browser's NextAuth session authorizes the
+  // pairing code directly. 'web-session' is a marker: the server falls back
+  // to the session cookie when the Bearer token is not a valid app token.
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch('/api/auth/session', { headers: { Accept: 'application/json' } })
+        const session = await res.json()
+        if (cancelled || !session?.user?.email) return
+        setUserName(session.user.name || String(session.user.email).split('@')[0])
+        setToken('web-session')
+        await createCode('web-session')
+      } catch { /* stay on the sign-in card */ }
+    })()
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Code expiry countdown
   useEffect(() => {
@@ -118,6 +139,7 @@ export default function LinkDeviceClient({ googleClientId }: { googleClientId: s
       const data = await res.json()
       if (!res.ok || !data.token) throw new Error(data.error ?? 'Sign-in failed')
       setUserName(data.user?.name ?? '')
+      setToken(data.token)
       await createCode(data.token)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign-in failed')
@@ -191,6 +213,20 @@ export default function LinkDeviceClient({ googleClientId }: { googleClientId: s
               className="mt-4 w-full rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60"
             >
               Generate a new code
+            </button>
+          </div>
+        )}
+
+        {token && !code && (
+          <div className={CARD}>
+            <p className="text-sm text-slate-600">Signed in{userName ? ` as ${userName}` : ''}, but the pairing code could not be created.</p>
+            {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-600">{error}</p>}
+            <button
+              onClick={() => token && createCode(token)}
+              disabled={busy}
+              className="mt-4 w-full rounded-lg bg-[#002BFF] py-2.5 text-sm font-semibold text-white transition hover:bg-[#1a3bff]"
+            >
+              {busy ? 'Working…' : 'Try again'}
             </button>
           </div>
         )}
